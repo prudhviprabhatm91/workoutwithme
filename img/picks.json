@@ -56,8 +56,8 @@
 "k": 0
 },
 "sambar": {
-"q": "sambar lentil stew",
-"k": 0
+"q": "sambar",
+"k": -1
 },
 "chutney": {
 "q": "coconut chutney",
@@ -68,8 +68,8 @@
 "k": 0
 },
 "rasam": {
-"q": "rasam soup",
-"k": 0
+"q": "rasam",
+"k": 1
 },
 "ragi": {
 "q": "ragi mudde",
@@ -140,12 +140,12 @@
 "k": 0
 },
 "toastbutter": {
-"q": "toast butter",
-"k": 0
+"q": "buttered toast",
+"k": 1
 },
 "rice": {
-"q": "steamed white rice bowl",
-"k": 0
+"q": "cooked white rice",
+"k": 3
 },
 "brownrice": {
 "q": "cooked brown rice",
@@ -172,8 +172,8 @@
 "k": 0
 },
 "pulao": {
-"q": "pulao rice",
-"k": 0
+"q": "vegetable pulao",
+"k": 1
 },
 "chickenbiryani": {
 "q": "chicken biryani",
@@ -188,20 +188,20 @@
 "k": 0
 },
 "vegbiryani": {
-"q": "vegetable biryani",
-"k": 0
+"q": "veg biryani",
+"k": 1
 },
 "friedrice": {
-"q": "fried rice",
-"k": 0
+"q": "vegetable fried rice",
+"k": 4
 },
 "bisibele": {
 "q": "bisi bele bath",
 "k": 0
 },
 "chapati": {
-"q": "chapati roti",
-"k": 0
+"q": "chapati",
+"k": 3
 },
 "phulka": {
 "q": "phulka",
@@ -236,8 +236,8 @@
 "k": 0
 },
 "kulcha": {
-"q": "amritsari kulcha",
-"k": 0
+"q": "kulcha",
+"k": 2
 },
 "bread": {
 "q": "white bread slices",
@@ -252,20 +252,20 @@
 "k": 0
 },
 "dal": {
-"q": "dal lentil curry bowl",
-"k": 0
+"q": "dal toor",
+"k": 1
 },
 "dalfry": {
-"q": "dal fry",
-"k": 0
+"q": "dal tadka",
+"k": 3
 },
 "dalmakhani": {
 "q": "dal makhani",
 "k": 0
 },
 "rajma": {
-"q": "rajma chawal",
-"k": 0
+"q": "rajma",
+"k": 4
 },
 "chole": {
 "q": "chana masala",
@@ -296,16 +296,16 @@
 "k": 0
 },
 "cabbage": {
-"q": "cabbage thoran",
-"k": 0
+"q": "cabbage poriyal",
+"k": -1
 },
 "palak": {
 "q": "spinach sabzi",
 "k": 0
 },
 "avial": {
-"q": "aviyal",
-"k": 0
+"q": "avial",
+"k": 3
 },
 "palakpaneer": {
 "q": "palak paneer",
@@ -324,8 +324,8 @@
 "k": 0
 },
 "mushroom": {
-"q": "mushroom curry",
-"k": 0
+"q": "mushroom masala",
+"k": -1
 },
 "soyacurry": {
 "q": "soya chunks curry",
@@ -372,16 +372,16 @@
 "k": 0
 },
 "fishfry": {
-"q": "fried fish fillets",
-"k": 0
+"q": "fish fry indian",
+"k": 1
 },
 "grilledfish": {
 "q": "grilled fish",
 "k": 0
 },
 "prawn": {
-"q": "prawn masala",
-"k": 0
+"q": "prawn curry",
+"k": 4
 },
 "salmon": {
 "q": "salmon fillet",
@@ -392,8 +392,8 @@
 "k": 0
 },
 "egg": {
-"q": "hard boiled egg halved",
-"k": 0
+"q": "boiled eggs",
+"k": 1
 },
 "eggwhite": {
 "q": "egg white",
@@ -456,28 +456,28 @@
 "k": 0
 },
 "milk": {
-"q": "milk glass",
-"k": 0
+"q": "glass of milk",
+"k": -1
 },
 "skimmilk": {
-"q": "milk glass",
-"k": 0
+"q": "glass of milk",
+"k": -1
 },
 "fullmilk": {
-"q": "milk glass",
-"k": 0
+"q": "glass of milk",
+"k": -1
 },
 "cheese": {
-"q": "cheese slices",
-"k": 0
+"q": "cheese slice",
+"k": 1
 },
 "butter": {
 "q": "butter block",
 "k": 0
 },
 "buttermilk": {
-"q": "buttermilk drink",
-"k": 0
+"q": "chaas buttermilk",
+"k": -1
 },
 "lassi": {
 "q": "lassi",
@@ -508,12 +508,12 @@
 "k": 0
 },
 "cola": {
-"q": "cola in glass with ice",
-"k": 0
+"q": "cola glass",
+"k": -1
 },
 "dietcola": {
-"q": "soda water glass",
-"k": 0
+"q": "soft drink can",
+"k": -1
 },
 "juice": {
 "q": "orange juice glass",
@@ -529,15 +529,15 @@
 },
 "beer": {
 "q": "beer glass",
-"k": 0
+"k": -1
 },
 "wine": {
-"q": "red wine glass",
-"k": 0
+"q": "glass of wine",
+"k": 1
 },
 "whisky": {
 "q": "whisky glass",
-"k": 0
+"k": -1
 },
 "sprouts": {
 "q": "moong sprouts",
@@ -572,12 +572,12 @@
 "k": 0
 },
 "seeds": {
-"q": "chia seeds",
-"k": 0
+"q": "flax seeds",
+"k": 2
 },
 "dates": {
-"q": "dates dried fruit",
-"k": 0
+"q": "dates fruit",
+"k": -1
 },
 "samosa": {
 "q": "samosa",
@@ -628,8 +628,8 @@
 "k": 0
 },
 "maggi": {
-"q": "instant ramen noodles bowl",
-"k": 0
+"q": "instant noodles",
+"k": -1
 },
 "pizza": {
 "q": "pizza",
@@ -641,11 +641,11 @@
 },
 "fries": {
 "q": "french fries",
-"k": 0
+"k": 2
 },
 "pasta": {
-"q": "penne pasta tomato",
-"k": 0
+"q": "pasta tomato sauce",
+"k": -1
 },
 "shawarma": {
 "q": "shawarma",
@@ -656,20 +656,20 @@
 "k": 0
 },
 "cookies": {
-"q": "chocolate chip cookies",
-"k": 0
+"q": "cookies",
+"k": 2
 },
 "chocolate": {
-"q": "milk chocolate pieces",
-"k": 0
+"q": "chocolate bar",
+"k": -1
 },
 "darkchoc": {
 "q": "dark chocolate",
 "k": 0
 },
 "icecream": {
-"q": "vanilla ice cream",
-"k": 0
+"q": "ice cream scoop",
+"k": -1
 },
 "cake": {
 "q": "cake slice",
@@ -720,12 +720,12 @@
 "k": 0
 },
 "watermelon": {
-"q": "watermelon slice",
-"k": 0
+"q": "watermelon",
+"k": 1
 },
 "grapes": {
-"q": "grapes bunch",
-"k": 0
+"q": "green grapes",
+"k": -1
 },
 "guava": {
 "q": "guava fruit",
@@ -748,44 +748,44 @@
 "k": 0
 },
 "cucumber": {
-"q": "cucumber slices",
-"k": 0
+"q": "cucumber",
+"k": 2
 },
 "carrot": {
 "q": "carrots",
 "k": 0
 },
 "sweetpotato": {
-"q": "sweet potatoes",
-"k": 0
+"q": "sweet potato",
+"k": -1
 },
 "potato": {
-"q": "potatoes",
-"k": 0
+"q": "boiled potatoes",
+"k": -1
 },
 "corn": {
 "q": "sweet corn cob",
 "k": 0
 },
 "ghee": {
-"q": "ghee clarified butter",
-"k": 0
+"q": "ghee",
+"k": -1
 },
 "oil": {
-"q": "vegetable oil",
-"k": 0
+"q": "cooking oil bottle",
+"k": 1
 },
 "sugar": {
-"q": "white sugar",
-"k": 0
+"q": "sugar cubes white",
+"k": 1
 },
 "jaggery": {
 "q": "jaggery",
-"k": 0
+"k": -1
 },
 "honey": {
-"q": "honey",
-"k": 0
+"q": "honey jar",
+"k": 5
 },
 "pickle": {
 "q": "indian pickle achar",
