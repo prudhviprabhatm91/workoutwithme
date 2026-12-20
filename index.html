@@ -370,6 +370,10 @@ select.enh.bad+.pills{border-color:var(--warn)}
 .fnums b{display:block;font:800 20px Outfit,sans-serif}.fnums span{font-size:12px;color:var(--mute)}
 .lbl{font:600 14px Inter,sans-serif;color:var(--mute);margin:14px 0 0}
 #fCats{margin-top:2px}
+.lv{display:inline-block;font:700 11px Inter,sans-serif;letter-spacing:.02em;padding:3px 8px;border-radius:999px;background:var(--s3);color:var(--ink);vertical-align:middle;margin-left:6px}
+.lv0{color:#8ee6a8;background:rgba(80,200,120,.14)}.lv1{color:#ffd166;background:rgba(255,209,102,.14)}.lv2{color:#ff9f6b;background:rgba(255,140,90,.14)}.lv3{color:#ff7aa8;background:rgba(255,100,150,.14)}
+.optlist button .lv{float:right}
+#progLevels{margin-top:-4px}
 #fMore{display:block;margin:8px 0 2px;min-height:44px}
 dialog#howDlg{border:0;padding:0;margin:auto auto 0;width:100%;max-width:560px;max-height:92vh;background:var(--s1);color:var(--ink);border-radius:24px 24px 0 0;overflow:auto}
 dialog#howDlg::backdrop{background:rgba(0,0,0,.6)}
@@ -564,6 +568,7 @@ a.b.yt svg{width:18px;height:18px;fill:currentColor;stroke:none}
 <section id="tab-plan" hidden>
   <div class="pagehead"><div><p class="eyebrow">Free programs</p><h1>Workouts</h1></div></div>
   <div class="chips" id="progCats" aria-label="Workout type"></div>
+  <div class="chips" id="progLevels" aria-label="Training level"></div>
   <div id="progList"></div>
   <div class="card" id="progView" hidden></div>
   <h3 class="sec">Your week</h3>
@@ -693,7 +698,7 @@ a.b.yt svg{width:18px;height:18px;fill:currentColor;stroke:none}
     <h3><span class="n">3</span>Training</h3>
     <div class="fields">
       <label class="full">Where you train<select id="pWhere"><option>Gym</option><option>Home with dumbbells</option><option>Home, no equipment</option><option>Resistance bands</option></select></label>
-      <label class="full">Lifting experience<select id="pExp"><option>New to lifting</option><option selected>Some experience</option><option>Experienced</option></select></label>
+      <label class="full">Your training level<select id="pExp"><option>Beginner</option><option>Intermediate</option><option>Experienced</option><option>Professional</option></select><span class="small" id="pExpHint" style="display:block;margin-top:6px;font-weight:400"></span></label>
       <label class="full">Equipment<input id="pEquip"></label>
     </div>
     <fieldset class="care"><legend>Show extra caution notes for</legend>
@@ -1325,11 +1330,26 @@ const fromHash = location.hash.slice(1);
 if (tabs.some(b => b.dataset.tab === fromHash)) showTab(fromHash);
 
 // ---------- profile ----------
-const DEFAULTS = { pAge: '', pSex: 'Male', pWeight: '', pHeight: '', pWaist: '', pEquip: 'Dumbbells', pGoal: '', pNotes: '', pAct: 'Light', pDiet: 'Lose fat', pFoodPref: 'Eggs', pWhere: 'Gym', pExp: 'Some experience' };
+const DEFAULTS = { pAge: '', pSex: 'Male', pWeight: '', pHeight: '', pWaist: '', pEquip: 'Dumbbells', pGoal: '', pNotes: '', pAct: 'Light', pDiet: 'Lose fat', pFoodPref: 'Eggs', pWhere: 'Gym', pExp: 'Beginner' };
 const store = { get(k) { try { return JSON.parse(localStorage.getItem(k)); } catch { return null; } }, set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch {} } };
 const saved = store.get('fc.profile') || {};
+// training levels: older saves used three words, so map them to the four levels
+const EXP_OLD = { 'New to lifting': 'Beginner', 'Some experience': 'Intermediate' };
+if (EXP_OLD[saved.pExp]) { saved.pExp = EXP_OLD[saved.pExp]; store.set('fc.profile', saved); }
+const LEVELS = ['Beginner', 'Intermediate', 'Experienced', 'Professional'];
+const lvlOf = p => Math.max(0, LEVELS.indexOf((p || profile()).pExp));
+const LEVEL_HINT = ['New to training, or less than 6 months of steady training.', '6 months to 2 years of steady training, comfortable with the main lifts.', '2 or more years, lifting with solid form close to your limit.', 'You compete, coach, or train 5 or more days a week on a planned program.'];
+// how hard and how much, by level. Based on the American College of Sports Medicine's progression guidance (2009) and later reviews on training volume.
+const LEVEL_DOSE = [
+  { sets: '2 to 3 sets of 10 to 15', rest: '60 to 90 seconds', stop: 'stopping about 3 reps before failure', grow: 'Learn each movement first. Add a rep each session, then a little weight once every set reaches the top of the range.' },
+  { sets: '3 sets of 8 to 12', rest: '90 seconds to 2 minutes', stop: 'stopping 1 to 3 reps before failure', grow: 'When every set reaches the top of the range, add the smallest weight step and build the reps back up.' },
+  { sets: '3 to 4 sets: 5 to 8 reps on the big lifts, 8 to 15 on the rest', rest: '2 to 3 minutes on big lifts, 90 seconds on the rest', stop: 'stopping 1 to 2 reps before failure', grow: 'Plan the weights week to week, and take a lighter week every 4 to 6 weeks.' },
+  { sets: '4 to 5 sets: a heavy top set of 3 to 6 reps on the main lift, then back-off sets of 6 to 12', rest: '2 to 4 minutes on big lifts, 60 to 90 seconds on the rest', stop: 'with the last set of each exercise close to failure', grow: 'Aim for 10 to 20 hard sets per muscle a week in planned 4-week blocks, with a lighter week after each block, and log every session.' }
+];
 for (const k in DEFAULTS) $(k).value = saved[k] ?? DEFAULTS[k];
 function profile() { const o = {}; for (const k in DEFAULTS) o[k] = $(k).value.trim(); return o; }
+function expHint() { const h = $('pExpHint'); if (h) h.textContent = LEVEL_HINT[lvlOf()]; }
+$('pExp').addEventListener('input', expHint); $('pExp').addEventListener('change', expHint); expHint();
 function bodyNums() {
   const p = profile(), w = +p.pWeight, h = +p.pHeight / 100, waist = +p.pWaist;
   const cells = [];
@@ -1659,6 +1679,10 @@ function showMistakes() {
 
 // ---------- training ----------
 const exSel = $('exercise');
+// the lowest training level each exercise suits; anything not listed suits beginners
+const EX_LEVEL = { hack: 1, brdl: 1, thrust: 1, bench: 1, bincline: 1, bohp: 1, brow: 1, bcurl: 1, preacher: 1, skull: 1, uprightrow: 1, rdl: 1, sldl: 1, lunge: 1, bulgarian: 1, walklunge: 1, swing: 1, dbfly: 1, invrow: 1, pushup: 1, crossover: 1, straightarm: 1, woodchop: 1, ccrunch: 1, cohext: 1, legraise: 1, twist: 1, climber: 1, sideplank: 1, jacks: 1, frontraise: 1, bandgm: 1,
+  backsquat: 2, frontsquat: 2, deadlift: 2, goodmorning: 2, tbar: 2, pullup: 2, dips: 2, thruster: 2, burpee: 2 };
+const exLevel = id => LEVELS[EX_LEVEL[id] || 0];
 let exCat = store.get('fc.cat') || 'All', pageReady = false;
 function buildCats() {
   const box = $('exCats'); box.textContent = '';
@@ -1694,7 +1718,7 @@ function exercise() { return EXERCISES.find(e => e.id === exSel.value) || EXERCI
 function care() { return { back: $('cBack').checked, ham: $('cHam').checked, knee: $('cKnee').checked, sh: $('cSh').checked }; }
 function showFit() {
   const e = exercise(), box = $('fit'), c = care();
-  box.textContent = (e.view !== 'any' ? `Film from the ${e.view}. ` : '') + (isAuto(e) && e.id !== 'auto' ? 'Reps are counted from the joint that moves most. ' : '') + e.fit;
+  box.textContent = (e.id !== 'auto' ? `${exLevel(e.id)} level. ` : '') + (e.view !== 'any' ? `Film from the ${e.view}. ` : '') + (isAuto(e) && e.id !== 'auto' ? 'Reps are counted from the joint that moves most. ' : '') + e.fit;
   for (const k of ['back', 'ham', 'knee', 'sh']) if (c[k] && e.care?.[k]) { const w = document.createElement('span'); w.className = 'warn'; w.textContent = e.care[k]; box.append(w); }
   $('autoName').hidden = !isAuto(e);
   $('countLabel').textContent = e.timed ? 'seconds' : 'reps';
@@ -2532,26 +2556,28 @@ $('cNext').addEventListener('click', () => { const i = (CRAVE.findIndex(c => c[0
 
 // ---------- a weekly plan that fits the person ----------
 function weekPlan() {
-  const p = profile(), c = care(), where = p.pWhere || 'Gym', exp = p.pExp || 'Some experience';
+  const p = profile(), c = care(), where = p.pWhere || 'Gym', exp = p.pExp || 'Beginner', lv = lvlOf(p), D = LEVEL_DOSE[lv];
   const pick = (...ids) => ids.find(id => EXERCISES.some(e => e.id === id));
   const S = {
-    Gym: { squat: c.back || c.knee ? 'legpress' : exp === 'Experienced' ? 'backsquat' : 'goblet', hinge: c.back || c.ham ? 'hipthrustm' : exp === 'New to lifting' ? 'hipthrustm' : 'brdl', hinge2: c.ham ? 'bridge' : 'rdl',
-      push: c.sh ? 'chestpress' : exp === 'Experienced' ? 'bench' : 'dbbench', push2: c.sh ? 'pushup' : 'dbincline', vpush: c.sh ? 'facepull' : 'shpress', pull: 'pulldown', pull2: c.back ? 'chestrow' : 'cablerow',
+    Gym: { squat: c.back || c.knee ? 'legpress' : lv >= 2 ? 'backsquat' : 'goblet', hinge: c.back || c.ham ? 'hipthrustm' : lv === 0 ? 'hipthrustm' : 'brdl', hinge2: c.ham ? 'bridge' : 'rdl',
+      push: c.sh ? 'chestpress' : lv >= 2 ? 'bench' : 'dbbench', push2: c.sh ? 'pushup' : 'dbincline', vpush: c.sh ? 'facepull' : 'shpress', pull: 'pulldown', pull2: c.back ? 'chestrow' : 'cablerow',
       single: c.knee ? 'stepup' : 'bulgarian', legs2: c.ham ? 'legext' : 'legcurl', core: c.back ? 'pallof' : 'carry', core2: 'sideplank', arms: 'ccurl', arms2: 'pushdown' },
     'Home with dumbbells': { squat: 'goblet', hinge: c.back || c.ham ? 'bridge' : 'rdl', hinge2: 'bridge', push: c.sh ? 'pushup' : 'dbbench', push2: 'pushup', vpush: c.sh ? 'reardelt' : 'press', pull: 'row', pull2: 'reardelt',
       single: c.knee ? 'stepup' : 'lunge', legs2: 'calf', core: c.back ? 'deadbug' : 'carry', core2: 'sideplank', arms: 'curl', arms2: 'ohext' },
-    'Home, no equipment': { squat: c.knee ? 'wallsit' : 'bwsquat', hinge: 'bridge', hinge2: 'donkey', push: exp === 'New to lifting' ? (c.sh ? 'wallpush' : 'inclinepush') : exp === 'Experienced' ? 'pushup' : 'kneepush', push2: exp === 'Experienced' ? 'pushup' : 'inclinepush',
+    'Home, no equipment': { squat: c.knee ? 'wallsit' : 'bwsquat', hinge: 'bridge', hinge2: 'donkey', push: lv === 0 ? (c.sh ? 'wallpush' : 'inclinepush') : lv >= 2 ? 'pushup' : 'kneepush', push2: lv >= 2 ? 'pushup' : 'inclinepush',
       vpush: 'superman', pull: 'superman', pull2: 'birddog', single: c.knee ? 'stairstep' : 'bwlunge', legs2: 'calf', core: 'deadbug', core2: 'sideplank', arms: 'march', arms2: c.sh ? 'birddog' : 'chairdip' },
     'Resistance bands': { squat: 'bandsquat', hinge: c.back || c.ham ? 'bandbridge' : 'bandgm', hinge2: 'bandbridge', push: 'bandpress', push2: 'bandpush', vpush: c.sh ? 'pullapart' : 'bandohp', pull: 'bandrow', pull2: 'bandface',
       single: 'latwalk', legs2: 'bandkick', core: 'bandpallof', core2: 'sideplank', arms: 'bandcurl', arms2: 'bandpush' }
   }[where] || {};
-  const sets = exp === 'New to lifting' ? '2 to 3 sets of 10 to 12' : exp === 'Experienced' ? '3 to 4 sets of 6 to 12' : '3 sets of 8 to 12';
-  const days = exp === 'Experienced'
+  const sets = D.sets;
+  const days = lv === 3
+    ? [['Day 1: push', ['push', 'push2', 'vpush', 'arms2']], ['Day 2: pull', ['pull', 'pull2', 'hinge', 'arms']], ['Day 3: legs', ['squat', 'hinge2', 'single', 'legs2', 'core']], ['Day 4: upper', ['push2', 'pull', 'vpush', 'pull2', 'arms']], ['Day 5: lower', ['hinge', 'squat', 'single', 'core2']]]
+    : lv >= 2
     ? [['Day 1: lower', ['squat', 'hinge', 'single', 'legs2', 'core']], ['Day 2: upper', ['push', 'pull', 'vpush', 'pull2', 'arms']], ['Day 3: lower', ['hinge2', 'single', 'squat', 'core2']], ['Day 4: upper', ['push2', 'pull2', 'pull', 'arms2', 'arms']]]
     : [['Day 1: full body', ['squat', 'push', 'pull', 'hinge2', 'core']], ['Day 2: full body', ['hinge', 'vpush', 'pull2', 'single', 'core2']], ['Day 3: full body', ['single', 'push2', 'pull', 'squat', 'core']]];
   const box = $('days'); box.textContent = '';
   const intro = document.createElement('p'); intro.className = 'note';
-  intro.textContent = `Built from your profile: ${where.toLowerCase()}, ${exp.toLowerCase()}${Object.entries(c).filter(([, v]) => v).length ? ', with your caution ticks in mind' : ''}. ${sets} for each exercise, stopping 1 to 3 reps before failure. Tap an exercise to check your form on it. Change these in Profile.`;
+  intro.textContent = `Built from your profile: ${where.toLowerCase()}, ${exp.toLowerCase()}${Object.entries(c).filter(([, v]) => v).length ? ', with your caution ticks in mind' : ''}. ${sets} for each exercise, ${D.stop}. Rest ${D.rest}. ${D.grow} Tap an exercise to check your form on it. Change these in Profile.`;
   box.append(intro);
   for (const [title, slots] of days) {
     const card = document.createElement('div'); card.className = 'card';
@@ -2571,7 +2597,7 @@ function weekPlan() {
   box.append(every);
 }
 weekPlan();
-document.querySelectorAll('#tab-me input,#tab-me select').forEach(e => e.addEventListener('input', () => { weekPlan(); renderWater(); }));
+document.querySelectorAll('#tab-me input,#tab-me select').forEach(e => e.addEventListener('input', () => { weekPlan(); renderWater(); if (e.id === 'pExp' && typeof renderPrograms === 'function') renderPrograms(); }));
 renderWater(); renderCrave(); renderFood();
 
 $('askToday').addEventListener('click', () => {
@@ -2723,10 +2749,53 @@ const PROGRAMS = [
     ['Lat pulldown or band row', '3 × 12', 'pulldown', 'Pull elbows down and back.'],
     ['Glute bridge', '3 × 15', 'bridge', 'Squeeze and hold for a second at the top.'],
     ['Farmer carry', '3 × 30 m', 'farmer', 'Heavy dumbbells, tall posture, short quick steps.'],
-    ['Easy walk cool-down', '5 minutes', '', 'Let your breathing settle.']] }
+    ['Easy walk cool-down', '5 minutes', '', 'Let your breathing settle.']] },
+  { cat: 'Strength', name: 'Upper and lower: lower day', level: 'Experienced', min: 60, rest: '2 to 3 minutes on squats and deadlifts, 90 seconds after', who: 'Pair with the upper day for 4 sessions a week: lower, upper, rest, lower, upper. Warm up with 2 or 3 lighter sets before the first lift.', items: [
+    ['Back squat', '4 × 5 to 8', 'backsquat', 'Brace before each rep, sit down between your heels, drive up with your chest leading.'],
+    ['Romanian deadlift', '3 × 8 to 10', 'brdl', 'Bar close to your legs, push the hips back, stop when the hamstrings are tight.'],
+    ['Bulgarian split squat', '3 × 8 to 10 each leg', 'bulgarian', 'Back foot on a bench, drop the back knee straight down.'],
+    ['Leg curl (seated or lying)', '3 × 10 to 15', 'legcurl', 'Squeeze at the top, lower over 3 seconds.'],
+    ['Calf raise (machine)', '3 × 10 to 15', 'calfm', 'Full stretch at the bottom, pause at the top.'],
+    ['Plank (hold)', '3 × 30 to 45 s', 'plank', 'Squeeze glutes, ribs down, breathe.']] },
+  { cat: 'Strength', name: 'Upper and lower: upper day', level: 'Experienced', min: 60, rest: '2 to 3 minutes on the first two, 90 seconds after', who: 'Pair with the lower day. Add weight when you hit the top of the range on every set, and take a lighter week every 4 to 6 weeks.', items: [
+    ['Bench press', '4 × 5 to 8', 'bench', 'Shoulder blades pinched, bar to the lower chest, feet planted.'],
+    ['Bent-over row', '4 × 6 to 10', 'brow', 'Flat back, pull the bar to your lower ribs.'],
+    ['Overhead press', '3 × 6 to 10', 'bohp', 'Squeeze glutes, press straight up, head through at the top.'],
+    ['Pull-up or chin-up', '3 × as many good reps as you can', 'pullup', 'Full hang to chin over the bar. Use the assisted machine if needed.'],
+    ['Dips', '3 × 8 to 12', 'dips', 'Lean slightly forward, lower until elbows reach 90°.'],
+    ['Hammer curl', '3 × 10 to 12', 'hammer', 'Elbows still, palms facing each other.']] },
+  { cat: 'HIIT and cardio', name: 'Strength conditioning', level: 'Experienced', min: 25, rest: '15 seconds between moves, 2 minutes between rounds', who: 'A hard metabolic circuit, 5 rounds of 40 seconds each. Keep form clean: slow down before it breaks. Not for days after heavy leg training.', items: [
+    ['Thruster (squat to press)', '40 s', 'thruster', 'Squat deep, drive up and press in one move.'],
+    ['Burpee', '40 s', 'burpee', 'Chest to floor, jump at the top, land softly.'],
+    ['Kettlebell or dumbbell swing', '40 s', 'swing', 'Snap the hips, arms just guide the bell.'],
+    ['Mountain climber', '40 s', 'climber', 'Fast feet, hips level.'],
+    ['Farmer carry (hold)', '40 s', 'farmer', 'Heavy, tall and steady.']] },
+  { cat: 'Strength', name: 'Push day', level: 'Professional', min: 75, rest: '3 minutes after the top set, 2 minutes on back-off sets, 60 to 90 seconds on accessories', who: 'Part of a push, pull, legs split run twice a week. Work up to one heavy top set, then back-off sets at about 85% of it. Log every set.', items: [
+    ['Bench press', '1 top set of 3 to 5, then 3 × 6 to 8', 'bench', 'Same setup every rep: shoulder blades back, feet driving.'],
+    ['Incline dumbbell press', '4 × 8 to 10', 'dbincline', 'Bench at 30°, deep stretch, controlled lowering.'],
+    ['Overhead press', '4 × 6 to 8', 'bohp', 'Brace hard, no lean back.'],
+    ['Cable lateral raise', '4 × 12 to 15', 'craise', 'Lead with the elbow, pause at shoulder height.'],
+    ['Dips', '3 × 8 to 12', 'dips', 'Add weight once 12 clean reps is easy.'],
+    ['Triceps pushdown', '3 × 10 to 15', 'pushdown', 'Elbows pinned, full lockout.']] },
+  { cat: 'Strength', name: 'Pull day', level: 'Professional', min: 75, rest: '3 minutes after deadlifts, 2 minutes on rows, 60 to 90 seconds on accessories', who: 'Part of a push, pull, legs split. Keep the deadlift top set at about 2 reps in reserve so your lower back recovers for leg day.', items: [
+    ['Deadlift (conventional or trap bar)', '1 top set of 3 to 5, then 2 × 5', 'deadlift', 'Brace, pull the slack out, push the floor away.'],
+    ['Pull-up or chin-up', '4 × 6 to 10, add weight when easy', 'pullup', 'Full range, no kipping.'],
+    ['T-bar row', '4 × 8 to 10', 'tbar', 'Chest up, pull to the belly, pause.'],
+    ['Face pull', '3 × 15', 'facepull', 'Pull to the forehead, thumbs back.'],
+    ['Preacher curl', '3 × 10 to 12', 'preacher', 'Full stretch, no bounce.'],
+    ['Hammer curl', '3 × 10 to 12', 'hammer', 'Slow lowering.']] },
+  { cat: 'Strength', name: 'Leg day', level: 'Professional', min: 80, rest: '3 minutes on squats, 2 minutes on the next two, 60 to 90 seconds after', who: 'Part of a push, pull, legs split. Plan the squat weights in 4-week blocks with a lighter fifth week.', items: [
+    ['Back squat', '1 top set of 3 to 5, then 3 × 6', 'backsquat', 'Same depth on every rep, brace before each one.'],
+    ['Front squat', '3 × 6 to 8', 'frontsquat', 'Elbows high, torso upright.'],
+    ['Romanian deadlift', '3 × 8 to 10', 'brdl', 'Long stretch in the hamstrings, flat back.'],
+    ['Walking lunge', '3 × 10 each leg', 'walklunge', 'Long steps, back knee nearly touches.'],
+    ['Leg extension', '3 × 12 to 15', 'legext', 'Pause at the top.'],
+    ['Calf raise (machine)', '4 × 10 to 15', 'calfm', 'Full stretch and pause.']] }
 ];
 const PCATS = ['All', ...new Set(PROGRAMS.map(p => p.cat))];
-let progCat = 'All';
+let progCat = 'All', progLvl = 'Your level';
+// a program fits when it is at your level or one below, or suits all levels
+const progFits = (pr, lv = lvlOf()) => pr.level === 'All levels' || [lv, lv - 1].includes(LEVELS.indexOf(pr.level));
 function goForm(id) {
   if (!EXERCISES.some(e => e.id === id)) return;
   exCat = 'All'; store.set('fc.cat', 'All'); $('exFind').value = ''; buildCats(); buildList(false); exSel.value = id; store.set('fc.ex', id); showFit(); resetSet(); showTab('train');
@@ -2734,26 +2803,34 @@ function goForm(id) {
 function renderPrograms() {
   const cats = $('progCats'); cats.textContent = '';
   for (const c of PCATS) { const b = document.createElement('button'); b.type = 'button'; b.textContent = c; b.setAttribute('aria-selected', c === progCat); b.addEventListener('click', () => { progCat = c; renderPrograms(); }); cats.append(b); }
+  const lvBox = $('progLevels'); lvBox.textContent = '';
+  for (const c of ['Your level', 'All levels', ...LEVELS]) { const b = document.createElement('button'); b.type = 'button'; b.textContent = c === 'Your level' ? `Your level: ${LEVELS[lvlOf()]}` : c; b.setAttribute('aria-selected', c === progLvl); b.addEventListener('click', () => { progLvl = c; renderPrograms(); }); lvBox.append(b); }
   const list = $('progList'); list.textContent = '';
+  let shown = 0;
   PROGRAMS.forEach((p, i) => {
     if (progCat !== 'All' && p.cat !== progCat) return;
+    if (progLvl === 'Your level' ? !progFits(p) : progLvl !== 'All levels' && p.level !== progLvl && p.level !== 'All levels') return;
+    shown++;
     const b = document.createElement('button'); b.type = 'button'; b.className = 'pcard';
     b.innerHTML = '<span class="pc"></span><b></b><span class="meta"></span>';
-    b.children[0].textContent = p.cat; b.children[1].textContent = p.name; b.children[2].textContent = `${p.min} min · ${p.level} · ${p.items.length} moves`;
+    b.children[0].textContent = p.cat; b.children[1].textContent = p.name; b.children[2].textContent = `${p.min} min · ${p.items.length} moves`;
+    const t = document.createElement('span'); t.className = 'lv lv' + LEVELS.indexOf(p.level); t.textContent = p.level; b.children[2].append(' ', t);
     b.addEventListener('click', () => openProgram(i)); list.append(b);
   });
+  if (!shown) { const n = document.createElement('p'); n.className = 'small'; n.textContent = 'No programs of this type at that level yet. Tap All levels to see the rest.'; list.append(n); }
 }
 function openProgram(i) {
   const p = PROGRAMS[i], v = $('progView'); v.textContent = '';
   const head = document.createElement('div'); head.className = 'cardhead';
   const h = document.createElement('h2'); h.style.margin = '0'; h.textContent = p.name;
-  const x = document.createElement('button'); x.type = 'button'; x.className = 'linkish'; x.textContent = 'Close'; x.addEventListener('click', () => { v.hidden = true; $('progList').hidden = false; $('progCats').hidden = false; });
+  const x = document.createElement('button'); x.type = 'button'; x.className = 'linkish'; x.textContent = 'Close'; x.addEventListener('click', () => { v.hidden = true; $('progList').hidden = false; $('progCats').hidden = false; $('progLevels').hidden = false; });
   head.append(h, x); v.append(head);
   const tags = document.createElement('div'); tags.className = 'tags';
   for (const t of [p.cat, p.level, `${p.min} min`]) { const s = document.createElement('span'); s.textContent = t; tags.append(s); }
   v.append(tags);
   const who = document.createElement('p'); who.className = 'small'; who.textContent = p.who; v.append(who);
   const rest = document.createElement('p'); rest.className = 'small'; rest.innerHTML = '<b>Rest:</b> '; rest.append(p.rest); v.append(rest);
+  if (!/HIIT|Yoga/.test(p.cat)) { const lv = lvlOf(), D = LEVEL_DOSE[lv], fit = document.createElement('p'); fit.className = 'fit'; fit.textContent = `For you as ${/^[aeiou]/i.test(LEVELS[lv]) ? 'an' : 'a'} ${LEVELS[lv].toLowerCase()}: ${D.sets} on each move, ${D.stop}, resting ${D.rest}. ${D.grow}`; v.append(fit); }
   const ol = document.createElement('ol'); ol.className = 'moves';
   for (const [name, dose, id, cue] of p.items) {
     const li = document.createElement('li');
@@ -2768,7 +2845,7 @@ function openProgram(i) {
   v.append(ol);
   const dn = document.createElement('button'); dn.type = 'button'; dn.className = 'b p'; dn.style.width = '100%'; dn.textContent = 'I did this workout today'; dn.addEventListener('click', () => { jAddWorkout(p); dn.disabled = true; dn.textContent = 'Saved to your progress'; toast('Workout saved'); }); v.append(dn);
   const n = document.createElement('p'); n.className = 'note'; n.textContent = 'Warm up for 5 minutes first. Stop if you feel sharp pain, dizziness or chest pain. If you have a heart condition or high blood pressure, check with your doctor before hard intervals.'; v.append(n);
-  $('progList').hidden = true; $('progCats').hidden = true; v.hidden = false; v.scrollIntoView({ block: 'start' }); scrollBy(0, -10);
+  $('progList').hidden = true; $('progCats').hidden = true; $('progLevels').hidden = true; v.hidden = false; v.scrollIntoView({ block: 'start' }); scrollBy(0, -10);
 }
 renderPrograms();
 
@@ -3086,6 +3163,15 @@ function milestoneLine(S) {
   for (const x of S.lifts.values()) if (x.best?.s?.date && ddiff(x.best.s.date, S.today) < 7 && x.n > 2 && x.best.s.ts === x.last.ts) { out.push(`New best on ${x.name} this week.`); break; }
   return out;
 }
+// a nudge to move up a level, from logged training days and recent form scores
+function levelUpLine(S, p) {
+  const lv = lvlOf(p), days = [...S.trained].sort(); if (lv >= 2 || days.length < 12) return '';
+  const span = ddiff(days[0], S.today), recent = S.scores.slice(-10), avg = recent.length ? recent.reduce((a, b) => a + b, 0) / recent.length : 0;
+  const need = lv === 0 ? { days: 30, span: 120, score: 80 } : { days: 120, span: 540, score: 85 };
+  if (days.length >= need.days && span >= need.span && recent.length >= 8 && avg >= need.score)
+    return `Ready to level up? You've trained on ${days.length} days over ${Math.round(span / 7)} weeks, and your last ${recent.length} sets average a form score of ${Math.round(avg)}. If the weights feel steady, switch your level to ${LEVELS[lv + 1]} in Profile for a harder plan.`;
+  return '';
+}
 function coachSay(topic) {
   const p = profile(), S = journeyStats(), N = todayNums(), lose = (p.pDiet || 'Lose fat') === 'Lose fat', out = [];
   if (!+p.pWeight || !+p.pHeight || !+p.pAge) out.push('Your profile is missing age, height or weight, so the targets below are rough. Fill it in under Profile for advice that fits you.');
@@ -3096,6 +3182,7 @@ function coachSay(topic) {
     if (N.sets) out.push(`You've recorded ${N.sets} set${N.sets === 1 ? '' : 's'} today.`); else { const np = nextPlanned(); if (np.title) out.push(`Planned next: ${np.title}${np.items.length ? ` (${np.items.slice(0, 3).join(', ')}${np.items.length > 3 ? '…' : ''})` : ''}.`); }
     if (!N.meals && h >= 11) out.push('No meals logged yet today. Logging even roughly keeps your targets honest.');
     out.push(...milestoneLine(S));
+    { const up = levelUpLine(S, p); if (up) out.push(up); }
   } else if (topic === 'eat') {
     if (!N.t) { out.push('Add your age, height and weight in Profile and I can work out what you need.'); }
     else {
@@ -3113,7 +3200,8 @@ function coachSay(topic) {
     if (inRow >= 3) out.push(`You've trained ${inRow} days in a row. Make today a rest or mobility day: try the "Desk-day reset" program in Workouts and a brisk walk.`);
     else if (recent.length >= 6 && older.length >= 6 && avg(recent) < avg(older) - 8) out.push(`Your form scores dropped from about ${Math.round(avg(older))} to ${Math.round(avg(recent))} over the last two weeks. That often means fatigue. Take a lighter week: same exercises, about 60% of your usual sets, a little less weight.`);
     else if (S.trained.has(S.today)) out.push('You already trained today. Recovery is when muscle is built, so eat your protein, drink water and sleep 7 to 9 hours.');
-    else { const np = nextPlanned(); out.push(np.title ? `Today: ${np.title}. ${np.items.join(', ')}.` : 'Pick a program in Workouts that fits your time.'); out.push('Do 3 sets of 8 to 12 on each, stopping 1 to 3 reps before failure. Record one set of each in Train to check your form.'); }
+    else { const np = nextPlanned(); out.push(np.title ? `Today: ${np.title}. ${np.items.join(', ')}.` : 'Pick a program in Workouts that fits your time.'); { const D = LEVEL_DOSE[lvlOf(p)]; out.push(`As ${/^[aeiou]/i.test(p.pExp) ? 'an' : 'a'} ${(p.pExp || 'Beginner').toLowerCase()}: ${D.sets} on each, ${D.stop}, resting ${D.rest}. Record one set of each in Train to check your form.`); }
+    const up = levelUpLine(S, p); if (up) out.push(up); }
     if (care.back) out.push('With your lower back in mind, add "Back-friendly core" at the end and keep the hinge moves light until they feel solid.');
     const lastDay = last3[last3.length - 1]; if (lastDay && ddiff(lastDay, S.today) >= 5) out.push(`It's been ${ddiff(lastDay, S.today)} days since your last session, so start a little lighter today.`);
   } else if (topic === 'plateau') {
@@ -3353,7 +3441,7 @@ function pillSelect(sel, labels) {
   };
   sel.classList.add('enh'); sel.after(box); watchSelect(sel, sync); sync();
 }
-function sheetSelect(sel, title) {
+function sheetSelect(sel, title, badge) {
   const btn = document.createElement('button'); btn.type = 'button'; btn.className = 'pickbtn'; btn.setAttribute('aria-haspopup', 'dialog');
   btn.innerHTML = '<span><span class="pl"></span><b></b></span>'; btn.querySelector('.pl').textContent = title;
   const dlg = document.createElement('dialog'); dlg.className = 'sheetdlg';
@@ -3363,6 +3451,7 @@ function sheetSelect(sel, title) {
   const sync = () => { btn.querySelector('b').textContent = sel.selectedOptions[0]?.textContent || 'Choose'; };
   const add = (box, o) => {
     const b = document.createElement('button'); b.type = 'button'; b.textContent = o.textContent; if (o.selected) b.setAttribute('aria-current', 'true');
+    const bt = badge?.(o.value); if (bt) { const t = document.createElement('span'); t.className = 'lv lv' + LEVELS.indexOf(bt); t.textContent = bt; b.append(t); }
     b.addEventListener('click', () => { close(); pickOption(sel, o.value, sync); }); box.append(b);
   };
   btn.addEventListener('click', () => {
@@ -3375,7 +3464,7 @@ function sheetSelect(sel, title) {
   dlg.addEventListener('click', e => { if (e.target === dlg) close(); });
   sel.classList.add('enh'); sel.after(btn); watchSelect(sel, sync); sync();
 }
-sheetSelect($('exercise'), 'Exercise');
+sheetSelect($('exercise'), 'Exercise', v => v && v !== 'auto' ? exLevel(v) : '');
 pillSelect($('speed'), { '1': 'Normal speed', '0.5': 'Half speed' });
 for (const id of ['todayTime', 'todayFeel', 'gBy', 'fOil', 'pSex', 'pDiet', 'pAct', 'pFoodPref', 'pWhere', 'pExp']) pillSelect($(id));
 buildFoodList();
