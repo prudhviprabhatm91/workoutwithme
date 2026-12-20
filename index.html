@@ -222,6 +222,17 @@ table.guide th:first-child,table.guide td:first-child{text-align:left}
 table.guide tbody tr{cursor:pointer}
 table.guide tbody tr:active{background:var(--s2)}
 #gList details{margin:8px 0}
+.nurow{display:grid;grid-template-columns:1fr auto;gap:6px 10px;width:100%;text-align:left;background:none;border:0;border-bottom:1px solid var(--line);padding:11px 0;color:var(--ink);font:600 15px Inter,sans-serif;cursor:pointer}
+.nurow .nv{color:var(--mute);font:500 13px Inter,sans-serif;align-self:center;text-align:right}
+.nurow .bar{grid-column:1/-1;height:8px;background:var(--s3);border-radius:6px;overflow:hidden}
+.nurow .bar i{display:block;height:100%;border-radius:6px}
+.nurow i.nlo,.nurow i.nhi{background:var(--warn)}.nurow i.nmid{background:var(--kcal)}.nurow i.nok{background:var(--good)}
+#nuGaps p{margin:12px 0 6px}
+details.nucard{background:var(--s1);border:1px solid var(--line);border-radius:16px;padding:13px 15px;margin:8px 0}
+details.nucard summary{font:700 16px Inter,sans-serif;cursor:pointer}
+details.nucard[open] summary{margin-bottom:4px}
+.nucard h4,#nuDlg h4{margin:14px 0 4px;font:700 13px Inter,sans-serif;color:var(--acc);text-transform:uppercase;letter-spacing:.04em}
+.nucard p,#nuBody p{margin:0 0 6px;line-height:1.5}
 #gList summary{font-weight:700}
 .eat h3{display:flex;align-items:center;gap:8px}
 .eat ul{padding-left:20px;margin:6px 0 14px;color:#c9d0db;font-size:15px}
@@ -609,6 +620,12 @@ a.b.yt svg{width:18px;height:18px;fill:currentColor;stroke:none}
     <p class="small">Burned in today's logged sets: <b id="fBurn">0</b> kcal (estimate).</p>
   </div>
 
+  <div class="card" id="nuCard">
+    <div class="cardhead"><h3>Vitamins and minerals today</h3><button class="linkish" id="nuToggle" type="button" hidden>Show all</button></div>
+    <p class="small" id="nuEmpty">Log what you eat to see your vitamins, minerals and fibre for today. To learn what each one does, open "Vitamins and minerals" below the Food guide.</p>
+    <div id="nuMain" hidden><div id="nuBars"></div><div id="nuGaps"></div><p class="small" id="nuNote"></p></div>
+  </div>
+
   <div class="card">
     <h3>Log a meal</h3>
     <div class="actions" style="margin:10px 0 4px">
@@ -658,6 +675,11 @@ a.b.yt svg{width:18px;height:18px;fill:currentColor;stroke:none}
     <li>Extra ghee and oil on top. One teaspoon is about 40 to 45 kcal.</li>
     <li>Large rice portions: keep to about a cup and add dal and vegetables.</li></ul>
   <p class="small">General guidance for healthy adults, not medical advice. With diabetes, kidney disease or another condition, follow your doctor or dietitian.</p></div>
+
+  <h3 class="sec" id="nuSec">Vitamins and minerals</h3>
+  <p class="small">Protein builds muscle, but your body also needs vitamins and minerals to make energy, carry oxygen, keep bones strong and recover. Tap one to see what it does, what happens if you're low, and Indian foods that have it.</p>
+  <div id="nuGuide"></div>
+  <p class="small">General guidance, not medical advice. Before taking any supplement, see a doctor and get a blood test: iron, vitamin A and vitamin D in particular can harm you in high doses. With a health condition, or if you're pregnant, follow your doctor.</p>
   <details class="how"><summary>How these numbers are worked out</summary>
     <p id="fTargetNote"></p>
     <p><b>Foods:</b> per typical home portion, from the Indian Food Composition Tables 2017 (ICMR-National Institute of Nutrition) for Indian dishes and USDA FoodData Central for the rest. Restaurant and home recipes vary, often by 20 to 30 percent.</p>
@@ -757,6 +779,14 @@ a.b.yt svg{width:18px;height:18px;fill:currentColor;stroke:none}
 
 
 
+<dialog id="nuDlg" class="sheetdlg" aria-labelledby="nuTitle">
+  <div class="sheet">
+    <div class="cardhead"><h2 id="nuTitle"></h2><button class="iconx" id="nuX" type="button" aria-label="Close"><svg viewBox="0 0 24 24" fill="none" stroke-width="2.4" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+    <p class="small" id="nuToday"></p>
+    <div id="nuHelpWrap"><h4>Foods that help</h4><div class="chips" id="nuHelp"></div></div>
+    <div id="nuBody"></div>
+  </div>
+</dialog>
 <dialog id="fSheet" class="sheetdlg" aria-labelledby="fChosenName">
   <div class="sheet">
     <div class="cardhead"><div class="fhead"><span class="fic big" id="fChosenIc" aria-hidden="true"></span><div><h2 id="fChosenName"></h2><p class="small" id="fChosenServ" style="margin:2px 0 0"></p></div></div><button class="iconx" id="fSheetX" type="button" aria-label="Close"><svg viewBox="0 0 24 24" fill="none" stroke-width="2.4" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
@@ -2294,10 +2324,281 @@ function renderFood() {
     li.append(s, ' ', b); ul.append(li);
   });
   $('fEmpty').hidden = log.items.length > 0;
-  renderFoodRing(); renderHome();
+  renderMicro(); renderFoodRing(); renderHome();
 }
 // oil: light = about 1 teaspoon less per serving, oily = about 2 teaspoons more
 const OIL = { Light: [-40, -4.5], Normal: [0, 0], Oily: [80, 9] };
+const MICRO = {"idli":[0.484,10.5,16.6,64.1,0.309,120,0.05,0.0,0.0,0.039,0.163,0.023,0.019,0.278,0.035,32.4,0.0],"dosa":[0.708,15.8,24.2,94.1,0.474,200,0.07,0.0,0.0,0.759,0.407,0.034,0.029,0.45,0.055,45.7,0.0],"masaladosa":[0.956,22.8,41.1,381,0.689,479,0.07,6.3,0.0,2.1,2.3,0.112,0.047,1.5,0.283,55.6,0.0],"ravadosa":[0.326,9.1,11.8,59.8,0.338,276,0.0,0.74,0.0,1.5,0.405,0.058,0.022,0.747,0.051,13.9,0.0],"setdosa":[0.864,20.0,29.4,115,0.617,280,0.08,0.0,0.0,0.875,0.472,0.044,0.036,0.624,0.074,52.8,0.0],"uttapam":[0.891,24.1,31.3,172,0.6,320,6.4,3.5,0.0,0.953,1.7,0.055,0.042,0.625,0.098,58.3,0.0],"pesarattu":[2.1,43.3,59.0,394,0.876,241,1.8,2.2,0.0,0.961,2.9,0.195,0.075,0.767,0.134,190,0.0],"appam":[0.266,5.7,6.1,38.5,0.251,120,0.0,0.165,0.0,0.032,0.028,0.016,0.01,0.315,0.031,2.7,0.0],"puttu":[0.685,13.3,14.8,99.4,0.601,123,0.0,0.495,0.0,0.08,0.07,0.039,0.023,0.721,0.072,7.1,0.0],"idiyappam":[0.24,8.4,7.5,34.5,0.327,80.1,0.0,0.0,0.0,0.033,0.03,0.021,0.015,0.48,0.048,2.4,0.0],"upma":[0.867,22.1,32.1,200,0.679,600,66.0,7.5,0.0,1.4,4.9,0.18,0.064,1.9,0.119,50.3,0.0],"pongal":[1.3,31.3,38.4,233,0.838,555,59.7,0.72,0.0,0.317,2.0,0.121,0.055,0.978,0.121,97.0,0.0],"vada":[1.4,25.5,48.4,181,0.608,164,0.18,0.222,0.0,1.7,0.952,0.05,0.046,0.256,0.054,114,0.0],"bonda":[0.245,15.1,5.6,36.9,0.199,202,2.7,0.05,0.01,2.0,0.58,0.027,0.022,0.258,0.011,5.9,0.037],"sambar":[1.5,46.5,51.3,478,0.811,649,119,13.8,0.0,1.1,9.3,0.194,0.077,1.2,0.165,115,0.0],"chutney":[0.552,5.2,8.2,79.7,0.268,122,0.09,0.615,0.0,0.061,0.3,0.025,0.009,0.127,0.024,20.6,0.0],"tomatochutney":[0.232,6.1,8.8,69.6,0.163,159,6.3,2.4,0.0,0.714,1.3,0.034,0.01,0.577,0.031,12.6,0.0],"rasam":[0.37,10.5,13.6,164,0.206,632,16.9,5.5,0.0,0.216,3.2,0.048,0.018,0.385,0.046,28.8,0.0],"ragi":[1.9,172,68.5,204,1.1,123,0.0,0.0,0.0,0.1,null,0.185,0.085,0.67,0.025,17.0,0.0],"poha":[1.8,22.1,28.1,146,0.797,476,0.03,2.6,0.0,1.9,0.43,0.097,0.043,1.8,0.134,27.6,0.0],"aloopoha":[1.7,21.4,31.9,277,0.807,517,0.03,5.6,0.0,1.7,1.3,0.118,0.047,2.0,0.243,24.4,0.0],"dhokla":[1.5,25.6,51.0,269,0.899,417,3.3,0.05,0.01,1.1,2.9,0.15,0.047,0.536,0.15,132,0.037],"besanchilla":[1.5,16.8,51.9,292,0.874,256,4.8,2.1,0.0,1.1,3.7,0.156,0.038,0.599,0.167,134,0.0],"moongchilla":[2.0,41.9,57.7,388,0.821,241,1.8,2.2,0.0,0.955,2.9,0.191,0.072,0.687,0.126,189,0.0],"sabudana":[1.7,27.3,32.4,226,0.643,476,0.0,2.2,0.0,2.4,0.93,0.126,0.027,2.2,0.148,41.4,0.0],"chole_bhature":[4.1,71.2,78.2,608,2.3,959,12.0,7.3,0.0,5.0,7.9,0.347,0.145,1.8,0.348,305,0.0],"pavbhaji":[1.7,52.5,52.9,650,1.0,1105,335,30.0,0.225,0.85,19.9,0.25,0.111,2.7,0.4,64.0,0.026],"vadapav":[1.0,11.5,34.2,306,0.625,481,0.2,3.7,0.0,2.1,2.5,0.135,0.033,1.3,0.211,56.5,0.0],"misal":[4.0,81.7,110,762,1.7,954,11.4,7.4,0.0,2.8,6.9,0.387,0.146,1.8,0.26,333,0.0],"oatsmilk":[1.9,262,92.8,452,2.6,88.8,110,0.0,0.2,0.248,1.2,0.384,0.416,0.564,0.128,32.4,0.9],"oatswater":[1.9,21.6,70.8,172,1.6,119,0.0,0.0,0.0,0.168,0.8,0.304,0.056,0.384,0.048,22.4,0.0],"muesli":[null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null],"cornflakes":[null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null],"sandwich":[0.667,17.3,17.1,174,0.413,347,48.3,5.7,0.075,0.312,7.8,0.075,0.036,0.721,0.064,19.0,0.009],"eggsandwich":[1.4,37.5,15.9,128,0.947,415,114,0.74,1.1,0.666,0.66,0.074,0.251,0.554,0.113,35.9,0.454],"toastbutter":[0.434,7.3,8.1,40.4,0.259,243,54.7,0.0,0.12,0.206,0.668,0.044,0.017,0.453,0.014,9.6,0.014],"rice":[0.44,15.4,13.8,63.2,0.6,2.8,0.0,0.0,0.0,0.06,0.055,0.039,0.028,0.88,0.088,4.4,0.0],"brownrice":[0.975,14.9,93.0,145,1.3,4.5,0.0,0.0,0.0,0.39,1.2,0.26,0.058,3.3,0.325,13.0,0.0],"jeerarice":[0.48,17.0,15.0,69.2,0.654,200,42.0,0.0,0.0,0.206,0.49,0.042,0.03,0.96,0.096,4.8,0.0],"lemonrice":[0.85,24.5,28.7,131,0.918,476,0.05,1.9,0.0,1.9,0.36,0.094,0.042,1.9,0.127,25.0,0.0],"tamarindrice":[0.755,22.3,25.1,111,0.85,554,0.0,0.0,0.0,2.2,0.46,0.08,0.038,1.7,0.117,19.2,0.0],"curdrice":[0.42,158,25.6,238,1.2,529,32.4,0.6,0.12,0.121,0.285,0.068,0.191,0.816,0.108,12.0,0.444],"khichdi":[1.9,46.8,54.4,373,1.1,643,109,7.0,0.0,0.376,6.8,0.182,0.084,1.4,0.185,139,0.0],"pulao":[0.91,34.6,28.5,210,0.963,647,110,10.0,0.0,1.8,8.0,0.099,0.065,1.6,0.187,23.1,0.0],"chickenbiryani":[1.7,57.1,42.2,328,2.8,948,20.1,1.6,0.175,2.7,3.2,0.127,0.227,6.9,0.477,16.9,0.295],"muttonbiryani":[3.6,58.8,null,468,5.2,945,4.0,1.6,null,2.7,null,0.143,0.555,4.5,null,15.2,1.0],"eggbiryani":[1.6,56.4,29.2,196,1.6,941,80.0,1.5,1.0,3.0,0.915,0.089,0.279,1.4,0.245,34.1,0.445],"vegbiryani":[1.2,62.9,38.4,303,1.3,897,158,14.1,0.015,2.7,11.2,0.134,0.106,2.0,0.245,32.4,0.056],"friedrice":[0.91,34.6,28.5,210,0.963,1001,110,10.0,0.0,2.6,8.2,0.099,0.065,1.6,0.187,23.1,0.0],"bisibele":[1.7,52.4,57.6,455,1.2,806,152,10.0,0.0,0.334,8.0,0.206,0.088,1.7,0.195,112,0.0],"chapati":[1.1,10.2,41.1,109,0.78,39.9,0.0,0.0,0.0,0.21,0.57,0.15,0.051,1.5,0.12,13.2,0.0],"phulka":[0.792,7.5,30.1,79.9,0.572,0.44,0.0,0.0,0.0,0.154,0.418,0.11,0.037,1.1,0.088,9.7,0.0],"jowar":[1.0,3.9,49.5,109,0.51,0.6,0.0,0.0,0.0,0.15,null,0.099,0.03,1.1,0.132,6.0,0.0],"bajra":[1.9,8.1,37.2,79.5,0.84,1.8,0.0,0.0,0.0,0.27,null,0.075,0.06,0.258,0.081,10.8,0.0],"paratha":[1.4,13.6,54.8,145,1.0,119,0.0,0.0,0.0,1.5,1.1,0.2,0.068,2.0,0.16,17.6,0.0],"alooparatha":[1.9,19.0,77.3,333,1.4,317,0.0,3.0,0.0,2.0,2.2,0.29,0.093,3.1,0.32,26.0,0.0],"paneerparatha":[1.9,209,76.5,222,null,323,72.0,0.0,null,null,null,0.262,0.165,2.5,0.22,26.0,0.2],"puri":[0.54,5.1,20.6,54.5,0.39,39.6,0.0,0.0,0.0,1.3,0.585,0.075,0.026,0.75,0.06,6.6,0.0],"naan":[0.664,15.7,12.8,68.0,0.42,313,42.4,0.025,0.095,0.174,0.595,0.068,0.031,0.694,0.024,14.8,0.029],"kulcha":[0.66,8.2,12.1,58.9,0.385,276,0.0,0.0,0.0,0.833,0.365,0.066,0.022,0.688,0.022,14.3,0.0],"bread":[0.216,2.7,4.0,19.3,0.126,130,0.0,0.0,0.0,0.011,0.054,0.022,0.007,0.225,0.007,4.7,0.0],"brownbread":[0.612,5.8,23.3,61.7,0.442,138,0.0,0.0,0.0,0.119,0.323,0.085,0.029,0.85,0.068,7.5,0.0],"pav":[0.324,4.0,5.9,28.9,0.189,197,0.0,0.0,0.0,0.016,0.081,0.032,0.011,0.338,0.011,7.0,0.0],"dal":[1.9,46.5,65.1,511,0.983,399,4.5,1.4,0.0,0.054,0.79,0.228,0.069,1.1,0.106,161,0.0],"dalfry":[1.9,49.3,66.7,537,1.0,439,6.6,2.8,0.0,1.1,1.5,0.235,0.073,1.1,0.122,164,0.0],"dalmakhani":[2.5,46.4,76.7,346,1.0,490,55.0,0.315,0.12,0.324,2.6,0.105,0.08,0.5,0.098,185,0.014],"rajma":[4.2,78.6,74.8,791,1.5,604,10.5,7.2,0.0,1.4,11.9,0.285,0.121,1.2,0.244,205,0.0],"chole":[3.2,59.6,62.2,526,1.8,604,12.0,6.9,0.0,1.7,6.9,0.26,0.116,0.942,0.314,286,0.0],"kadhi":[0.633,126,31.9,257,0.926,604,27.2,0.5,0.1,0.96,1.5,0.089,0.153,0.291,0.089,59.4,0.37],"mixveg":[0.91,39.0,28.6,338,0.52,471,286,26.0,0.0,1.6,19.8,0.13,0.078,1.2,0.195,45.5,0.0],"aloo":[0.399,7.0,27.5,478,0.341,439,4.2,10.2,0.0,1.3,3.6,0.124,0.026,1.8,0.368,13.5,0.0],"aloogobi":[0.48,18.4,23.7,437,0.351,456,0.0,38.2,0.0,1.5,12.5,0.095,0.054,1.2,0.306,45.9,0.0],"bhindi":[0.806,107,74.1,389,0.754,402,46.8,29.9,0.0,2.4,41.2,0.26,0.078,1.3,0.286,78.0,0.0],"baingan":[0.348,15.8,19.9,332,0.243,436,7.5,5.8,0.0,1.6,5.7,0.061,0.056,0.887,0.126,31.5,0.0],"cabbage":[0.807,49.4,17.6,240,0.326,417,6.0,44.2,0.0,1.2,91.5,0.079,0.05,0.33,0.149,54.2,0.0],"palak":[3.8,141,112,796,0.759,504,657,40.1,0.0,3.8,676,0.117,0.269,1.0,0.292,274,0.0],"avial":[1.3,53.9,32.4,380,0.749,437,246,22.7,0.015,1.2,16.8,0.129,0.091,1.1,0.18,44.8,0.056],"palakpaneer":[3.4,410,108,752,null,656,671,34.8,null,null,null,0.121,0.352,0.942,0.288,242,0.3],"paneerbutter":[0.861,397,46.3,279,null,734,272,8.3,null,null,null,0.083,0.181,0.525,0.122,19.4,0.426],"kadaipaneer":[0.445,393,25.3,256,null,607,167,52.4,null,null,null,0.072,0.184,0.545,0.196,18.5,0.4],"mattarpaneer":[1.1,307,36.2,301,null,605,148,29.5,null,null,null,0.196,0.206,1.6,0.164,51.0,0.3],"mushroom":[0.672,8.6,14.0,439,0.675,440,6.3,5.7,0.24,1.5,1.6,0.11,0.487,4.4,0.15,25.5,0.048],"soyacurry":[3.3,91.9,107,935,0.946,599,13.3,5.6,0.0,1.6,4.2,0.267,0.1,1.1,0.247,115,0.0],"chickencurry":[1.6,26.4,31.6,368,2.5,731,34.6,6.3,0.22,2.5,6.3,0.104,0.235,7.9,0.5,17.9,0.33],"butterchicken":[1.8,25.5,43.4,385,2.6,808,144,6.9,0.425,0.96,9.7,0.113,0.218,7.4,0.461,16.2,0.326],"chickentikka":[1.3,37.6,39.5,356,1.4,614,11.8,0.075,0.145,1.2,0.62,0.096,0.164,17.8,0.784,6.2,0.497],"tandoori":[1.7,37.6,31.7,322,2.9,635,30.1,0.075,0.275,1.2,4.1,0.096,0.281,9.1,0.524,10.2,0.446],"chicken65":[1.6,18.8,28.6,275,2.6,654,23.0,0.0,0.23,3.4,4.2,0.092,0.234,8.2,0.464,10.7,0.345],"chickenbreast":[1.0,15.0,29.0,256,1.0,270,6.0,0.0,0.1,0.27,0.3,0.07,0.11,13.7,0.6,4.0,0.34],"boiledchicken":[1.0,15.0,29.0,256,1.0,192,6.0,0.0,0.1,0.27,0.3,0.07,0.11,13.7,0.6,4.0,0.34],"mutton":[4.2,28.6,null,560,5.9,726,12.6,6.3,null,2.4,null,0.126,0.686,4.6,null,15.7,1.3],"keema":[4.0,25.4,null,471,5.5,559,5.7,7.5,null,1.8,null,0.141,0.635,4.3,null,18.6,1.2],"fishcurry":[1.4,42.7,43.1,594,0.91,722,34.6,6.1,3.3,2.3,2.9,0.087,0.103,4.7,0.386,23.2,2.2],"fishfry":[0.68,25.5,25.5,340,0.51,422,17.0,0.0,2.5,2.1,0.485,0.043,0.068,3.4,0.255,8.5,1.7],"grilledfish":[0.8,30.0,30.0,400,0.6,276,20.0,0.0,3.0,0.6,0.1,0.05,0.08,4.0,0.3,10.0,2.0],"prawn":[0.988,79.7,45.1,324,1.9,854,12.6,6.1,0.0,3.0,2.8,0.052,0.035,2.9,0.185,30.2,1.5],"salmon":[0.34,15.0,30.0,384,0.43,61.0,58.0,3.7,13.1,3.5,0.5,0.34,0.14,8.0,0.65,34.0,2.8],"tuna":[1.6,17.0,27.0,237,0.7,338,17.0,0.0,1.7,0.3,0.0,0.03,0.07,13.3,0.35,4.0,2.5],"egg":[0.875,28.0,6.0,69.0,0.645,71.0,80.0,0.0,1.0,0.525,0.15,0.02,0.23,0.04,0.085,23.5,0.445],"eggwhite":[0.026,2.3,3.6,53.8,0.01,54.8,0.0,0.0,0.0,0.0,0.0,0.0,0.145,0.033,0.003,1.3,0.03],"omelette":[1.8,58.3,13.0,153,1.3,378,160,0.74,2.0,2.1,0.59,0.045,0.463,0.092,0.182,48.9,0.89],"bhurji":[1.8,60.5,14.6,184,1.3,418,164,2.5,2.0,2.3,1.4,0.052,0.467,0.157,0.196,51.4,0.89],"eggcurry":[1.9,66.9,19.4,277,1.4,735,177,7.7,2.0,2.9,4.0,0.071,0.477,0.352,0.238,58.7,0.89],"friedegg":[0.77,24.6,5.3,60.7,0.568,141,70.4,0.0,0.88,0.862,0.232,0.018,0.202,0.035,0.075,20.7,0.392],"paneer":[0.2,480,20.0,100,null,18.0,180,0.0,null,null,null,0.03,0.2,0.1,0.05,10.0,0.5],"lowfatpaneer":[0.2,450,20.0,110,null,20.0,40.0,0.0,null,null,null,0.03,0.2,0.1,0.05,10.0,0.5],"tofu":[2.7,350,58.0,121,1.6,12.0,0.0,0.1,0.0,0.01,2.4,0.08,0.05,0.2,0.05,19.0,0.0],"soya":[2.8,72.3,87.0,715,0.738,6.0,0.6,0.0,0.0,0.036,1.2,0.21,0.075,0.78,0.171,91.5,0.0],"whey":[null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null],"wheymilk":[0.075,300,27.5,350,1.2,110,138,0.0,0.25,0.1,0.5,0.1,0.45,0.225,0.1,12.5,1.1],"proteinbar":[null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null],"curd":[0.075,182,18.0,232,0.885,69.0,40.5,0.75,0.15,0.09,0.3,0.045,0.21,0.12,0.045,10.5,0.555],"greekyog":[0.119,187,18.7,240,0.884,61.2,1.7,0.0,0.0,0.017,0.0,0.034,0.476,0.357,0.102,11.9,1.3],"hungcurd":[0.07,110,11.0,141,0.52,36.0,1.0,0.0,0.0,0.01,0.0,0.02,0.28,0.21,0.06,7.0,0.75],"milk":[0.075,300,27.5,350,1.2,110,138,0.0,0.25,0.1,0.5,0.1,0.45,0.225,0.1,12.5,1.1],"skimmilk":[0.075,305,27.5,390,1.1,105,5.0,0.0,0.0,0.025,0.0,0.125,0.45,0.225,0.1,12.5,1.2],"fullmilk":[0.075,282,25.0,330,0.925,108,115,0.0,0.25,0.175,0.75,0.125,0.425,0.225,0.1,12.5,1.1],"cheese":[0.08,120,5.4,32.0,0.6,260,40.0,0.0,0.06,0.06,0.48,0.006,0.06,0.02,0.014,1.6,0.2],"butter":[0.001,1.2,0.1,1.2,0.004,28.8,34.2,0.0,0.075,0.115,0.35,0.001,0.002,0.002,0.0,0.15,0.009],"buttermilk":[0.04,96.8,9.6,124,0.472,351,21.6,0.4,0.08,0.048,0.16,0.024,0.112,0.064,0.024,5.6,0.296],"lassi":[0.085,206,20.4,264,1.0,78.2,45.9,0.85,0.17,0.102,0.34,0.051,0.238,0.136,0.051,11.9,0.629],"tea":[0.015,60.0,8.5,110,0.24,24.0,27.5,0.0,0.05,0.02,0.1,0.02,0.1,0.145,0.02,2.5,0.225],"teanosugar":[0.015,60.0,8.5,110,0.24,24.0,27.5,0.0,0.05,0.02,0.1,0.02,0.1,0.145,0.02,2.5,0.225],"coffee":[0.022,90.0,10.5,135,0.36,34.5,41.2,0.0,0.075,0.03,0.15,0.03,0.143,0.143,0.03,3.8,0.338],"blackcoffee":[0.0,0.0,7.2,96.0,0.0,4.8,0.0,0.0,0.0,0.0,0.0,0.0,0.024,0.24,0.0,0.0,0.0],"greentea":[0.048,0.0,2.4,19.2,0.0,2.4,0.0,0.0,0.0,0.0,0.0,0.0,0.144,0.072,0.024,2.4,0.0],"coconutwater":[0.725,60.0,62.5,625,0.25,262,0.0,6.0,0.0,0.0,0.0,0.075,0.15,0.2,0.075,7.5,0.0],"cola":[0.33,6.6,0.0,6.6,0.0,13.2,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0],"dietcola":[0.33,6.6,0.0,6.6,0.0,13.2,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0],"juice":[0.5,27.5,27.5,500,0.125,2.5,25.0,125,0.0,0.1,0.25,0.225,0.075,1.0,0.1,75.0,0.0],"sugarcane":[null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null],"milkshake":[0.105,311,28.6,383,1.1,131,153,0.24,0.31,0.281,0.81,0.131,0.487,0.255,0.112,13.5,1.2],"beer":[0.066,13.2,19.8,89.1,0.033,13.2,0.0,0.0,0.0,0.0,0.0,0.033,0.099,1.7,0.165,19.8,0.066],"wine":[0.69,12.0,18.0,190,0.21,6.0,0.0,0.0,0.0,0.0,0.0,0.0,0.045,0.33,0.09,1.5,0.0],"whisky":[0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0],"sprouts":[2.1,43.1,59.0,415,0.84,163,6.0,4.7,0.0,0.214,3.5,0.196,0.075,0.749,0.136,192,0.0],"chana":[1.9,31.5,34.5,262,1.0,7.2,0.9,1.2,0.0,0.246,2.7,0.144,0.063,0.462,0.162,167,0.0],"makhana":[0.42,18.0,null,null,null,null,0.0,0.0,0.0,null,null,null,null,null,null,null,0.0],"peanuts":[1.4,27.6,50.4,212,0.981,5.4,0.0,0.0,0.0,2.5,0.0,0.192,0.042,3.6,0.105,72.0,0.0],"almonds":[0.518,37.7,37.8,103,0.437,0.14,0.0,0.0,0.0,3.6,0.0,0.028,0.16,0.504,0.02,6.2,0.0],"cashew":[1.0,5.5,43.8,99.0,0.87,1.8,0.0,0.075,0.0,0.135,5.1,0.063,0.009,0.159,0.063,3.8,0.0],"walnut":[0.406,13.7,22.1,61.7,0.433,0.28,0.14,0.182,0.0,0.098,0.378,0.048,0.021,0.154,0.076,13.7,0.0],"pb":[0.272,6.9,26.9,89.3,0.4,56.0,0.0,0.0,0.0,1.4,0.048,0.024,0.016,2.1,0.07,7.8,0.0],"seeds":[0.67,45.0,37.0,60.0,0.45,2.5,0.0,0.1,0.0,0.04,0.43,0.12,0.017,0.59,0.047,6.0,0.0],"dates":[0.16,6.2,6.9,105,0.046,0.32,0.0,0.064,0.0,0.008,0.432,0.008,0.011,0.203,0.027,3.0,0.0],"samosa":[0.646,9.0,18.0,190,0.439,357,3.0,5.8,0.0,3.6,3.7,0.099,0.031,1.1,0.133,17.8,0.0],"kachori":[null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null],"pakora":[1.3,18.1,44.5,255,0.751,253,0.5,2.2,0.0,3.2,3.1,0.138,0.036,0.476,0.159,115,0.0],"bhel":[null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null],"panipuri":[null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null],"sevpuri":[null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null],"chips":[0.48,7.2,20.7,382,0.33,158,0.0,5.9,0.0,1.5,6.3,0.018,0.024,1.3,0.192,6.0,0.0],"namkeen":[null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null],"biscuit":[null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null],"momosveg":[0.819,26.9,17.3,143,0.448,480,2.0,15.8,0.0,0.693,30.8,0.091,0.041,0.735,0.086,33.0,0.0],"momoschicken":[1.3,18.4,24.0,190,1.5,518,10.0,1.1,0.1,0.783,1.9,0.103,0.125,4.1,0.238,19.4,0.15],"noodles":[null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null],"maggi":[null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null],"pizza":[null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null],"burger":[null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null],"fries":[0.948,21.1,43.3,677,0.562,246,0.0,5.5,0.0,2.2,18.7,0.199,0.035,3.5,0.433,35.1,0.0],"pasta":[null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null],"shawarma":[null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null],"frankie":[null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null],"cookies":[null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null],"chocolate":[0.94,75.6,25.2,149,0.92,31.6,23.6,0.0,0.0,0.2,2.3,0.044,0.12,0.156,0.016,4.4,0.3],"darkchoc":[2.4,14.6,45.6,143,0.66,4.0,0.4,0.0,0.0,0.12,1.5,0.006,0.016,0.21,0.008,0.0,0.056],"icecream":[0.059,84.5,9.2,131,0.455,52.8,77.9,0.396,0.132,0.198,0.198,0.026,0.158,0.079,0.033,3.3,0.257],"cake":[null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null],"gulabjamun":[null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null],"rasgulla":[null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null],"jalebi":[null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null],"laddu":[0.729,7.1,24.9,127,0.42,9.8,67.5,0.0,null,0.348,2.0,0.073,0.017,0.264,0.073,65.5,0.0],"halwa":[null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null],"kheer":[0.1,138,14.0,168,0.531,52.0,55.2,0.0,0.12,0.093,0.368,0.066,0.208,0.236,0.061,6.6,0.54],"banana":[0.307,5.9,31.9,422,0.177,1.2,3.5,10.3,0.0,0.118,0.59,0.035,0.083,0.791,0.437,23.6,0.0],"apple":[0.218,10.9,9.1,195,0.073,1.8,5.5,8.4,0.0,0.328,4.0,0.036,0.055,0.164,0.073,5.5,0.0],"orange":[0.13,52.0,13.0,235,0.091,0.0,14.3,69.2,0.0,0.234,0.0,0.117,0.052,0.364,0.078,39.0,0.0],"papaya":[0.362,29.0,30.4,264,0.116,11.6,68.2,88.3,0.0,0.435,3.8,0.029,0.043,0.522,0.058,53.6,0.0],"mango":[0.264,18.1,16.5,277,0.148,1.6,89.1,60.1,0.0,1.5,6.9,0.05,0.066,1.1,0.198,71.0,0.0],"watermelon":[0.365,10.6,15.2,170,0.152,1.5,42.6,12.3,0.0,0.076,0.152,0.046,0.03,0.274,0.076,4.6,0.0],"grapes":[0.54,15.0,10.5,286,0.105,3.0,4.5,4.8,0.0,0.285,21.9,0.105,0.105,0.285,0.135,3.0,0.0],"guava":[0.26,18.0,22.0,417,0.23,2.0,31.0,228,0.0,0.73,2.6,0.07,0.04,1.1,0.11,49.0,0.0],"pomegranate":[0.522,17.4,20.9,411,0.609,5.2,0.0,17.7,0.0,1.0,28.5,0.122,0.087,0.505,0.139,66.1,0.0],"pineapple":[0.478,21.4,19.8,180,0.198,1.6,5.0,78.9,0.0,0.033,1.2,0.132,0.05,0.825,0.181,29.7,0.0],"chikoo":[0.8,21.0,12.0,193,0.1,12.0,3.0,14.7,0.0,null,null,0.0,0.02,0.2,0.04,14.0,0.0],"salad":[0.75,37.5,19.5,300,0.3,15.0,180,18.0,0.0,0.45,60.0,0.06,0.06,0.6,0.105,45.0,0.0],"cucumber":[0.56,32.0,26.0,294,0.4,4.0,10.0,5.6,0.0,0.06,32.8,0.06,0.06,0.2,0.08,14.0,0.0],"carrot":[0.18,19.8,7.2,192,0.144,41.4,501,3.5,0.0,0.396,7.9,0.042,0.036,0.588,0.084,11.4,0.0],"sweetpotato":[1.1,40.5,27.0,345,0.3,40.5,1180,19.2,0.0,1.4,3.1,0.09,0.075,0.81,0.255,9.0,0.0],"potato":[0.465,7.5,33.0,568,0.405,7.5,0.0,11.1,0.0,0.015,3.1,0.15,0.03,2.2,0.45,15.0,0.0],"corn":[0.675,4.5,39.0,327,0.93,1.5,19.5,8.2,0.0,0.135,0.6,0.135,0.09,2.5,0.21,34.5,0.0],"ghee":[0.0,0.2,0.0,0.25,0.0,0.1,42.0,0.0,null,0.14,0.43,0.0,0.0,0.0,0.0,0.0,0.0],"oil":[0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,1.0,0.25,0.0,0.0,0.0,0.0,0.0,0.0],"sugar":[0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0],"jaggery":[null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null],"honey":[0.088,1.3,0.42,10.9,0.046,0.84,0.0,0.105,0.0,0.0,0.0,0.0,0.008,0.025,0.004,0.42,0.0],"pickle":[null,null,null,null,null,250,null,null,null,null,null,null,null,null,null,null,null],"papad":[0.76,13.8,26.7,98.3,0.335,593,0.1,0.0,0.0,0.05,0.3,0.027,0.025,0.14,0.028,62.8,0.0]};
+// ---------- vitamins and minerals ----------
+// order of values in MICRO: iron, calcium, magnesium, potassium, zinc, sodium, vitamins A, C, D, E, K, B1, B2, B3, B6, B9 (folate), B12
+const MK = ['fe', 'ca', 'mg', 'k', 'zn', 'na', 'a', 'c', 'd', 'e', 'vk', 'b1', 'b2', 'b3', 'b6', 'b9', 'b12'];
+const NU = [
+  { k: 'a', n: 'Vitamin A', u: 'µg', kind: 'Vitamin',
+    good: 'Keeps your eyes working in dim light, keeps skin healthy and helps your immune system fight infections.',
+    fit: 'A steady immune system means fewer missed training days.',
+    low: 'Poor vision at night, dry eyes and dry skin, and catching infections more often. A long shortage can damage the eyes.',
+    risk: 'People who eat few vegetables and fruit, young children, and pregnant or breastfeeding women.',
+    veg: 'carrots, orange sweet potato, palak and other greens, mango, papaya, pumpkin, milk, ghee',
+    nonveg: 'eggs, liver, oily fish',
+    much: 'Too much from tablets, or eating liver very often, can cause headaches and liver damage, and harms an unborn baby. Vitamin A from fruit and vegetables (beta-carotene) is safe.',
+    help: { veg: ['carrot', 'sweetpotato', 'palak', 'mango', 'papaya'], non: ['omelette', 'eggcurry'] } },
+  { k: 'b1', n: 'Vitamin B1 (thiamine)', u: 'mg', kind: 'Vitamin',
+    good: 'Turns the carbs you eat into energy and keeps nerves and the heart working well.',
+    fit: 'Your muscles run on carbs during hard sets, and B1 helps unlock that energy.',
+    low: 'Tiredness, irritability, poor memory, tingling and weak muscles. A severe shortage (beriberi) affects the heart and nerves.',
+    risk: 'People who drink alcohol heavily, people who eat mostly polished white rice and maida, and people with diabetes.',
+    veg: 'whole wheat roti, oats, brown rice, millets, dal, rajma, chole, peanuts, sunflower seeds',
+    nonveg: 'fish, pork',
+    much: 'No harm is known from food.',
+    help: { veg: ['oatswater', 'rajma', 'chole', 'brownrice', 'peanuts'], non: ['salmon'] } },
+  { k: 'b2', n: 'Vitamin B2 (riboflavin)', u: 'mg', kind: 'Vitamin',
+    good: 'Helps release energy from food and keeps your skin, eyes and the lining of your mouth healthy.',
+    fit: 'Part of the energy system your muscles use in every workout.',
+    low: 'Cracks at the corners of the mouth, cracked lips, a sore red tongue, sore eyes and skin rashes.',
+    risk: 'People who eat little dairy, vegans, and heavy drinkers.',
+    veg: 'milk, curd, paneer, mushrooms, almonds, green leafy vegetables',
+    nonveg: 'eggs, mutton, chicken, fish',
+    much: 'No harm is known from food. Tablets can turn urine bright yellow, which is harmless.',
+    help: { veg: ['milk', 'greekyog', 'mushroom', 'almonds', 'curd'], non: ['omelette', 'mutton'] } },
+  { k: 'b3', n: 'Vitamin B3 (niacin)', u: 'mg', kind: 'Vitamin',
+    good: 'Helps turn food into energy and keeps your skin, nerves and digestion healthy.',
+    fit: 'Used in nearly every step of energy release during exercise.',
+    low: 'Rough, dark skin where the sun touches it, diarrhoea, mouth sores and confusion. A severe shortage is called pellagra.',
+    risk: 'Heavy drinkers, and people whose diet is mostly maize or jowar with little else.',
+    veg: 'peanuts, mushrooms, whole grains, brown rice, dal',
+    nonveg: 'chicken, tuna and other fish, mutton',
+    much: 'High-dose tablets (sometimes given for cholesterol) cause flushing and itching, and can harm the liver. Take them only if a doctor prescribes them.',
+    help: { veg: ['peanuts', 'mushroom', 'brownrice', 'pb'], non: ['chickenbreast', 'tuna', 'fishcurry'] } },
+  { k: 'b6', n: 'Vitamin B6', u: 'mg', kind: 'Vitamin',
+    good: 'Helps your body use protein, make red blood cells and make brain chemicals that affect mood and sleep.',
+    fit: 'The more protein you eat for muscle, the more B6 your body uses to process it.',
+    low: 'Anaemia, cracked lips, a sore tongue, low mood, confusion and weaker immunity.',
+    risk: 'Heavy drinkers, people with kidney disease, and people on some medicines, such as the TB drug isoniazid.',
+    veg: 'potato, banana, chole, soya, peanuts, sunflower seeds',
+    nonveg: 'chicken, fish, eggs',
+    much: 'Tablets above about 100 mg a day, taken for months, can damage nerves and cause numbness. Food is safe.',
+    help: { veg: ['banana', 'potato', 'chole', 'soya'], non: ['chickenbreast', 'fishcurry'] } },
+  { k: 'b9', n: 'Vitamin B9 (folate)', u: 'µg', kind: 'Vitamin',
+    good: 'Needed to make new cells and DNA, and to make healthy red blood cells. Very important before and in early pregnancy.',
+    fit: 'You need new red blood cells to carry oxygen to working muscles.',
+    low: 'Tiredness, anaemia, mouth sores and irritability. In early pregnancy a shortage can cause birth defects of the baby\'s spine.',
+    risk: 'Women who may become pregnant, heavy drinkers, and people who eat few greens and pulses.',
+    veg: 'dal, rajma, chole, sprouts, palak and other greens, oranges, peanuts',
+    nonveg: 'eggs, liver',
+    much: 'High-dose folic acid tablets can hide a vitamin B12 shortage, so take them as a doctor advises.',
+    help: { veg: ['chole', 'rajma', 'sprouts', 'palak', 'dal'], non: ['omelette'] } },
+  { k: 'b12', n: 'Vitamin B12', u: 'µg', kind: 'Vitamin',
+    good: 'Keeps your nerves healthy and helps make red blood cells and DNA.',
+    fit: 'Low B12 makes you tired, weak and breathless when you exercise.',
+    low: 'Tiredness, pale skin, tingling or numbness in the hands and feet, poor memory, low mood and mouth ulcers. A long shortage can damage nerves, and that may not fully recover.',
+    risk: 'Very common in India among vegetarians and vegans, because B12 comes almost only from animal foods. Also older adults and people who take metformin or acid-reducing tablets for a long time.',
+    veg: 'milk, curd, paneer, cheese, and foods with added B12 (check the label). Many vegetarians still fall short.',
+    nonveg: 'fish, eggs, chicken, mutton, prawns',
+    much: 'No harm is known from food.',
+    help: { veg: ['milk', 'greekyog', 'curd', 'paneer'], non: ['fishcurry', 'egg', 'salmon'] } },
+  { k: 'c', n: 'Vitamin C', u: 'mg', kind: 'Vitamin',
+    good: 'Builds collagen for skin, tendons, ligaments and gums, protects cells, supports immunity, and helps you absorb iron from plant foods.',
+    fit: 'Collagen keeps tendons and joints strong under heavy loads.',
+    low: 'Bleeding gums, slow-healing cuts, easy bruising, tiredness and joint pain. A severe shortage is called scurvy.',
+    risk: 'Smokers, people who eat few fruits and vegetables, and diets where vegetables are always cooked for a long time (heat destroys vitamin C).',
+    veg: 'amla, guava, oranges, lemon, papaya, pineapple, capsicum, cabbage, tomato. Eat some raw.',
+    nonveg: 'Not found much in meat or fish, so fruit and vegetables matter for everyone.',
+    much: 'Tablets above 2,000 mg a day can upset the stomach and add to kidney stones in some people.',
+    help: { veg: ['guava', 'papaya', 'orange', 'pineapple', 'kadaipaneer'], non: [] } },
+  { k: 'd', n: 'Vitamin D', u: 'µg', kind: 'Vitamin',
+    good: 'Helps your body absorb calcium for strong bones, keeps muscles strong and supports immunity.',
+    fit: 'Low levels are linked to weaker muscles, slower recovery and more injuries.',
+    low: 'Very common in India even with lots of sun. Bone and lower-back pain, muscle weakness, tiredness and low mood. Over years, weak bones that break easily.',
+    risk: 'Office and indoor workers, people with darker skin or who cover up, people with a higher body weight (vitamin D gets stored in body fat), older adults, and people in polluted cities.',
+    veg: 'sunlight is the main source: arms and legs in the sun for about 15 to 30 minutes, a few times a week, between 10 am and 3 pm (it varies with skin and season). Also milk or oil with added vitamin D (check the label) and sun-dried mushrooms.',
+    nonveg: 'oily fish such as salmon, sardines and mackerel, and egg yolks',
+    much: 'Only tablets cause harm: high doses for months can raise blood calcium, cause nausea and damage the kidneys. Test before taking high doses.',
+    help: { veg: ['milk', 'mushroom'], non: ['salmon', 'fishcurry', 'omelette'] } },
+  { k: 'e', n: 'Vitamin E', u: 'mg', kind: 'Vitamin',
+    good: 'Protects your cells from damage, and supports immunity and skin.',
+    fit: 'Helps your body handle the extra wear from hard training.',
+    low: 'Rare. When it happens, usually with fat-absorption problems, it causes nerve and muscle problems and weaker immunity.',
+    risk: 'People with conditions that stop fat being absorbed, and very low-fat diets.',
+    veg: 'almonds, sunflower seeds and sunflower oil, peanuts, palak',
+    nonveg: 'fish, prawns, eggs',
+    much: 'High-dose tablets can raise bleeding risk, especially with blood thinners.',
+    help: { veg: ['almonds', 'peanuts', 'palak', 'pb'], non: ['salmon', 'prawn'] } },
+  { k: 'vk', n: 'Vitamin K', u: 'µg', kind: 'Vitamin',
+    good: 'Helps your blood clot when you get a cut, and helps keep bones strong.',
+    fit: 'Part of keeping bones strong for lifting.',
+    low: 'Easy bruising, bleeding gums, nosebleeds and slow clotting. Over years, weaker bones.',
+    risk: 'People on long antibiotic courses or with fat-absorption problems.',
+    veg: 'palak, methi, cabbage, other leafy greens, bhindi',
+    nonveg: 'eggs and chicken have a little; greens are the main source for everyone',
+    much: 'Food is safe. If you take warfarin or another blood thinner, keep the amount of greens steady and tell your doctor before changing.',
+    help: { veg: ['palak', 'cabbage', 'salad', 'bhindi'], non: [] } },
+  { k: 'ca', n: 'Calcium', u: 'mg', kind: 'Mineral',
+    good: 'Builds bones and teeth, and every muscle, including your heart, needs it to contract.',
+    fit: 'Strong bones handle heavy lifting; low calcium raises the risk of stress fractures.',
+    low: 'Usually no early signs. Over years, weaker bones (osteopenia, then osteoporosis) and fractures. Very low blood calcium causes cramps and tingling.',
+    risk: 'People who eat little dairy, vegans, women after menopause, older adults, and anyone low in vitamin D.',
+    veg: 'milk, curd, paneer, ragi, tofu, til (sesame), almonds, rajma',
+    nonveg: 'small fish eaten with their bones, such as sardines and nethili',
+    much: 'Tablets above about 2,500 mg a day can cause constipation and kidney stones.',
+    help: { veg: ['paneer', 'milk', 'tofu', 'ragi', 'curd'], non: ['fishcurry'] } },
+  { k: 'fe', n: 'Iron', u: 'mg', kind: 'Mineral',
+    good: 'Carries oxygen in your blood to your muscles and brain.',
+    fit: 'Low iron makes every workout feel harder: you tire and get breathless sooner.',
+    low: 'Tiredness, pale skin, breathlessness, headaches, cold hands and feet, and hair fall. Over time, iron-deficiency anaemia, with lower stamina and focus.',
+    risk: 'Women who have periods, pregnant women, vegetarians, frequent blood donors and endurance athletes. Anaemia is very common in India.',
+    veg: 'rajma, chole, palak, soya chunks, bajra, sprouts, til. Eat them with vitamin C (lemon, amla, guava) and keep tea and coffee an hour away from meals to absorb more.',
+    nonveg: 'mutton, keema, liver, eggs, chicken, fish',
+    much: 'Iron tablets without a blood test can upset the stomach and, over time, build up and harm organs. Keep them away from children: an overdose is dangerous.',
+    help: { veg: ['rajma', 'palak', 'chole', 'soyacurry', 'sprouts'], non: ['mutton', 'keema'] } },
+  { k: 'mg', n: 'Magnesium', u: 'mg', kind: 'Mineral',
+    good: 'Used in over 300 body processes: making energy, muscle and nerve work, sleep and blood sugar control.',
+    fit: 'Helps muscles relax and recover; low levels are linked to cramps.',
+    low: 'Cramps, twitching, tiredness and poor sleep. Long term, linked to high blood pressure and type 2 diabetes.',
+    risk: 'Diets of refined grains, people with diabetes, heavy drinkers, and some medicines (acid reducers, water pills).',
+    veg: 'nuts and seeds, palak, dal, rajma, millets, brown rice, oats, banana, dark chocolate',
+    nonveg: 'fish',
+    much: 'Food is safe. Tablets above 350 mg a day can cause diarrhoea. With kidney disease, ask a doctor first.',
+    help: { veg: ['palak', 'soyacurry', 'brownrice', 'oatswater', 'almonds'], non: ['fishcurry'] } },
+  { k: 'k', n: 'Potassium', u: 'mg', kind: 'Mineral',
+    good: 'Balances fluids, keeps nerves firing and the heartbeat steady, and helps lower blood pressure by balancing salt.',
+    fit: 'You lose it in sweat, and your muscles need it to contract without cramping.',
+    low: 'Weakness, cramps, constipation and an uneven heartbeat. Long term, higher blood pressure and stroke risk.',
+    risk: 'Heavy sweating, vomiting or diarrhoea, and water pills (diuretics).',
+    veg: 'coconut water, banana, potato, sweet potato, dal, rajma, palak, curd, tomato',
+    nonveg: 'fish, chicken',
+    much: 'With kidney disease or some blood pressure medicines, too much can be dangerous. Ask a doctor before potassium tablets or low-sodium salt.',
+    help: { veg: ['coconutwater', 'banana', 'rajma', 'palak', 'sweetpotato'], non: ['fishcurry'] } },
+  { k: 'zn', n: 'Zinc', u: 'mg', kind: 'Mineral',
+    good: 'Supports immunity, wound healing, taste and smell, and hormones including testosterone, and helps build protein.',
+    fit: 'Needed for muscle repair, and you lose some in sweat.',
+    low: 'Frequent colds, slow healing, hair loss, poor appetite and a dull sense of taste. In men, lower testosterone.',
+    risk: 'Vegetarians (substances in grains and pulses block some zinc; soaking and sprouting help), heavy drinkers, and people with gut problems.',
+    veg: 'dal and pulses (soaked or sprouted), pumpkin seeds, cashews, milk, curd, whole grains',
+    nonveg: 'mutton, chicken, eggs, prawns',
+    much: 'Tablets over 40 mg a day for a long time can lower copper and weaken immunity, and cause nausea.',
+    help: { veg: ['chole', 'tofu', 'cashew', 'greekyog'], non: ['mutton', 'chickencurry', 'prawn'] } },
+  { k: 'na', n: 'Sodium (salt)', u: 'mg', kind: 'Mineral', limit: true,
+    good: 'Needed in small amounts for fluid balance and nerve signals. Most people eat far more than they need.',
+    fit: 'You lose some in sweat; after very long, sweaty sessions a pinch of salt in your drink helps.',
+    low: 'Rare: it can happen when you drink a lot of plain water during very long sweating. Headache, nausea and confusion.',
+    risk: 'Too much is the common problem. Big sources are pickles, papad, namkeen, chips, instant noodles, bread, sauces and restaurant food.',
+    veg: 'Keep under about 2,000 mg of sodium a day, which is about 5 g of salt, one level teaspoon, counting the salt already in food.',
+    nonveg: 'Processed meats and salted fish are high in salt.',
+    much: 'Too much raises blood pressure and the risk of heart disease and stroke, and makes you retain water (a puffy face, a higher number on the scale).',
+    help: { veg: [], non: [] } },
+  { k: 'fib', n: 'Fibre', u: 'g', kind: 'Other',
+    good: 'Keeps digestion regular, feeds the good bacteria in your gut, keeps you full for longer, steadies blood sugar and lowers cholesterol.',
+    fit: 'Feeling full makes it far easier to stay within your calories while losing fat.',
+    low: 'Constipation, feeling hungry soon after meals and bigger sugar spikes. Long term, a higher risk of heart disease, diabetes and bowel problems.',
+    risk: 'Diets of white rice, maida, sweets and fast food, with few vegetables.',
+    veg: 'vegetables, fruit with the skin on, dal, rajma, chole, sprouts, oats, millets, flax and chia seeds, brown rice',
+    nonveg: 'Meat, fish and eggs have none, so pair them with vegetables and dal.',
+    much: 'Adding a lot suddenly causes gas and bloating, so increase it slowly and drink more water.',
+    help: { veg: ['rajma', 'chole', 'sprouts', 'oatswater', 'seeds'], non: [] } }
+];
+const NU_SRC = 'Sources: ICMR-NIN Nutrient Requirements for Indians 2020; NIH Office of Dietary Supplements fact sheets; WHO guidance on salt.';
+// daily targets: ICMR-NIN 2020 RDAs for adults; US DRIs (NIH) where ICMR-NIN gives none (vitamins E and K, fibre)
+function microTargets(p) {
+  const f = p.pSex === 'Female', age = +p.pAge || 30;
+  const t = f
+    ? { fe: age >= 50 ? 19 : 29, ca: 1000, mg: 370, k: 3500, zn: 13.2, na: 2000, a: 840, c: 65, d: 15, e: 15, vk: 90, b1: 1.4, b2: 1.9, b3: 11, b6: 1.9, b9: 220, b12: 2.5, fib: age > 50 ? 21 : 25 }
+    : { fe: 19, ca: 1000, mg: 440, k: 3500, zn: 17, na: 2000, a: 1000, c: 80, d: 15, e: 15, vk: 120, b1: 1.4, b2: 2.0, b3: 14, b6: 1.9, b9: 300, b12: 2.5, fib: age > 50 ? 30 : 38 };
+  if (age >= 60) t.ca = 1200;
+  if (age > 70) t.d = 20;
+  return t;
+}
+const NU_SRC_OF = k => /^(e|vk|fib)$/.test(k) ? 'US DRI (NIH)' : k === 'na' ? 'ICMR-NIN and WHO upper limit' : 'ICMR-NIN 2020';
+// one food's vitamins and minerals per serving; null means not known for that food
+function microOf(id) { const v = MICRO[id], f = food(id); if (!v) return null; const o = {}; MK.forEach((k, i) => { o[k] = v[i]; }); o.fib = f ? f.fib : null; return o; }
+function microDay(log = foodLog()) {
+  const sum = {}, unk = {}; for (const n of NU) { sum[n.k] = 0; unk[n.k] = 0; }
+  for (const it of log.items) {
+    const m = microOf(it.id); if (!m) { for (const n of NU) unk[n.k]++; continue; }
+    for (const n of NU) { if (m[n.k] == null) unk[n.k]++; else sum[n.k] += m[n.k] * it.n; }
+  }
+  return { sum, unk, meals: log.items.length };
+}
+const nuFmt = (v, u) => (v >= 100 ? Math.round(v).toLocaleString('en-IN') : v >= 10 ? Math.round(v) : +v.toFixed(1)) + ' ' + u;
+const nuPct = (n, sum, t) => Math.round(100 * sum[n.k] / t[n.k]);
+// lowest few, as a share of the target, leaving out sodium
+function microGaps(D, t, count = 3) { return NU.filter(n => !n.limit).map(n => ({ n, pct: nuPct(n, D.sum, t) })).filter(x => x.pct < 100).sort((a, b) => a.pct - b.pct).slice(0, count); }
+function helpFoods(n, pref) {
+  const ids = pref === 'Veg' ? n.help.veg : pref === 'Non-veg' ? [...n.help.non, ...n.help.veg] : [...n.help.veg, ...n.help.non.filter(id => /egg|omelette/.test(id))];
+  return ids.map(food).filter(Boolean).slice(0, 5);
+}
+function nuCardHTML(n, t) {
+  const pref = profile().pFoodPref || 'Eggs', esc = s => s.replace(/&/g, '&amp;').replace(/</g, '&lt;');
+  return `<p class="small">${n.limit ? 'Keep below' : 'Daily target'}: <b>${nuFmt(t[n.k], n.u)}</b> (${NU_SRC_OF(n.k)})</p>`
+    + `<h4>Why you need it</h4><p>${esc(n.good)} ${esc(n.fit)}</p>`
+    + `<h4>${n.limit ? 'If you get too little' : 'If you don\'t get enough'}</h4><p>${esc(n.low)}</p>`
+    + `<h4>${n.limit ? 'Where most of it comes from' : 'Who is more at risk'}</h4><p>${esc(n.risk)}</p>`
+    + `<h4>${n.limit ? 'How much' : 'Indian food sources'}</h4><p>${n.limit ? '' : '<b>Vegetarian:</b> '}${esc(n.veg)}</p>${pref === 'Veg' && !n.limit && n.k !== 'fib' ? '' : `<p>${n.limit || n.k === 'fib' ? '' : '<b>Eggs, meat and fish:</b> '}${esc(n.nonveg)}</p>`}`
+    + `<h4>${n.limit ? 'Too much' : 'Can you get too much?'}</h4><p>${esc(n.much)}</p>`
+    + `<p class="small">Before taking any supplement, see a doctor and get a blood test. ${NU_SRC}</p>`;
+}
+function openNutrient(k) {
+  const n = NU.find(x => x.k === k), t = microTargets(profile()), D = microDay(); if (!n) return;
+  $('nuTitle').textContent = n.n;
+  $('nuToday').textContent = D.meals ? `Today so far: ${nuFmt(D.sum[k], n.u)} of ${nuFmt(t[k], n.u)}${D.unk[k] ? ` (${D.unk[k]} food${D.unk[k] === 1 ? ' has' : 's have'} no data, so it may be more)` : ''}.` : '';
+  $('nuBody').innerHTML = nuCardHTML(n, t);
+  const h = $('nuHelp'); h.textContent = '';
+  for (const f of helpFoods(n, profile().pFoodPref || 'Eggs')) { const m = microOf(f.id), b = document.createElement('button'); b.type = 'button'; b.className = 'chip'; b.textContent = `${foodIcon(f)} ${f.name}${m && m[k] != null ? ` · ${nuFmt(m[k], n.u)}` : ''}`; b.addEventListener('click', () => { nuClose(); chooseFood(f.id); }); h.append(b); }
+  $('nuHelpWrap').hidden = !h.children.length;
+  { const d = $('nuDlg'); if (!d.open) { if (d.showModal) d.showModal(); else d.setAttribute('open', ''); } }
+}
+let nuAll = false;
+const nuClose = () => { const d = $('nuDlg'); if (d.close) d.close(); else d.removeAttribute('open'); };
+function renderMicro() {
+  const t = microTargets(profile()), D = microDay(), box = $('nuBars'); box.textContent = '';
+  $('nuEmpty').hidden = D.meals > 0; $('nuMain').hidden = !D.meals; $('nuToggle').hidden = !D.meals;
+  if (!D.meals) return;
+  const gaps = microGaps(D, t, 3), order = nuAll ? NU : [...gaps.map(g => g.n), NU.find(n => n.limit)];
+  for (const n of order) {
+    const pct = nuPct(n, D.sum, t), r = document.createElement('button'); r.type = 'button'; r.className = 'nurow';
+    const cls = n.limit ? (pct > 100 ? 'nhi' : 'nok') : pct >= 100 ? 'nok' : pct >= 50 ? 'nmid' : 'nlo';
+    r.innerHTML = `<span class="nn"></span><span class="nv"></span><span class="bar"><i class="${cls}" style="width:${Math.min(100, pct)}%"></i></span>`;
+    r.querySelector('.nn').textContent = n.n + (D.unk[n.k] ? ' *' : '');
+    r.querySelector('.nv').textContent = `${nuFmt(D.sum[n.k], n.u)} of ${nuFmt(t[n.k], n.u)}${n.limit ? ' max' : ''}`;
+    r.addEventListener('click', () => openNutrient(n.k)); box.append(r);
+  }
+  $('nuToggle').textContent = nuAll ? 'Show only the lowest' : `Show all ${NU.length}`;
+  const g = $('nuGaps'), pref = profile().pFoodPref || 'Eggs'; g.textContent = '';
+  if (gaps.length) {
+    const p = document.createElement('p'); p.className = 'small'; p.textContent = `Lowest so far: ${gaps.map(x => `${x.n.n.replace(/ \(.*\)/, '')} ${x.pct}%`).join(', ')}. Foods that help:`; g.append(p);
+    const row = document.createElement('div'); row.className = 'chips';
+    const seen = new Set();
+    for (const x of gaps) for (const f of helpFoods(x.n, pref).slice(0, 2)) { if (seen.has(f.id)) continue; seen.add(f.id); const b = document.createElement('button'); b.type = 'button'; b.className = 'chip'; b.textContent = `${foodIcon(f)} ${f.name}`; b.addEventListener('click', () => chooseFood(f.id)); row.append(b); }
+    g.append(row);
+  }
+  const unk = Object.values(D.unk).some(Boolean);
+  $('nuNote').textContent = `${new Date().getHours() < 18 ? 'Being low earlier in the day is normal. ' : ''}${unk ? '* Some foods you logged have no data for this, so the real amount may be higher. ' : ''}Values are estimates from typical recipes, using USDA FoodData Central and IFCT 2017 ingredient data. Tap any row to learn more.`;
+}
+function renderNuGuide() {
+  const box = $('nuGuide'), t = microTargets(profile()); box.textContent = '';
+  for (const kind of ['Vitamin', 'Mineral', 'Other']) {
+    for (const n of NU.filter(x => x.kind === kind)) {
+      const d = document.createElement('details'); d.className = 'nucard';
+      const s = document.createElement('summary'); s.textContent = n.n; d.append(s);
+      const b = document.createElement('div'); b.innerHTML = nuCardHTML(n, t); d.append(b);
+      const ids = helpFoods(n, profile().pFoodPref || 'Eggs');
+      if (ids.length) { const row = document.createElement('div'); row.className = 'chips'; for (const f of ids) { const c = document.createElement('button'); c.type = 'button'; c.className = 'chip'; c.textContent = `${foodIcon(f)} ${f.name}`; c.addEventListener('click', () => chooseFood(f.id)); row.append(c); } d.append(row); }
+      box.append(d);
+    }
+  }
+}
+// a line for the coach about the day's gaps
+function microCoachLine(pref) {
+  const D = microDay(); if (D.meals < 2) return '';
+  const t = microTargets(profile()), gaps = microGaps(D, t, 3), out = [];
+  if (gaps.length) {
+    const picks = [], seen = new Set();
+    for (const x of gaps) for (const f of helpFoods(x.n, pref).slice(0, 1)) if (!seen.has(f.id)) { seen.add(f.id); picks.push(f.name.toLowerCase()); }
+    out.push(`Vitamins and minerals so far: lowest are ${gaps.map(x => `${x.n.n.replace(/ \(.*\)/, '').replace(/^Vitamin /, 'vitamin ').toLowerCase().replace(/^vitamin ([a-z0-9]+)/, (m, v) => 'vitamin ' + v.toUpperCase())} (${x.pct}%)`).join(', ')}.${picks.length ? ` Foods that help: ${picks.join(', ')}.` : ''}`);
+  }
+  if (D.sum.na > t.na) out.push(`Salt is already over the daily limit (${nuFmt(D.sum.na, 'mg')} of ${nuFmt(t.na, 'mg')} sodium), so skip pickles, papad and namkeen for the rest of today.`);
+  return out.join(' ');
+}
+
 function portion(it) { const fd = food(it.id); if (!fd) return null; const o = fd.oil && OIL[it.oil] || [0, 0]; return { ...fd, kcal: Math.max(0, fd.kcal + o[0]), f: Math.max(0, fd.f + o[1]) }; }
 let foodPick = null, foodPhoto = null;
 function chooseFood(id) {
@@ -2598,7 +2899,10 @@ function weekPlan() {
 }
 weekPlan();
 document.querySelectorAll('#tab-me input,#tab-me select').forEach(e => e.addEventListener('input', () => { weekPlan(); renderWater(); if (e.id === 'pExp' && typeof renderPrograms === 'function') renderPrograms(); }));
-renderWater(); renderCrave(); renderFood();
+renderWater(); renderCrave(); renderFood(); renderNuGuide();
+$('nuX').addEventListener('click', nuClose);
+$('nuDlg').addEventListener('click', e => { if (e.target === $('nuDlg')) nuClose(); });
+$('nuToggle').addEventListener('click', () => { nuAll = !nuAll; renderMicro(); });
 
 $('askToday').addEventListener('click', () => {
   const prompt = `${SAFETY} You may use up to 320 words.\n\nPerson: ${profileText()}\nTime available today: ${$('todayTime').value}. How they feel: ${$('todayFeel').value}.\n${lastScan ? 'Posture scan findings: ' + JSON.stringify(lastScan.findings.map(f => f.text)) : ''}\n${lastSet ? 'Last set measured: ' + JSON.stringify(lastSet) : ''}\n\nWrite today's workout with their equipment: a short warm-up, 4 to 6 exercises with sets, reps and rest, and a short finisher or walk. Use well-evidenced choices for fat loss and lean muscle, favour back-friendly and hamstring-safe options, and adjust to how they feel.`;
@@ -3192,6 +3496,7 @@ function coachSay(topic) {
       else out.push('Protein is covered for today, so fill up on vegetables, dal or a salad.');
       out.push(left > 0 ? `You have about ${left} kcal left. Half a plate of vegetables, a palm of protein and a fist of rice or two rotis keeps it in range.` : `You're ${-left} kcal over today, so choose vegetables, buttermilk or a clear soup if you're hungry.`);
     }
+    { const m = microCoachLine(p.pFoodPref || 'Eggs'); if (m) out.push(m); }
   } else if (topic === 'train') {
     const last3 = [...S.trained].sort().slice(-3), inRow = (() => { let n = 0; for (let k = S.today; S.trained.has(k); k = daddk(k, -1)) n++; return n; })();
     const recent = J.sets.filter(s => s.score != null && ddiff(s.date, S.today) < 14), older = J.sets.filter(s => s.score != null && ddiff(s.date, S.today) >= 14 && ddiff(s.date, S.today) < 42);
@@ -3391,7 +3696,7 @@ function saveProfile() {
   store.set('fc.units', units);
   $('pSaved').textContent = `Saved on this phone at ${new Date().toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' })}.`;
   toast('Profile saved'); jSeed().then(() => { renderJourney(); renderHome(); });
-  renderHome(); renderFood(); renderWater(); weekPlan();
+  renderHome(); renderFood(); renderWater(); weekPlan(); renderNuGuide();
   return true;
 }
 $('pSave').addEventListener('click', saveProfile);
