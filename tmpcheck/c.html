@@ -1,4 +1,0 @@
-<!DOCTYPE html><html><head><meta charset="utf-8"><title>check</title><style>body{font:13px monospace;background:#fff;color:#000}</style></head><body><pre id="o">working</pre><script>
-const ids=(location.hash.slice(1)||'').split(',').filter(Boolean);const o=document.getElementById('o');const out=[];
-Promise.all(ids.map(async id=>{try{const r=await fetch('https://www.youtube.com/oembed?format=json&url='+encodeURIComponent('https://www.youtube.com/watch?v='+id));if(!r.ok)return id+' | HTTP '+r.status;const j=await r.json();return id+' | OK | '+j.author_name+' | '+j.title}catch(e){return id+' | ERR '+e.message}})).then(a=>{o.textContent='DONE '+a.length+'\n'+a.join('\n')});
-</script></body></html>
