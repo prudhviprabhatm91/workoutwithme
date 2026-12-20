@@ -369,6 +369,22 @@ select.enh.bad+.pills{border-color:var(--warn)}
 .fmain:active{background:var(--s2)}
 .fic{width:42px;height:42px;border-radius:13px;background:var(--s3);display:grid;place-items:center;font-size:22px;flex:none}
 .fic.big{width:54px;height:54px;font-size:30px;border-radius:16px}
+.fic.pic{overflow:hidden;background:var(--s3)}.fic.pic img{width:100%;height:100%;object-fit:cover;display:block}
+.fic.big.pic{width:72px;height:72px}
+.vdot{display:inline-block;width:12px;height:12px;border:1.5px solid currentColor;border-radius:2px;position:relative;vertical-align:-1px;margin-right:6px;flex:none}
+.vdot::after{content:'';position:absolute;inset:2px;border-radius:50%;background:currentColor}
+.vdot.v{color:var(--good)}.vdot.nv{color:var(--warn)}.vdot.egg{color:#ffc04d}
+ul.plain{padding-left:18px;margin:6px 0}ul.plain li{margin:4px 0}
+.rgrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:10px 0 4px}
+.rtile{all:unset;box-sizing:border-box;cursor:pointer;display:flex;flex-direction:column;border-radius:14px;background:var(--s2);overflow:hidden;min-height:44px}
+.rtile:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.rtile .rimg{aspect-ratio:1;display:grid;place-items:center;font-size:40px;background:var(--s3)}
+.rtile .rimg img{width:100%;height:100%;object-fit:cover;display:block}
+.rtile .rt{padding:6px 8px 8px;font-size:12.5px;line-height:1.3}.rtile .rt b{display:block;font-size:13px}
+.rtile .pct{display:inline-block;margin-top:3px;padding:1px 7px;border-radius:99px;background:var(--acc);color:var(--accink);font-weight:700;font-size:11.5px}
+.fgood{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 12px}.fgood .chip{font-size:12.5px}
+.privnote{display:flex;gap:8px;align-items:flex-start;font-size:12.5px;color:var(--mute);margin:8px 0 0}.privnote button{all:unset;cursor:pointer;color:var(--acc);font-weight:600;text-decoration:underline}
+.credits li{margin:0 0 8px;font-size:12.5px;line-height:1.35;overflow-wrap:anywhere}
 .ft{flex:1;min-width:0}.ft b{display:block;font:600 15px Inter,sans-serif;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .ft small{display:block;color:var(--mute);font-size:13px;margin-top:2px}
 .fk{text-align:right;flex:none}.fk b{display:block;font:800 18px Outfit,sans-serif}.fk small{color:var(--mute);font-size:11px}
@@ -519,6 +535,7 @@ a.b.yt svg{width:18px;height:18px;fill:currentColor;stroke:none}
     <label class="b"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="3" fill="currentColor"/></svg>Record a set<input type="file" id="recVideo" accept="video/*" capture="environment"></label>
     <label class="b"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4M17 8l-5-5-5 5M12 3v12"/></svg>Upload video<input type="file" id="pickVideo" accept="video/*"></label>
   </div>
+    <p class="privnote"><span aria-hidden="true">🔒</span><span>Checked on this phone and never uploaded. <button type="button" data-priv>How privacy works</button></span></p>
   <p class="note" id="camNote">Prop your phone at hip height, 2 to 3 metres away, with your whole body in view. Film from the side for squats, deadlifts, hip thrusts, lunges, push-ups and rows, and from the front for carries and raises.</p>
   <div class="stage" id="stage">
     <div class="empty" id="stageEmpty">Your video plays here with your skeleton drawn on it.</div>
@@ -563,6 +580,7 @@ a.b.yt svg{width:18px;height:18px;fill:currentColor;stroke:none}
     <div class="card"><h3>Side</h3>
       <div class="shot"><canvas id="sideCv"></canvas><div class="empty" id="sideEmpty">No photo yet</div></div>
       <div class="row"><label class="b p">Take photo<input type="file" id="sideCam" accept="image/*" capture="environment"></label><label class="b">Choose<input type="file" id="sidePick" accept="image/*"></label></div>
+      <p class="privnote"><span aria-hidden="true">🔒</span><span>Checked on this phone and never uploaded. <button type="button" data-priv>How privacy works</button></span></p>
     </div>
   </div>
   <div id="scanOut"></div>
@@ -671,6 +689,7 @@ a.b.yt svg{width:18px;height:18px;fill:currentColor;stroke:none}
       <button class="b p" id="fCamBtn" type="button"><svg viewBox="0 0 24 24" fill="none" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M23 19a2 2 0 01-2 2H3a2 2 0 01-2-2V8a2 2 0 012-2h4l2-3h6l2 3h4a2 2 0 012 2z"/><circle cx="12" cy="13" r="4"/></svg>Scan</button>
       <label class="b"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4M17 8l-5-5-5 5M12 3v12"/></svg>Photo or video<input type="file" id="fPhoto" accept="image/*,video/*"></label>
     </div>
+      <p class="privnote"><span aria-hidden="true">🔒</span><span>Checked on this phone and never uploaded. <button type="button" data-priv>How privacy works</button></span></p>
     <video id="fCam" playsinline muted hidden></video>
     <img id="fPreview" class="preview" alt="Your meal" hidden>
     <p class="small" id="fStatus" aria-live="polite">The page guesses the dish on your phone, then you confirm it and pick the portion. Guesses can be wrong, so always check.</p>
@@ -778,6 +797,26 @@ a.b.yt svg{width:18px;height:18px;fill:currentColor;stroke:none}
   <div class="wiznav"><button class="b" id="wizBack" type="button">Back</button><button class="b p" id="wizNext" type="button">Next</button></div>
   <div class="savebar notwiz"><button class="b p" id="pSave" type="button">Save profile</button><p class="small" id="pSaved" aria-live="polite"></p></div>
   <button class="linkish notwiz" id="installAgain" type="button">Add this app to your home screen</button>
+  <details class="card notwiz" id="privCard"><summary><h3 style="display:inline">Your privacy</h3></summary>
+    <p><b>No account, no ads, no pop-ups.</b> This app is your personal guide, and your information stays on your phone.</p>
+    <ul class="plain">
+      <li>Everything you enter (profile, food, workouts, water, check-ins and photos) is saved only in this browser on this phone. The app has no server or database of its own, and nothing you enter is uploaded.</li>
+      <li>The camera, your videos and your photos are checked on the phone itself. No frame is sent anywhere.</li>
+      <li>"Reset everything" (in Progress) deletes all of it. "Save backup" makes a file that only you hold.</li>
+    </ul>
+    <h4>What does use the internet, and why</h4>
+    <ul class="plain">
+      <li>The app's own files load from GitHub Pages, which hosts it. The food photos are part of those files.</li>
+      <li>The pose-tracking and food-recognition models and the fonts download from jsDelivr and Google the first time you use them, then stay on the phone.</li>
+      <li>Exercise videos play from YouTube, which sets its own cookies when you open one.</li>
+      <li>Voice typing uses your browser's speech service. In Chrome that sends your voice to Google to turn it into text. Typing works without it.</li>
+    </ul>
+    <p class="small">Like any website, those services see your phone's internet address when a file loads. The app adds no trackers, analytics or ads, and it only asks for the camera or microphone when you tap a button that needs them.</p>
+  </details>
+  <details class="card notwiz" id="creditCard"><summary><h3 style="display:inline">Food photo credits</h3></summary>
+    <p class="small">Food photos are freely licensed photos from Wikimedia Commons (public domain, CC0, CC BY or CC BY-SA), cropped square and made smaller. Thank you to the photographers below. Tap a name to see the original and its licence.</p>
+    <ol class="credits" id="creditList"></ol>
+  </details>
   <p class="note notwiz">Kept only in this browser on this phone, never sent anywhere. Body mass index can't tell muscle from fat. Waist divided by height is a better sign of belly fat: under 0.5 is the usual healthy mark.</p>
 </section>
 <section id="tab-prog" hidden>
@@ -839,6 +878,7 @@ a.b.yt svg{width:18px;height:18px;fill:currentColor;stroke:none}
     <div id="fOilRow" hidden><p class="lbl">How much oil?</p><select id="fOil" aria-label="Oil"><option>Light</option><option selected>Normal</option><option>Oily</option></select></div>
     <div class="fnums" id="fChosenNums"></div>
     <p class="small" id="fChosenMore" style="margin-top:0"></p>
+    <div id="fGoodWrap" hidden><p class="lbl" style="margin:0 0 6px">Good source of (per serving, share of your daily need)</p><div class="fgood" id="fGood"></div></div>
     <button class="b p" id="fAdd" type="button" style="width:100%">Add to today</button>
     <button class="b" id="fDel" type="button" style="width:100%;margin-top:10px" hidden>Delete from the log</button>
   </div>
@@ -2705,9 +2745,10 @@ function openNutrient(k) {
   $('nuTitle').textContent = n.n;
   $('nuToday').textContent = D.meals ? `Today so far: ${nuFmt(D.sum[k], n.u)} of ${nuFmt(t[k], n.u)}${D.unk[k] ? ` (${D.unk[k]} food${D.unk[k] === 1 ? ' has' : 's have'} no data, so it may be more)` : ''}.` : '';
   $('nuBody').innerHTML = nuCardHTML(n, t);
+  if (!n.limit) { const gr = richGrid(n, t, profile().pFoodPref || 'Eggs'); if (gr) $('nuBody').prepend(gr); }
   const h = $('nuHelp'); h.textContent = '';
   for (const f of helpFoods(n, profile().pFoodPref || 'Eggs')) { const m = microOf(f.id), b = document.createElement('button'); b.type = 'button'; b.className = 'chip'; b.textContent = `${foodIcon(f)} ${f.name}${m && m[k] != null ? ` · ${nuFmt(m[k], n.u)}` : ''}`; b.addEventListener('click', () => { nuClose(); chooseFood(f.id); }); h.append(b); }
-  $('nuHelpWrap').hidden = !h.children.length;
+  $('nuHelpWrap').hidden = true;
   { const d = $('nuDlg'); if (!d.open) { if (d.showModal) d.showModal(); else d.setAttribute('open', ''); } }
 }
 let nuAll = false;
@@ -2744,12 +2785,92 @@ function renderNuGuide() {
       const d = document.createElement('details'); d.className = 'nucard';
       const s = document.createElement('summary'); s.textContent = n.n; d.append(s);
       const b = document.createElement('div'); b.innerHTML = nuCardHTML(n, t); d.append(b);
-      const ids = helpFoods(n, profile().pFoodPref || 'Eggs');
-      if (ids.length) { const row = document.createElement('div'); row.className = 'chips'; for (const f of ids) { const c = document.createElement('button'); c.type = 'button'; c.className = 'chip'; c.textContent = `${foodIcon(f)} ${f.name}`; c.addEventListener('click', () => chooseFood(f.id)); row.append(c); } d.append(row); }
+      if (!n.limit) { const gr = richGrid(n, t, profile().pFoodPref || 'Eggs'); if (gr) b.prepend(gr); }
       box.append(d);
     }
   }
 }
+
+// ---------- food photos ----------
+// Freely licensed photos from Wikimedia Commons, cropped and saved small in img/food. img/credits.json lists who took each one and its licence.
+let FOOD_PICS = {};
+const PIC_HIDE = new Set(['papad', 'papaya']); // wrong subject, being replaced
+const isNonVeg = f => f.grp === 'Chicken, meat, fish' || f.grp === 'Eggs' || /chicken|mutton|keema|fish|prawn|salmon|tuna|egg|omelette|bhurji|tandoori|shawarma/.test(f.id);
+const isEggDish = f => /^egg|omelette|bhurji/.test(f.id);
+function vegDot(f) {
+  const s = document.createElement('span'), nv = isNonVeg(f), egg = nv && isEggDish(f);
+  s.className = 'vdot ' + (egg ? 'egg' : nv ? 'nv' : 'v'); s.setAttribute('role', 'img'); s.setAttribute('aria-label', egg ? 'Has egg' : nv ? 'Non-veg' : 'Veg'); s.title = s.getAttribute('aria-label');
+  return s;
+}
+function setFoodIc(el, f) {
+  el.textContent = ''; el.classList.remove('pic');
+  if (!FOOD_PICS[f.id] || PIC_HIDE.has(f.id)) { el.textContent = foodIcon(f); return; }
+  const i = document.createElement('img'); i.src = `img/food/${f.id}.webp`; i.alt = ''; i.loading = 'lazy'; i.decoding = 'async';
+  i.addEventListener('error', () => { i.remove(); el.classList.remove('pic'); el.textContent = foodIcon(f); });
+  el.classList.add('pic'); el.append(i);
+}
+// what one serving gives, as a share of this person's daily need
+function goodIn(f, t) {
+  const m = microOf(f.id); if (!m) return [];
+  return NU.filter(n => !n.limit && m[n.k] != null && t[n.k]).map(n => ({ n, v: m[n.k], pct: Math.round(100 * m[n.k] / t[n.k]) })).filter(x => x.pct >= 15).sort((a, b) => b.pct - a.pct);
+}
+const nuShort = n => n.n.replace(/ \((.*)\)/, (m, x) => x === 'salt' ? '' : ` (${x})`);
+function renderGood(f) {
+  const t = microTargets(profile()), g = goodIn(f, t), box = $('fGood'); box.textContent = '';
+  for (const x of g.slice(0, 8)) { const b = document.createElement('button'); b.type = 'button'; b.className = 'chip'; b.textContent = `${nuShort(x.n)} ${x.pct}%`; b.addEventListener('click', () => { closeSheet(); openNutrient(x.n.k); }); box.append(b); }
+  $('fGoodWrap').hidden = !g.length;
+}
+// a school-chart style grid of the foods richest in one nutrient
+const RICH_SKIP = new Set(['skimmilk', 'fullmilk', 'wheymilk', 'boiledchicken', 'teanosugar', 'lowfatpaneer', 'hungcurd', 'phulka', 'dalfry', 'eggwhite', 'friedegg', 'butter', 'ghee', 'oil', 'beer', 'wine', 'whisky', 'cola', 'dietcola']);
+const RICH_GROUPS_SKIP = new Set(['Sweets', 'Snacks']);
+function richFoods(n, t, pref, count = 9) {
+  const ok = f => pref === 'Veg' ? !isNonVeg(f) : pref === 'Eggs' ? (!isNonVeg(f) || isEggDish(f)) : true;
+  return FOODS.filter(f => !RICH_SKIP.has(f.id) && !RICH_GROUPS_SKIP.has(f.grp) && ok(f)).map(f => {
+    const v = n.k === 'fib' ? f.fib : (microOf(f.id) || {})[n.k];
+    return v == null ? null : { f, v, pct: Math.round(100 * v / t[n.k]) };
+  }).filter(x => x && x.pct >= 10).sort((a, b) => b.pct - a.pct).slice(0, count);
+}
+function richGrid(n, t, pref) {
+  const list = richFoods(n, t, pref); if (!list.length) return null;
+  const w = document.createElement('div'), h = document.createElement('h4');
+  h.textContent = `Foods rich in ${nuShort(n).replace(/^Vitamin/, 'vitamin')}`; w.append(h);
+  const p = document.createElement('p'); p.className = 'small'; p.style.margin = '0';
+  p.textContent = `Per serving, with the share of your daily need.${pref === 'Veg' ? ' Vegetarian foods only, from your profile.' : pref === 'Eggs' ? ' Vegetarian foods and eggs, from your profile.' : ''}`; w.append(p);
+  const g = document.createElement('div'); g.className = 'rgrid';
+  for (const x of list) {
+    const b = document.createElement('button'); b.type = 'button'; b.className = 'rtile';
+    b.setAttribute('aria-label', `${x.f.name}, ${x.f.serving}: ${nuFmt(x.v, n.u)}, ${x.pct}% of your daily need`);
+    const im = document.createElement('span'); im.className = 'rimg'; im.setAttribute('aria-hidden', 'true');
+    if (FOOD_PICS[x.f.id]) { const i = document.createElement('img'); i.src = `img/food/${x.f.id}.webp`; i.alt = ''; i.loading = 'lazy'; i.addEventListener('error', () => { i.remove(); im.textContent = foodIcon(x.f); }); im.append(i); } else im.textContent = foodIcon(x.f);
+    const tx = document.createElement('span'); tx.className = 'rt'; tx.setAttribute('aria-hidden', 'true');
+    const nm = document.createElement('b'); nm.append(vegDot(x.f), x.f.name); tx.append(nm, `${x.f.serving} · ${nuFmt(x.v, n.u)}`, document.createElement('br'));
+    const pc = document.createElement('span'); pc.className = 'pct'; pc.textContent = `${x.pct}%`; tx.append(pc);
+    b.append(im, tx); b.addEventListener('click', () => { nuClose(); chooseFood(x.f.id); }); g.append(b);
+  }
+  w.append(g); return w;
+}
+function renderCredits() {
+  const ol = $('creditList'); if (!ol) return; ol.textContent = '';
+  for (const [id, c] of Object.entries(FOOD_PICS)) {
+    const f = food(id); if (!f) continue;
+    const li = document.createElement('li'), a = document.createElement('a');
+    a.href = /^https:\/\/commons\.wikimedia\.org\//.test(c.page) ? c.page : 'https://commons.wikimedia.org/'; a.target = '_blank'; a.rel = 'noopener noreferrer';
+    a.textContent = (c.title || '').replace(/^File:/, '');
+    li.append(`${f.name}: `, a, ` by ${c.artist || 'unknown'}, ${c.license}${/BY/i.test(c.license) ? ', cropped and resized' : ''}.`);
+    ol.append(li);
+  }
+  $('creditCard').hidden = !ol.children.length;
+}
+document.addEventListener('click', e => { const b = e.target.closest && e.target.closest('[data-priv]'); if (!b) return; showTab('me'); const d = $('privCard'); d.open = true; setTimeout(() => d.scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'start' }), 60); });
+(window.fetch ? fetch('img/credits.json') : Promise.reject(new Error('no fetch'))).then(r => r.ok ? r.json() : {}).then(j => { FOOD_PICS = j && typeof j === 'object' ? j : {}; buildFoodList(); renderNuGuide(); renderCredits(); }).catch(() => renderCredits());
+// one open at a time: opening any expandable item closes the others next to it, and keeps the opened one on screen
+document.addEventListener('toggle', e => {
+  const d = e.target; if (!(d instanceof HTMLDetailsElement) || !d.open || !d.parentElement) return;
+  let closed = false;
+  for (const o of d.parentElement.children) if (o !== d && o instanceof HTMLDetailsElement && o.open) { o.open = false; closed = true; }
+  if (!closed) return;
+  requestAnimationFrame(() => { const r = d.getBoundingClientRect(); if (r.top < 8 || r.top > innerHeight - 80) d.scrollIntoView({ block: 'start', behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' }); });
+}, true);
 // a line for the coach about the day's gaps
 function microCoachLine(pref) {
   const D = microDay(); if (D.meals < 2) return '';
@@ -2767,7 +2888,7 @@ function portion(it) { const fd = food(it.id); if (!fd) return null; const o = f
 let foodPick = null, foodPhoto = null;
 function chooseFood(id) {
   foodPick = food(id); if (!foodPick) return;
-  $('fChosenIc').textContent = foodIcon(foodPick); $('fChosenName').textContent = foodPick.name; $('fChosenServ').textContent = `1 serving is ${foodPick.serving}, about ${foodPick.g} g`;
+  setFoodIc($('fChosenIc'), foodPick); renderGood(foodPick); $('fChosenName').textContent = foodPick.name; $('fChosenServ').textContent = `1 serving is ${foodPick.serving}, about ${foodPick.g} g`;
   $('fServ').value = 1; $('fOilRow').hidden = !foodPick.oil; $('fOil').value = 'Normal'; updateChosen();
   const d = $('fSheet'); if (!d.open) { if (d.showModal) d.showModal(); else d.setAttribute('open', ''); }
 }
@@ -2807,7 +2928,7 @@ function foodRow(f) {
   const r = document.createElement('div'); r.className = 'frow';
   const b = document.createElement('button'); b.type = 'button'; b.className = 'fmain';
   b.innerHTML = '<span class="fic" aria-hidden="true"></span><span class="ft"><b></b><small></small></span><span class="fk"><b></b><small>kcal</small></span>';
-  b.querySelector('.fic').textContent = foodIcon(f); b.querySelector('.ft b').textContent = f.name;
+  setFoodIc(b.querySelector('.fic'), f); b.querySelector('.ft b').textContent = f.name; b.querySelector('.ft b').prepend(vegDot(f));
   b.querySelector('.ft small').textContent = `${f.serving} · ${f.p} g protein`; b.querySelector('.fk b').textContent = f.kcal;
   b.addEventListener('click', () => chooseFood(f.id));
   const st = document.createElement('button'); st.type = 'button'; st.className = 'fstar'; st.innerHTML = STAR;
