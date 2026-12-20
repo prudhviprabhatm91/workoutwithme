@@ -1,5 +1,5 @@
 // Form coach service worker: keeps the app shell and the pose and food-model files on the phone after the first visit.
-const SHELL = 'fc-shell-v1', LIBS = 'fc-libs-v1';
+const SHELL = 'fc-shell-v2', LIBS = 'fc-libs-v1';
 const SHELL_FILES = ['./', './index.html', './manifest.webmanifest', './icons/icon-192.png', './icons/icon-512.png', './icons/apple-touch-icon.png'];
 // Libraries and the pose model come from these hosts. The food model is cached by its own library, so it isn't stored twice.
 const LIB_HOSTS = ['cdn.jsdelivr.net', 'storage.googleapis.com', 'fonts.googleapis.com', 'fonts.gstatic.com'];
@@ -13,7 +13,7 @@ self.addEventListener('fetch', e => {
   if (url.origin === self.location.origin) {
     if (req.mode === 'navigate') {
       // fresh page when online, saved copy when offline
-      e.respondWith(fetch(req).then(res => { if (res.ok) { const copy = res.clone(); caches.open(SHELL).then(c => c.put('./index.html', copy)); } return res; }).catch(() => caches.match('./index.html')));
+      e.respondWith(fetch(req, { cache: 'no-cache' }).then(res => { if (res.ok) { const copy = res.clone(); caches.open(SHELL).then(c => c.put('./index.html', copy)); } return res; }).catch(() => caches.match('./index.html')));
       return;
     }
     e.respondWith(caches.match(req, { ignoreSearch: true }).then(hit => {
