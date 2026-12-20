@@ -413,6 +413,17 @@ a.b.yt svg{width:18px;height:18px;fill:currentColor;stroke:none}
 .toast.on{opacity:1;transform:translate(-50%,0)}
 
 
+.wishin{position:relative}.wishin textarea{min-height:96px;padding-right:64px}
+.micbtn{position:absolute;right:8px;bottom:10px;width:48px;height:48px;border-radius:50%;border:1px solid var(--line);background:var(--s1,var(--s2));color:var(--ink);display:grid;place-items:center;cursor:pointer}
+.micbtn svg{width:22px;height:22px;stroke:currentColor}.micbtn.on{background:var(--acc);color:var(--accink);border-color:var(--acc)}
+@media (prefers-reduced-motion:no-preference){.micbtn.on{animation:micp 1.2s ease-in-out infinite}}@keyframes micp{50%{box-shadow:0 0 0 8px color-mix(in srgb,var(--acc) 25%,transparent)}}
+.wrow{margin:14px 0 0}.wlab{margin:0 0 6px;font:600 14px Inter,sans-serif}.wlab.wmiss{color:var(--warn,#d97706)}
+.wchips{display:flex;flex-wrap:wrap;gap:8px}.wchips button{min-height:44px;border:1px solid var(--line);background:var(--s2);border-radius:999px;padding:8px 14px;font:600 14px Inter,sans-serif;color:var(--ink);cursor:pointer}
+.wchips button[aria-pressed=true]{background:var(--acc);color:var(--accink);border-color:var(--acc)}
+#wishBuild{margin-top:16px}#wishPlan,#wishSaved{margin-top:14px}
+.wnote{border-left:3px solid var(--acc);padding:8px 12px;margin:10px 0;background:var(--s2);border-radius:0 10px 10px 0;font-size:14px;line-height:1.45}
+.wday h4{margin:0 0 6px;font:700 16px Inter,sans-serif}.wday ul{margin:0;padding-left:18px}.wday li{margin:8px 0}
+.sr{position:absolute!important;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 </style>
 </head>
 <body>
@@ -578,6 +589,24 @@ a.b.yt svg{width:18px;height:18px;fill:currentColor;stroke:none}
 
 <section id="tab-plan" hidden>
   <div class="pagehead"><div><p class="eyebrow">Free programs</p><h1>Workouts</h1></div></div>
+  <div class="card" id="wishCard">
+    <div class="cardhead"><h3>Tell me what you want</h3></div>
+    <p class="small" style="margin-top:0">Say it in your own words, like “reduce my belly at home, 30 minutes, 4 days a week” or “bigger arms and chest at the gym”. I'll turn it into a week plan.</p>
+    <div class="wishin">
+      <label class="sr" for="wishText">What you want, in your own words</label>
+      <textarea id="wishText" rows="3" maxlength="400" enterkeyhint="go" placeholder="For example: grow my arms, gym, 45 minutes, 4 days"></textarea>
+      <button id="wishMic" class="micbtn" type="button" aria-pressed="false" aria-label="Speak instead of typing"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></button>
+    </div>
+    <p class="small" id="wishMicNote" role="status" aria-live="polite"></p>
+    <button class="b p" id="wishGo" type="button" style="width:100%">Understand my words</button>
+    <div id="wishOut" hidden>
+      <p class="note" id="wishSum" tabindex="-1"></p>
+      <div id="wishParts"></div>
+      <button class="b p" id="wishBuild" type="button" style="width:100%">Build my week</button>
+    </div>
+    <div id="wishPlan" hidden></div>
+  </div>
+  <div id="wishSaved" hidden></div>
   <div class="chips" id="progCats" aria-label="Workout type"></div>
   <div class="chips" id="progLevels" aria-label="Training level"></div>
   <div id="progList"></div>
@@ -2987,6 +3016,366 @@ function weekPlan() {
 weekPlan();
 document.querySelectorAll('#tab-me input,#tab-me select').forEach(e => e.addEventListener('input', () => { weekPlan(); renderWater(); if (e.id === 'pExp' && typeof renderPrograms === 'function') renderPrograms(); }));
 renderWater(); renderCrave(); renderFood(); renderNuGuide();
+
+// ---------- plain-words planner ----------
+// Turns everyday words ("reduce my tummy at home, 30 minutes, 4 days") into a week plan.
+// No AI and no network: a keyword map runs on the phone. Voice uses the browser's own speech-to-text where it exists.
+const WISH_PLACES = { gym: 'Gym', db: 'Home with dumbbells', none: 'Home, no equipment', bands: 'Resistance bands' };
+const WISH_AREAS = { belly: 'Belly and core', arms: 'Arms', chest: 'Chest', back: 'Back', shoulders: 'Shoulders', legs: 'Legs', glutes: 'Hips and glutes', full: 'Whole body' };
+const WISH_CARE = { back: 'Lower back', knee: 'Knees', sh: 'Shoulders', ham: 'Hamstring' };
+const WISH_MINS = [15, 20, 30, 45, 60, 75];
+const WISH_DAYS = [2, 3, 4, 5, 6];
+const NUM_WORDS = { one: 1, two: 2, three: 3, four: 4, five: 5, six: 6, seven: 7, eight: 8, nine: 9, ten: 10, twelve: 12, fifteen: 15, twenty: 20, 'twenty five': 25, thirty: 30, 'thirty five': 35, forty: 40, 'forty five': 45, fifty: 50, sixty: 60, seventy: 70, ninety: 90, once: 1, twice: 2, thrice: 3 };
+
+function wishNormal(t) {
+  let s = ' ' + String(t || '').toLowerCase().replace(/[’']/g, '').replace(/[^a-z0-9.\s-]/g, ' ').replace(/-/g, ' ').replace(/\s+/g, ' ') + ' ';
+  s = s.replace(/ half (an|a) hour /g, ' 30 minutes ').replace(/ (an|one|1) hour and (a )?half /g, ' 90 minutes ').replace(/ (an|one) hour /g, ' 60 minutes ');
+  for (const w of Object.keys(NUM_WORDS).sort((a, b) => b.length - a.length)) s = s.replace(new RegExp(` ${w} `, 'g'), ` ${NUM_WORDS[w]} `);
+  return s.replace(/\s+/g, ' ');
+}
+const has = (s, re) => re.test(s);
+const PAIN = '(pain|pains|ache|aches|aching|hurts?|hurting|injur\\w*|problem|problems|issue|issues|sore|strain\\w*|surgery|operated|weak)';
+
+// Each goal rule: words that point to it. Order matters only for ties at the same place in the sentence.
+const WISH_GOAL_RULES = [
+  ['Lose fat and build muscle', /\b(tone|toned|toning|lean muscle|recomp\w*|lose fat and (build|gain) muscle|fat to muscle|shredded|cut and build)\b/],
+  ['Healthy weight gain', /\b(gain weight|weight gain|put on weight|increase (my )?weight|too thin|skinny|underweight|very thin|bulk up|bulking|mass gain)\b/],
+  ['Lose fat', /\b(lose weight|loose weight|weight loss|reduce (my )?weight|reduce (my )?(belly|tummy|stomach|fat|paunch|waist)|burn fat|fat loss|lose fat|loose fat|lose (my )?(belly|tummy|paunch)|slim|slimmer|get thin|fat|obese|obesity|overweight|belly fat|tummy fat|pot belly|paunch|love handles|side fat|weight kam|vajan|motapa|kam karna)\b/],
+  ['Build muscle', /\b(build muscle|gain muscle|muscle|muscles|muscular|bigger|grow|growing|big (arms|chest|biceps|shoulders|legs)|biceps|bodybuilding|body building|physique|six pack|six packs|abs|v shape|v taper)\b/],
+  ['Strength', /\b(strength|stronger|strong|lift heavy|heavier|powerlifting|power lifting|deadlift more|squat more)\b/],
+  ['Stamina and endurance', /\b(stamina|endurance|run|running|runner|marathon|5k|10k|cycling|cycle|breathless|out of breath|short of breath|climb stairs|get tired|tired easily|cardio|trek|trekking|hiking)\b/],
+  ['Flexibility and mobility', /\b(flexib\w*|stiff|stiffness|mobility|yoga|stretch\w*|touch my toes|loosen)\b/],
+  ['Sport performance', /\b(cricket|football|soccer|badminton|tennis|kabaddi|basketball|volleyball|hockey|swimming|boxing|martial arts|sport|sports|athletic)\b/],
+  ['Maintain weight', /\b(maintain|stay the same|keep my weight|same weight|stay in shape)\b/],
+  ['General fitness and health', /\b(fit|fitness|healthy|health|active|energy|feel better|good shape)\b/]
+];
+
+function parseWish(text) {
+  const s = wishNormal(text), out = { goal: '', goal2: '', area: [], place: '', mins: 0, days: 0, level: -1, care: [], flags: [], heard: [] };
+  // goals, in the order the person said them
+  const found = [];
+  for (const [g, re] of WISH_GOAL_RULES) { const m = re.exec(s); if (m) found.push([m.index, g, m[0].trim()]); }
+  found.sort((a, b) => a[0] - b[0]);
+  let goals = found.map(f => f[1]);
+  // "strong legs" or "big arms" are about the area as much as the goal; fat words plus muscle words mean recomposition
+  const fat = goals.includes('Lose fat'), mus = goals.includes('Build muscle') || /\b(muscle|muscles)\b/.test(s);
+  if (fat && mus && !goals.includes('Lose fat and build muscle')) goals = ['Lose fat and build muscle', ...goals.filter(g => g !== 'Lose fat' && g !== 'Build muscle')];
+  if (goals.includes('Healthy weight gain')) goals = goals.filter(g => g !== 'Lose fat');
+  // "fit" on its own is general fitness, but "fit for cricket" is sport, and "fit" next to another goal adds nothing
+  if (goals.length > 1) goals = goals.filter(g => g !== 'General fitness and health');
+  goals = goals.filter((g, i) => goals.indexOf(g) === i);
+  out.goal = goals[0] || ''; out.goal2 = goals[1] || '';
+  for (const f of found) out.heard.push(f[2]);
+
+  // body areas (pain words turn an area into a caution instead)
+  const careOf = (word, key) => { const near = new RegExp(`\\b${word}\\w* ${PAIN}|${PAIN} (in|on|with)? ?(my )?(lower |upper )?${word}`); if (near.test(s)) { out.care.push(key); return true; } return false; };
+  const backPain = careOf('back', 'back') || has(s, /\b(slip disc|slipped disc|sciatica|spondyl\w*|lumbar|disc bulge)\b/) && (out.care.push('back'), true);
+  const kneePain = careOf('knee', 'knee');
+  const shPain = careOf('shoulder', 'sh');
+  const hamPain = careOf('hamstring', 'ham');
+  const area = (k, re) => { if (re.test(s)) out.area.push(k); };
+  area('belly', /\b(belly|tummy|stomach|paunch|abs|six pack|six packs|core|waist|love handles|side fat|obliques)\b/);
+  area('arms', /\b(arms?|biceps?|triceps?|forearms?|dole|bazu)\b/);
+  area('chest', /\b(chest|pecs|man boobs|moobs)\b/);
+  if (!backPain) area('back', /\b(back|lats|v shape|v taper|posture)\b/);
+  if (!shPain) area('shoulders', /\b(shoulders?|delts)\b/);
+  area('legs', /\b(legs?|thighs?|quads|calf|calves)\b/);
+  if (kneePain && out.area.includes('legs') && !/\b(strong|bigger|stronger|tone|build)\w* (my )?legs?\b/.test(s)) out.area = out.area.filter(a => a !== 'legs');
+  area('glutes', /\b(glutes?|butt|bum|hips?|booty)\b/);
+  area('full', /\b(full body|whole body|overall|all over|everything)\b/);
+  if (hamPain) {/* noted in care */}
+  if (/\b(neck)\w* (pain|ache)/.test(s)) out.flags.push('neck');
+
+  // place and equipment
+  const noGym = /\b(no gym|without (a )?gym|not (going|go) to (the )?gym|cant go to (the )?gym|cannot go to (the )?gym|dont go to (the )?gym)\b/.test(s);
+  const noKit = /\b(no equipment|without equipment|no weights|without weights|nothing at home|no dumbbells?|dont have (any )?(equipment|weights|dumbbells?))\b/.test(s);
+  if (/\b(bands?|resistance band|tube|tubes)\b/.test(s) && !/\bno bands?\b/.test(s)) out.place = 'bands';
+  else if (/\b(dumbbells?|dumbells?|dumb bells?|kettlebells?|weights at home)\b/.test(s) && !/\bno (dumbbells?|dumbells?)\b/.test(s) && !/\bdont have (any )?dumb/.test(s)) out.place = 'db';
+  else if (noKit || noGym || /\b(home|house|room|living room|terrace|park|outdoor|outside|hostel|hotel|travel\w*|bodyweight|body weight)\b/.test(s)) out.place = 'none';
+  else if (/\b(gym|machines?|barbell|cable)\b/.test(s)) out.place = 'gym';
+
+  // time per session
+  let m = /\b(\d{1,3}(?:\.\d)?) ?(minutes?|mins?|min)\b/.exec(s);
+  if (m) out.mins = +m[1];
+  else if ((m = /\b(\d(?:\.\d)?) ?(hours?|hrs?|hr)\b/.exec(s))) out.mins = Math.round(+m[1] * 60);
+  if (out.mins) out.mins = WISH_MINS.reduce((a, b) => Math.abs(b - out.mins) < Math.abs(a - out.mins) ? b : a);
+
+  // days a week
+  if ((m = /\b(\d) ?(days?|times?|x|sessions?)?( a| per| in a| every| each) ?week\b/.exec(s)) || (m = /\b(\d) ?(days?|times?|x|sessions?) ?week\b/.exec(s)) || (m = /\b(\d) ?(days?|times?)\b/.exec(s))) out.days = +m[1];
+  else if (/\b(daily|every day|everyday|all days|7 days)\b/.test(s)) out.days = 6;
+  else if (/\b(alternate days|every other day)\b/.test(s)) out.days = 3;
+  else if (/\b(weekends?|saturday and sunday|sat and sun)\b/.test(s)) out.days = 2;
+  if (out.days === 7) { out.days = 6; out.flags.push('rest'); }
+  if (out.days === 1) out.days = 2;
+  if (out.days) out.days = Math.min(6, Math.max(2, out.days));
+
+  // level
+  if (/\b(professional|pro athlete|athlete|compete|competition|competing|bodybuilder|coach|trainer)\b/.test(s) && !/\b(no|not a|without a) (coach|trainer)\b/.test(s)) out.level = 3;
+  else if (/\b(experienced|advanced|years of (training|gym|lifting)|[2-9] years|lifting for years)\b/.test(s)) out.level = 2;
+  else if (/\b(intermediate|some experience|been training|[6-9] months|1 year|one year|a year)\b/.test(s)) out.level = 1;
+  else if (/\b(beginner|begin|beginning|new to|never (worked out|exercised|done|been)|first time|just start\w*|starting out|no experience|not done any|after a (long )?(break|gap)|restart\w*|getting back|unfit|out of shape)\b/.test(s)) out.level = 0;
+
+  // health notes: these change the advice, not just the plan
+  if (/\b(pregnan\w*|expecting a baby|after (my )?delivery|postpartum|post partum|after baby|c section)\b/.test(s)) out.flags.push('preg');
+  if (/\b(diabet\w*|sugar|blood pressure|bp|heart|cardiac|asthma|thyroid|pcos|pcod|chest pain|dizzy|faint)\b/.test(s)) out.flags.push('med');
+  if ((m = /\b(\d{2}) ?(years old|years|yrs|year old|yr old)\b/.exec(s)) && +m[1] >= 60 && +m[1] < 110) out.flags.push('older');
+  if (/\b(senior|old age|elderly|grandfather|grandmother|retired)\b/.test(s)) out.flags.push('older');
+  if (/\b(fast|quickly|quick|in a month|in 2 weeks|in 1 month|crash|10 kg in|15 kg in|20 kg in)\b/.test(s) && (out.goal === 'Lose fat' || out.goal === 'Lose fat and build muscle')) out.flags.push('fast');
+  if (out.area.includes('belly') || /\b(thigh fat|arm fat|chest fat|face fat|side fat|love handles)\b/.test(s)) if (['Lose fat', 'Lose fat and build muscle', ''].includes(out.goal) || /\bfat\b/.test(s)) out.flags.push('spot');
+  if (out.area.includes('belly') && !out.goal) { out.goal = 'Lose fat'; }
+  if (!out.goal && out.area.length) out.goal = 'Build muscle';
+  out.care = out.care.filter((c, i, a) => a.indexOf(c) === i);
+  out.flags = out.flags.filter((c, i, a) => a.indexOf(c) === i);
+  return out;
+}
+
+// exercises for each area at each place, easiest first. Care and level rules below drop the ones that don't suit.
+const WISH_EX = {
+  gym: { squat: ['legpress', 'goblet', 'hack', 'backsquat', 'frontsquat'], hinge: ['hipthrustm', 'rdl', 'brdl', 'thrust', 'deadlift'], single: ['stepup', 'lunge', 'bulgarian', 'walklunge'], legs2: ['legcurl', 'legext', 'calfm'],
+    push: ['chestpress', 'dbbench', 'bench'], push2: ['dbincline', 'pecdeck', 'crossover', 'bincline'], vpush: ['shpress', 'press', 'bohp'], side: ['raise', 'craise', 'reardeltm', 'facepull'],
+    pull: ['pulldown', 'assistpull', 'pullup'], pull2: ['cablerow', 'chestrow', 'row', 'tbar', 'brow'], pull3: ['facepull', 'straightarm', 'reardeltm'],
+    bi: ['ccurl', 'curl', 'hammer', 'bcurl', 'preacher'], tri: ['pushdown', 'cohext', 'ohext', 'skull'], core: ['pallof', 'deadbug', 'plank', 'sideplank', 'ccrunch', 'woodchop', 'legraise'], glute: ['hipthrustm', 'abductor', 'kickback', 'thrust'], cardio: ['rower', 'march'] },
+  db: { squat: ['goblet', 'bwsquat', 'sumo'], hinge: ['rdl', 'bridge', 'swing'], single: ['stepup', 'lunge', 'bulgarian', 'walklunge'], legs2: ['sldl', 'calf', 'wallsit'],
+    push: ['dbbench', 'inclinepush', 'pushup'], push2: ['dbincline', 'dbfly', 'kneepush'], vpush: ['press', 'thruster'], side: ['raise', 'reardelt', 'frontraise'],
+    pull: ['row', 'invrow'], pull2: ['row', 'reardelt'], pull3: ['reardelt', 'shrug'],
+    bi: ['curl', 'hammer'], tri: ['ohext', 'tkickback', 'chairdip'], core: ['deadbug', 'plank', 'sideplank', 'birddog', 'carry', 'twist', 'legraise'], glute: ['bridge', 'donkey', 'sumo'], cardio: ['march', 'jacks', 'climber'] },
+  none: { squat: ['bwsquat', 'sumo', 'wallsit'], hinge: ['bridge', 'superman'], single: ['stairstep', 'bwlunge'], legs2: ['calf', 'wallsit'],
+    push: ['inclinepush', 'kneepush', 'pushup', 'wallpush'], push2: ['kneepush', 'pushup', 'chairdip'], vpush: ['inclinepush', 'pushup'], side: ['superman'],
+    pull: ['invrow', 'pullup', 'superman'], pull2: ['superman', 'invrow'], pull3: ['superman'],
+    bi: ['invrow'], tri: ['chairdip', 'kneepush'], core: ['deadbug', 'plank', 'birddog', 'sideplank', 'crunch', 'legraise', 'twist'], glute: ['bridge', 'donkey', 'sumo'], cardio: ['march', 'jacks', 'climber', 'burpee'] },
+  bands: { squat: ['bandsquat', 'bwsquat'], hinge: ['bandbridge', 'bandgm', 'bridge'], single: ['stairstep', 'bwlunge'], legs2: ['latwalk', 'calf'],
+    push: ['bandpress', 'inclinepush', 'pushup'], push2: ['kneepush', 'bandpress'], vpush: ['bandohp'], side: ['pullapart', 'bandface'],
+    pull: ['bandrow'], pull2: ['bandrow', 'pullapart'], pull3: ['bandface', 'pullapart'],
+    bi: ['bandcurl'], tri: ['bandpush', 'chairdip'], core: ['bandpallof', 'deadbug', 'plank', 'birddog', 'sideplank'], glute: ['bandbridge', 'bandkick', 'latwalk'], cardio: ['march', 'jacks', 'climber'] }
+};
+// what each care tick rules out, and what each level holds back
+const WISH_AVOID = {
+  back: ['deadlift', 'goodmorning', 'backsquat', 'frontsquat', 'brow', 'tbar', 'bandgm', 'swing', 'legraise', 'twist', 'burpee', 'crunch', 'ccrunch', 'superman', 'bohp', 'thruster', 'woodchop'],
+  knee: ['bulgarian', 'walklunge', 'lunge', 'bwlunge', 'hack', 'backsquat', 'frontsquat', 'jacks', 'burpee', 'climber', 'legext', 'wallsit', 'thruster'],
+  sh: ['bohp', 'press', 'shpress', 'bandohp', 'dips', 'chairdip', 'uprightrow', 'skull', 'frontraise', 'pullup', 'dbfly', 'thruster', 'pushup', 'bench'],
+  ham: ['deadlift', 'brdl', 'rdl', 'sldl', 'goodmorning', 'bandgm', 'swing', 'legcurl', 'walklunge']
+};
+const WISH_LEVEL_MIN = { backsquat: 2, frontsquat: 2, deadlift: 2, goodmorning: 2, brdl: 1, thrust: 1, bench: 1, bincline: 1, bohp: 1, brow: 1, tbar: 1, skull: 1, pullup: 1, dips: 2, burpee: 1, bulgarian: 1, walklunge: 1, sldl: 1, swing: 1, thruster: 1, preacher: 1, pushup: 0 };
+const WISH_LIGHT = ['preg', 'older', 'med'];
+
+function wishPick(place, slot, ctx, used) {
+  const list = (WISH_EX[place] || WISH_EX.none)[slot] || [];
+  const ok = id => EXERCISES.some(e => e.id === id) && !used.has(id) && !ctx.care.some(c => (WISH_AVOID[c] || []).includes(id))
+    && (WISH_LEVEL_MIN[id] || 0) <= ctx.level && !(ctx.gentle && ['burpee', 'jacks', 'climber', 'swing', 'pullup'].includes(id))
+    && !(ctx.preg && ['crunch', 'legraise', 'twist', 'deadbug', 'bridge', 'bandbridge', 'superman', 'hipthrustm', 'thrust', 'dbbench', 'bench', 'dbfly', 'pushup', 'bwlunge', 'walklunge', 'bulgarian'].includes(id));
+  const good = list.filter(ok);
+  if (!good.length) return '';
+  // stronger people get the harder options first
+  return ctx.level >= 2 ? good[Math.min(good.length - 1, 1 + (ctx.day % 2))] || good[0] : good[ctx.day % Math.min(2, good.length)] || good[0];
+}
+
+function buildWishPlan(w) {
+  const level = w.level >= 0 ? w.level : lvlOf();
+  const gentle = w.flags.some(f => WISH_LIGHT.includes(f)) || level === 0 && w.days >= 5;
+  const G = GOALS[w.goal] || GOALS['General fitness and health'];
+  const place = w.place || 'none';
+  const careTicks = care(); const careList = [...new Set([...w.care, ...Object.entries(careTicks).filter(([, v]) => v).map(([k]) => k)])];
+  // beginners and gentle plans lift on 3 or 4 days at most; the other days become walking and mobility days
+  const liftCap = gentle ? 3 : level === 0 ? 4 : 6;
+  let lift = Math.min(w.days, liftCap);
+  if (G.light && lift > 3) lift = 3;
+  const extra = w.days - lift;
+  const perDay = w.mins <= 15 ? 3 : w.mins <= 20 ? 4 : w.mins <= 30 ? 5 : w.mins <= 45 ? 6 : 7;
+  const focus = w.area.filter(a => a !== 'full');
+  const upperFocus = { arms: ['bi', 'tri'], chest: ['push2'], back: ['pull3'], shoulders: ['side'], belly: ['core'] };
+  const lowerFocus = { legs: ['legs2'], glutes: ['glute'], belly: ['core'] };
+  // the shape of the week, by how many lifting days there are
+  const FULL = [['squat', 'push', 'pull', 'hinge', 'core', 'vpush', 'single'], ['hinge', 'push2', 'pull2', 'single', 'core', 'side', 'squat'], ['single', 'push', 'pull', 'squat', 'core', 'pull2', 'hinge']];
+  const UPPER = [['push', 'pull', 'vpush', 'pull2', 'side', 'bi', 'tri'], ['push2', 'pull2', 'pull', 'vpush', 'pull3', 'tri', 'bi']];
+  const LOWER = [['squat', 'hinge', 'single', 'legs2', 'core', 'glute', 'core'], ['hinge', 'squat', 'single', 'glute', 'core', 'legs2', 'core']];
+  let shape;
+  if (lift <= 3) shape = Array.from({ length: lift }, (_, i) => ['Full body', FULL[i % 3]]);
+  else if (lift === 4) shape = [['Upper body', UPPER[0]], ['Lower body and core', LOWER[0]], ['Upper body', UPPER[1]], ['Lower body and core', LOWER[1]]];
+  else shape = [['Upper body', UPPER[0]], ['Lower body and core', LOWER[0]], ['Full body', FULL[0]], ['Upper body', UPPER[1]], ['Lower body and core', LOWER[1]], ['Full body', FULL[1]]].slice(0, lift);
+  const ctx = { care: careList, level, gentle, preg: w.flags.includes('preg'), day: 0 };
+  const days = shape.map(([kind, base], d) => {
+    ctx.day = d; const used = new Set();
+    // the areas they asked about go first so short sessions still cover them
+    const want = [];
+    for (const a of focus) { const add = (kind === 'Upper body' ? upperFocus[a] : kind.startsWith('Lower') ? lowerFocus[a] : [...(upperFocus[a] || []), ...(lowerFocus[a] || [])]); if (add) want.push(...add.slice(0, 1)); }
+    const slots = [...base.slice(0, 2), ...want, ...base.slice(2)];
+    if (w.goal === 'Stamina and endurance' || w.goal === 'Lose fat' || w.goal === 'Sport performance') slots.splice(Math.min(perDay - 1, slots.length), 0, 'cardio');
+    const ids = [];
+    for (const s of slots) { if (ids.length >= perDay) break; const id = wishPick(place, s, ctx, used); if (id) { used.add(id); ids.push(id); } }
+    return { title: `Day ${d + 1}: ${kind.toLowerCase()}`, ids };
+  });
+  for (let i = 0; i < extra; i++) days.push({ title: `Day ${lift + i + 1}: walk and stretch`, ids: [], note: G.light && w.goal === 'Flexibility and mobility' ? '20 to 30 minutes of yoga or stretching, then an easy walk.' : w.goal === 'Stamina and endurance' ? '30 to 45 minutes of steady cardio you can talk through: brisk walk, cycling or easy jog.' : '30 to 40 minutes of brisk walking, then 10 minutes of stretching. Easy days help you recover.' });
+  // how hard, from the level, trimmed for short sessions
+  const D = LEVEL_DOSE[level];
+  let dose = G.sets ? (level === 0 ? '3 sets of 5 to 8 on the first exercise, 2 to 3 sets of 8 to 12 on the rest' : '3 to 5 sets of 3 to 6 on the first exercise, 2 to 3 sets of 8 to 12 on the rest') : D.sets;
+  let rest = G.sets ? '2 to 3 minutes on heavy sets, 60 to 90 seconds on the rest' : D.rest;
+  if (w.mins && w.mins <= 20) { dose = '2 sets of 10 to 15 for each exercise'; rest = '30 to 45 seconds'; }
+  if (gentle && !G.sets) dose = '2 sets of 10 to 12, at an effort where you could still do 3 to 4 more reps';
+  const notes = [];
+  if (w.flags.includes('spot')) notes.push('Fat can\'t be burned from one spot, so sit-ups alone won\'t shrink the belly. This plan burns fat from your whole body, which is what reduces belly fat, and adds core work to firm the area underneath.');
+  if (w.flags.includes('fast')) notes.push('Losing about 0.5 to 1% of your body weight a week is the safe pace that keeps muscle. Faster loss usually comes back, so the plan aims for steady.');
+  if (w.flags.includes('preg')) notes.push('During or after pregnancy, check with your doctor before starting, and use this plan only with their OK. Skip lying flat on your back after the first trimester, and stop if anything hurts or you feel dizzy.');
+  if (w.flags.includes('med')) notes.push('With diabetes, blood pressure, heart, thyroid or breathing conditions, talk to your doctor before you start. Stop and get help for chest pain, dizziness or unusual breathlessness.');
+  if (w.flags.includes('older')) notes.push('At 60 and over, the plan starts gentle and keeps balance work in. A check with your doctor first is a good idea.');
+  if (careList.length) notes.push(`I left out moves that often bother your ${careList.map(c => WISH_CARE[c].toLowerCase()).join(' and ')}. Work without pain: mild effort is fine, sharp or growing pain means stop.`);
+  if (w.flags.includes('rest') || w.days >= 6) notes.push('Keep at least one full rest day a week. Muscle is built while you recover.');
+  if (extra > 0 && level === 0) notes.push(`As a beginner you lift on ${lift} days and walk on the others. Add a lifting day once the plan feels easy for 3 or 4 weeks.`);
+  if (w.flags.includes('neck')) notes.push('With neck pain, keep your chin tucked and skip anything that loads the head or neck. See a doctor if it spreads into an arm.');
+  return { goal: w.goal || 'General fitness and health', place, level, days, dose, rest, notes, every: G.every.slice(0, 3), progs: G.progs };
+}
+
+let wishState = null; // the parsed request, edited by taps
+function wishSummary(w) {
+  const bits = [];
+  if (w.goal) bits.push(w.goal.toLowerCase() + (w.goal2 ? ` and ${w.goal2.toLowerCase()}` : ''));
+  if (w.area.length) bits.push('focus on ' + w.area.map(a => WISH_AREAS[a].toLowerCase()).join(', '));
+  if (w.place) bits.push(WISH_PLACES[w.place].toLowerCase());
+  if (w.mins) bits.push(w.mins + ' minutes');
+  if (w.days) bits.push(w.days + ' days a week');
+  if (w.level >= 0) bits.push(LEVELS[w.level].toLowerCase());
+  if (w.care.length) bits.push('careful with ' + w.care.map(c => WISH_CARE[c].toLowerCase()).join(' and '));
+  return bits.length ? 'You want: ' + bits.join(', ') + '.' : '';
+}
+function wishMissing(w) { return [!w.goal && 'goal', !w.place && 'place', !w.mins && 'time', !w.days && 'days'].filter(Boolean); }
+
+function wishRow(label, key, opts, multi) {
+  const row = document.createElement('div'); row.className = 'wrow';
+  const w = wishState, miss = multi ? false : !(key === 'level' ? w.level >= 0 : w[key]);
+  const l = document.createElement('p'); l.className = 'wlab' + (miss ? ' wmiss' : ''); l.textContent = miss ? `${label}: not sure yet, pick one` : label; row.append(l);
+  const box = document.createElement('div'); box.className = 'wchips'; box.setAttribute('role', 'group'); box.setAttribute('aria-label', label);
+  for (const [val, text] of opts) {
+    const b = document.createElement('button'); b.type = 'button'; b.textContent = text;
+    const on = multi ? w[key].includes(val) : w[key] === val; b.setAttribute('aria-pressed', on);
+    b.addEventListener('click', () => {
+      if (multi) w[key] = on ? w[key].filter(x => x !== val) : [...w[key], val];
+      else w[key] = on && key !== 'goal' ? (key === 'level' ? -1 : key === 'mins' || key === 'days' ? 0 : '') : val;
+      if (key === 'goal' && w.goal2 === w.goal) w.goal2 = '';
+      renderWish(true);
+    });
+    box.append(b);
+  }
+  row.append(box); return row;
+}
+
+function renderWish(keepFocus) {
+  const w = wishState, out = $('wishOut');
+  if (!w) { out.hidden = true; return; }
+  out.hidden = false;
+  $('wishSum').textContent = wishSummary(w) || 'I couldn\'t pick out what you want from that. Pick below, or try words like "lose belly fat", "bigger arms", "at home", "30 minutes", "4 days a week".';
+  const parts = $('wishParts'); parts.textContent = '';
+  parts.append(
+    wishRow('Goal', 'goal', Object.keys(GOALS).map(g => [g, g])),
+    wishRow('Focus (optional, pick any)', 'area', Object.entries(WISH_AREAS), true),
+    wishRow('Where', 'place', Object.entries(WISH_PLACES)),
+    wishRow('Time each session', 'mins', WISH_MINS.map(m => [m, m + ' min'])),
+    wishRow('Days a week', 'days', WISH_DAYS.map(d => [d, d + ' days'])),
+    wishRow('Your level', 'level', LEVELS.map((l, i) => [i, l])),
+    wishRow('Go easy on (optional)', 'care', Object.entries(WISH_CARE), true));
+  const miss = wishMissing(w);
+  $('wishBuild').disabled = miss.length > 0;
+  $('wishBuild').textContent = miss.length ? `Pick your ${miss.join(', ')} first` : 'Build my week';
+  if (!keepFocus) $('wishSum').focus?.();
+}
+
+function wishPlanHTML(plan, w, saved) {
+  const box = document.createElement('div');
+  const h = document.createElement('h3'); h.textContent = saved ? 'Your plan from your words' : 'Your week'; box.append(h);
+  const intro = document.createElement('p'); intro.className = 'note';
+  intro.textContent = `${wishSummary(w).replace('You want: ', 'Built for: ')} For each exercise: ${plan.dose}. Rest ${plan.rest} between sets. Warm up for 5 minutes first. Tap an exercise to see how it's done and check your form.`;
+  box.append(intro);
+  for (const n of plan.notes) { const p = document.createElement('p'); p.className = 'wnote'; p.textContent = n; box.append(p); }
+  for (const d of plan.days) {
+    const card = document.createElement('div'); card.className = 'card wday';
+    const t = document.createElement('h4'); t.textContent = d.title; card.append(t);
+    if (d.note) { const p = document.createElement('p'); p.className = 'small'; p.textContent = d.note; card.append(p); }
+    if (d.ids.length) {
+      const ul = document.createElement('ul');
+      for (const id of d.ids) {
+        const ex = EXERCISES.find(e => e.id === id); if (!ex) continue;
+        const li = document.createElement('li'), b = document.createElement('button'); b.type = 'button'; b.className = 'linkish';
+        b.textContent = ex.name + (ex.timed ? ', 3 holds of 20 to 40 seconds' : '');
+        b.addEventListener('click', () => goExercise(id)); li.append(b); ul.append(li);
+      }
+      card.append(ul);
+    }
+    box.append(card);
+  }
+  const ev = document.createElement('p'); ev.className = 'small'; ev.textContent = 'Every day: ' + plan.every.join('. ') + '.'; box.append(ev);
+  const row = document.createElement('div'); row.className = 'row';
+  if (saved) {
+    const edit = document.createElement('button'); edit.type = 'button'; edit.className = 'b'; edit.textContent = 'Change it';
+    edit.addEventListener('click', () => { wishState = JSON.parse(JSON.stringify(w)); $('wishText').value = store.get('fc.wishText') || ''; renderWish(); $('wishCard').scrollIntoView({ block: 'start' }); });
+    const del = document.createElement('button'); del.type = 'button'; del.className = 'b'; del.textContent = 'Remove';
+    del.addEventListener('click', () => { if (!confirm('Remove this plan? Your profile and history stay as they are.')) return; store.set('fc.wish', null); renderSavedWish(); toast('Plan removed'); });
+    row.append(edit, del);
+  } else {
+    const save = document.createElement('button'); save.type = 'button'; save.className = 'b p'; save.textContent = 'Save to my plan';
+    save.addEventListener('click', () => { store.set('fc.wish', { v: 1, w, at: Date.now() }); store.set('fc.wishText', $('wishText').value.slice(0, 400)); $('wishPlan').hidden = true; wishState = null; renderWish(); renderSavedWish(); toast('Saved to your plan'); $('wishSaved').scrollIntoView({ block: 'start' }); });
+    const prof = document.createElement('button'); prof.type = 'button'; prof.className = 'b'; prof.textContent = 'Use as my profile goal';
+    prof.addEventListener('click', () => {
+      $('pDiet').value = w.goal; $('pGoal2').value = w.goal2 || '';
+      if (w.level >= 0) $('pExp').value = LEVELS[w.level];
+      if (w.place) $('pWhere').value = WISH_PLACES[w.place];
+      for (const c of w.care) { const box = { back: 'cBack', ham: 'cHam', knee: 'cKnee', sh: 'cSh' }[c]; if (box) $(box).checked = true; }
+      for (const id of ['pDiet', 'pGoal2', 'pExp', 'pWhere']) $(id).dispatchEvent(new Event('input', { bubbles: true }));
+      if (typeof saveProfile === 'function') saveProfile(true); else toast('Profile updated');
+      goalHint(); expHint();
+    });
+    row.append(save, prof);
+  }
+  box.append(row);
+  return box;
+}
+
+function renderSavedWish() {
+  const host = $('wishSaved'); host.textContent = '';
+  const s = store.get('fc.wish');
+  if (!s || !s.w || !GOALS[s.w.goal]) { host.hidden = true; return; }
+  host.hidden = false; host.append(wishPlanHTML(buildWishPlan(s.w), s.w, true));
+}
+
+function goExercise(id) {
+  if (!EXERCISES.some(e => e.id === id)) return;
+  exCat = 'All'; store.set('fc.cat', 'All'); $('exFind').value = ''; buildCats(); buildList(false);
+  exSel.value = id; if (exSel.value !== id) { const i = [...exSel.options].findIndex(o => o.value === id); if (i >= 0) exSel.selectedIndex = i; exSel.dispatchEvent(new Event('change')); }
+  store.set('fc.ex', id); showFit(); resetSet(); showTab('train'); scrollTo(0, 0);
+}
+
+$('wishGo').addEventListener('click', () => {
+  const t = $('wishText').value.trim();
+  if (!t) { $('wishMicNote').textContent = 'Type or say what you want first, in your own words.'; $('wishText').focus(); return; }
+  wishState = parseWish(t);
+  // fill what wasn't said from the profile only for level, since that's about the person, not this plan
+  if (wishState.level < 0 && profile().pExp) wishState.level = -1;
+  $('wishMicNote').textContent = '';
+  $('wishPlan').hidden = true; renderWish();
+});
+$('wishBuild').addEventListener('click', () => {
+  if (!wishState || wishMissing(wishState).length) return;
+  const plan = buildWishPlan(wishState); const host = $('wishPlan'); host.textContent = '';
+  host.append(wishPlanHTML(plan, JSON.parse(JSON.stringify(wishState)), false)); host.hidden = false;
+  host.scrollIntoView({ block: 'start', behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
+});
+$('wishText').addEventListener('keydown', e => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); $('wishGo').click(); } });
+
+// voice: the browser's own speech-to-text. Some browsers send the audio to their maker's service to do this.
+(() => {
+  const SR = window.SpeechRecognition || window.webkitSpeechRecognition, mic = $('wishMic'), note = $('wishMicNote');
+  let rec = null, base = '';
+  if (!SR) { mic.addEventListener('click', () => { note.textContent = 'Voice isn\'t built into this browser. Tap the box and use the microphone on your keyboard instead.'; $('wishText').focus(); }); return; }
+  mic.addEventListener('click', () => {
+    if (rec) { rec.stop(); return; }
+    rec = new SR(); rec.lang = /^en/i.test(navigator.language) ? navigator.language : 'en-IN'; rec.interimResults = true; rec.continuous = false; rec.maxAlternatives = 1;
+    base = $('wishText').value.trim(); mic.setAttribute('aria-pressed', 'true'); mic.classList.add('on'); note.textContent = 'Listening… say what you want, then pause.';
+    rec.onresult = e => { let t = ''; for (const r of e.results) t += r[0].transcript; $('wishText').value = (base ? base + ' ' : '') + t.trim(); };
+    rec.onerror = e => {
+      note.textContent = { 'not-allowed': 'The microphone is blocked for this page. Allow it in your browser\'s site settings, or type instead.', 'service-not-allowed': 'Voice typing is turned off in this browser. Type instead, or use your keyboard\'s microphone.', 'no-speech': 'I didn\'t hear anything. Tap the mic and try again.', network: 'Voice typing needs an internet connection here. Type instead, or use your keyboard\'s microphone.', 'audio-capture': 'No microphone was found. Type instead.' }[e.error] || 'Voice typing stopped. Try again, or type instead.';
+    };
+    rec.onend = () => { mic.setAttribute('aria-pressed', 'false'); mic.classList.remove('on'); rec = null; if (note.textContent.startsWith('Listening')) { note.textContent = $('wishText').value.trim() ? 'Got it. Check the words, then tap Understand my words.' : ''; } };
+    try { rec.start(); } catch { rec = null; mic.setAttribute('aria-pressed', 'false'); mic.classList.remove('on'); note.textContent = 'Voice typing couldn\'t start. Type instead.'; }
+  });
+})();
+renderSavedWish();
 $('nuX').addEventListener('click', nuClose);
 $('nuDlg').addEventListener('click', e => { if (e.target === $('nuDlg')) nuClose(); });
 $('nuToggle').addEventListener('click', () => { nuAll = !nuAll; renderMicro(); });
