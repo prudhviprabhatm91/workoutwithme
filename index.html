@@ -368,6 +368,7 @@ select.enh.bad+.pills{border-color:var(--warn)}
 .fnums b{display:block;font:800 20px Outfit,sans-serif}.fnums span{font-size:12px;color:var(--mute)}
 .lbl{font:600 14px Inter,sans-serif;color:var(--mute);margin:14px 0 0}
 #fCats{margin-top:2px}
+#fMore{display:block;margin:8px 0 2px;min-height:44px}
 dialog#howDlg{border:0;padding:0;margin:auto auto 0;width:100%;max-width:560px;max-height:92vh;background:var(--s1);color:var(--ink);border-radius:24px 24px 0 0;overflow:auto}
 dialog#howDlg::backdrop{background:rgba(0,0,0,.6)}
 dialog#howDlg .sheet{padding:18px 18px calc(22px + env(safe-area-inset-bottom))}
@@ -2280,7 +2281,7 @@ function chooseFood(id) {
   const d = $('fSheet'); if (!d.open) { if (d.showModal) d.showModal(); else d.setAttribute('open', ''); }
 }
 function updateChosen() {
-  if (!foodPick) return; const n = +$('fServ').value || 0, fd = portion({ id: foodPick.id, oil: $('fOil').value });
+  if (!foodPick) return; document.querySelectorAll('[data-serv]').forEach(b => b.classList.toggle('p', +b.dataset.serv === +$('fServ').value)); const n = +$('fServ').value || 0, fd = portion({ id: foodPick.id, oil: $('fOil').value });
   $('fChosenNums').innerHTML = [[Math.round(fd.kcal * n), 'kcal'], [+(fd.p * n).toFixed(1), 'g protein'], [Math.round(fd.c * n), 'g carbs'], [Math.round(fd.f * n), 'g fat']].map(([v, l]) => `<div><b>${v}</b><span>${l}</span></div>`).join('');
   $('fChosenMore').textContent = `${(fd.fib * n).toFixed(1)} g fibre.${foodPick.oil ? ' Oil changes the calories and fat.' : ''}`;
 }
@@ -2298,7 +2299,7 @@ $('fAdd').addEventListener('click', () => {
   renderFood(); $('fStatus').textContent = 'Added to today.';
 });
 const GROUP_ICON = { 'South Indian breakfast': '🥞', 'North Indian breakfast': '🫓', 'Breakfast and cereals': '🥣', 'Rice dishes': '🍚', 'Breads': '🍞', 'Dals and curries': '🍛', 'Chicken, meat, fish': '🍗', 'Eggs': '🥚', 'Dairy and protein': '🥛', 'Vegetables': '🥦', 'Fruit': '🍎', 'Nuts and seeds': '🥜', 'Snacks': '🥨', 'Sweets': '🍮', 'Drinks': '🥤', 'Extras': '🧂' };
-const ICON_WORDS = [[/fish|prawn|shrimp/i, '🐟'], [/mutton|lamb|keema/i, '🍖'], [/chicken/i, '🍗'], [/egg|omelette|bhurji/i, '🥚'], [/paneer|cheese|tofu/i, '🧀'], [/banana/i, '🍌'], [/apple/i, '🍎'], [/mango/i, '🥭'], [/orange|mosambi/i, '🍊'], [/grape/i, '🍇'], [/watermelon/i, '🍉'], [/pineapple/i, '🍍'], [/guava|pear/i, '🍐'], [/coconut/i, '🥥'], [/coffee/i, '☕'], [/\btea\b|chai/i, '🍵'], [/juice/i, '🧃'], [/beer|wine|whisky|alcohol/i, '🍺'], [/curd|yogurt|lassi|buttermilk|raita/i, '🥛'], [/milk|whey|shake/i, '🥛'], [/biryani|rice|pulao|khichdi/i, '🍚'], [/roti|chapati|phulka|paratha|naan|puri|bhatura/i, '🫓'], [/bread|toast|sandwich/i, '🍞'], [/oats|muesli|cornflakes|poha/i, '🥣'], [/salad/i, '🥗'], [/soup|rasam|sambar/i, '🍲'], [/almond|peanut|cashew|walnut|nut/i, '🥜'], [/chocolate/i, '🍫'], [/cake|pastry/i, '🍰'], [/ice cream|kulfi/i, '🍨'], [/pizza/i, '🍕'], [/burger/i, '🍔'], [/fries|chips/i, '🍟'], [/samosa|momo|dumpling/i, '🥟'], [/biscuit|cookie/i, '🍪'], [/dosa|uttapam|pesarattu|appam/i, '🥞']];
+const ICON_WORDS = [[/chutney|pickle/i, '🫙'], [/fish|prawn|shrimp/i, '🐟'], [/mutton|lamb|keema/i, '🍖'], [/chicken/i, '🍗'], [/egg|omelette|bhurji/i, '🥚'], [/paneer|cheese|tofu/i, '🧀'], [/banana/i, '🍌'], [/apple/i, '🍎'], [/mango/i, '🥭'], [/orange|mosambi/i, '🍊'], [/grape/i, '🍇'], [/watermelon/i, '🍉'], [/pineapple/i, '🍍'], [/guava|pear/i, '🍐'], [/coconut/i, '🥥'], [/coffee/i, '☕'], [/\btea\b|chai/i, '🍵'], [/juice/i, '🧃'], [/beer|wine|whisky|alcohol/i, '🍺'], [/curd|yogurt|lassi|buttermilk|raita/i, '🥛'], [/milk|whey|shake/i, '🥛'], [/biryani|rice|pulao|khichdi/i, '🍚'], [/roti|chapati|phulka|paratha|naan|puri|bhatura/i, '🫓'], [/bread|toast|sandwich/i, '🍞'], [/oats|muesli|cornflakes|poha/i, '🥣'], [/salad/i, '🥗'], [/soup|rasam|sambar/i, '🍲'], [/almond|peanut|cashew|walnut|nut/i, '🥜'], [/chocolate/i, '🍫'], [/cake|pastry/i, '🍰'], [/ice cream|kulfi/i, '🍨'], [/pizza/i, '🍕'], [/burger/i, '🍔'], [/fries|chips/i, '🍟'], [/samosa|momo|dumpling/i, '🥟'], [/biscuit|cookie/i, '🍪'], [/dosa|uttapam|pesarattu|appam|chilla/i, '🥞'], [/idli|mudde|puttu|idiyappam|dhokla/i, '🍙'], [/vada|bonda|kachori|pakora/i, '🧆'], [/upma|pongal|khichdi|halwa|kheer|payasam/i, '🥣'], [/chutney|pickle/i, '🫙']];
 const foodIcon = f => (ICON_WORDS.find(([r]) => r.test(f.name)) || [0, GROUP_ICON[f.grp] || '🍽️'])[1];
 const favs = () => (store.get('fc.foodFav') || []).filter(food), recents = () => (store.get('fc.foodRecent') || []).filter(food);
 let fCat = null, fShowAll = false;
@@ -2324,16 +2325,16 @@ function buildFoodList() {
   cats.textContent = '';
   for (const g of groups) {
     const c = document.createElement('button'); c.type = 'button'; c.setAttribute('role', 'tab'); c.textContent = g; c.setAttribute('aria-selected', !q.length && g === fCat);
-    c.addEventListener('click', () => { fCat = g; fShowAll = false; $('fFind').value = ''; buildFoodList(); });
+    c.addEventListener('click', () => { fCat = g; fShowAll = g === 'Recent' || g === 'Favourites'; $('fFind').value = ''; buildFoodList(); });
     cats.append(c);
   }
   const list = q.length ? FOODS.filter(f => q.every(w => (f.name + ' ' + f.grp).toLowerCase().includes(w)))
     : fCat === 'Recent' ? rec.map(food) : fCat === 'Favourites' ? fav.map(food) : FOODS.filter(f => f.grp === fCat);
   box.textContent = '';
   if (!list.length) { const p = document.createElement('p'); p.className = 'small'; p.textContent = 'No food matches that. Try a shorter word, like dosa or dal, or tap a group above.'; box.append(p); }
-  const lim = fShowAll || !q.length ? list.length : 25;
+  const lim = fShowAll ? list.length : q.length ? 25 : 8;
   for (const f of list.slice(0, lim)) box.append(foodRow(f));
-  $('fMore').hidden = list.length <= lim; $('fMore').textContent = `Show all ${list.length} matches`;
+  $('fMore').hidden = list.length <= lim; $('fMore').textContent = q.length ? `Show all ${list.length} matches` : `Show all ${list.length} in ${fCat}`;
 }
 $('fMore').addEventListener('click', () => { fShowAll = true; buildFoodList(); });
 $('fSheetX').addEventListener('click', closeSheet);
