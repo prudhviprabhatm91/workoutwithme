@@ -1,5 +1,5 @@
 <!doctype html><meta charset="utf-8"><title>img check</title>
-<style>body{font:11px sans-serif;margin:4px}#g{display:flex;flex-wrap:wrap;gap:4px}.c{width:150px}.c img{width:150px;height:150px;object-fit:cover;display:block;background:#ddd}.c b{display:block;white-space:nowrap;overflow:hidden}.x{outline:3px solid red}</style>
+<style>body{font:11px sans-serif;margin:4px}#g{display:flex;flex-wrap:wrap;gap:4px}.c{width:150px}.c img{width:150px;height:150px;}.a .c{width:96px}.a .c img{width:96px;height:96px}.c img{object-fit:cover;display:block;background:#ddd}.c b{display:block;white-space:nowrap;overflow:hidden}.x{outline:3px solid red}</style>
 <div id="s">loading</div><div id="g"></div>
 <script>
 const OK=/^(cc0|public domain|pd\b|pd-|cc[ -]by(-sa)?[ -]\d)/i;
@@ -12,9 +12,9 @@ async function cands(q){
   const P=await (await fetch('../img/picks.json?'+Date.now())).json();
   const sp=new URLSearchParams(location.search), alt=sp.get('alt'); let ids=alt?alt.split(','):Object.keys(P);
   if(sp.get('from')) ids=ids.slice(+sp.get('from'),+sp.get('from')+(+sp.get('n')||200));
-  const g=document.getElementById('g'); let n=0,none=[];
+  const g=document.getElementById('g'); if(alt)document.body.classList.add('a'); let n=0,none=[];
   for(const id of ids){ let cs=[]; try{cs=await cands(P[id].q)}catch(e){}
-    const show=alt?cs.slice(0,8).map((c,k)=>[c,k]):[[cs[P[id].k],P[id].k]];
+    const show=alt?cs.slice(0,6).map((c,k)=>[c,k]):[[cs[P[id].k],P[id].k]];
     if(!show.length) show.push([null,0]);
     for(const [c,k] of show){ const d=document.createElement('div'); d.className='c';
       if(!c){d.classList.add('x');none.push(id);d.innerHTML='<img><b>'+id+' NONE</b>';}
