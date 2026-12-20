@@ -199,6 +199,7 @@ ol.plan li::before{content:counter(p);position:absolute;left:14px;top:14px;width
 .servs input{width:84px;flex:none;min-height:44px}
 .servs span{font:600 14px Inter,sans-serif;color:var(--mute);flex-basis:100%}
 #fChosenNums{font-weight:600}
+#fSheet .servs{margin-top:16px}
 ul.foodlog{padding:0;list-style:none;margin:6px 0}
 ul.foodlog li{display:flex;gap:10px;align-items:center;padding:12px 0;border-top:1px solid var(--line);font-size:14px}
 ul.foodlog li:first-child{border-top:0}
@@ -332,6 +333,41 @@ label.b.sm{min-height:40px;padding:6px 14px;font-size:14px}
 input.bad,select.bad{border-color:var(--warn)!important;box-shadow:0 0 0 3px rgba(255,107,107,.18)}
 #pErr p{margin:2px 0;font-weight:600}
 .linkish.quiet{color:var(--mute);font-size:14px;margin-top:8px}
+dialog.sheetdlg{border:0;padding:0;margin:auto auto 0;width:100%;max-width:560px;max-height:92vh;background:var(--s1);color:var(--ink);border-radius:24px 24px 0 0;overflow:auto}
+dialog.sheetdlg::backdrop{background:rgba(0,0,0,.6)}
+dialog.sheetdlg .sheet{padding:18px 18px calc(22px + env(safe-area-inset-bottom))}
+dialog.sheetdlg h2{margin:0;font-size:22px}
+select.enh{display:none}
+.pills{display:flex;flex-wrap:wrap;gap:4px;background:var(--s2);border:1px solid var(--line);border-radius:14px;padding:4px;margin-top:6px}
+.pills button{flex:1 1 auto;min-height:44px;border:0;border-radius:10px;background:none;color:var(--ink);font:600 14px Inter,sans-serif;padding:8px 12px;cursor:pointer;line-height:1.2}
+.pills button[aria-pressed=true]{background:var(--acc);color:var(--accink)}
+select.enh.bad+.pills{border-color:var(--warn)}
+.pickbtn{display:flex;align-items:center;gap:10px;width:100%;min-height:56px;background:var(--s2);border:1px solid var(--line);border-radius:14px;padding:8px 40px 8px 14px;color:var(--ink);text-align:left;cursor:pointer;position:relative;font:16px Inter,sans-serif}
+.pickbtn::after{content:'';position:absolute;right:16px;top:50%;width:8px;height:8px;border-right:2.4px solid var(--mute);border-bottom:2.4px solid var(--mute);transform:translateY(-70%) rotate(45deg)}
+.pickbtn .pl{font:600 12px Inter,sans-serif;color:var(--mute);text-transform:uppercase;letter-spacing:.06em;display:block}
+.pickbtn b{display:block;font:700 16px Inter,sans-serif}
+.optlist{margin-top:8px}.optlist .eyebrow{margin:16px 0 4px}
+.optlist button{display:block;width:100%;text-align:left;background:none;border:0;border-bottom:1px solid var(--line);color:var(--ink);font:500 16px Inter,sans-serif;padding:14px 4px;min-height:48px;cursor:pointer}
+.optlist button[aria-current]{color:var(--acc);font-weight:700}
+.flist{display:flex;flex-direction:column;margin:2px 0 4px}
+.frow{display:flex;align-items:center;border-bottom:1px solid var(--line)}
+.frow:last-child{border-bottom:0}
+.fmain{flex:1;display:flex;align-items:center;gap:12px;background:none;border:0;color:var(--ink);text-align:left;padding:10px 2px;min-height:60px;cursor:pointer;min-width:0}
+.fmain:active{background:var(--s2)}
+.fic{width:42px;height:42px;border-radius:13px;background:var(--s3);display:grid;place-items:center;font-size:22px;flex:none}
+.fic.big{width:54px;height:54px;font-size:30px;border-radius:16px}
+.ft{flex:1;min-width:0}.ft b{display:block;font:600 15px Inter,sans-serif;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ft small{display:block;color:var(--mute);font-size:13px;margin-top:2px}
+.fk{text-align:right;flex:none}.fk b{display:block;font:800 18px Outfit,sans-serif}.fk small{color:var(--mute);font-size:11px}
+.fstar{flex:none;width:44px;height:44px;border:0;background:none;display:grid;place-items:center;cursor:pointer}
+.fstar svg{width:22px;height:22px;stroke:var(--mute);fill:none}
+.fstar[aria-pressed=true] svg{stroke:#ffc83d;fill:#ffc83d}
+.fhead{display:flex;gap:12px;align-items:center;min-width:0}
+.fnums{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:14px 0}
+.fnums div{background:var(--s2);border-radius:14px;padding:10px 4px;text-align:center}
+.fnums b{display:block;font:800 20px Outfit,sans-serif}.fnums span{font-size:12px;color:var(--mute)}
+.lbl{font:600 14px Inter,sans-serif;color:var(--mute);margin:14px 0 0}
+#fCats{margin-top:2px}
 dialog#howDlg{border:0;padding:0;margin:auto auto 0;width:100%;max-width:560px;max-height:92vh;background:var(--s1);color:var(--ink);border-radius:24px 24px 0 0;overflow:auto}
 dialog#howDlg::backdrop{background:rgba(0,0,0,.6)}
 dialog#howDlg .sheet{padding:18px 18px calc(22px + env(safe-area-inset-bottom))}
@@ -576,14 +612,9 @@ a.b.yt svg{width:18px;height:18px;fill:currentColor;stroke:none}
     <p class="small" id="fStatus" aria-live="polite">The page guesses the dish on your phone, then you confirm it and pick the portion. Guesses can be wrong, so always check.</p>
     <div class="row" id="fGuesses"></div>
     <input id="fFind" type="search" placeholder="Search foods, e.g. dosa" aria-label="Search foods" style="margin-bottom:10px">
-    <select id="fSelect" aria-label="Food"></select>
-    <div id="fChosen" hidden style="margin-top:14px;border-top:1px solid var(--line);padding-top:14px">
-      <b id="fChosenName"></b>
-      <div class="servs"><span>Servings</span><button class="b" data-serv="0.5" type="button">½</button><button class="b" data-serv="1" type="button">1</button><button class="b" data-serv="1.5" type="button">1½</button><button class="b" data-serv="2" type="button">2</button><input id="fServ" type="number" step="0.5" min="0.5" value="1" inputmode="decimal" aria-label="Servings"></div>
-      <div class="row" id="fOilRow" hidden><span class="small" style="flex:0 0 auto">Oil</span><select id="fOil" aria-label="Oil"><option>Light</option><option selected>Normal</option><option>Oily</option></select></div>
-      <p id="fChosenNums"></p>
-      <button class="b p" id="fAdd" type="button" style="width:100%">Add to today</button>
-    </div>
+    <div class="chips" id="fCats" role="tablist" aria-label="Food groups"></div>
+    <div class="flist" id="fResults"></div>
+    <button class="linkish" id="fMore" type="button" hidden></button>
   </div>
 
   <div class="card">
@@ -718,6 +749,16 @@ a.b.yt svg{width:18px;height:18px;fill:currentColor;stroke:none}
 
 
 
+<dialog id="fSheet" class="sheetdlg" aria-labelledby="fChosenName">
+  <div class="sheet">
+    <div class="cardhead"><div class="fhead"><span class="fic big" id="fChosenIc" aria-hidden="true"></span><div><h2 id="fChosenName"></h2><p class="small" id="fChosenServ" style="margin:2px 0 0"></p></div></div><button class="iconx" id="fSheetX" type="button" aria-label="Close"><svg viewBox="0 0 24 24" fill="none" stroke-width="2.4" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+    <div class="servs"><span>How many servings?</span><button class="b" data-serv="0.5" type="button">½</button><button class="b" data-serv="1" type="button">1</button><button class="b" data-serv="1.5" type="button">1½</button><button class="b" data-serv="2" type="button">2</button><input id="fServ" type="number" step="0.5" min="0.5" value="1" inputmode="decimal" aria-label="Servings"></div>
+    <div id="fOilRow" hidden><p class="lbl">How much oil?</p><select id="fOil" aria-label="Oil"><option>Light</option><option selected>Normal</option><option>Oily</option></select></div>
+    <div class="fnums" id="fChosenNums"></div>
+    <p class="small" id="fChosenMore" style="margin-top:0"></p>
+    <button class="b p" id="fAdd" type="button" style="width:100%">Add to today</button>
+  </div>
+</dialog>
 <dialog id="howDlg" aria-labelledby="howName">
   <div class="sheet">
     <div class="cardhead"><div><p class="eyebrow" id="howGroup"></p><h2 id="howName"></h2></div><button class="iconx" id="howClose" type="button" aria-label="Close"><svg viewBox="0 0 24 24" fill="none" stroke-width="2.4" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
@@ -2234,12 +2275,14 @@ function portion(it) { const fd = food(it.id); if (!fd) return null; const o = f
 let foodPick = null, foodPhoto = null;
 function chooseFood(id) {
   foodPick = food(id); if (!foodPick) return;
-  $('fChosen').hidden = false; $('fChosenName').textContent = `${foodPick.name} (${foodPick.serving}, about ${foodPick.g} g)`;
+  $('fChosenIc').textContent = foodIcon(foodPick); $('fChosenName').textContent = foodPick.name; $('fChosenServ').textContent = `1 serving is ${foodPick.serving}, about ${foodPick.g} g`;
   $('fServ').value = 1; $('fOilRow').hidden = !foodPick.oil; $('fOil').value = 'Normal'; updateChosen();
+  const d = $('fSheet'); if (!d.open) { if (d.showModal) d.showModal(); else d.setAttribute('open', ''); }
 }
 function updateChosen() {
   if (!foodPick) return; const n = +$('fServ').value || 0, fd = portion({ id: foodPick.id, oil: $('fOil').value });
-  $('fChosenNums').textContent = `${Math.round(fd.kcal * n)} kcal · ${(fd.p * n).toFixed(1)} g protein · ${Math.round(fd.c * n)} g carbs · ${Math.round(fd.f * n)} g fat · ${(fd.fib * n).toFixed(1)} g fibre`;
+  $('fChosenNums').innerHTML = [[Math.round(fd.kcal * n), 'kcal'], [+(fd.p * n).toFixed(1), 'g protein'], [Math.round(fd.c * n), 'g carbs'], [Math.round(fd.f * n), 'g fat']].map(([v, l]) => `<div><b>${v}</b><span>${l}</span></div>`).join('');
+  $('fChosenMore').textContent = `${(fd.fib * n).toFixed(1)} g fibre.${foodPick.oil ? ' Oil changes the calories and fat.' : ''}`;
 }
 $('fServ').addEventListener('input', updateChosen); $('fOil').addEventListener('change', updateChosen);
 document.querySelectorAll('[data-serv]').forEach(b => b.addEventListener('click', () => { $('fServ').value = b.dataset.serv; updateChosen(); }));
@@ -2250,22 +2293,52 @@ $('fAdd').addEventListener('click', () => {
   store.set('fc.food', l);
   // keep photos small and only the last few, so the browser's storage doesn't fill up
   const withPhoto = l.items.filter(x => x.photo); if (withPhoto.length > 6) { withPhoto[0].photo = null; store.set('fc.food', l); }
-  $('fChosen').hidden = true; $('fGuesses').textContent = ''; foodPick = null; foodPhoto = null; $('fPreview').hidden = true;
+  const rec = recents().filter(x => x !== foodPick.id); store.set('fc.foodRecent', [foodPick.id, ...rec].slice(0, 12));
+  closeSheet(); $('fGuesses').textContent = ''; foodPick = null; toast('Added to today'); buildFoodList(); foodPhoto = null; $('fPreview').hidden = true;
   renderFood(); $('fStatus').textContent = 'Added to today.';
 });
-function buildFoodList() {
-  const q = $('fFind').value.trim().toLowerCase().split(/\s+/).filter(Boolean), sel = $('fSelect'); sel.textContent = '';
-  const o0 = document.createElement('option'); o0.value = ''; o0.textContent = 'Pick a food…'; sel.append(o0);
-  for (const g of FOOD_GROUPS) {
-    const list = FOODS.filter(f => f.grp === g && q.every(w => (f.name + ' ' + f.grp).toLowerCase().includes(w)));
-    if (!list.length) continue;
-    const og = document.createElement('optgroup'); og.label = g;
-    for (const f of list) { const o = document.createElement('option'); o.value = f.id; o.textContent = `${f.name} (${f.serving}, ${f.kcal} kcal)`; og.append(o); }
-    sel.append(og);
-  }
+const GROUP_ICON = { 'South Indian breakfast': '🥞', 'North Indian breakfast': '🫓', 'Breakfast and cereals': '🥣', 'Rice dishes': '🍚', 'Breads': '🍞', 'Dals and curries': '🍛', 'Chicken, meat, fish': '🍗', 'Eggs': '🥚', 'Dairy and protein': '🥛', 'Vegetables': '🥦', 'Fruit': '🍎', 'Nuts and seeds': '🥜', 'Snacks': '🥨', 'Sweets': '🍮', 'Drinks': '🥤', 'Extras': '🧂' };
+const ICON_WORDS = [[/fish|prawn|shrimp/i, '🐟'], [/mutton|lamb|keema/i, '🍖'], [/chicken/i, '🍗'], [/egg|omelette|bhurji/i, '🥚'], [/paneer|cheese|tofu/i, '🧀'], [/banana/i, '🍌'], [/apple/i, '🍎'], [/mango/i, '🥭'], [/orange|mosambi/i, '🍊'], [/grape/i, '🍇'], [/watermelon/i, '🍉'], [/pineapple/i, '🍍'], [/guava|pear/i, '🍐'], [/coconut/i, '🥥'], [/coffee/i, '☕'], [/\btea\b|chai/i, '🍵'], [/juice/i, '🧃'], [/beer|wine|whisky|alcohol/i, '🍺'], [/curd|yogurt|lassi|buttermilk|raita/i, '🥛'], [/milk|whey|shake/i, '🥛'], [/biryani|rice|pulao|khichdi/i, '🍚'], [/roti|chapati|phulka|paratha|naan|puri|bhatura/i, '🫓'], [/bread|toast|sandwich/i, '🍞'], [/oats|muesli|cornflakes|poha/i, '🥣'], [/salad/i, '🥗'], [/soup|rasam|sambar/i, '🍲'], [/almond|peanut|cashew|walnut|nut/i, '🥜'], [/chocolate/i, '🍫'], [/cake|pastry/i, '🍰'], [/ice cream|kulfi/i, '🍨'], [/pizza/i, '🍕'], [/burger/i, '🍔'], [/fries|chips/i, '🍟'], [/samosa|momo|dumpling/i, '🥟'], [/biscuit|cookie/i, '🍪'], [/dosa|uttapam|pesarattu|appam/i, '🥞']];
+const foodIcon = f => (ICON_WORDS.find(([r]) => r.test(f.name)) || [0, GROUP_ICON[f.grp] || '🍽️'])[1];
+const favs = () => (store.get('fc.foodFav') || []).filter(food), recents = () => (store.get('fc.foodRecent') || []).filter(food);
+let fCat = null, fShowAll = false;
+function closeSheet() { const d = $('fSheet'); if (d.open) { if (d.close) d.close(); else d.removeAttribute('open'); } }
+const STAR = '<svg viewBox="0 0 24 24" stroke-width="2" stroke-linejoin="round"><path d="M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1-4.4-4.3 6.1-.9z"/></svg>';
+function foodRow(f) {
+  const r = document.createElement('div'); r.className = 'frow';
+  const b = document.createElement('button'); b.type = 'button'; b.className = 'fmain';
+  b.innerHTML = '<span class="fic" aria-hidden="true"></span><span class="ft"><b></b><small></small></span><span class="fk"><b></b><small>kcal</small></span>';
+  b.querySelector('.fic').textContent = foodIcon(f); b.querySelector('.ft b').textContent = f.name;
+  b.querySelector('.ft small').textContent = `${f.serving} · ${f.p} g protein`; b.querySelector('.fk b').textContent = f.kcal;
+  b.addEventListener('click', () => chooseFood(f.id));
+  const st = document.createElement('button'); st.type = 'button'; st.className = 'fstar'; st.innerHTML = STAR;
+  const on = favs().includes(f.id); st.setAttribute('aria-pressed', on); st.setAttribute('aria-label', on ? `Remove ${f.name} from favourites` : `Add ${f.name} to favourites`);
+  st.addEventListener('click', () => { const l = favs(), i = l.indexOf(f.id); if (i < 0) l.unshift(f.id); else l.splice(i, 1); store.set('fc.foodFav', l); toast(i < 0 ? 'Added to favourites' : 'Removed from favourites'); buildFoodList(); });
+  r.append(b, st); return r;
 }
-$('fFind').addEventListener('input', buildFoodList);
-$('fSelect').addEventListener('change', () => chooseFood($('fSelect').value));
+function buildFoodList() {
+  const q = $('fFind').value.trim().toLowerCase().split(/\s+/).filter(Boolean), box = $('fResults'), cats = $('fCats');
+  const rec = recents(), fav = favs();
+  const groups = [...(rec.length ? ['Recent'] : []), ...(fav.length ? ['Favourites'] : []), ...FOOD_GROUPS];
+  if (!groups.includes(fCat)) fCat = groups[0];
+  cats.textContent = '';
+  for (const g of groups) {
+    const c = document.createElement('button'); c.type = 'button'; c.setAttribute('role', 'tab'); c.textContent = g; c.setAttribute('aria-selected', !q.length && g === fCat);
+    c.addEventListener('click', () => { fCat = g; fShowAll = false; $('fFind').value = ''; buildFoodList(); });
+    cats.append(c);
+  }
+  const list = q.length ? FOODS.filter(f => q.every(w => (f.name + ' ' + f.grp).toLowerCase().includes(w)))
+    : fCat === 'Recent' ? rec.map(food) : fCat === 'Favourites' ? fav.map(food) : FOODS.filter(f => f.grp === fCat);
+  box.textContent = '';
+  if (!list.length) { const p = document.createElement('p'); p.className = 'small'; p.textContent = 'No food matches that. Try a shorter word, like dosa or dal, or tap a group above.'; box.append(p); }
+  const lim = fShowAll || !q.length ? list.length : 25;
+  for (const f of list.slice(0, lim)) box.append(foodRow(f));
+  $('fMore').hidden = list.length <= lim; $('fMore').textContent = `Show all ${list.length} matches`;
+}
+$('fMore').addEventListener('click', () => { fShowAll = true; buildFoodList(); });
+$('fSheetX').addEventListener('click', closeSheet);
+$('fSheet').addEventListener('click', e => { if (e.target === $('fSheet')) closeSheet(); });
+$('fFind').addEventListener('input', () => { fShowAll = false; buildFoodList(); });
 $('fClear').addEventListener('click', () => { if (confirm('Clear today\'s food log?')) { store.set('fc.food', { day: todayKey(), items: [] }); renderFood(); } });
 
 // food photo recognition, on this phone: CLIP (an open image-and-text model) compares the photo with every food name above
@@ -2298,7 +2371,7 @@ function clipModel() {
 }
 async function recognise(canvases) {
   if (!Array.isArray(canvases)) canvases = [canvases];
-  $('fGuesses').textContent = ''; $('fChosen').hidden = true;
+  $('fGuesses').textContent = ''; closeSheet();
   try {
     const m = await clipModel();
     $('fStatus').textContent = 'Looking at the photo…';
@@ -2396,7 +2469,7 @@ function renderGuide() {
     for (const f of list) {
       const tr = document.createElement('tr');
       for (const [i, val] of [`${f.name}, ${f.serving} (${f.g} g)`, f.kcal, f.p, f.c, f.f, f.fib].entries()) { const td = document.createElement('td'); td.textContent = i ? String(val) : val; tr.append(td); }
-      tr.addEventListener('click', () => { chooseFood(f.id); $('fChosen').scrollIntoView({ block: 'center' }); });
+      tr.addEventListener('click', () => { chooseFood(f.id); });
       body.append(tr);
     }
     tb.append(body); d.append(tb); box.append(d);
@@ -2419,7 +2492,7 @@ function proteinPlan(left) {
   p.textContent = `${Math.round(left)} g to go. One way to close it: ` + pick.map(([f, n]) => `${n > 1 ? n + ' × ' : ''}${f.name.toLowerCase().replace(/\bgreek\b/, 'Greek')} (${f.serving}${n > 1 ? ' each' : ''}, ${Math.round(f.p * n)} g)`).join(', ') + (need > 3 ? `, and about ${Math.round(need)} g more from your usual meals.` : '.') + ' Spreading it as 25 to 40 g a meal works well.';
   box.append(p);
   const ul = document.createElement('ul'); ul.className = 'ideas';
-  for (const f of opts) { const li = document.createElement('li'); const b = document.createElement('button'); b.className = 'linkish'; b.textContent = `${f.name}, ${f.serving}: ${f.p} g protein, ${f.kcal} kcal`; b.addEventListener('click', () => { chooseFood(f.id); $('fChosen').scrollIntoView({ block: 'center' }); }); li.append(b); ul.append(li); }
+  for (const f of opts) { const li = document.createElement('li'); const b = document.createElement('button'); b.className = 'linkish'; b.textContent = `${f.name}, ${f.serving}: ${f.p} g protein, ${f.kcal} kcal`; b.addEventListener('click', () => { chooseFood(f.id); }); li.append(b); ul.append(li); }
   box.append(ul);
 }
 function waterLog() { const w = store.get('fc.water'); return w && w.day === todayKey() ? w : { day: todayKey(), ml: 0 }; }
@@ -3251,6 +3324,58 @@ $('installHide').addEventListener('click', () => { store.set('fc.noinstall', 1);
 $('installAgain').addEventListener('click', () => { store.set('fc.noinstall', 0); showInstall(); showTab('home'); $('installCard').scrollIntoView?.({ block: 'center' }); });
 showInstall();
 if ('serviceWorker' in navigator && location.protocol === 'https:' && !window.claude && !/claude/.test(location.hostname)) navigator.serviceWorker.register('sw.js').catch(() => {});
+
+// ---------- choice controls: short lists become tap buttons, the long exercise list opens a sheet ----------
+const selVal = Object.getOwnPropertyDescriptor(HTMLSelectElement.prototype, 'value');
+function watchSelect(sel, sync) {
+  Object.defineProperty(sel, 'value', { configurable: true, get() { return selVal.get.call(this); }, set(v) { selVal.set.call(this, v); sync(); } });
+  new MutationObserver(sync).observe(sel, { childList: true, subtree: true });
+}
+function pickOption(sel, v, sync) {
+  if (selVal.get.call(sel) === v) return; selVal.set.call(sel, v); sync();
+  sel.dispatchEvent(new Event('input', { bubbles: true })); sel.dispatchEvent(new Event('change', { bubbles: true }));
+}
+function pillSelect(sel, labels) {
+  if (!sel) return;
+  const box = document.createElement('div'); box.className = 'pills'; box.setAttribute('role', 'group');
+  box.setAttribute('aria-label', sel.getAttribute('aria-label') || sel.closest('label')?.firstChild?.textContent?.trim() || '');
+  const sync = () => {
+    box.textContent = '';
+    for (const o of sel.options) {
+      const b = document.createElement('button'); b.type = 'button'; b.textContent = labels?.[o.value] || o.textContent;
+      b.setAttribute('aria-pressed', o.value === selVal.get.call(sel));
+      b.addEventListener('click', e => { e.preventDefault(); pickOption(sel, o.value, sync); box.querySelector(`[aria-pressed=true]`)?.focus(); });
+      box.append(b);
+    }
+  };
+  sel.classList.add('enh'); sel.after(box); watchSelect(sel, sync); sync();
+}
+function sheetSelect(sel, title) {
+  const btn = document.createElement('button'); btn.type = 'button'; btn.className = 'pickbtn'; btn.setAttribute('aria-haspopup', 'dialog');
+  btn.innerHTML = '<span><span class="pl"></span><b></b></span>'; btn.querySelector('.pl').textContent = title;
+  const dlg = document.createElement('dialog'); dlg.className = 'sheetdlg';
+  dlg.innerHTML = '<div class="sheet"><div class="cardhead"><h2></h2><button class="iconx" type="button" aria-label="Close"><svg viewBox="0 0 24 24" fill="none" stroke-width="2.4" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div><div class="optlist"></div></div>';
+  dlg.querySelector('h2').textContent = 'Choose ' + title.toLowerCase(); document.body.append(dlg);
+  const close = () => { if (dlg.close) dlg.close(); else dlg.removeAttribute('open'); };
+  const sync = () => { btn.querySelector('b').textContent = sel.selectedOptions[0]?.textContent || 'Choose'; };
+  const add = (box, o) => {
+    const b = document.createElement('button'); b.type = 'button'; b.textContent = o.textContent; if (o.selected) b.setAttribute('aria-current', 'true');
+    b.addEventListener('click', () => { close(); pickOption(sel, o.value, sync); }); box.append(b);
+  };
+  btn.addEventListener('click', () => {
+    const box = dlg.querySelector('.optlist'); box.textContent = '';
+    for (const n of sel.children) if (n.tagName === 'OPTGROUP') { const h = document.createElement('p'); h.className = 'eyebrow'; h.textContent = n.label; box.append(h); for (const o of n.children) add(box, o); } else add(box, n);
+    if (dlg.showModal) dlg.showModal(); else dlg.setAttribute('open', '');
+    box.querySelector('[aria-current]')?.scrollIntoView?.({ block: 'center' });
+  });
+  dlg.querySelector('.iconx').addEventListener('click', close);
+  dlg.addEventListener('click', e => { if (e.target === dlg) close(); });
+  sel.classList.add('enh'); sel.after(btn); watchSelect(sel, sync); sync();
+}
+sheetSelect($('exercise'), 'Exercise');
+pillSelect($('speed'), { '1': 'Normal speed', '0.5': 'Half speed' });
+for (const id of ['todayTime', 'todayFeel', 'gBy', 'fOil', 'pSex', 'pDiet', 'pAct', 'pFoodPref', 'pWhere', 'pExp']) pillSelect($(id));
+buildFoodList();
 
 window.__homeReady = true;
 renderHome(); renderFoodRing();
