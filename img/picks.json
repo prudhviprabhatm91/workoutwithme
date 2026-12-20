@@ -1,0 +1,798 @@
+{
+"idli": {
+"q": "idli",
+"k": 0
+},
+"dosa": {
+"q": "plain dosa",
+"k": 0
+},
+"masaladosa": {
+"q": "masala dosa",
+"k": 0
+},
+"ravadosa": {
+"q": "rava dosa",
+"k": 0
+},
+"setdosa": {
+"q": "set dosa",
+"k": 0
+},
+"uttapam": {
+"q": "uttapam",
+"k": 0
+},
+"pesarattu": {
+"q": "pesarattu",
+"k": 0
+},
+"appam": {
+"q": "appam",
+"k": 0
+},
+"puttu": {
+"q": "puttu",
+"k": 0
+},
+"idiyappam": {
+"q": "idiyappam",
+"k": 0
+},
+"upma": {
+"q": "upma",
+"k": 0
+},
+"pongal": {
+"q": "ven pongal",
+"k": 0
+},
+"vada": {
+"q": "medu vada",
+"k": 0
+},
+"bonda": {
+"q": "mysore bonda",
+"k": 0
+},
+"sambar": {
+"q": "sambar",
+"k": 0
+},
+"chutney": {
+"q": "coconut chutney",
+"k": 0
+},
+"tomatochutney": {
+"q": "tomato chutney",
+"k": 0
+},
+"rasam": {
+"q": "rasam",
+"k": 0
+},
+"ragi": {
+"q": "ragi mudde",
+"k": 0
+},
+"poha": {
+"q": "poha",
+"k": 0
+},
+"aloopoha": {
+"q": "kanda poha",
+"k": 0
+},
+"dhokla": {
+"q": "dhokla",
+"k": 0
+},
+"besanchilla": {
+"q": "besan chilla",
+"k": 0
+},
+"moongchilla": {
+"q": "moong dal chilla",
+"k": 0
+},
+"sabudana": {
+"q": "sabudana khichdi",
+"k": 0
+},
+"chole_bhature": {
+"q": "chole bhature",
+"k": 0
+},
+"pavbhaji": {
+"q": "pav bhaji",
+"k": 0
+},
+"vadapav": {
+"q": "vada pav",
+"k": 0
+},
+"misal": {
+"q": "misal pav",
+"k": 0
+},
+"oatsmilk": {
+"q": "oatmeal porridge",
+"k": 0
+},
+"oatswater": {
+"q": "oatmeal porridge bowl",
+"k": 0
+},
+"muesli": {
+"q": "muesli milk bowl",
+"k": 0
+},
+"cornflakes": {
+"q": "cornflakes milk",
+"k": 0
+},
+"sandwich": {
+"q": "vegetable sandwich",
+"k": 0
+},
+"eggsandwich": {
+"q": "egg sandwich",
+"k": 0
+},
+"toastbutter": {
+"q": "buttered toast",
+"k": 0
+},
+"rice": {
+"q": "cooked white rice",
+"k": 0
+},
+"brownrice": {
+"q": "cooked brown rice",
+"k": 0
+},
+"jeerarice": {
+"q": "jeera rice",
+"k": 0
+},
+"lemonrice": {
+"q": "lemon rice",
+"k": 0
+},
+"tamarindrice": {
+"q": "puliyogare",
+"k": 0
+},
+"curdrice": {
+"q": "curd rice",
+"k": 0
+},
+"khichdi": {
+"q": "khichdi",
+"k": 0
+},
+"pulao": {
+"q": "vegetable pulao",
+"k": 0
+},
+"chickenbiryani": {
+"q": "chicken biryani",
+"k": 0
+},
+"muttonbiryani": {
+"q": "mutton biryani",
+"k": 0
+},
+"eggbiryani": {
+"q": "egg biryani",
+"k": 0
+},
+"vegbiryani": {
+"q": "veg biryani",
+"k": 0
+},
+"friedrice": {
+"q": "vegetable fried rice",
+"k": 0
+},
+"bisibele": {
+"q": "bisi bele bath",
+"k": 0
+},
+"chapati": {
+"q": "chapati",
+"k": 0
+},
+"phulka": {
+"q": "phulka",
+"k": 0
+},
+"jowar": {
+"q": "jowar roti",
+"k": 0
+},
+"bajra": {
+"q": "bajra roti",
+"k": 0
+},
+"paratha": {
+"q": "paratha",
+"k": 0
+},
+"alooparatha": {
+"q": "aloo paratha",
+"k": 0
+},
+"paneerparatha": {
+"q": "paneer paratha",
+"k": 0
+},
+"puri": {
+"q": "puri",
+"k": 0
+},
+"naan": {
+"q": "butter naan",
+"k": 0
+},
+"kulcha": {
+"q": "kulcha",
+"k": 0
+},
+"bread": {
+"q": "white bread slices",
+"k": 0
+},
+"brownbread": {
+"q": "whole wheat bread",
+"k": 0
+},
+"pav": {
+"q": "pav bread",
+"k": 0
+},
+"dal": {
+"q": "dal toor",
+"k": 0
+},
+"dalfry": {
+"q": "dal tadka",
+"k": 0
+},
+"dalmakhani": {
+"q": "dal makhani",
+"k": 0
+},
+"rajma": {
+"q": "rajma",
+"k": 0
+},
+"chole": {
+"q": "chana masala",
+"k": 0
+},
+"kadhi": {
+"q": "kadhi",
+"k": 0
+},
+"mixveg": {
+"q": "mixed vegetable curry",
+"k": 0
+},
+"aloo": {
+"q": "aloo sabzi",
+"k": 0
+},
+"aloogobi": {
+"q": "aloo gobi",
+"k": 0
+},
+"bhindi": {
+"q": "bhindi fry",
+"k": 0
+},
+"baingan": {
+"q": "baingan bharta",
+"k": 0
+},
+"cabbage": {
+"q": "cabbage poriyal",
+"k": 0
+},
+"palak": {
+"q": "spinach sabzi",
+"k": 0
+},
+"avial": {
+"q": "avial",
+"k": 0
+},
+"palakpaneer": {
+"q": "palak paneer",
+"k": 0
+},
+"paneerbutter": {
+"q": "paneer butter masala",
+"k": 0
+},
+"kadaipaneer": {
+"q": "kadai paneer",
+"k": 0
+},
+"mattarpaneer": {
+"q": "matar paneer",
+"k": 0
+},
+"mushroom": {
+"q": "mushroom masala",
+"k": 0
+},
+"soyacurry": {
+"q": "soya chunks curry",
+"k": 0
+},
+"chickencurry": {
+"q": "chicken curry",
+"k": 0
+},
+"butterchicken": {
+"q": "butter chicken",
+"k": 0
+},
+"chickentikka": {
+"q": "chicken tikka",
+"k": 0
+},
+"tandoori": {
+"q": "tandoori chicken",
+"k": 0
+},
+"chicken65": {
+"q": "chicken 65",
+"k": 0
+},
+"chickenbreast": {
+"q": "grilled chicken breast",
+"k": 0
+},
+"boiledchicken": {
+"q": "boiled chicken",
+"k": 0
+},
+"mutton": {
+"q": "mutton curry",
+"k": 0
+},
+"keema": {
+"q": "keema",
+"k": 0
+},
+"fishcurry": {
+"q": "fish curry kerala",
+"k": 0
+},
+"fishfry": {
+"q": "fish fry indian",
+"k": 0
+},
+"grilledfish": {
+"q": "grilled fish",
+"k": 0
+},
+"prawn": {
+"q": "prawn curry",
+"k": 0
+},
+"salmon": {
+"q": "salmon fillet",
+"k": 0
+},
+"tuna": {
+"q": "canned tuna",
+"k": 0
+},
+"egg": {
+"q": "boiled eggs",
+"k": 0
+},
+"eggwhite": {
+"q": "egg white",
+"k": 0
+},
+"omelette": {
+"q": "omelette",
+"k": 0
+},
+"bhurji": {
+"q": "egg bhurji",
+"k": 0
+},
+"eggcurry": {
+"q": "egg curry",
+"k": 0
+},
+"friedegg": {
+"q": "fried egg",
+"k": 0
+},
+"paneer": {
+"q": "paneer",
+"k": 0
+},
+"lowfatpaneer": {
+"q": "paneer cubes",
+"k": 0
+},
+"tofu": {
+"q": "firm tofu",
+"k": 0
+},
+"soya": {
+"q": "soya chunks",
+"k": 0
+},
+"whey": {
+"q": "protein shake",
+"k": 0
+},
+"wheymilk": {
+"q": "protein shake milk",
+"k": 0
+},
+"proteinbar": {
+"q": "protein bar",
+"k": 0
+},
+"curd": {
+"q": "dahi yogurt bowl",
+"k": 0
+},
+"greekyog": {
+"q": "greek yogurt",
+"k": 0
+},
+"hungcurd": {
+"q": "hung curd",
+"k": 0
+},
+"milk": {
+"q": "glass of milk",
+"k": 0
+},
+"skimmilk": {
+"q": "glass of milk",
+"k": 0
+},
+"fullmilk": {
+"q": "glass of milk",
+"k": 0
+},
+"cheese": {
+"q": "cheese slice",
+"k": 0
+},
+"butter": {
+"q": "butter block",
+"k": 0
+},
+"buttermilk": {
+"q": "chaas buttermilk",
+"k": 0
+},
+"lassi": {
+"q": "lassi",
+"k": 0
+},
+"tea": {
+"q": "masala chai",
+"k": 0
+},
+"teanosugar": {
+"q": "chai cup",
+"k": 0
+},
+"coffee": {
+"q": "filter coffee",
+"k": 0
+},
+"blackcoffee": {
+"q": "black coffee",
+"k": 0
+},
+"greentea": {
+"q": "green tea cup",
+"k": 0
+},
+"coconutwater": {
+"q": "tender coconut water",
+"k": 0
+},
+"cola": {
+"q": "cola glass",
+"k": 0
+},
+"dietcola": {
+"q": "soft drink can",
+"k": 0
+},
+"juice": {
+"q": "orange juice glass",
+"k": 0
+},
+"sugarcane": {
+"q": "sugarcane juice",
+"k": 0
+},
+"milkshake": {
+"q": "milkshake",
+"k": 0
+},
+"beer": {
+"q": "beer glass",
+"k": 0
+},
+"wine": {
+"q": "glass of wine",
+"k": 0
+},
+"whisky": {
+"q": "whisky glass",
+"k": 0
+},
+"sprouts": {
+"q": "moong sprouts",
+"k": 0
+},
+"chana": {
+"q": "roasted chana",
+"k": 0
+},
+"makhana": {
+"q": "makhana",
+"k": 0
+},
+"peanuts": {
+"q": "peanuts",
+"k": 0
+},
+"almonds": {
+"q": "almonds",
+"k": 0
+},
+"cashew": {
+"q": "cashew nuts",
+"k": 0
+},
+"walnut": {
+"q": "walnuts",
+"k": 0
+},
+"pb": {
+"q": "peanut butter",
+"k": 0
+},
+"seeds": {
+"q": "flax seeds",
+"k": 0
+},
+"dates": {
+"q": "dates fruit",
+"k": 0
+},
+"samosa": {
+"q": "samosa",
+"k": 0
+},
+"kachori": {
+"q": "kachori",
+"k": 0
+},
+"pakora": {
+"q": "pakora",
+"k": 0
+},
+"bhel": {
+"q": "bhel puri",
+"k": 0
+},
+"panipuri": {
+"q": "pani puri",
+"k": 0
+},
+"sevpuri": {
+"q": "sev puri",
+"k": 0
+},
+"chips": {
+"q": "potato chips",
+"k": 0
+},
+"namkeen": {
+"q": "bombay mix namkeen",
+"k": 0
+},
+"biscuit": {
+"q": "digestive biscuits",
+"k": 0
+},
+"momosveg": {
+"q": "momos",
+"k": 0
+},
+"momoschicken": {
+"q": "momos",
+"k": 0
+},
+"noodles": {
+"q": "chowmein",
+"k": 0
+},
+"maggi": {
+"q": "instant noodles",
+"k": 0
+},
+"pizza": {
+"q": "pizza",
+"k": 0
+},
+"burger": {
+"q": "burger",
+"k": 0
+},
+"fries": {
+"q": "french fries",
+"k": 0
+},
+"pasta": {
+"q": "pasta tomato sauce",
+"k": 0
+},
+"shawarma": {
+"q": "shawarma",
+"k": 0
+},
+"frankie": {
+"q": "kathi roll",
+"k": 0
+},
+"cookies": {
+"q": "cookies",
+"k": 0
+},
+"chocolate": {
+"q": "chocolate bar",
+"k": 0
+},
+"darkchoc": {
+"q": "dark chocolate",
+"k": 0
+},
+"icecream": {
+"q": "ice cream scoop",
+"k": 0
+},
+"cake": {
+"q": "cake slice",
+"k": 0
+},
+"gulabjamun": {
+"q": "gulab jamun",
+"k": 0
+},
+"rasgulla": {
+"q": "rasgulla",
+"k": 0
+},
+"jalebi": {
+"q": "jalebi",
+"k": 0
+},
+"laddu": {
+"q": "besan laddu",
+"k": 0
+},
+"halwa": {
+"q": "gajar halwa",
+"k": 0
+},
+"kheer": {
+"q": "kheer",
+"k": 0
+},
+"banana": {
+"q": "bananas",
+"k": 0
+},
+"apple": {
+"q": "red apple",
+"k": 0
+},
+"orange": {
+"q": "orange fruit",
+"k": 0
+},
+"papaya": {
+"q": "papaya fruit",
+"k": 0
+},
+"mango": {
+"q": "mango fruit",
+"k": 0
+},
+"watermelon": {
+"q": "watermelon",
+"k": 0
+},
+"grapes": {
+"q": "green grapes",
+"k": 0
+},
+"guava": {
+"q": "guava fruit",
+"k": 0
+},
+"pomegranate": {
+"q": "pomegranate seeds",
+"k": 0
+},
+"pineapple": {
+"q": "pineapple",
+"k": 0
+},
+"chikoo": {
+"q": "sapodilla fruit",
+"k": 0
+},
+"salad": {
+"q": "green salad",
+"k": 0
+},
+"cucumber": {
+"q": "cucumber",
+"k": 0
+},
+"carrot": {
+"q": "carrots",
+"k": 0
+},
+"sweetpotato": {
+"q": "sweet potato",
+"k": 0
+},
+"potato": {
+"q": "boiled potatoes",
+"k": 0
+},
+"corn": {
+"q": "sweet corn cob",
+"k": 0
+},
+"ghee": {
+"q": "ghee",
+"k": 0
+},
+"oil": {
+"q": "cooking oil bottle",
+"k": 0
+},
+"sugar": {
+"q": "sugar cubes white",
+"k": 0
+},
+"jaggery": {
+"q": "jaggery",
+"k": 0
+},
+"honey": {
+"q": "honey jar",
+"k": 0
+},
+"pickle": {
+"q": "indian pickle achar",
+"k": 0
+},
+"papad": {
+"q": "papadum",
+"k": 0
+}
+}
