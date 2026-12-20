@@ -5840,7 +5840,7 @@ let lpCur = null;
 function learnGo(name, noScroll) {
   if (!LPANELS.some(x => x[0] === name)) name = 'body';
   lpCur = name; store.set('fc.learnP', name);
-  document.querySelectorAll('#tab-learn [data-lp]').forEach(d => (d.hidden = d.dataset.lp !== name));
+  document.querySelectorAll('#tab-learn div[data-lp]').forEach(d => (d.hidden = d.dataset.lp !== name));
   $('lChips').querySelectorAll('button').forEach(b => b.setAttribute('aria-selected', b.dataset.lp === name));
   if (name === 'math') renderMath(); else if (name === 'eat') renderEat(); else if (name === 'styles') renderStyles(); else if (name === 'journey') renderJourneyLearn(); else if (name === 'temple') renderTemple(); else if (name === 'mind') renderMind(); else if (name === 'myths') renderMyths(); else if (name === 'body') renderBodyMore();
   if (!noScroll && curTab !== 'learn') showTab('learn');
