@@ -831,10 +831,15 @@ function processFrame(now) {
   if (set.ex.timed) { $('count').firstChild.textContent = Math.round(set.holdTotal); $('sReps').textContent = Math.round(set.holdTotal); $('askSet').disabled = false; }
 }
 
+let loopGen = 0;
 function loop() {
-  if (!running) return;
-  if ('requestVideoFrameCallback' in video) video.requestVideoFrameCallback(n => { processFrame(performance.now()); loop(); });
-  else requestAnimationFrame(n => { processFrame(n); loop(); });
+  const gen = ++loopGen;   // only the newest loop keeps going, so a replay never runs two at once
+  const tick = () => {
+    if (!running || gen !== loopGen) return;
+    if ('requestVideoFrameCallback' in video) video.requestVideoFrameCallback(() => { if (gen !== loopGen) return; processFrame(performance.now()); tick(); });
+    else requestAnimationFrame(n => { if (gen !== loopGen) return; processFrame(n); tick(); });
+  };
+  tick();
 }
 
 function finishSet() {
@@ -849,8 +854,10 @@ function finishSet() {
   $('replayBtn').disabled = !hasFile;
 }
 
+let lastFile = null;
 async function startVideoFile(file) {
   if (!file) return;
+  lastFile = file; running = false; video.pause();
   stopCamera();
   stageMsg('Loading the pose model. The first time takes up to a minute on mobile data…');
   try { await setMode('VIDEO'); } catch { return; }
@@ -860,6 +867,7 @@ async function startVideoFile(file) {
   video.src = URL.createObjectURL(file); hasFile = true;
   video.playbackRate = +$('speed').value;
   $('stageEmpty').hidden = true;
+  $('replayBtn').disabled = false;
   video.onended = finishSet;
   video.onerror = () => { running = false; stageMsg('Your phone could not play this video here. In the camera settings, record at 1080p instead of 4K or 8K, or turn off "High efficiency video", then try again.'); };
   running = true; loop();
@@ -867,9 +875,13 @@ async function startVideoFile(file) {
 }
 for (const id of ['recVideo', 'pickVideo']) $(id).addEventListener('change', e => { startVideoFile(e.target.files[0]); e.target.value = ''; });
 $('speed').addEventListener('change', () => (video.playbackRate = +$('speed').value));
-$('replayBtn').addEventListener('click', async () => {
-  resetSet(); video.currentTime = 0; video.playbackRate = +$('speed').value; running = true; loop();
-  try { await video.play(); } catch {}
+// Play again: load the same video afresh, which works on Android Chrome where rewinding a finished video often doesn't
+$('replayBtn').addEventListener('click', () => { if (lastFile) startVideoFile(lastFile); });
+// tap the video to pause or carry on
+$('stage').addEventListener('click', async () => {
+  if (stream || !hasFile) return;
+  if (video.paused && !video.ended) { running = true; loop(); try { await video.play(); } catch {} }
+  else if (!video.paused) { video.pause(); running = false; }
 });
 
 let facing = 'environment';
