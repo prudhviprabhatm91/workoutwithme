@@ -588,7 +588,8 @@ details.dstyle h4{margin:14px 0 8px;font:700 13px Inter,sans-serif;color:var(--a
   <div class="pagehead"><div><p class="eyebrow">Form check</p><h1>Train</h1></div></div>
   <div id="setupNote" class="alert info" hidden>Add your weight, height and age in <button class="linkish" data-go="me" type="button">Profile</button> so calories and advice fit you.</div>
   <div class="chips" id="exCats" role="tablist" aria-label="Equipment"></div>
-  <input id="exFind" type="search" placeholder="Search 109 exercises" autocomplete="off" aria-label="Search exercises">
+  <div class="chips" id="exParts" role="tablist" aria-label="Body part"></div>
+  <input id="exFind" type="search" placeholder="Search exercises or muscles" autocomplete="off" aria-label="Search exercises">
   <select id="exercise" aria-label="Exercise"></select>
   <button class="howlink" id="howBtn" type="button"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M9.5 9a2.5 2.5 0 015 .5c0 1.5-2.5 2-2.5 3.5M12 17h.01"/></svg>How to do it: pictures and video</button>
   <div class="fit" id="fit"></div>
@@ -1147,8 +1148,8 @@ const atExtreme = (frames, k, pickMin) => {
 // fit: general notes on how each lift suits fat loss and a back that sits a lot.
 // Each exercise: g = equipment group; metric/rest/lo/hi = which joint angle counts reps and the two angles a rep must pass;
 // auto = find the moving joint (optionally only among metrics); timed = a hold. care = extra notes shown only if the person ticks that issue in Profile.
-const GROUPS = ['Machines', 'Cables', 'Barbell', 'Dumbbells and kettlebells', 'Home, no equipment', 'Resistance bands'];
-const MET_BY_GROUP = { Machines: 5, Cables: 5, Barbell: 6, 'Dumbbells and kettlebells': 5, 'Home, no equipment': 4, 'Resistance bands': 3.5 };
+const GROUPS = ['Machines', 'Cables', 'Barbell', 'Dumbbells and kettlebells', 'Home, no equipment', 'Resistance bands', 'Stretching and mobility'];
+const MET_BY_GROUP = { Machines: 5, Cables: 5, Barbell: 6, 'Dumbbells and kettlebells': 5, 'Home, no equipment': 4, 'Resistance bands': 3.5, 'Stretching and mobility': 2.3 };
 const C = {
   depth: (lim, txt = 'Sit a little deeper, thighs towards parallel') => r => (r.min > lim ? [[txt, 1]] : []),
   lockout: (lim, txt = 'Straighten your arms fully') => r => (r.max < lim ? [[txt, 0]] : []),
@@ -1182,6 +1183,7 @@ const EX = (id, g, name, view, spec, fit, care, cues, met) => ({ id, g, name, vi
 const REP = (metric, rest, lo, hi) => ({ metric, rest, lo, hi });
 const AUTO = metrics => ({ auto: true, metrics });
 const HOLD = { timed: true };
+const EXM = (m, e) => (e.m = m.split(' '), e);
 
 const EXERCISES = [
   { id: 'auto', g: null, name: 'Any exercise (auto-detect)', view: 'any', care: {}, fit: 'Works with any movement. It finds the joint that moves most, counts reps, and checks range, tempo and left-right balance. Name the exercise below and ask the coach whether it suits you.' },
@@ -1315,8 +1317,238 @@ const EXERCISES = [
   EX('bandpush', 'Resistance bands', 'Band triceps pushdown', 'side', REP('elbow', 'below', 100, 150), 'Triceps anywhere.', {}, pushdownCues),
   EX('bandgm', 'Resistance bands', 'Banded good morning', 'side', REP('hip', 'above', 130, 160), 'A gentle hinge for hamstrings and glutes; the band keeps the load light.', { back: BACK_HINGE, ham: HAM }, C.flatBack()),
   EX('bandpallof', 'Resistance bands', 'Band Pallof press', 'front', AUTO(['elbow', 'sh']), 'Trains the core to resist twisting, which protects the lower back.', {}),
-  EX('bandbridge', 'Resistance bands', 'Banded glute bridge', 'side', REP('hip', 'below', 135, 160), 'Glutes with a band above the knees. Push your knees out.', {}, thrustCues, 3.5)
+  EX('bandbridge', 'Resistance bands', 'Banded glute bridge', 'side', REP('hip', 'below', 135, 160), 'Glutes with a band above the knees. Push your knees out.', {}, thrustCues, 3.5),
+
+  // More: Machines
+  EXM("quads glutes", EX("smithsquat", "Machines", "Smith machine squat", "side", AUTO(['knee', 'hip']), "Squats on a fixed track, so balance is easier and you can focus on depth.", {knee: KNEE_SQ})),
+  EXM("quads glutes", EX("pendsquat", "Machines", "Pendulum squat", "side", AUTO(['knee', 'hip']), "Deep quad work with your back supported on the pad.", {knee: KNEE_SQ})),
+  EXM("quads glutes", EX("beltsquat", "Machines", "Belt squat", "side", AUTO(['knee', 'hip']), "The weight hangs from your hips, so nothing presses on your spine.", {back: "A good squat choice with back pain, because the load sits on your hips, not your spine.", knee: KNEE_SQ})),
+  EXM("glutes", EX("glutekickm", "Machines", "Glute kickback machine", "side", AUTO(['hip']), "Isolates the glutes. Keep your lower back still and squeeze at the top.", {})),
+  EXM("calves", EX("seatcalf", "Machines", "Seated calf raise", "side", AUTO(['ankle']), "Trains the lower calf (soleus). Pause at the top, lower slowly.", {})),
+  EXM("chest shoulders triceps", EX("inclinechestm", "Machines", "Incline chest press machine", "side", AUTO(['elbow']), "Upper chest and shoulders on a guided path. Easy to learn.", {sh: SH_PRESS})),
+  EXM("chest triceps", EX("declinechestm", "Machines", "Decline chest press machine", "side", AUTO(['elbow']), "Lower chest work that is often kind to the shoulders.", {})),
+  EXM("back biceps", EX("platepulldown", "Machines", "Machine pulldown (plate-loaded)", "front", AUTO(['elbow', 'sh']), "Lat work on a fixed path. Pull your elbows down to your sides.", {})),
+  EXM("back biceps", EX("highrowm", "Machines", "High row machine", "side", AUTO(['elbow']), "Upper back and lats, chest supported so your lower back can rest.", {back: "Chest-supported rows are a safe back choice."})),
+  EXM("back biceps", EX("lowrowm", "Machines", "Low row machine", "side", AUTO(['elbow']), "Mid back and lats. Sit tall and pull to your belly.", {})),
+  EXM("back chest", EX("pulloverm", "Machines", "Pullover machine", "side", AUTO(['sh']), "Lats through a long range without much biceps.", {sh: "With shoulder pain, keep the top of the range shorter."})),
+  EXM("triceps chest", EX("dipm", "Machines", "Seated dip machine", "side", AUTO(['elbow']), "Triceps and lower chest without lifting your body weight.", {sh: "With shoulder pain, do not go too deep."})),
+  EXM("biceps", EX("curlm", "Machines", "Biceps curl machine", "side", AUTO(['elbow']), "Biceps on a fixed path. Lower slowly.", {})),
+  EXM("triceps", EX("triextm", "Machines", "Triceps extension machine", "side", AUTO(['elbow']), "Triceps with your elbows supported.", {})),
+  EXM("shoulders", EX("lateralm", "Machines", "Lateral raise machine", "front", AUTO(['sh']), "Side shoulders with steady tension. Lead with the elbows.", {})),
+  EXM("core", EX("abcrunchm", "Machines", "Ab crunch machine", "side", AUTO(['hip', 'trunk']), "Weighted crunches for the abs. Curl your ribs towards your hips.", {back: "With back pain, use a light weight and a short range."})),
+  EXM("core", EX("torsorot", "Machines", "Rotary torso machine", "front", AUTO(), "Trains the side abs (obliques) by turning against resistance.", {back: "Twisting under load can irritate a sore back; a Pallof press is safer."})),
+  EXM("chest triceps shoulders", EX("smithbench", "Machines", "Smith machine bench press", "side", AUTO(['elbow']), "Bench press on a fixed track. Set the safety stops just above your chest.", {sh: SH_PRESS})),
+  EXM("shoulders triceps", EX("smithohp", "Machines", "Smith machine shoulder press", "front", AUTO(['elbow', 'sh']), "Shoulder press on a fixed track, seated on a bench.", {sh: SH_PRESS})),
+  EXM("glutes hams", EX("smithhipthrust", "Machines", "Smith machine hip thrust", "side", AUTO(['hip']), "Heavy glute work with an easy setup.", {}, null, 3.5)),
+  EXM("cardio full", EX("treadmill", "Machines", "Treadmill walk or run", "side", HOLD, "Counts your time while you are in view. Brisk walking or an incline walk is great for fat loss and easy on the joints.", {knee: "With knee pain, walk on an incline instead of running."}, null, 6)),
+  EXM("cardio glutes calves", EX("inclinewalk", "Machines", "Incline treadmill walk", "side", HOLD, "A steep, steady walk. Hard work for the heart with little impact.", {}, null, 6)),
+  EXM("cardio quads", EX("bike", "Machines", "Exercise bike", "side", HOLD, "Low-impact cardio. Set the saddle so your knee is slightly bent at the bottom.", {knee: "Usually kind to sore knees at a light resistance."}, null, 6.8)),
+  EXM("cardio full", EX("elliptical", "Machines", "Cross trainer (elliptical)", "side", HOLD, "Full-body cardio with no pounding on the knees.", {}, null, 5)),
+  EXM("cardio glutes quads", EX("stairmill", "Machines", "Stair climber", "side", HOLD, "Hard cardio that also works glutes and thighs. Stand tall, do not lean on the rails.", {knee: "With knee pain, choose the bike instead."}, null, 9)),
+  EXM("cardio full", EX("airbike", "Machines", "Air bike (fan bike)", "side", HOLD, "Arms and legs together. Great for short hard intervals.", {}, null, 8)),
+  EXM("cardio back core", EX("skierg", "Machines", "Ski machine", "side", HOLD, "Pull-down cardio for the back, arms and core.", {back: "With back pain, keep the hinge small."}, null, 7)),
+
+  // More: Cables
+  EXM("chest", EX("clowhigh", "Cables", "Low-to-high cable fly", "front", AUTO(['sh']), "Upper chest. Sweep your hands up and together.", {})),
+  EXM("chest", EX("chighlow", "Cables", "High-to-low cable fly", "front", AUTO(['sh']), "Lower chest. Sweep your hands down and together.", {})),
+  EXM("back biceps", EX("conearmrow", "Cables", "Single-arm cable row", "side", AUTO(['elbow']), "One side at a time, so you can fix left-right differences.", {})),
+  EXM("back", EX("ckneelpull", "Cables", "Kneeling single-arm pulldown", "front", AUTO(['elbow', 'sh']), "A long stretch for the lats, one arm at a time.", {})),
+  EXM("biceps forearms", EX("cropehammer", "Cables", "Rope hammer curl", "side", AUTO(['elbow']), "Biceps and forearms with a neutral grip.", {})),
+  EXM("biceps", EX("cbehind", "Cables", "Behind-the-body cable curl", "side", AUTO(['elbow']), "Biceps in a long stretch. Keep the elbow behind your body.", {})),
+  EXM("triceps", EX("conearmpush", "Cables", "Single-arm cable pushdown", "side", AUTO(['elbow']), "Triceps one arm at a time.", {})),
+  EXM("shoulders back", EX("crearfly", "Cables", "Cable rear delt fly", "front", AUTO(['sh']), "Back of the shoulders. Arms out wide, small weight.", {})),
+  EXM("shoulders", EX("cfront", "Cables", "Cable front raise", "side", AUTO(['sh']), "Front of the shoulders with steady tension.", {sh: "With shoulder pain, stop at shoulder height."})),
+  EXM("shoulders back", EX("cupright", "Cables", "Cable upright row", "front", AUTO(['elbow', 'sh']), "Side shoulders and traps. Stop when elbows reach shoulder height.", {sh: "With shoulder pain, skip this or use a wide grip and short range."})),
+  EXM("glutes hams", EX("cpullthru", "Cables", "Cable pull-through", "side", AUTO(['hip']), "A friendly way to learn the hip hinge for glutes and hamstrings.", {back: "A gentle hinge; keep the weight light.", ham: HAM})),
+  EXM("hams glutes", EX("crdl", "Cables", "Cable Romanian deadlift", "side", AUTO(['hip']), "Hamstrings and glutes with smooth cable tension.", {back: BACK_HINGE, ham: HAM})),
+  EXM("glutes hips", EX("cabduct", "Cables", "Cable hip abduction", "front", AUTO(), "Side glutes, standing with the cable on your ankle.", {})),
+  EXM("hips", EX("cadduct", "Cables", "Cable hip adduction", "front", AUTO(), "Inner thighs, standing with the cable on your ankle.", {})),
+  EXM("core", EX("csidebend", "Cables", "Cable side bend", "front", AUTO(['hip', 'trunk']), "Side abs. Bend straight sideways, not forwards.", {back: "With back pain, keep the range small."})),
+  EXM("back neck", EX("cshrug", "Cables", "Cable shrug", "front", AUTO(), "Upper traps. Lift straight up, pause, lower.", {})),
+  EXM("chest triceps core", EX("cstandpress", "Cables", "Standing cable chest press", "side", AUTO(['elbow']), "Chest and core together. Stand in a split stance.", {})),
+  EXM("forearms", EX("cwristcurl", "Cables", "Cable wrist curl", "side", AUTO(), "Forearms and grip.", {})),
+  EXM("shoulders back", EX("cyraise", "Cables", "Cable Y raise", "front", AUTO(['sh']), "Lower traps and shoulders for better posture.", {})),
+  EXM("quads glutes", EX("csquat", "Cables", "Cable squat (holding the handle)", "side", AUTO(['knee', 'hip']), "A balanced squat with the cable pulling you slightly forward.", {knee: KNEE_SQ})),
+
+  // More: Barbell
+  EXM("quads glutes hams", EX("boxsquat", "Barbell", "Box squat (barbell)", "side", AUTO(['knee', 'hip']), "Sit back to a box, pause, stand. Teaches depth and control.", {knee: KNEE_SQ, back: "With back pain, start with a goblet squat."})),
+  EXM("glutes hams quads lowback full", EX("sumodl", "Barbell", "Sumo deadlift", "side", AUTO(['hip']), "Wide stance deadlift. More hips and thighs, a bit less lower back.", {back: BACK_HINGE, ham: HAM}, null, 6)),
+  EXM("back glutes lowback", EX("rackpull", "Barbell", "Rack pull", "side", AUTO(['hip']), "A deadlift from knee height. Strong upper back and grip.", {back: BACK_HINGE}, null, 6)),
+  EXM("glutes", EX("bbridge", "Barbell", "Barbell glute bridge", "side", AUTO(['hip']), "Glutes from the floor. Use a pad on the bar.", {}, null, 3.5)),
+  EXM("quads glutes", EX("brevlunge", "Barbell", "Barbell reverse lunge", "side", AUTO(['knee', 'hip']), "Leg strength one side at a time with the bar on your back.", {knee: KNEE_SQ})),
+  EXM("quads glutes", EX("bsplitsq", "Barbell", "Barbell split squat", "side", AUTO(['knee', 'hip']), "Split stance, drop straight down.", {knee: KNEE_SQ})),
+  EXM("chest triceps", EX("bdecline", "Barbell", "Decline bench press", "side", AUTO(['elbow']), "Lower chest. Often kinder to the shoulders.", {})),
+  EXM("triceps chest", EX("bclose", "Barbell", "Close-grip bench press", "side", AUTO(['elbow']), "Hands shoulder-width for more triceps.", {sh: SH_PRESS})),
+  EXM("chest triceps", EX("bfloor", "Barbell", "Floor press (barbell)", "side", AUTO(['elbow']), "Bench press lying on the floor. The floor stops the range, which helps sore shoulders.", {sh: "A good choice with shoulder pain because the floor limits the depth."})),
+  EXM("back biceps", EX("pendlay", "Barbell", "Pendlay row", "side", AUTO(['elbow']), "Explosive rows from the floor, back flat.", {back: BACK_HINGE})),
+  EXM("shoulders triceps quads", EX("pushpress", "Barbell", "Push press", "side", AUTO(['elbow', 'sh']), "A small leg dip helps you drive the bar overhead.", {sh: SH_PRESS, back: "Brace hard; do not lean back."}, null, 6)),
+  EXM("shoulders chest triceps", EX("landminepress", "Barbell", "Landmine press", "side", AUTO(['elbow']), "Pressing at an angle. Very shoulder-friendly.", {sh: "One of the best pressing options with shoulder pain."})),
+  EXM("quads glutes", EX("landminesquat", "Barbell", "Landmine squat", "side", AUTO(['knee', 'hip']), "Hold the bar end at your chest and squat. Easy to learn.", {knee: KNEE_SQ})),
+  EXM("forearms biceps", EX("brevcurl", "Barbell", "Reverse curl (barbell or EZ)", "side", AUTO(['elbow']), "Palms down for forearms and biceps.", {})),
+  EXM("forearms", EX("bwrist", "Barbell", "Wrist curl (barbell)", "side", AUTO(), "Forearms and grip, forearms resting on your thighs.", {})),
+  EXM("calves", EX("bcalf", "Barbell", "Standing calf raise (barbell)", "side", AUTO(['ankle']), "Calves with a load. Use a Smith machine for balance if you have one.", {})),
+  EXM("back neck", EX("bshrug", "Barbell", "Barbell shrug", "front", AUTO(), "Upper traps. Lift straight up, pause, lower.", {})),
+  EXM("full glutes back", EX("powerclean", "Barbell", "Power clean", "side", AUTO(['knee', 'hip']), "Explosive full-body lift. Learn it with a coach and light weights.", {back: BACK_HINGE, knee: KNEE_SQ}, null, 7)),
+  EXM("full back glutes", EX("hangclean", "Barbell", "Hang power clean", "side", AUTO(['hip']), "A shorter, easier clean from mid-thigh.", {back: BACK_HINGE}, null, 7)),
+  EXM("core", EX("brollout", "Barbell", "Barbell rollout", "side", AUTO(['hip', 'trunk']), "Hard core work. Roll out only as far as your back stays flat.", {back: "With back pain, skip this and do dead bugs."})),
+  EXM("quads glutes", EX("pausesq", "Barbell", "Pause squat", "side", AUTO(['knee', 'hip']), "A back squat with a two-second pause at the bottom.", {knee: KNEE_SQ, back: BACK_HINGE}, null, 6)),
+  EXM("quads glutes core", EX("zercher", "Barbell", "Zercher squat", "side", AUTO(['knee', 'hip']), "The bar sits in the crook of your elbows. Hard on the upper back and core.", {back: BACK_HINGE, knee: KNEE_SQ}, null, 6)),
+
+  // More: Dumbbells and kettlebells
+  EXM("quads glutes", EX("dbsquat", "Dumbbells and kettlebells", "Dumbbell squat (weights at your sides)", "side", AUTO(['knee', 'hip']), "A simple loaded squat.", {knee: KNEE_SQ})),
+  EXM("quads glutes hips", EX("dbsumo", "Dumbbells and kettlebells", "Dumbbell sumo squat", "front", AUTO(['knee', 'hip']), "Wide stance, one heavy dumbbell between your feet. Inner thighs and glutes.", {knee: KNEE_SQ})),
+  EXM("glutes quads hips", EX("curtsy", "Dumbbells and kettlebells", "Curtsy lunge", "front", AUTO(['knee', 'hip']), "Step one leg behind and across. Glutes and outer hips.", {knee: "With knee pain, keep the step small or skip it."})),
+  EXM("quads hips glutes", EX("sidelunge", "Dumbbells and kettlebells", "Side lunge (lateral lunge)", "front", AUTO(['knee', 'hip']), "Step out to the side and sit back. Inner thighs and glutes.", {knee: KNEE_SQ})),
+  EXM("glutes hams", EX("dbthrust", "Dumbbells and kettlebells", "Dumbbell hip thrust", "side", AUTO(['hip']), "Glutes with your upper back on a bench and the weight on your hips.", {}, null, 3.5)),
+  EXM("calves", EX("dbcalf", "Dumbbells and kettlebells", "Dumbbell calf raise", "side", AUTO(['ankle']), "Calves, one or two legs. Use a step for a bigger range.", {})),
+  EXM("glutes hams lowback", EX("dbdead", "Dumbbells and kettlebells", "Dumbbell deadlift", "side", AUTO(['hip']), "A beginner-friendly deadlift with dumbbells at your sides.", {back: BACK_HINGE})),
+  EXM("chest triceps", EX("dbfloor", "Dumbbells and kettlebells", "Dumbbell floor press", "side", AUTO(['elbow']), "Chest press lying on the floor; the floor limits the depth.", {sh: "A good choice with shoulder pain."})),
+  EXM("chest triceps", EX("dbdecline", "Dumbbells and kettlebells", "Decline dumbbell press", "side", AUTO(['elbow']), "Lower chest on a decline bench.", {})),
+  EXM("chest back", EX("dbpullover", "Dumbbells and kettlebells", "Dumbbell pullover", "side", AUTO(['sh']), "Chest and lats with one dumbbell over your head.", {sh: "With shoulder pain, keep the range short."})),
+  EXM("chest triceps", EX("squeeze", "Dumbbells and kettlebells", "Squeeze press (dumbbells pressed together)", "side", AUTO(['elbow']), "Press the dumbbells together the whole time for inner chest and triceps.", {})),
+  EXM("shoulders triceps", EX("arnold", "Dumbbells and kettlebells", "Arnold press", "front", AUTO(['elbow', 'sh']), "A shoulder press that turns the palms as you press.", {sh: SH_PRESS})),
+  EXM("shoulders triceps", EX("dbseatpress", "Dumbbells and kettlebells", "Seated dumbbell shoulder press", "front", AUTO(['elbow', 'sh']), "Shoulders with your back supported.", {sh: SH_PRESS, back: "Seated with back support is safer for a sore back."})),
+  EXM("shoulders back", EX("dbupright", "Dumbbells and kettlebells", "Dumbbell upright row", "front", AUTO(['elbow', 'sh']), "Side shoulders and traps. Stop at shoulder height.", {sh: "With shoulder pain, skip this."})),
+  EXM("shoulders back", EX("inclineY", "Dumbbells and kettlebells", "Incline Y raise", "side", AUTO(['sh']), "Lie face down on an incline bench and raise light weights into a Y. Lower traps and posture.", {})),
+  EXM("back biceps", EX("dbcsrow", "Dumbbells and kettlebells", "Chest-supported dumbbell row", "side", AUTO(['elbow']), "Lie face down on an incline bench and row. Your lower back gets a rest.", {back: "A great back exercise with lower-back pain."})),
+  EXM("back core", EX("renegade", "Dumbbells and kettlebells", "Renegade row", "side", AUTO(['elbow']), "Row from a push-up position. Back and core together.", {})),
+  EXM("back biceps", EX("dbrow2", "Dumbbells and kettlebells", "Two-arm bent-over dumbbell row", "side", AUTO(['elbow']), "Both arms at once while you hold a flat-back hinge.", {back: BACK_HINGE})),
+  EXM("biceps", EX("conccurl", "Dumbbells and kettlebells", "Concentration curl", "side", AUTO(['elbow']), "Seated, elbow on your thigh. Pure biceps.", {})),
+  EXM("biceps", EX("inccurl", "Dumbbells and kettlebells", "Incline dumbbell curl", "side", AUTO(['elbow']), "Biceps in a long stretch, lying back on an incline bench.", {})),
+  EXM("biceps", EX("spidercurl", "Dumbbells and kettlebells", "Spider curl", "side", AUTO(['elbow']), "Lie face down on an incline bench and curl. Hard squeeze at the top.", {})),
+  EXM("biceps forearms", EX("zottman", "Dumbbells and kettlebells", "Zottman curl", "side", AUTO(['elbow']), "Curl up palms up, lower palms down. Biceps and forearms.", {})),
+  EXM("triceps", EX("dbskull", "Dumbbells and kettlebells", "Dumbbell skull crusher", "side", AUTO(['elbow']), "Triceps lying on a bench. Easier on the wrists than a bar.", {})),
+  EXM("triceps chest", EX("dbclose", "Dumbbells and kettlebells", "Close-grip dumbbell press", "side", AUTO(['elbow']), "Press with palms facing each other for triceps.", {})),
+  EXM("forearms", EX("dbwrist", "Dumbbells and kettlebells", "Dumbbell wrist curl", "side", AUTO(), "Forearms and grip.", {})),
+  EXM("core", EX("dbwood", "Dumbbells and kettlebells", "Dumbbell woodchop", "front", AUTO(), "Rotational power for the core.", {back: "With back pain, turn with your hips, not your lower back."})),
+  EXM("core", EX("dbsidebend", "Dumbbells and kettlebells", "Dumbbell side bend", "front", AUTO(['hip', 'trunk']), "Side abs. Bend straight sideways.", {back: "With back pain, keep the range small."})),
+  EXM("full shoulders glutes", EX("dbsnatch", "Dumbbells and kettlebells", "Dumbbell snatch", "side", AUTO(['elbow', 'sh']), "One explosive pull from the floor to overhead. Hard conditioning.", {back: BACK_HINGE, sh: SH_PRESS}, null, 7)),
+  EXM("full shoulders", EX("dbcleanpress", "Dumbbells and kettlebells", "Dumbbell clean and press", "side", AUTO(['elbow', 'sh']), "Clean the weights to your shoulders, then press. Full body.", {back: BACK_HINGE, sh: SH_PRESS}, null, 7)),
+  EXM("glutes hams", EX("kbdead", "Dumbbells and kettlebells", "Kettlebell deadlift", "side", AUTO(['hip']), "The easiest way to learn the hip hinge.", {back: BACK_HINGE, ham: HAM})),
+  EXM("full glutes", EX("kbclean", "Dumbbells and kettlebells", "Kettlebell clean", "side", AUTO(['hip']), "Swing the bell up to rest on your forearm. Hips do the work.", {back: BACK_HINGE}, null, 6)),
+  EXM("shoulders triceps core", EX("kbpress", "Dumbbells and kettlebells", "Kettlebell overhead press", "front", AUTO(['elbow', 'sh']), "One arm overhead from the rack position.", {sh: SH_PRESS})),
+  EXM("full core shoulders", EX("tgu", "Dumbbells and kettlebells", "Turkish get-up", "side", AUTO(), "Stand up from the floor holding a weight overhead. Slow, full-body control.", {sh: "With shoulder pain, practise with no weight first."})),
+  EXM("shoulders core", EX("halo", "Dumbbells and kettlebells", "Kettlebell halo", "front", AUTO(['sh']), "Circle a light bell around your head. Shoulder mobility and core.", {})),
+  EXM("core shoulders hips", EX("windmill", "Dumbbells and kettlebells", "Kettlebell windmill", "side", AUTO(['hip']), "Hips and side core with the bell overhead.", {back: "With back pain, skip this for now."})),
+  EXM("glutes hams core cardio", EX("kbswing1", "Dumbbells and kettlebells", "One-arm kettlebell swing", "side", AUTO(['hip']), "A swing with one hand. Adds core anti-twist work.", {back: BACK_HINGE}, null, 8)),
+  EXM("shoulders core", EX("waiter", "Dumbbells and kettlebells", "Waiter carry (hold)", "front", HOLD, "Walk holding a light weight straight overhead. Shoulder stability and core.", {sh: "With shoulder pain, carry at your side instead."})),
+  EXM("quads glutes", EX("dbstepdown", "Dumbbells and kettlebells", "Step-down (slow, off a step)", "side", AUTO(['knee', 'hip']), "Lower one heel slowly to the floor from a step. Good for knee control.", {knee: "Often used in knee rehab; keep the step low."})),
+  EXM("core back", EX("dbgobletcarry", "Dumbbells and kettlebells", "Goblet carry (hold)", "front", HOLD, "Hug a weight at your chest and walk tall. Core and upper back.", {})),
+  EXM("quads glutes core", EX("dbfrontsquat", "Dumbbells and kettlebells", "Dumbbell front squat", "side", AUTO(['knee', 'hip']), "Weights on your shoulders, chest tall.", {knee: KNEE_SQ})),
+  EXM("triceps", EX("dbtatepress", "Dumbbells and kettlebells", "Tate press", "side", AUTO(['elbow']), "Lying triceps press with elbows out. Triceps.", {})),
+
+  // More: Home, no equipment
+  EXM("quads glutes cardio", EX("jumpsquat", "Home, no equipment", "Jump squat", "side", AUTO(['knee', 'hip']), "Explosive squats. Land softly.", {knee: "With knee pain, do normal squats instead."}, null, 8)),
+  EXM("quads glutes cardio", EX("jumplunge", "Home, no equipment", "Jump lunge", "side", AUTO(['knee', 'hip']), "Switch legs in the air. Hard conditioning.", {knee: "With knee pain, skip this."}, null, 8)),
+  EXM("quads glutes", EX("pistol", "Home, no equipment", "Pistol squat (hold a door to start)", "front", AUTO(['knee', 'hip']), "One-leg squat. Hold a door frame until you are strong enough.", {knee: "With knee pain, skip this."})),
+  EXM("quads", EX("sissy", "Home, no equipment", "Sissy squat", "side", AUTO(['knee', 'hip']), "Lean back and bend your knees forwards. Hard on the front of the thighs.", {knee: "With knee pain, skip this."})),
+  EXM("hips quads glutes", EX("cossack", "Home, no equipment", "Cossack squat", "front", AUTO(['knee', 'hip']), "Shift side to side into a deep one-leg squat. Strength and hip mobility.", {knee: KNEE_SQ})),
+  EXM("quads glutes", EX("sitstand", "Home, no equipment", "Sit-to-stand from a chair", "side", AUTO(['knee', 'hip']), "Stand up from a chair and sit back down slowly. A great start for beginners.", {knee: "A gentle choice; use a higher chair if your knees hurt."}, null, 3.5)),
+  EXM("glutes hams", EX("slbridge", "Home, no equipment", "Single-leg glute bridge", "side", AUTO(['hip']), "One leg up, push through the other heel.", {ham: "If your hamstring cramps, bring your heel closer to your hips."}, null, 3.5)),
+  EXM("glutes hams", EX("sofathrust", "Home, no equipment", "Hip thrust (shoulders on a sofa)", "side", AUTO(['hip']), "Glutes with your upper back on a sofa.", {}, null, 3.5)),
+  EXM("glutes", EX("frogpump", "Home, no equipment", "Frog pump", "side", AUTO(['hip']), "Soles together, knees out, lift your hips. Quick glute burn.", {}, null, 3.5)),
+  EXM("glutes hips", EX("hydrant", "Home, no equipment", "Fire hydrant", "side", AUTO(), "On all fours, lift one knee out to the side. Side glutes.", {}, null, 3)),
+  EXM("glutes hips", EX("clam", "Home, no equipment", "Clamshell", "side", AUTO(), "Lie on your side and open your top knee. Side glutes and hip health.", {}, null, 2.5)),
+  EXM("hips glutes", EX("sideleg", "Home, no equipment", "Side-lying leg raise", "front", AUTO(), "Lift the top leg straight up. Outer hips.", {}, null, 2.5)),
+  EXM("hams", EX("nordic", "Home, no equipment", "Nordic hamstring curl (feet anchored)", "side", AUTO(['knee', 'hip']), "Lower your body forwards slowly from your knees. Strong hamstrings and fewer strains.", {ham: "After a hamstring strain, only start these late in rehab, with a small range.", knee: "Kneel on a cushion."})),
+  EXM("hams glutes", EX("slidecurl", "Home, no equipment", "Sliding leg curl (towel on a smooth floor)", "side", AUTO(['knee', 'hip']), "Bridge up, then slide your heels out and back. Hamstrings at home.", {ham: HAM})),
+  EXM("calves", EX("slcalf", "Home, no equipment", "Single-leg calf raise", "side", AUTO(['ankle']), "One leg on a step, the other tucked. Hold a wall for balance.", {})),
+  EXM("calves", EX("tibraise", "Home, no equipment", "Tibialis raise (back against a wall)", "side", AUTO(['ankle']), "Lift your toes up towards your shins. Good for shins and knees.", {}, null, 2.5)),
+  EXM("triceps chest", EX("diamond", "Home, no equipment", "Diamond push-up", "side", AUTO(['elbow']), "Hands close together under your chest. More triceps.", {sh: "With shoulder or wrist pain, use a normal push-up."})),
+  EXM("chest shoulders", EX("widepush", "Home, no equipment", "Wide push-up", "side", AUTO(['elbow']), "Hands wider than shoulders. More chest.", {sh: "With shoulder pain, keep your hands closer."})),
+  EXM("chest shoulders triceps", EX("declinepush", "Home, no equipment", "Decline push-up (feet on a bed)", "side", AUTO(['elbow']), "Feet raised for more upper chest and shoulders.", {sh: SH_PRESS})),
+  EXM("shoulders triceps", EX("pikepush", "Home, no equipment", "Pike push-up", "side", AUTO(['elbow', 'sh']), "Hips high, head goes down between your hands. Shoulders at home.", {sh: SH_PRESS})),
+  EXM("shoulders triceps", EX("hspu", "Home, no equipment", "Handstand push-up (against a wall)", "side", AUTO(['elbow', 'sh']), "Advanced shoulder strength. Learn pike push-ups first.", {sh: "With shoulder pain, skip this."})),
+  EXM("chest triceps", EX("archer", "Home, no equipment", "Archer push-up", "front", AUTO(['elbow']), "Shift your weight to one arm. A step towards one-arm push-ups.", {sh: SH_PRESS})),
+  EXM("chest triceps", EX("clappush", "Home, no equipment", "Clap push-up", "side", AUTO(['elbow']), "Explosive push-ups. Land with soft elbows.", {sh: "With shoulder or wrist pain, skip this."})),
+  EXM("back biceps", EX("towelrow", "Home, no equipment", "Towel row (around a sturdy pole)", "side", AUTO(['elbow']), "Loop a towel round a pole or railing and lean back. Back at home.", {})),
+  EXM("back biceps", EX("negpull", "Home, no equipment", "Negative pull-up (slow lowering)", "front", AUTO(['elbow', 'sh']), "Jump to the top, lower for 3 to 5 seconds. Builds up to full pull-ups.", {})),
+  EXM("forearms back shoulders", EX("deadhang", "Home, no equipment", "Dead hang (hold)", "front", HOLD, "Hang from a bar. Grip strength and gentle shoulder stretch.", {sh: "With shoulder pain, keep your feet touching the floor."}, null, 2.5)),
+  EXM("back", EX("scappull", "Home, no equipment", "Scapular pull-up", "front", AUTO(['sh']), "Hang and pull your shoulder blades down without bending your arms.", {})),
+  EXM("back shoulders", EX("ytw", "Home, no equipment", "Y-T-W raise (lying face down)", "side", AUTO(['sh']), "Lift your arms into Y, T and W shapes. Upper back and posture.", {}, null, 2.5)),
+  EXM("back shoulders", EX("snowangel", "Home, no equipment", "Reverse snow angel", "side", AUTO(['sh']), "Face down, sweep your arms from your hips to overhead.", {}, null, 2.5)),
+  EXM("core", EX("hollow", "Home, no equipment", "Hollow body hold", "side", HOLD, "Low back pressed down, legs and shoulders lifted.", {back: "If your lower back lifts, bend your knees."})),
+  EXM("core", EX("bicycle", "Home, no equipment", "Bicycle crunch", "side", AUTO(['hip', 'trunk']), "Elbow towards the opposite knee, slowly.", {back: "With back pain, try dead bugs instead."})),
+  EXM("core", EX("revcrunch", "Home, no equipment", "Reverse crunch", "side", AUTO(['hip', 'trunk']), "Curl your hips off the floor. Lower abs.", {})),
+  EXM("core", EX("situp", "Home, no equipment", "Sit-up", "side", AUTO(['hip', 'trunk']), "Full sit-up with feet flat.", {back: "With back pain, do crunches or dead bugs instead."})),
+  EXM("core", EX("vup", "Home, no equipment", "V-up", "side", AUTO(['hip', 'trunk']), "Lift your legs and chest together into a V.", {back: "With back pain, skip this."})),
+  EXM("core", EX("toetouch", "Home, no equipment", "Toe-touch crunch (legs up)", "side", AUTO(['hip', 'trunk']), "Legs straight up, reach for your toes.", {})),
+  EXM("core", EX("flutter", "Home, no equipment", "Flutter kicks", "side", AUTO(['hip']), "Small up-and-down kicks with your lower back pressed down.", {back: "Hands under your hips help a sore back."})),
+  EXM("core", EX("heeltap", "Home, no equipment", "Heel taps", "front", AUTO(['hip', 'trunk']), "Lie back, knees bent, reach side to side to tap your heels.", {})),
+  EXM("core shoulders", EX("shtap", "Home, no equipment", "Plank shoulder taps", "front", AUTO(), "In a high plank, tap each shoulder without twisting your hips.", {})),
+  EXM("core shoulders triceps", EX("updown", "Home, no equipment", "Plank up-down", "side", AUTO(['elbow']), "Go from elbows to hands and back.", {sh: "With shoulder or wrist pain, keep a normal plank."})),
+  EXM("core full", EX("bearhold", "Home, no equipment", "Bear crawl hold", "side", HOLD, "On hands and toes, knees just off the floor.", {})),
+  EXM("hips core", EX("copenhagen", "Home, no equipment", "Copenhagen side plank (hold)", "front", HOLD, "Side plank with your top foot on a bench. Inner thighs and core.", {})),
+  EXM("glutes lowback shoulders", EX("revplank", "Home, no equipment", "Reverse plank (hold)", "side", HOLD, "Face up, hands behind you, body straight.", {})),
+  EXM("cardio", EX("highknees", "Home, no equipment", "High knees", "front", AUTO(['kneeMin', 'hip']), "Run on the spot with knees up.", {knee: "With knee pain, march instead."}, null, 8)),
+  EXM("cardio", EX("buttkick", "Home, no equipment", "Butt kicks", "side", AUTO(['kneeMin', 'hip']), "Jog on the spot, heels to your bum.", {}, null, 8)),
+  EXM("cardio glutes", EX("skater", "Home, no equipment", "Skater jumps", "front", AUTO(['kneeMin', 'hip']), "Leap side to side. Glutes and balance.", {knee: "With knee pain, step instead of jumping."}, null, 7)),
+  EXM("cardio shoulders", EX("shadowbox", "Home, no equipment", "Shadow boxing", "front", AUTO(['elbow', 'sh']), "Punch the air with good form. Cardio for the whole upper body.", {}, null, 6)),
+  EXM("cardio calves", EX("rope", "Home, no equipment", "Skipping rope", "side", AUTO(['kneeMin', 'hip']), "Hard cardio. Small hops on the balls of your feet.", {knee: "With knee pain, march or cycle instead."}, null, 10)),
+  EXM("full hams", EX("inchworm", "Home, no equipment", "Inchworm", "side", AUTO(['hip']), "Walk your hands out to a plank and back. Warm-up for the whole body.", {ham: "Bend your knees if your hamstrings feel tight."}, null, 4)),
+  EXM("shoulders back", EX("wallangel", "Home, no equipment", "Wall angel", "front", AUTO(['sh']), "Back against a wall, slide your arms up and down. Posture and shoulders.", {}, null, 2.5)),
+  EXM("neck", EX("neckiso", "Home, no equipment", "Neck isometric hold", "front", HOLD, "Press your hand against your head while your head stays still. Front, back and sides.", {}, null, 2)),
+  EXM("neck", EX("chintuck", "Home, no equipment", "Chin tuck", "side", AUTO(), "Slide your chin straight back. Helps forward-head posture.", {}, null, 2)),
+  EXM("cardio quads glutes", EX("stairs", "Home, no equipment", "Stair climbing", "side", AUTO(['kneeMin', 'hip']), "Walk up stairs at a steady pace. Great everyday cardio.", {knee: "With knee pain, take the lift down."}, null, 8)),
+  EXM("cardio", EX("brisk", "Home, no equipment", "Brisk walk", "side", HOLD, "Walk fast enough that talking takes a little effort.", {}, null, 4.3)),
+  EXM("full core shoulders", EX("bearcrawl", "Home, no equipment", "Bear crawl", "side", AUTO(['kneeMin', 'hip']), "Crawl forwards on hands and feet, knees low.", {}, null, 6)),
+  EXM("triceps glutes shoulders", EX("crabwalk", "Home, no equipment", "Crab walk", "side", AUTO(['kneeMin', 'hip']), "Face up on hands and feet, walk around.", {sh: "With shoulder pain, skip this."}, null, 5)),
+  EXM("cardio full", EX("squatthrust", "Home, no equipment", "Squat thrust", "side", AUTO(['knee', 'hip']), "A burpee without the push-up and jump.", {}, null, 7)),
+
+  // More: Resistance bands
+  EXM("back biceps", EX("bandlat", "Resistance bands", "Band lat pulldown (anchored high)", "front", AUTO(['elbow', 'sh']), "Lats at home. Pull your elbows down to your ribs.", {})),
+  EXM("glutes hams", EX("bandpt", "Resistance bands", "Band pull-through", "side", AUTO(['hip']), "Hinge forwards and drive your hips through. Glutes and hamstrings.", {ham: HAM})),
+  EXM("glutes hams lowback", EX("banddl", "Resistance bands", "Band deadlift", "side", AUTO(['hip']), "Stand on the band and hinge. A gentle deadlift.", {back: BACK_HINGE})),
+  EXM("chest", EX("bandfly", "Resistance bands", "Band chest fly", "front", AUTO(['sh']), "Hug a big tree with the band behind you.", {})),
+  EXM("shoulders", EX("bandlr", "Resistance bands", "Band lateral raise", "front", AUTO(['sh']), "Side shoulders. Stand on the band.", {})),
+  EXM("shoulders", EX("bandfr", "Resistance bands", "Band front raise", "side", AUTO(['sh']), "Front shoulders.", {})),
+  EXM("shoulders back", EX("bandur", "Resistance bands", "Band upright row", "front", AUTO(['elbow', 'sh']), "Side shoulders and traps. Stop at shoulder height.", {sh: "With shoulder pain, skip this."})),
+  EXM("triceps", EX("bandoh", "Resistance bands", "Band overhead triceps extension", "side", AUTO(['elbow']), "Triceps with the band behind your back.", {})),
+  EXM("biceps forearms", EX("bandham", "Resistance bands", "Band hammer curl", "side", AUTO(['elbow']), "Biceps and forearms.", {})),
+  EXM("glutes hips", EX("bandclam", "Resistance bands", "Band clamshell", "side", AUTO(), "Clamshell with a band above your knees.", {}, null, 2.5)),
+  EXM("glutes hips", EX("monster", "Resistance bands", "Band monster walk", "front", AUTO(), "Walk forwards in a wide stance with a band around your legs.", {}, null, 3.5)),
+  EXM("glutes hips", EX("bandabd", "Resistance bands", "Seated band hip abduction", "front", AUTO(), "Sit and push your knees out against the band.", {}, null, 2.5)),
+  EXM("quads glutes", EX("bandlp", "Resistance bands", "Band leg press (lying)", "side", AUTO(['knee', 'hip']), "Push your feet out against the band. Gentle on the back.", {knee: KNEE_SQ})),
+  EXM("quads glutes", EX("bandsplit", "Resistance bands", "Band split squat", "side", AUTO(['knee', 'hip']), "Split squat standing on the band.", {knee: KNEE_SQ})),
+  EXM("calves", EX("bandcalf", "Resistance bands", "Band calf press (sitting)", "side", AUTO(['ankle']), "Push the band away with the balls of your feet.", {}, null, 2.5)),
+  EXM("shoulders", EX("bandext", "Resistance bands", "Band external rotation", "front", AUTO(), "Elbow at your side, turn your forearm out. Keeps the shoulder healthy.", {sh: "Good for shoulder health; keep it light."}, null, 2.5)),
+  EXM("core", EX("bandwood", "Resistance bands", "Band woodchop", "front", AUTO(), "Rotate against the band. Core power.", {back: "Turn with your hips, not your lower back."})),
+  EXM("chest triceps", EX("bandpushup", "Resistance bands", "Banded push-up", "side", AUTO(['elbow']), "A band across your back adds resistance at the top.", {sh: SH_PRESS})),
+  EXM("full quads shoulders", EX("bandsquatpress", "Resistance bands", "Band squat to press", "side", AUTO(['knee', 'hip']), "Squat, then press the band overhead.", {knee: KNEE_SQ, sh: SH_PRESS}, null, 5)),
+
+  // More: Stretching and mobility
+  EXM("hams", EX("hamstr", "Stretching and mobility", "Hamstring stretch (seated or standing)", "side", HOLD, "Hinge from the hips with a long back until you feel the back of your thigh.", {ham: "After a strain, stretch gently; mild pull only.", back: "Hinge from your hips, not your lower back."}, null, 2.3)),
+  EXM("quads", EX("quadstr", "Stretching and mobility", "Standing quad stretch", "side", HOLD, "Pull your heel to your bum, knees together. Hold a wall.", {knee: "With knee pain, loop a towel round your foot."}, null, 2.3)),
+  EXM("hips", EX("hipflex", "Stretching and mobility", "Kneeling hip flexor stretch", "side", HOLD, "Half-kneel, squeeze the back glute and shift forwards. Helps tight hips from sitting.", {back: "Often eases lower-back tightness from sitting."}, null, 2.3)),
+  EXM("glutes hips", EX("pigeon", "Stretching and mobility", "Pigeon stretch (or figure-4 lying down)", "side", HOLD, "Deep glute stretch. The lying figure-4 is gentler.", {knee: "With knee pain, use the lying figure-4."}, null, 2.3)),
+  EXM("hips", EX("butterflystr", "Stretching and mobility", "Butterfly stretch", "front", HOLD, "Soles together, knees out, sit tall.", {}, null, 2.3)),
+  EXM("calves", EX("calfstr", "Stretching and mobility", "Calf stretch against a wall", "side", HOLD, "Back leg straight, heel down.", {}, null, 2.3)),
+  EXM("chest shoulders", EX("doorchest", "Stretching and mobility", "Doorway chest stretch", "side", HOLD, "Forearm on a door frame, step through. Opens a rounded chest.", {sh: "Keep the elbow below shoulder height."}, null, 2.3)),
+  EXM("shoulders", EX("crossarm", "Stretching and mobility", "Cross-body shoulder stretch", "front", HOLD, "Pull one arm across your chest.", {}, null, 2.3)),
+  EXM("triceps", EX("tristr", "Stretching and mobility", "Overhead triceps stretch", "front", HOLD, "Hand down your back, gentle push on the elbow.", {}, null, 2.3)),
+  EXM("back", EX("latstr", "Stretching and mobility", "Lat stretch (hands on a bench, sink back)", "side", HOLD, "Hands on a bench, sit your hips back, chest down.", {}, null, 2.3)),
+  EXM("lowback back", EX("childpose", "Stretching and mobility", "Child's pose", "side", HOLD, "Sit back on your heels, arms forwards, breathe.", {knee: "Put a cushion behind your knees."}, null, 2.3)),
+  EXM("lowback back", EX("catcow", "Stretching and mobility", "Cat-cow", "side", HOLD, "On all fours, round and arch your back slowly with your breath.", {back: "A gentle movement that often helps a stiff back."}, null, 2.3)),
+  EXM("core lowback", EX("cobra", "Stretching and mobility", "Cobra (gentle back bend)", "side", HOLD, "Lie face down and press up gently, hips on the floor.", {back: "Stop if it pinches; stay on your elbows."}, null, 2.3)),
+  EXM("back", EX("openbook", "Stretching and mobility", "Open book (upper-back rotation)", "side", HOLD, "Lie on your side and open your top arm across. Upper-back mobility.", {}, null, 2.3)),
+  EXM("hips hams back", EX("wgs", "Stretching and mobility", "World's greatest stretch", "side", HOLD, "Lunge, elbow to the floor, then rotate and reach up. Hips, hamstrings and upper back.", {}, null, 2.8)),
+  EXM("hips", EX("frogstr", "Stretching and mobility", "Frog stretch", "front", HOLD, "On all fours, knees wide, sit back. Inner thighs.", {knee: "Use cushions under your knees."}, null, 2.3)),
+  EXM("neck", EX("neckstr", "Stretching and mobility", "Neck side stretch", "front", HOLD, "Ear to shoulder, gentle hand on the head.", {}, null, 2)),
+  EXM("forearms", EX("wriststr", "Stretching and mobility", "Wrist and forearm stretch", "front", HOLD, "Arm straight, gently pull your fingers back, then down.", {}, null, 2)),
+  EXM("lowback glutes", EX("kneechest", "Stretching and mobility", "Knee-to-chest stretch (lying)", "side", HOLD, "Hug one or both knees. Eases the lower back.", {back: "Usually comfortable with back pain."}, null, 2.3)),
+  EXM("lowback back", EX("twiststr", "Stretching and mobility", "Lying spinal twist", "front", HOLD, "Knees to one side, shoulders on the floor.", {back: "Keep it gentle with back pain."}, null, 2.3)),
+  EXM("hams calves shoulders", EX("downdog", "Stretching and mobility", "Downward dog", "side", HOLD, "Hips high, heels towards the floor. Hamstrings, calves and shoulders.", {sh: "With shoulder pain, keep it short."}, null, 2.5)),
+  EXM("hips quads", EX("deepsq", "Stretching and mobility", "Deep squat hold", "front", HOLD, "Sit in a deep squat, holding a door if needed. Hips and ankles.", {knee: "With knee pain, sit on a low stool instead."}, null, 2.5)),
+  EXM("calves", EX("kneewall", "Stretching and mobility", "Ankle mobility (knee to wall)", "side", HOLD, "Push your knee towards the wall, heel down.", {}, null, 2)),
+  EXM("full", EX("foamroll", "Stretching and mobility", "Foam rolling (any muscle)", "side", HOLD, "Roll slowly over tight muscles. Mild pressure only.", {}, null, 2.3)),
+  EXM("hips", EX("hipcircle", "Stretching and mobility", "Hip circles (on all fours)", "side", HOLD, "Draw big slow circles with one knee. Warms up the hips.", {}, null, 2.5)),
+  EXM("shoulders", EX("armcircle", "Stretching and mobility", "Arm circles", "front", HOLD, "Small to big circles forwards and backwards. Shoulder warm-up.", {}, null, 2.5)),
+  EXM("back shoulders", EX("thread", "Stretching and mobility", "Thread the needle", "side", HOLD, "On all fours, slide one arm under your body and rotate. Upper back.", {}, null, 2.3)),
+  EXM("hips glutes", EX("ninety", "Stretching and mobility", "90-90 hip switch", "front", HOLD, "Sit with both knees bent at 90 degrees and switch sides slowly.", {knee: "With knee pain, use your hands for support."}, null, 2.5))
 ];
+const OLD_M = {"legpress": "quads glutes", "hack": "quads glutes", "legext": "quads", "legcurl": "hams", "abductor": "hips glutes", "calfm": "calves", "chestpress": "chest triceps shoulders", "pecdeck": "chest", "shpress": "shoulders triceps", "chestrow": "back biceps", "assistpull": "back biceps triceps", "reardeltm": "shoulders back", "hipthrustm": "glutes hams", "backext": "lowback glutes hams", "rower": "cardio back full", "pulldown": "back biceps", "cablerow": "back biceps", "facepull": "shoulders back", "straightarm": "back", "crossover": "chest", "pushdown": "triceps", "cohext": "triceps", "ccurl": "biceps", "craise": "shoulders", "ccrunch": "core", "kickback": "glutes", "pallof": "core", "woodchop": "core", "backsquat": "quads glutes full", "frontsquat": "quads glutes core", "deadlift": "hams glutes lowback back full", "brdl": "hams glutes lowback", "goodmorning": "hams lowback", "thrust": "glutes hams", "bench": "chest triceps shoulders", "bincline": "chest shoulders triceps", "bohp": "shoulders triceps", "brow": "back biceps", "tbar": "back biceps", "bcurl": "biceps", "preacher": "biceps", "skull": "triceps", "uprightrow": "shoulders back", "goblet": "quads glutes", "rdl": "hams glutes", "sldl": "hams glutes", "lunge": "quads glutes", "bulgarian": "quads glutes", "walklunge": "quads glutes", "stepup": "quads glutes", "swing": "glutes hams cardio full", "dbbench": "chest triceps", "dbincline": "chest shoulders", "dbfly": "chest", "press": "shoulders triceps", "row": "back biceps", "curl": "biceps", "hammer": "biceps forearms", "ohext": "triceps", "tkickback": "triceps", "raise": "shoulders", "frontraise": "shoulders", "reardelt": "shoulders back", "shrug": "back neck", "thruster": "full quads shoulders", "carry": "core forearms", "farmer": "forearms full core", "bwsquat": "quads glutes", "bridge": "glutes", "bwlunge": "quads glutes", "calf": "calves", "wallsit": "quads", "pushup": "chest triceps shoulders", "pullup": "back biceps", "dips": "triceps chest", "invrow": "back biceps", "plank": "core", "sideplank": "core", "deadbug": "core", "wallpush": "chest", "inclinepush": "chest triceps", "kneepush": "chest triceps", "sumo": "quads glutes hips", "stairstep": "quads glutes", "donkey": "glutes", "superman": "lowback", "chairdip": "triceps", "march": "cardio", "birddog": "core lowback", "crunch": "core", "legraise": "core", "twist": "core", "jacks": "cardio full", "burpee": "cardio full", "climber": "cardio core", "bandrow": "back", "pullapart": "shoulders back", "bandpress": "chest", "bandohp": "shoulders", "bandsquat": "quads glutes", "latwalk": "glutes hips", "bandkick": "glutes", "bandface": "shoulders back", "bandcurl": "biceps", "bandpush": "triceps", "bandgm": "hams lowback", "bandpallof": "core", "bandbridge": "glutes"};
+for (const e of EXERCISES) if (!e.m) e.m = (OLD_M[e.id] || '').split(' ').filter(Boolean);
+
 for (const e of EXERCISES) if (e.timed && !e.cues) e.cues = () => null;
 const isAuto = ex => ex.id === 'auto' || !!ex.auto;
 function metOf(ex) { return ex.met || (ex.timed ? 3.5 : MET_BY_GROUP[ex.g] || 5); }
@@ -1993,8 +2225,15 @@ const exSel = $('exercise');
 // the lowest training level each exercise suits; anything not listed suits beginners
 const EX_LEVEL = { hack: 1, brdl: 1, thrust: 1, bench: 1, bincline: 1, bohp: 1, brow: 1, bcurl: 1, preacher: 1, skull: 1, uprightrow: 1, rdl: 1, sldl: 1, lunge: 1, bulgarian: 1, walklunge: 1, swing: 1, dbfly: 1, invrow: 1, pushup: 1, crossover: 1, straightarm: 1, woodchop: 1, ccrunch: 1, cohext: 1, legraise: 1, twist: 1, climber: 1, sideplank: 1, jacks: 1, frontraise: 1, bandgm: 1,
   backsquat: 2, frontsquat: 2, deadlift: 2, goodmorning: 2, tbar: 2, pullup: 2, dips: 2, thruster: 2, burpee: 2 };
+Object.assign(EX_LEVEL, {"smithsquat": 1, "pendsquat": 1, "torsorot": 1, "smithhipthrust": 1, "stairmill": 1, "airbike": 1, "skierg": 1, "ckneelpull": 1, "cbehind": 1, "cupright": 1, "crdl": 1, "cstandpress": 1, "cyraise": 1, "boxsquat": 1, "sumodl": 2, "rackpull": 1, "brevlunge": 2, "bsplitsq": 1, "bdecline": 1, "bclose": 1, "bfloor": 1, "pendlay": 2, "pushpress": 2, "bcalf": 1, "powerclean": 2, "hangclean": 2, "brollout": 2, "pausesq": 2, "zercher": 2, "curtsy": 1, "sidelunge": 1, "dbdecline": 1, "dbpullover": 1, "arnold": 1, "dbupright": 1, "renegade": 2, "dbrow2": 1, "inccurl": 1, "spidercurl": 1, "zottman": 1, "dbskull": 1, "dbwood": 1, "dbsnatch": 2, "dbcleanpress": 2, "kbclean": 1, "kbpress": 1, "tgu": 2, "windmill": 2, "kbswing1": 1, "waiter": 1, "dbfrontsquat": 1, "dbtatepress": 1, "jumpsquat": 1, "jumplunge": 2, "pistol": 2, "sissy": 2, "cossack": 1, "slbridge": 1, "nordic": 2, "slidecurl": 1, "diamond": 1, "declinepush": 1, "pikepush": 1, "hspu": 2, "archer": 2, "clappush": 2, "negpull": 1, "scappull": 1, "hollow": 1, "vup": 2, "flutter": 1, "shtap": 1, "updown": 1, "copenhagen": 2, "revplank": 1, "skater": 1, "rope": 1, "bearcrawl": 1, "crabwalk": 1, "bandpushup": 1, "frogstr": 1, "ninety": 1});
 const exLevel = id => LEVELS[EX_LEVEL[id] || 0];
-let exCat = store.get('fc.cat') || 'All', pageReady = false;
+const PARTS = [['all', 'Any body part'], ['chest', 'Chest'], ['back', 'Back'], ['shoulders', 'Shoulders'], ['biceps', 'Biceps'], ['triceps', 'Triceps'], ['forearms', 'Forearms and grip'], ['core', 'Abs and core'], ['lowback', 'Lower back'], ['glutes', 'Glutes'], ['quads', 'Front of thighs'], ['hams', 'Hamstrings'], ['calves', 'Calves and shins'], ['hips', 'Hips and inner thighs'], ['neck', 'Neck'], ['full', 'Full body'], ['cardio', 'Cardio']];
+const PART_WORDS = { chest: 'chest pecs', back: 'back lats upper back traps posture', shoulders: 'shoulders delts', biceps: 'biceps arms', triceps: 'triceps arms', forearms: 'forearms grip wrists', core: 'abs core belly stomach tummy obliques waist six pack', lowback: 'lower back spine', glutes: 'glutes butt bum hips', quads: 'quads thighs legs knees', hams: 'hamstrings back of thigh legs', calves: 'calves shins ankles legs', hips: 'hips inner thighs adductors groin', neck: 'neck traps', full: 'full body', cardio: 'cardio heart lungs stamina fat burn' };
+const partName = k => (PARTS.find(p => p[0] === k) || [, k])[1];
+const exWords = e => (e.name + ' ' + e.g + ' ' + (e.m || []).map(k => PART_WORDS[k] || k).join(' ')).toLowerCase();
+let exCat = store.get('fc.cat') || 'All', exPart = store.get('fc.part') || 'all', pageReady = false;
+if (!GROUPS.includes(exCat) && exCat !== 'All') exCat = 'All';
+if (!PARTS.some(p => p[0] === exPart)) exPart = 'all';
 function buildCats() {
   const box = $('exCats'); box.textContent = '';
   for (const g of ['All', ...GROUPS]) {
@@ -2004,10 +2243,18 @@ function buildCats() {
     box.append(b);
   }
 }
+function buildParts() {
+  const box = $('exParts'); box.textContent = '';
+  for (const [k, n] of PARTS) {
+    const b = el('button', '', n); b.type = 'button'; b.setAttribute('role', 'tab'); b.setAttribute('aria-selected', k === exPart);
+    b.addEventListener('click', () => { exPart = k; store.set('fc.part', k); buildParts(); buildList(true); });
+    box.append(b);
+  }
+}
 function buildList(pickFirst) {
   const q = $('exFind').value.trim().toLowerCase(), cur = exSel.value || store.get('fc.ex') || 'goblet';
   const words = q.split(/\s+/).filter(Boolean);
-  const match = e => e.id === 'auto' || ((exCat === 'All' || e.g === exCat) && words.every(w => (e.name + ' ' + e.g).toLowerCase().includes(w)));
+  const match = e => e.id === 'auto' || ((exCat === 'All' || e.g === exCat) && (exPart === 'all' || (e.m || []).includes(exPart)) && words.every(w => exWords(e).includes(w)));
   exSel.textContent = '';
   const add = (parent, e) => { const o = document.createElement('option'); o.value = e.id; o.textContent = e.name; parent.append(o); };
   add(exSel, EXERCISES[0]);
@@ -2020,11 +2267,12 @@ function buildList(pickFirst) {
     first = first || list[0].id;
   }
   const keep = [...exSel.options].some(o => o.value === cur);
-  exSel.value = keep && !(pickFirst && (q || exCat !== 'All') && !EXERCISES.find(e => e.id === cur && match(e) && e.id !== 'auto')) ? cur : (first || 'auto');
+  const pick = keep && !(pickFirst && (q || exCat !== 'All' || exPart !== 'all') && !EXERCISES.find(e => e.id === cur && match(e) && e.id !== 'auto')) ? cur : (first || 'auto');
+  exSel.selectedIndex = Math.max(0, [...exSel.options].findIndex(o => o.value === pick));
   if (exSel.value !== cur) { store.set('fc.ex', exSel.value); showFit(); if (pageReady) resetSet(); }
 }
 $('exFind').addEventListener('input', () => buildList(true));
-buildCats(); buildList(false);
+buildCats(); buildParts(); buildList(false);
 function exercise() { return EXERCISES.find(e => e.id === exSel.value) || EXERCISES[0]; }
 function care() { return { back: $('cBack').checked, ham: $('cHam').checked, knee: $('cKnee').checked, sh: $('cSh').checked }; }
 function showFit() {
@@ -3548,7 +3796,7 @@ function weekPlan() {
       const id = pick(S[s]); if (!id || seen.has(id)) continue; seen.add(id);
       const ex = EXERCISES.find(e => e.id === id), li = document.createElement('li'), b = document.createElement('button');
       b.className = 'linkish'; b.textContent = ex.name + (ex.timed ? ', 3 holds of 20 to 40 seconds' : '');
-      b.addEventListener('click', () => { exCat = 'All'; store.set('fc.cat', 'All'); $('exFind').value = ''; buildCats(); buildList(false); exSel.value = id; store.set('fc.ex', id); showFit(); resetSet(); showTab('train'); scrollTo(0, 0); });
+      b.addEventListener('click', () => { exCat = 'All'; exPart = 'all'; store.set('fc.cat', 'All'); store.set('fc.part', 'all'); $('exFind').value = ''; buildCats(); buildParts(); buildList(false); exSel.selectedIndex = Math.max(0, [...exSel.options].findIndex(o => o.value === id)); store.set('fc.ex', id); showFit(); resetSet(); showTab('train'); scrollTo(0, 0); });
       li.append(b); ul.append(li);
     }
     card.append(ul); box.append(card);
@@ -3892,7 +4140,7 @@ function renderSavedWish() {
 
 function goExercise(id) {
   if (!EXERCISES.some(e => e.id === id)) return;
-  exCat = 'All'; store.set('fc.cat', 'All'); $('exFind').value = ''; buildCats(); buildList(false);
+  exCat = 'All'; exPart = 'all'; store.set('fc.cat', 'All'); store.set('fc.part', 'all'); $('exFind').value = ''; buildCats(); buildParts(); buildList(false);
   exSel.value = id; if (exSel.value !== id) { const i = [...exSel.options].findIndex(o => o.value === id); if (i >= 0) exSel.selectedIndex = i; exSel.dispatchEvent(new Event('change')); }
   store.set('fc.ex', id); showFit(); resetSet(); showTab('train'); scrollTo(0, 0);
 }
@@ -4135,7 +4383,7 @@ const progFits = (pr, lv = lvlOf()) => pr.level === 'All levels' || [lv, lv - 1]
 weekPlan();
 function goForm(id) {
   if (!EXERCISES.some(e => e.id === id)) return;
-  exCat = 'All'; store.set('fc.cat', 'All'); $('exFind').value = ''; buildCats(); buildList(false); exSel.value = id; store.set('fc.ex', id); showFit(); resetSet(); showTab('train');
+  exCat = 'All'; exPart = 'all'; store.set('fc.cat', 'All'); store.set('fc.part', 'all'); $('exFind').value = ''; buildCats(); buildParts(); buildList(false); exSel.selectedIndex = Math.max(0, [...exSel.options].findIndex(o => o.value === id)); store.set('fc.ex', id); showFit(); resetSet(); showTab('train');
 }
 function renderPrograms() {
   const cats = $('progCats'); cats.textContent = '';
@@ -4702,11 +4950,16 @@ const PATTERNS = {
   jack: { poses: [pose(FRONT, {}), pose({ ...FRONT, k: [36, 98], a: [30, 124], k2: [64, 98], a2: [70, 124], e: [38, 20], w: [42, 4], e2: [62, 20], w2: [58, 4] }, {})], labels: ['Feet together', 'Feet out, arms up'], muscles: 'Heart and lungs, legs, shoulders', cues: ['Land softly on the balls of your feet', 'Keep a steady rhythm', 'Breathe'], mistakes: ['Landing heavily', 'Locking the knees'], easier: 'Step one foot out at a time (no jumping)', harder: 'Faster, or add a squat' },
   legext: { poses: [pose(SEAT, {}), pose({ ...SEAT, a: [92, 88] }, {})], labels: ['Knees bent', 'Straighten the legs'], muscles: 'Thighs (quads)', cues: ['Back against the pad', 'Straighten fully and squeeze', 'Lower slowly'], mistakes: ['Swinging the weight', 'Hips lifting off the seat'], easier: 'Lighter weight, shorter range', harder: 'One leg at a time' },
   legcurl: { poses: [pose({ ...SEAT, a: [92, 88] }, {}), pose(SEAT, {})], labels: ['Legs long', 'Curl the heels down'], muscles: 'Hamstrings', cues: ['Pad just above the heels', 'Curl as far as you can', 'Lower slowly, about two seconds'], mistakes: ['Lifting the hips', 'Dropping the weight'], easier: 'Lighter weight', harder: 'One leg at a time' },
+  stretch: { poses: [S0], labels: ['Ease in slowly'], muscles: 'The muscle you feel stretching', cues: ['Move in slowly until you feel a mild pull, not pain', 'Hold 20 to 30 seconds and breathe out slowly', 'No bouncing', 'Do both sides'], mistakes: ['Pushing into pain', 'Bouncing', 'Holding your breath'], easier: 'A smaller range, or hold a wall or chair', harder: 'Hold a little longer, up to 60 seconds' },
   stand: { poses: [S0], labels: ['Set up tall'], muscles: 'Depends on the move', cues: ['Move slowly and with control', 'Brace your core', 'Stop if you feel sharp pain'], mistakes: ['Rushing', 'Holding your breath'], easier: 'Smaller range or lighter weight', harder: 'Slower tempo' }
 };
 function patternFor(id, name, g) {
   const t = `${id} ${name}`.toLowerCase();
-  const rules = [['jack', /jumping jack|jack|star jump/], ['march', /march|high knee|step-up jog|skip|jog|burpee|mountain|climber|walk|cardio|bike|cycle/], ['lunge', /lunge|split squat|step.?up|bulgarian/], ['bridge', /bridge|thrust/], ['hinge', /deadlift|rdl|good morning|swing|hinge|hyperext|back extension/], ['calf', /calf/], ['carry', /carry|farmer|suitcase/], ['plank', /plank|hold|bird.?dog|dead.?bug|hollow|wall sit|superman/], ['crunch', /crunch|sit.?up|leg raise|knee raise|twist|v-up|toe touch|ab wheel|rollout/], ['legext', /leg extension|legext/], ['legcurl', /leg curl|legcurl|hamstring curl/], ['pulldown', /pulldown|pull-?up|chin|lat pull|pullover/], ['row', /row|face pull|reverse fly|rear delt|pull.?apart/], ['press', /shoulder press|overhead|ohp|military|arnold|pike|push press|thruster/], ['raise', /lateral|front raise|raise|fly|flye|pec deck|abduct|adduct/], ['triceps', /tricep|pushdown|skull|kickback|dip|extension/], ['curl', /curl/], ['bench', /bench|chest press|floor press|press/], ['pushup', /push-?up|pushup/], ['squat', /squat|leg press|hack|goblet|sit to stand|sit-to-stand/]];
+  if (g === 'Stretching and mobility') return 'stretch';
+  if (/glute kick|donkey|hydrant|clam|side-lying leg|abduct|adduct|monster|lateral walk|shoulder tap|external rotation|chin tuck|halo|woodchop|pallof|neck/.test(t)) return 'stand';
+  if (/leg press|squat to press|squat thrust/.test(t)) return 'squat';
+  if (/clean and press|thruster|landmine press/.test(t)) return 'press';
+  const rules = [['jack', /jumping jack|jack|star jump/], ['lunge', /lunge|split squat|step.?up|bulgarian/], ['march', /march|high knee|elliptical|cross trainer|ski machine|treadmill|rowing machine|stair|butt kick|skater|bear crawl$|crab|step-up jog|skip|jog|burpee|mountain|climber|walk|cardio|bike|\bcycl/], ['bridge', /bridge|hip thrust|glute drive|frog pump/], ['hinge', /deadlift|rdl|good morning|swing|hinge|hyperext|back extension|rack pull|clean|snatch|pull-?through|windmill/], ['calf', /calf|tibialis/], ['carry', /carry|farmer|suitcase/], ['plank', /plank|\(hold\)|hollow|bear crawl hold|bird.?dog|dead.?bug|wall sit|superman/], ['crunch', /crunch|sit.?up|leg raise|knee raise|twist|v-up|toe t|ab wheel|rollout|flutter|heel tap/], ['legext', /leg extension|legext/], ['legcurl', /leg curl|legcurl|hamstring curl/], ['pulldown', /pulldown|pull-?up|\bchin|lat pull|pullover/], ['row', /row|face pull|reverse fly|rear delt|pull.?apart/], ['triceps', /tricep|pushdown|skull|kickback|\bdips?\b|dip machine|tate press/], ['press', /shoulder press|overhead|ohp|military|arnold|pike|push press/], ['raise', /lateral|front raise|raise|fly|flye|pec deck|abduct|adduct/], ['curl', /curl/], ['bench', /bench|chest press|floor pres|press/], ['pushup', /push-?up|pushup/], ['squat', /squat|leg press|hack|goblet|sit to stand|sit-to-stand/]];
   for (const [k, re] of rules) if (re.test(t)) return k;
   return 'stand';
 }
@@ -4733,7 +4986,7 @@ function howTo(id, name) {
   const pat = PATTERNS[patternFor(ex?.id || '', nm, g)];
   const t = `${nm} ${g}`.toLowerCase();
   const prop = /band/.test(t) ? 'band' : /cable|pulldown|pushdown|face pull/.test(t) ? 'cable' : /barbell/.test(t) ? 'bar' : /dumbbell|kettlebell|goblet/.test(t) || g === 'Dumbbells and kettlebells' ? 'db' : '';
-  return { name: nm, g, pat, prop, about: ex?.fit && !/^Works with any/.test(ex.fit) ? ex.fit : '', care: ex?.care || {}, yt: 'https://www.youtube.com/results?search_query=' + encodeURIComponent(nm.replace(/\(.*?\)/g, '').trim() + ' proper form') };
+  return { name: nm, g, pat, prop, m: ex?.m || [], about: ex?.fit && !/^Works with any/.test(ex.fit) ? ex.fit : '', care: ex?.care || {}, yt: 'https://www.youtube.com/results?search_query=' + encodeURIComponent(nm.replace(/\(.*?\)/g, '').trim() + ' proper form') };
 }
 function openHow(id, name) {
   const H = howTo(id, name), d = $('howDlg');
@@ -4741,7 +4994,7 @@ function openHow(id, name) {
   const figs = $('howFigs'); figs.textContent = '';
   H.pat.poses.forEach((P, i) => { const f = el('figure'); f.innerHTML = figureSVG(P, H.prop); f.append(el('figcaption', '', `${i + 1}. ${H.pat.labels[i] || ''}`)); figs.append(f); });
   $('howAbout').textContent = H.about; $('howAbout').hidden = !H.about;
-  $('howMuscles').textContent = H.pat.muscles;
+  $('howMuscles').textContent = H.m.length ? H.m.map(partName).join(', ') : H.pat.muscles;
   const fill = (id2, arr) => { const ul = $(id2); ul.textContent = ''; for (const x of arr) ul.append(el('li', '', x)); };
   fill('howCues', H.pat.cues); fill('howMist', H.pat.mistakes);
   $('howEasy').textContent = H.pat.easier; $('howHard').textContent = H.pat.harder.toLowerCase().includes(H.name.toLowerCase().replace(/\bgreek\b/, 'Greek')) ? 'Add weight a little at a time, or pause for 2 seconds at the hardest point' : H.pat.harder;
