@@ -266,8 +266,8 @@ input[type=number]{-moz-appearance:textfield;appearance:textfield}
 body:not(.ai) .needs-ai{display:none!important}
 .unitrow{display:flex;gap:8px;align-items:stretch}
 .unitrow input{flex:1;min-width:0}
-.unitrow .seg{flex:none;display:flex;background:var(--s3);border-radius:12px;padding:3px;gap:2px}
-.unitrow .seg button{border:0;background:none;color:var(--mute);font:700 13px Inter,sans-serif;padding:0 10px;border-radius:9px;min-height:40px;cursor:pointer}
+.unitrow .seg{flex:none;display:flex;min-width:116px;background:var(--s3);border-radius:12px;padding:3px;gap:2px}
+.unitrow .seg button{flex:1;border:0;background:none;color:var(--mute);font:700 13px Inter,sans-serif;padding:0 10px;border-radius:9px;min-height:40px;cursor:pointer}
 .unitrow .seg button[aria-pressed=true]{background:var(--acc);color:var(--accink)}
 .ftin{display:flex;gap:6px;flex:1;min-width:0}.ftin input{flex:1;min-width:0}
 .metric{display:none!important}
@@ -275,11 +275,13 @@ body:not(.ai) .needs-ai{display:none!important}
 .install .ic{flex:none;width:46px;height:46px;border-radius:14px;background:var(--acc);display:grid;place-items:center}
 .install .ic svg{width:24px;height:24px;stroke:var(--accink)}
 .install p{margin:2px 0 0}
+.install b{font-size:16px}
 .install .b{flex:none;min-height:44px;padding:8px 16px}
 ol.isteps{margin:10px 0 0;padding-left:20px}ol.isteps li{margin:6px 0}
 .topbar .tbtn{margin-left:auto;width:42px;height:42px;border-radius:50%;background:var(--s2);border:1px solid var(--line);display:grid;place-items:center;cursor:pointer;color:var(--ink)}
 .tbtn svg{width:20px;height:20px;stroke:currentColor}
 .journey h2{font-size:28px;margin:0}
+#jHead h2{font-size:20px;line-height:1.3;margin:4px 0 12px}
 .journey .streak{display:inline-block;background:rgba(198,244,50,.12);color:var(--acc);border-radius:999px;padding:5px 12px;font:600 13px Inter,sans-serif;margin:8px 0 4px}
 .jrow{display:flex;justify-content:space-between;align-items:baseline;gap:12px;padding:10px 0;border-top:1px solid var(--line)}
 .jrow>span{font:600 13px Inter,sans-serif;color:var(--mute);flex:none}
@@ -311,9 +313,11 @@ label.b.sm{min-height:40px;padding:6px 14px;font-size:14px}
 .bub p{margin:0 0 8px}.bub p:last-child{margin:0}
 .bub.me{align-self:flex-end;background:var(--acc);color:var(--accink);border-bottom-right-radius:6px;font-weight:600}
 .bub.bot{align-self:flex-start;background:var(--s1);border:1px solid var(--line);border-bottom-left-radius:6px}
-.qchips{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}
-.qchips button{border:1px solid var(--line);background:var(--s2);color:var(--ink);border-radius:999px;padding:9px 14px;font:600 14px Inter,sans-serif;cursor:pointer;min-height:40px;text-align:left}
-.askbar{display:flex;gap:8px;position:sticky;bottom:calc(76px + env(safe-area-inset-bottom));background:var(--bg);padding:8px 0}
+.coachfoot{position:sticky;bottom:calc(74px + env(safe-area-inset-bottom));background:var(--bg);padding:8px 0 4px;z-index:5;border-top:1px solid var(--line);margin:0 -16px;padding-left:16px;padding-right:16px}
+.qchips{display:flex;flex-wrap:nowrap;overflow-x:auto;gap:8px;margin:0 -16px;padding:0 16px 8px;scrollbar-width:none}
+.qchips::-webkit-scrollbar{display:none}
+.qchips button{flex:none;white-space:nowrap;border:1px solid var(--line);background:var(--s2);color:var(--ink);border-radius:999px;padding:9px 14px;font:600 14px Inter,sans-serif;cursor:pointer;min-height:40px;text-align:left}
+.askbar{display:flex;gap:8px}
 .askbar input{flex:1;min-width:0}.askbar .b{flex:none;min-height:48px}
 .coachcard p{margin:0;font-size:15px;color:var(--ink)}
 .howlink{display:flex;align-items:center;gap:8px;background:none;border:0;color:var(--acc);font:600 15px Inter,sans-serif;padding:10px 0 4px;cursor:pointer}
@@ -384,12 +388,6 @@ a.b.yt svg{width:18px;height:18px;fill:currentColor;stroke:none}
     <div class="jrow col"><span>Yesterday</span><p id="hJYest"></p></div>
     <div id="hJLiftsWrap" hidden><p class="eyebrow" style="margin-top:12px">Last time you lifted</p><ul class="jlifts mini" id="hJLifts"></ul><p class="small">Try one more rep or a small step up in weight today.</p></div>
   </div>
-  <div class="card coachcard"><div class="cardhead"><h3>Coach</h3><button class="linkish" data-go="coach" type="button">Ask</button></div><p id="hCoachLine" class="small"></p></div>
-  <div class="card" id="installCard" hidden>
-    <div class="install"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12M7 10l5 5 5-5M5 21h14"/></svg></span><div style="flex:1"><b>Add to home screen</b><p class="small">Opens full screen like an app.</p></div><button class="b p" id="installBtn" type="button">Install</button></div>
-    <ol class="isteps" id="installSteps" hidden></ol>
-    <button class="linkish quiet" id="installHide" type="button">Not now</button>
-  </div>
   <div class="card">
     <div class="cardhead"><h3>Today's targets</h3><button class="linkish" data-go="food" type="button">Food log</button></div>
     <div class="rings">
@@ -408,6 +406,7 @@ a.b.yt svg{width:18px;height:18px;fill:currentColor;stroke:none}
     <div class="cardhead"><h3>Today's training</h3><span class="small">estimates</span></div>
     <div class="mini"><div><b id="hSets">0</b><span>sets done</span></div><div><b id="hBurn">0</b><span>kcal burned</span></div><div><b id="hLeft">–</b><span>kcal left to eat</span></div></div>
   </div>
+  <div class="card coachcard"><div class="cardhead"><h3>Coach</h3><button class="linkish" data-go="coach" type="button">Ask</button></div><p id="hCoachLine" class="small"></p></div>
   <div class="card">
     <div class="cardhead"><h3 id="hNextTitle">Your next session</h3><button class="linkish" data-go="plan" type="button">Full week</button></div>
     <ul class="nextlist" id="hNext"></ul>
@@ -416,6 +415,11 @@ a.b.yt svg{width:18px;height:18px;fill:currentColor;stroke:none}
     <p class="eyebrow">Craving control</p>
     <p class="tip" id="hTip"></p>
     <p class="pep" id="hPep"></p>
+  </div>
+  <div class="card" id="installCard" hidden>
+    <div class="install"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12M7 10l5 5 5-5M5 21h14"/></svg></span><div style="flex:1"><b>Install the app</b><p class="small">One tap from your home screen.</p></div><button class="b p" id="installBtn" type="button">Install</button></div>
+    <ol class="isteps" id="installSteps" hidden></ol>
+    <button class="linkish quiet" id="installHide" type="button">Not now</button>
   </div>
   <h3 class="sec">More tools</h3>
   <div class="tiles">
@@ -494,8 +498,10 @@ a.b.yt svg{width:18px;height:18px;fill:currentColor;stroke:none}
   <div class="pagehead"><div><p class="eyebrow">Built in and free</p><h1>Coach</h1></div><button class="linkish" data-go="home" type="button">Back</button></div>
   <p class="note">Answers come from your own profile and logs, worked out on this phone. This is general fitness guidance, not medical advice.</p>
   <div class="chat" id="lcChat" aria-live="polite"></div>
+  <div class="coachfoot">
   <div class="qchips" id="lcQs"></div>
   <div class="askbar"><input id="lcText" placeholder="Ask about food, training or your weight" enterkeyhint="send" aria-label="Ask the coach"><button class="b p" id="lcSend" type="button" aria-label="Ask">Ask</button></div>
+  </div>
   <div class="needs-ai">
   <h3 class="sec">Training notes</h3>
   <p class="small">Say or type how a session went, what felt off, or any ache. The coach answers using your profile, your latest set and your latest scan.</p>
@@ -644,7 +650,7 @@ a.b.yt svg{width:18px;height:18px;fill:currentColor;stroke:none}
       <label class="full">Food goal<select id="pDiet"><option>Lose fat</option><option>Keep weight</option><option>Build muscle</option></select></label>
       <label class="full">Activity outside training<select id="pAct"><option value="Sitting">Mostly sitting</option><option value="Light" selected>Light (some walking)</option><option value="Moderate">Moderate (on my feet a lot)</option><option value="Very">Very active (physical job)</option></select></label>
       <label class="full">Food<select id="pFoodPref"><option>Veg</option><option selected>Eggs</option><option>Non-veg</option></select></label>
-      <label class="full">Goal in your own words (for the coach)<input id="pGoal" placeholder="For example: lose belly fat, get stronger"></label>
+      <label class="full">Goal in your own words (optional)<input id="pGoal" placeholder="For example: lose belly fat, get stronger"></label>
     </div>
   </div>
   <div class="card pstep" id="ps2">
@@ -660,7 +666,7 @@ a.b.yt svg{width:18px;height:18px;fill:currentColor;stroke:none}
       <label><input type="checkbox" id="cKnee"> Knee pain</label>
       <label><input type="checkbox" id="cSh"> Shoulder pain</label>
     </fieldset>
-    <label>Injuries and aches (for the coach)<textarea id="pNotes"></textarea></label>
+    <label>Injuries and aches (optional notes)<textarea id="pNotes"></textarea></label>
   </div>
   <div class="alert" id="pErr" hidden role="alert"></div>
   <div class="wiznav"><button class="b" id="wizBack" type="button">Back</button><button class="b p" id="wizNext" type="button">Next</button></div>
@@ -675,16 +681,16 @@ a.b.yt svg{width:18px;height:18px;fill:currentColor;stroke:none}
   <div class="card" id="jLog">
     <div class="cardhead"><h3>Check-in</h3><span class="small">Weight and tape measure</span></div>
     <div class="fields">
-      <label class="full">Date<input id="jDate" type="date"></label>
-      <label>Weight (<span class="uw">kg</span>)<input id="jWeight" type="number" inputmode="decimal"></label>
-      <label>Waist (<span class="ul">cm</span>)<input id="jWaist" type="number" inputmode="decimal" placeholder="optional"></label>
+      <label class="full"><span>Date</span><input id="jDate" type="date"></label>
+      <label><span>Weight (<span class="uw">kg</span>)</span><input id="jWeight" type="number" inputmode="decimal"></label>
+      <label><span>Waist (<span class="ul">cm</span>)</span><input id="jWaist" type="number" inputmode="decimal" placeholder="optional"></label>
     </div>
     <details class="more"><summary>More measurements</summary>
       <div class="fields">
-        <label>Chest (<span class="ul">cm</span>)<input id="jChest" type="number" inputmode="decimal"></label>
-        <label>Upper arm (<span class="ul">cm</span>)<input id="jArm" type="number" inputmode="decimal"></label>
-        <label>Hips (<span class="ul">cm</span>)<input id="jHip" type="number" inputmode="decimal"></label>
-        <label>Thigh (<span class="ul">cm</span>)<input id="jThigh" type="number" inputmode="decimal"></label>
+        <label><span>Chest (<span class="ul">cm</span>)</span><input id="jChest" type="number" inputmode="decimal"></label>
+        <label><span>Upper arm (<span class="ul">cm</span>)</span><input id="jArm" type="number" inputmode="decimal"></label>
+        <label><span>Hips (<span class="ul">cm</span>)</span><input id="jHip" type="number" inputmode="decimal"></label>
+        <label><span>Thigh (<span class="ul">cm</span>)</span><input id="jThigh" type="number" inputmode="decimal"></label>
       </div>
     </details>
     <button class="b p" id="jSave" type="button" style="width:100%">Save check-in</button>
@@ -2840,7 +2846,7 @@ function lineChart(pts, ma, conv) {
 }
 function barChart(rows, key) {
   const W = 320, H = 110, B = 20, max = Math.max(1, ...rows.map(r => r[key])), bw = (W - 8) / rows.length;
-  return `<svg class="chart" viewBox="0 0 ${W} ${H}" role="img" aria-label="Weekly chart">${rows.map((r, i) => { const h = ((H - B - 14) * r[key]) / max; return `<rect x="${(4 + i * bw + 4).toFixed(1)}" y="${(H - B - h).toFixed(1)}" width="${(bw - 8).toFixed(1)}" height="${Math.max(h, r[key] ? 2 : 0).toFixed(1)}" rx="4" fill="${i === rows.length - 1 ? 'var(--acc)' : 'var(--s3)'}"/><text x="${(4 + i * bw + bw / 2).toFixed(1)}" y="${H - 6}" text-anchor="middle">${fmtDay(r.wk).split(' ')[0]}</text>${r[key] ? `<text x="${(4 + i * bw + bw / 2).toFixed(1)}" y="${(H - B - h - 4).toFixed(1)}" text-anchor="middle">${r[key]}</text>` : ''}`; }).join('')}</svg>`;
+  return `<svg class="chart" viewBox="0 0 ${W} ${H}" role="img" aria-label="Weekly chart">${rows.map((r, i) => { const h = ((H - B - 14) * r[key]) / max; return `<rect x="${(4 + i * bw + 4).toFixed(1)}" y="${(H - B - h).toFixed(1)}" width="${(bw - 8).toFixed(1)}" height="${Math.max(h, r[key] ? 2 : 0).toFixed(1)}" rx="4" fill="${i === rows.length - 1 ? 'var(--acc)' : 'var(--s3)'}"/><text x="${(4 + i * bw + bw / 2).toFixed(1)}" y="${H - 6}" text-anchor="middle">${dparse(r.wk).getDate()}/${dparse(r.wk).getMonth() + 1}</text>${r[key] ? `<text x="${(4 + i * bw + bw / 2).toFixed(1)}" y="${(H - B - h - 4).toFixed(1)}" text-anchor="middle">${r[key]}</text>` : ''}`; }).join('')}</svg>`;
 }
 function el(tag, cls, text) { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; }
 function statGrid(cells) { const g = el('div', 'stats'); for (const [b, s] of cells) { const d = el('div'); d.append(el('b', '', b), el('span', '', s)); g.append(d); } return g; }
@@ -2868,7 +2874,7 @@ function renderJourney() {
   const cWeight = () => { const c = jCard('Weight', null); if (S.w.length) { c.append(statGrid([[showKg(S.wNow), 'now (7-day average)'], [S.w.length > 1 ? signed(S.wNow - S.wStart, showKg) : '–', 'since start'], [S.rate != null ? signed(S.rate, showKg) : '–', 'per week']])); const ch = el('div'); ch.innerHTML = lineChart(S.w, S.wMA, kgConv); c.append(ch); c.append(el('p', 'small', 'Dots are your weigh-ins, the line is the 7-day average. Daily ups and downs of 1 to 2 kg are mostly water.')); if (S.bmi) c.append(el('p', 'small', `Body mass index now: ${S.bmi.toFixed(1)}.`)); } else c.append(el('p', 'small', 'No weigh-ins yet. Use the check-in above.')); return c; };
   const cWaist = () => { const c = jCard('Waist and body fat estimate', null); if (S.waist.length) { c.append(statGrid([[showCm(S.waistNow), 'waist now'], [S.waist.length > 1 ? signed(S.waistNow - S.waist[0].v, showCm) : '–', 'since start'], [S.rfm ? S.rfm.toFixed(0) + '%' : '–', 'body fat (rough)']])); const ch = el('div'); ch.innerHTML = lineChart(S.waist, movingAvg(S.waist, 14), cmConv); c.append(ch); c.append(el('p', 'small', `Body fat uses the relative fat mass formula from your height and waist${S.rfmStart && S.waist.length > 1 ? `, down from about ${S.rfmStart.toFixed(0)}%` : ''}. It is a rough estimate. Waist going down is the clearest sign of belly fat loss.`)); } else c.append(el('p', 'small', 'Add your waist at the belly button in a check-in, once a week is enough.')); return c; };
   const cFood = () => { const c = jCard('Food, protein and water', 'Open Food', () => showTab('food')); const a = S.a7, b = S.a30; c.append(statGrid([[a.foodDays ? `${a.calOk}/${a.foodDays}` : '–', 'days on calorie target'], [a.foodDays ? `${a.protOk}/${a.foodDays}` : '–', 'days protein hit'], [a.waterDays ? `${a.watOk}/${a.waterDays}` : '–', 'days water hit']])); c.append(el('p', 'small', a.foodDays ? `Last 7 days: about ${a.avgKcal} kcal and ${a.avgProt} g protein on the days you logged. Last 30 days: calories on target ${b.calOk} of ${b.foodDays} logged days, protein ${b.protOk} of ${b.foodDays}.` : 'Log your meals in Food. Each day is saved here automatically.')); return c; };
-  const cTrain = () => { const c = jCard('Training', 'Open Train', () => showTab('train')); c.append(statGrid([[String(S.a7.trained), 'days trained, last 7'], [String(S.weeks[S.weeks.length - 1].sets), 'sets this week'], [S.weeks[S.weeks.length - 1].volume ? showKg(S.weeks[S.weeks.length - 1].volume).replace(/\.\d/, '') : '–', 'volume this week']])); const ch = el('div'); ch.innerHTML = barChart(S.weeks, 'sets'); c.append(ch); c.append(el('p', 'small', 'Sets recorded per week. Volume is weight × reps, so add the weight you used in Train.')); return c; };
+  const cTrain = () => { const c = jCard('Training', 'Open Train', () => showTab('train')); c.append(statGrid([[String(S.a7.trained), 'days trained, last 7'], [String(S.weeks[S.weeks.length - 1].sets), 'sets this week'], [S.weeks[S.weeks.length - 1].volume ? showKg(S.weeks[S.weeks.length - 1].volume).replace(/\.\d/, '') : '–', 'volume this week']])); if (S.weeks.some(x => x.sets)) { const ch = el('div'); ch.innerHTML = barChart(S.weeks, 'sets'); c.append(ch); c.append(el('p', 'small', 'Sets recorded per week, by the Monday each week starts. Volume is weight × reps, so add the weight you used in Train.')); } else c.append(el('p', 'small', 'Record a set in Train, or tap "I did this workout today" on a program, and it shows up here.')); return c; };
   const cStrength = () => { const c = jCard('Strength by exercise', null); const L = [...S.lifts.values()].sort((a, b) => b.last.ts - a.last.ts); if (!L.length) { c.append(el('p', 'small', 'Record a set in Train to start. Add the weight you used to track your estimated one-rep max.')); return c; } const ul = el('ul', 'jlifts'); for (const x of L.slice(0, 12)) { const li = el('li'); const left = el('span'); left.append(el('b', '', x.name)); const last = x.last; left.append(el('small', '', `Last ${ago(last.date)}: ${last.timed ? `${last.seconds || 0} s hold` : `${last.reps} reps${last.kg ? ' × ' + showKg(last.kg) : ''}`}${last.score != null ? `, form ${last.score}` : ''}`)); const right = el('span', 'best'); right.textContent = x.best.kind === 'kg' ? `~${showKg(x.best.val).replace(/\.\d/, '')} 1RM` : x.best.kind === 'sec' ? `best ${Math.round(x.best.val)} s` : `best ${x.best.val} reps`; li.append(left, right); ul.append(li); } c.append(ul); c.append(el('p', 'small', 'One-rep max is estimated with the Epley formula from sets of 12 reps or fewer. Beat your last set by a rep or a little weight to keep progressing.')); return c; };
   const order = g === 'fat' ? [cWeight, cWaist, cFood, cTrain, cStrength] : [cStrength, cTrain, cFood, cWeight, cWaist];
   for (const f of order) box.append(f());
@@ -3001,7 +3007,7 @@ function coachSay(topic) {
   if (topic === 'today') {
     const h = new Date().getHours();
     if (N.t) out.push(`Food so far: ${N.kcal} of ${N.t.kcal} kcal and ${N.p} of ${N.t.protein} g protein.${N.t.protein - N.p > 0 ? ` You have ${N.t.protein - N.p} g protein to go${h >= 18 ? ', so make dinner protein-first' : ''}.` : ' Protein is done for today.'}${N.kcal > N.t.kcal ? ` You're ${N.kcal - N.t.kcal} kcal over, so keep the rest of today light and don't skip meals tomorrow to make up.` : ''}`);
-    if (N.wt) out.push(N.water >= N.wt ? 'Water target reached. Nice.' : `Water: ${(N.water / 1000).toFixed(1)} of ${(N.wt / 1000).toFixed(1)} L. ${h >= 12 ? 'Have a glass now and one with each meal.' : 'Keep a bottle nearby and sip through the morning.'}`);
+    if (N.wt) out.push(N.water >= N.wt ? 'Water target reached. Nice.' : `Water: ${N.water ? (N.water / 1000).toFixed(1) : 0} of ${(N.wt / 1000).toFixed(1)} L. ${h >= 12 ? 'Have a glass now and one with each meal.' : 'Keep a bottle nearby and sip through the morning.'}`);
     if (N.sets) out.push(`You've recorded ${N.sets} set${N.sets === 1 ? '' : 's'} today.`); else { const np = nextPlanned(); if (np.title) out.push(`Planned next: ${np.title}${np.items.length ? ` (${np.items.slice(0, 3).join(', ')}${np.items.length > 3 ? '…' : ''})` : ''}.`); }
     if (!N.meals && h >= 11) out.push('No meals logged yet today. Logging even roughly keeps your targets honest.');
     out.push(...milestoneLine(S));
@@ -3079,7 +3085,7 @@ function lcAsk(topic, label) {
   if (topic === 'red') { bot.append(el('p', '', 'That needs a doctor or physiotherapist before you keep training. Stop the exercise that causes it. Chest pain, fainting or loss of bladder or bowel control is an emergency, so get help now.')); }
   else if (!topic) { bot.append(el('p', '', 'I answer from your own logs, so pick one of the questions below, or ask about food, training, weight, strength, form or cravings.')); }
   else for (const line of coachSay(topic)) bot.append(el('p', '', line));
-  chat.append(bot); bot.scrollIntoView({ block: 'nearest' });
+  chat.append(bot); me.scrollIntoView({ block: 'start' }); scrollBy(0, -70);
 }
 function renderCoach() {
   const qs = $('lcQs'); if (qs.childElementCount) return;
