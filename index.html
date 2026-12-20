@@ -481,6 +481,9 @@ ul.tlines li{padding:10px 12px;border-radius:14px;background:var(--s2);margin:8p
 ul.tlines li.tg{border-left-color:var(--good)}ul.tlines li.tb{border-left-color:var(--warn)}
 .jnow p{margin:6px 0}.jl li{margin:10px 0}details.jst.here{border-color:var(--acc)}.htw .youhere{color:var(--acc);font-weight:700}
 @media (prefers-reduced-motion:reduce){.temple .fatring,.temple .ob{transition:none}}
+details.hcard.mcard summary .evb{margin-left:auto;flex:none}details.hcard.mcard summary::after{margin-left:8px}
+.sos ol.sosl{padding-left:20px;margin:8px 0}.sos ol.sosl li{margin:8px 0}.sostime{font:700 34px Inter,sans-serif;text-align:center;margin:10px 0;font-variant-numeric:tabular-nums}
+.goaltip .cardhead{margin-bottom:0}.goaltip .tip{margin:4px 0 2px}
 details.hcard summary{justify-content:flex-start;gap:8px}details.hcard summary::after{margin-left:auto;flex:0 0 auto}
 details.hcard summary .hic{flex:0 0 28px;font-size:20px}.htw{display:flex;flex-direction:column;min-width:0}
 details.hcard summary .nick{font:500 13px Inter,sans-serif;color:var(--mute);margin-top:2px}
@@ -558,6 +561,11 @@ details.dstyle h4{margin:14px 0 8px;font:700 13px Inter,sans-serif;color:var(--a
   <div class="card">
     <div class="cardhead"><h3 id="hNextTitle">Your next session</h3><button class="linkish" data-go="plan" type="button">Full week</button></div>
     <ul class="nextlist" id="hNext"></ul>
+  </div>
+  <div class="card tipcard goaltip">
+    <div class="cardhead"><p class="eyebrow">Tip for today</p><button class="linkish" id="hTipNext" type="button">Another tip</button></div>
+    <p class="tip" id="hGTip"></p>
+    <button class="linkish" id="hTipMore" type="button">Learn why</button>
   </div>
   <div class="card crave tipcard">
     <p class="eyebrow">Craving control</p>
@@ -938,12 +946,15 @@ details.dstyle h4{margin:14px 0 8px;font:700 13px Inter,sans-serif;color:var(--a
   <div id="hormList"></div>
   <p class="note">General education, not medical advice. If you have diabetes, thyroid disease, PCOS or take any hormone medicine, follow your doctor.</p>
   <details class="more"><summary>Where this comes from</summary><ol class="credits" id="hormRefs"></ol></details>
+  <div id="bodyMore"></div>
   </div>
   <div data-lp="math" hidden><div id="lMath"></div></div>
   <div data-lp="eat" hidden><div id="lEat"></div></div>
   <div data-lp="styles" hidden><div id="lStyles"></div></div>
   <div data-lp="journey" hidden><div id="lJourney"></div></div>
   <div data-lp="temple" hidden><div id="lTemple"></div></div>
+  <div data-lp="mind" hidden><div id="lMind"></div></div>
+  <div data-lp="myths" hidden><div id="lMyths"></div></div>
 </section>
 </main>
 
@@ -3488,9 +3499,9 @@ const CRAVE = [
   ['Fill half the plate with vegetables or dal.', 'Foods with more fibre and water give more volume for fewer calories, so you feel full on less (Rolls, 2009, Physiology and Behavior).'],
   ['Sleep 7 to 9 hours.', 'After two short nights, hunger and appetite for sweet and starchy food went up (Spiegel and others, 2004, Annals of Internal Medicine).'],
   ['Drink a glass of water before meals.', 'Adults who drank 500 ml before each meal lost more weight over 12 weeks (Dennis and others, 2010, Obesity).'],
-  ['Wait 10 minutes and do something else.', 'Cravings rise and fade. Even 3 minutes of a simple game lowered craving strength (Skorka-Brown and others, 2015, Appetite).'],
+  ['Wait 10 minutes and do something else.', 'Cravings rise and fade. Even 3 minutes of a simple game lowered craving strength (Skorka-Brown and others, 2014, Appetite).'],
   ['Go for a 15 minute brisk walk.', 'A short brisk walk reduced chocolate cravings compared with resting (Taylor and Oliver, 2009, Appetite).'],
-  ['Plan your treats.', 'Flexible eating with planned treats is linked with better weight control than strict all-or-nothing rules (Westenhoefer and others, 1999, Appetite).'],
+  ['Plan your treats.', 'Flexible eating with planned treats is linked with better weight control than strict all-or-nothing rules (Westenhoefer and others, 1999, International Journal of Eating Disorders).'],
   ['Eat slowly.', 'Eating the same meal slowly led to fewer calories eaten and more fullness (Andrade and others, 2008, Journal of the American Dietetic Association).']
 ];
 const PEP = ['A better day beats a perfect day.', 'Every set you log is a vote for the person you want to become.', 'Hungry and bored feel alike. Drink water and wait ten minutes.', 'Consistency over weeks matters more than any single meal.', 'You don\'t have to feel like it. Start, and the feeling often follows.', 'Small deficit, every day, adds up to real change.', 'Strong is built one rep and one meal at a time.'];
@@ -5628,14 +5639,210 @@ function saveTemple() {
   img.src = url;
 }
 
-const LPANELS = [['body', 'Your body'], ['journey', 'Your journey'], ['temple', 'Body comic'], ['math', 'The math'], ['eat', 'Eat for your goal'], ['styles', 'Diet styles']];
+// ---------- Learn: where your calories go, how muscle grows ----------
+function renderBodyMore() {
+  const box = $('bodyMore'); if (!box) return; box.textContent = '';
+  let n = null; try { n = foodTargets(); } catch {}
+  const card = (title, nick, ic, items, refs) => {
+    const d = el('details', 'nucard hcard'); const sm = el('summary'); const i = el('span', 'hic', ic); i.setAttribute('aria-hidden', 'true');
+    const tw = el('span', 'htw'); tw.append(el('span', '', title), el('span', 'nick', nick)); sm.append(i, tw); d.append(sm);
+    const ul = el('ul', 'plain jl'); for (const [h, t] of items) { const li = el('li'); li.append(el('b', '', h + '. '), document.createTextNode(t)); ul.append(li); }
+    d.append(ul, refList(refs)); return d;
+  };
+  box.append(el('h3', '', 'Metabolism and muscle'));
+  const wrap = el('div');
+  wrap.append(card('Where your calories go', 'Your daily burn, in four parts', '🔥', [
+    ['Resting burn, about 60%', `Breathing, heartbeat, brain and keeping warm. ${n?.bmr ? `Yours is about ${n.bmr} kcal a day.` : 'Set up your profile to see yours.'}`],
+    ['Digesting food, about 10%', 'Protein costs the most energy to digest, one more reason it helps when losing fat.'],
+    ['Everyday movement', 'Walking, standing, chores, fidgeting. It differs by hundreds of calories a day between people and drops quietly when you diet. Daily steps protect it.'],
+    ['Exercise', 'Usually a smaller slice than people think. Training matters most for keeping and building muscle, not for burning food.'],
+    ['"My metabolism is slow"', 'It adapts a little when you diet, but rarely enough to stop fat loss. Slow, steady loss and lifting keep the drop small.']
+  ], ['levine', 'mifflin', 'rosenbaum']));
+  wrap.append(card('How muscle grows', 'Train, eat, sleep, repeat', '🧱', [
+    ['Training is the signal', 'Hard sets close to failure tell the muscle to grow. Light or heavy weights both work if the set is hard.'],
+    ['More sets, more growth', 'Up to a point, more hard sets per muscle each week give more growth. About 10 a week is a solid target.'],
+    ['Protein is the material', 'About 1.6 g per kg of body weight a day covers most people. The daily total matters far more than the exact timing.'],
+    ['Growth shows after weeks', 'Early swelling makes muscles look bigger in week 1. Real growth is measurable from about week 6 to 8.'],
+    ['Sleep is the builder\'s shift', 'Short sleep on a diet meant more muscle lost and less fat lost.']
+  ], ['load', 'volume', 'morton', 'timing', 'doms', 'sleep']));
+  box.append(wrap);
+}
+
+// ---------- Learn: myth or proven ----------
+const MYTHS = [
+  { v: 'myth', c: 'Crunches burn belly fat.', t: 'Six weeks of ab exercises did not shrink belly fat. Fat comes off the whole body as you eat a little less. Abs still help your core strength.', r: ['spot'] },
+  { v: 'myth', c: 'Fat turns into muscle.', t: 'They are different tissues. Lost fat leaves your body mostly as breath (carbon dioxide). Muscle is built separately through training and protein.', r: ['fatgo'] },
+  { v: 'true', c: 'Losing 2 kg in week one is mostly water.', t: 'The first drop on a diet is mostly stored carbs and the water bound to them. Fat loss is slower and steadier.', r: ['kreitzman'] },
+  { v: 'myth', c: 'Only heavy weights build muscle.', t: 'Light and heavy loads built similar muscle when sets went close to failure. Heavy weights build more strength.', r: ['load'] },
+  { v: 'true', c: 'More weekly sets build more muscle.', t: 'Up to a point, yes. More hard sets per muscle each week gave more growth.', r: ['volume'] },
+  { v: 'myth', c: 'You must drink a shake within 30 minutes of training.', t: 'Your total protein for the day matters far more than the timing. Have a meal with protein when it suits you.', r: ['timing', 'morton'] },
+  { v: 'part', c: 'A high-protein diet harms your kidneys.', t: 'In healthy people, higher protein did not harm the kidneys. If you already have kidney disease, ask your doctor first.', r: ['devries'] },
+  { v: 'myth', c: 'Low-carb is the only way to lose fat.', t: 'Low-carb and low-fat gave the same weight loss at 12 months. Pick the one you can stick with.', r: ['dietfits'] },
+  { v: 'part', c: 'Eating in a time window burns extra fat.', t: 'An eating window plus a calorie cut lost about the same as the calorie cut alone. It helps only if it helps you eat less.', r: ['tre'] },
+  { v: 'myth', c: 'Gluten-free is healthier for everyone.', t: 'Without celiac disease, avoiding gluten brought no heart benefit and may mean less whole grain.', r: ['gluten'] },
+  { v: 'myth', c: 'A couple of drinks after the gym is harmless.', t: 'Alcohol after training cut muscle building by 24 to 37%. For health, no amount of alcohol is risk-free.', r: ['parr', 'alcohol'] },
+  { v: 'myth', c: 'Testosterone booster pills work.', t: 'Only about a quarter had any evidence, and some held ingredients linked to lower testosterone. Sleep, fat loss and lifting do more.', r: ['clem'] },
+  { v: 'true', c: 'Poor sleep makes you hungrier.', t: 'Two short nights raised the hunger hormone by 28% and hunger by 24%, with cravings for sweet and starchy food.', r: ['spiegel'] },
+  { v: 'true', c: 'Muscle comes back faster after a break.', t: 'Muscle keeps the extra cell nuclei it built, so regaining size is quicker (shown in mice).', r: ['memory'] },
+  { v: 'myth', c: 'Sugary drinks are fine if you work out.', t: '1 to 2 sugary drinks a day went with a 26% higher risk of type 2 diabetes. Water, buttermilk or black tea are better swaps.', r: ['soda'] },
+  { v: 'true', c: 'Losing fat slowly keeps more muscle.', t: 'Athletes who lost weight more slowly kept more muscle and strength than those who lost fast.', r: ['garthe'] }
+];
+let mythF = 'all';
+function renderMyths() {
+  const box = $('lMyths'); if (!box) return; box.textContent = '';
+  if (typeof HREF !== 'undefined' && HREF.clemesha) REF.clem = [`${HREF.clemesha[0]}: ${HREF.clemesha[1]}`, HREF.clemesha[2]];
+  box.append(el('h2', 'sec', 'Myth or proven?'));
+  box.append(el('p', '', 'Gym advice you hear all the time, checked against real studies. Tap one to see the answer and the proof.'));
+  const row = el('div', 'chips'); row.setAttribute('role', 'tablist'); row.setAttribute('aria-label', 'Show');
+  for (const [k, n] of [['all', 'All'], ['myth', 'Myths'], ['true', 'Proven'], ['part', 'It depends']]) {
+    const b = el('button', '', n); b.type = 'button'; b.setAttribute('role', 'tab'); b.setAttribute('aria-selected', mythF === k);
+    b.addEventListener('click', () => { mythF = k; renderMyths(); }); row.append(b);
+  }
+  box.append(row);
+  const list = el('div');
+  const V = { myth: ['Myth', 'ev-weak'], true: ['Proven', 'ev-strong'], part: ['It depends', 'ev-moderate'] };
+  for (const m of MYTHS.filter(m => mythF === 'all' || m.v === mythF)) {
+    const d = el('details', 'nucard hcard mcard'); const sm = el('summary');
+    const tw = el('span', 'htw'); tw.append(el('span', '', '“' + m.c + '”'));
+    const bd = el('span', 'evb ' + V[m.v][1], V[m.v][0]); sm.append(tw, bd); d.append(sm, el('p', '', m.t), refList(m.r));
+    list.append(d);
+  }
+  box.append(list);
+  box.append(el('p', 'note', 'New findings come out all the time. When a study changes the picture, this list gets updated with the app.'));
+}
+
+// ---------- Home: a tip for today, picked for the person's goal ----------
+const CUTG = ['Lose fat', 'Lose fat and build muscle', 'Maintain weight', 'General fitness and health'];
+const GAING = ['Build muscle', 'Healthy weight gain', 'Lose fat and build muscle', 'Strength'];
+const TIPS = [
+  { t: 'Weigh yourself each morning but judge only the 7-day average. Daily jumps of 1 to 2 kg are mostly water.', g: CUTG, lp: 'journey' },
+  { t: 'Start every meal with the protein: eggs, dal, paneer, chicken or curd first. You will feel full on less.', g: 'all', lp: 'eat' },
+  { t: 'Add 2,000 steps to your day. Everyday movement burns more than most people think and protects your burn while dieting.', g: CUTG, lp: 'body' },
+  { t: 'Beat last week by one rep or a little weight. Small progress every week is how muscle grows.', g: GAING, lp: 'body' },
+  { t: 'Aim for about 10 hard sets per muscle each week, spread over 2 or 3 days.', g: GAING, lp: 'body' },
+  { t: 'Ab crunches won\'t burn belly fat on their own. A small calorie gap, steps and lifting will.', g: CUTG, lp: 'myths' },
+  { t: 'Sleep 7 to 9 hours tonight. Short sleep raises hunger and makes you lose muscle instead of fat.', g: 'all', lp: 'body' },
+  { t: 'Swap one sugary drink a day for water, buttermilk or black tea.', g: CUTG, lp: 'temple' },
+  { t: 'If the scale is stuck for 2 weeks, measure your waist before you change anything. Muscle can hide fat loss.', g: CUTG, lp: 'journey' },
+  { t: 'Gaining weight? Add one extra snack such as a banana with peanut butter, curd with nuts or a glass of milk.', g: ['Healthy weight gain', 'Build muscle'], lp: 'eat' },
+  { t: 'Fill half your plate with vegetables, salad or dal. More food, fewer calories.', g: CUTG, lp: 'eat' },
+  { t: 'Skip the drinks after training. Alcohol cut muscle building by a quarter or more in one study.', g: 'all', lp: 'temple' },
+  { t: 'Warm up with 2 light sets of your first exercise before going heavy.', g: ['Strength', 'Build muscle', 'Sport performance'], lp: 'body' },
+  { t: 'A craving rises and fades in about 10 minutes. Drink water, walk, then decide.', g: 'all', lp: 'mind' },
+  { t: 'Keep one easy day of walking or stretching between hard sessions.', g: ['Stamina and endurance', 'Flexibility and mobility', 'Sport performance', 'General fitness and health'], lp: 'body' },
+  { t: 'Plan your treat instead of fighting it all week. Flexible rules beat all-or-nothing ones.', g: 'all', lp: 'mind' },
+  { t: 'Losing fat slowly, about 0.5 to 1% of your weight a week, keeps more muscle.', g: CUTG, lp: 'math' },
+  { t: 'You don\'t need a shake right after training. Your total protein for the day is what counts.', g: GAING, lp: 'myths' }
+];
+function tipsFor() { const g = goalOf(), g2 = goal2Of(); return TIPS.filter(x => x.g === 'all' || x.g.includes(g) || (g2 && x.g.includes(g2))); }
+let tipI = null;
+function renderGoalTip(step = 0) {
+  const box = $('hGTip'); if (!box) return;
+  const list = tipsFor(); if (!list.length) return;
+  if (tipI == null) tipI = Math.floor(Date.now() / 864e5) % list.length;
+  tipI = (tipI + step + list.length) % list.length;
+  const tip = list[tipI]; box.textContent = tip.t; $('hTipMore').dataset.lp = tip.lp;
+}
+(function initGoalTip() {
+  if (!$('hGTip')) return;
+  $('hTipNext').addEventListener('click', () => renderGoalTip(1));
+  $('hTipMore').addEventListener('click', e => learnGo(e.currentTarget.dataset.lp || 'body'));
+  renderGoalTip();
+  ['pDiet', 'pGoal2'].forEach(id => $(id)?.addEventListener('input', () => { tipI = null; renderGoalTip(); }));
+})();
+
+// ---------- Learn: mind and cravings ----------
+Object.assign(REF, {
+  tetris: ['Skorka-Brown and others, 2014: 3 minutes of a simple game weakened cravings', 'https://pearl.plymouth.ac.uk/handle/10026.1/2925'],
+  walkc: ['Taylor and Oliver, 2009: a 15-minute brisk walk cut chocolate cravings', PM(18835411)],
+  water: ['Dennis and others, 2010: water before meals helped weight loss', PM(19661958)],
+  rolls: ['Rolls, 2009: high-volume, lower-calorie foods and how much we eat', PM(19303887)],
+  slow: ['Andrade and others, 2008: eating slowly meant fewer calories and more fullness', 'https://digitalcommons.uri.edu/nfs_facpubs/141'],
+  flex: ['Westenhoefer and others, 1999: flexible eating rules vs rigid ones', 'https://reposit.haw-hamburg.de/handle/20.500.12738/4242']
+});
+const SOS_STEPS = [
+  ['Pause', 'Say it out loud: "This is a craving. It will pass." Cravings rise and fade like a wave, usually within 10 to 20 minutes.'],
+  ['Drink', 'Have a full glass of water. Thirst and boredom often feel like hunger.'],
+  ['Rate it', 'How strong is it, from 1 to 10? Remember the number.'],
+  ['Move or distract', 'Walk, do 20 squats, call a friend, or play a simple game on your phone. Keep your hands and mind busy.'],
+  ['Check again', 'Rate it again. Most cravings drop by half. If you are truly hungry, eat a proper meal with protein.'],
+  ['Still want it?', 'Then have a small, planned portion, sitting down, slowly, and enjoy it without guilt. One treat changes nothing.']
+];
+let sosT = null, sosEnd = 0;
+function sosTick() {
+  const left = Math.max(0, sosEnd - Date.now()), m = Math.floor(left / 60000), s = Math.floor(left / 1000) % 60;
+  const t = $('sosTime'); if (t) t.textContent = `${m}:${String(s).padStart(2, '0')}`;
+  if (!left) { clearInterval(sosT); sosT = null; const b = $('sosGo'); if (b) b.textContent = 'Start the 10-minute wave'; if (t) t.textContent = 'Done. How strong is it now?'; try { navigator.vibrate?.(200); } catch {} }
+}
+function renderMind() {
+  const box = $('lMind'); if (!box) return; box.textContent = '';
+  box.append(el('h2', 'sec', 'Mind and cravings'));
+  box.append(el('p', '', 'Cravings are not a weakness. Everyone gets them, and they follow patterns you can learn. These tools help you ride them out, and none of them needs willpower of steel.'));
+  const sos = el('div', 'card sos'); sos.append(el('h3', '', 'Craving SOS'));
+  const ol = el('ol', 'sosl'); for (const [h, t] of SOS_STEPS) { const li = el('li'); li.append(el('b', '', h + '. '), document.createTextNode(t)); ol.append(li); }
+  const time = el('p', 'sostime'); time.id = 'sosTime'; time.setAttribute('aria-live', 'polite'); time.textContent = sosT ? '' : '10:00';
+  const acts = el('div', 'actions');
+  const go = el('button', 'b p', sosT ? 'Stop' : 'Start the 10-minute wave'); go.type = 'button'; go.id = 'sosGo';
+  go.addEventListener('click', () => {
+    if (sosT) { clearInterval(sosT); sosT = null; go.textContent = 'Start the 10-minute wave'; time.textContent = '10:00'; return; }
+    sosEnd = Date.now() + 10 * 60000; sosT = setInterval(sosTick, 1000); sosTick(); go.textContent = 'Stop';
+    const wins = (store.get('fc.craveSOS') || 0) + 1; store.set('fc.craveSOS', wins);
+  });
+  const rd = el('button', 'b', 'Read the steps to me'); rd.type = 'button';
+  rd.addEventListener('click', () => {
+    if (!('speechSynthesis' in window)) { toast('This phone can\'t read aloud here.'); return; }
+    if (speechSynthesis.speaking) { speechSynthesis.cancel(); rd.textContent = 'Read the steps to me'; return; }
+    const u = new SpeechSynthesisUtterance(SOS_STEPS.map(([h, t]) => `${h}. ${t}`).join(' ')); u.rate = 0.95; u.onend = u.onerror = () => (rd.textContent = 'Read the steps to me');
+    speechSynthesis.cancel(); speechSynthesis.speak(u); rd.textContent = 'Stop reading';
+  });
+  acts.append(go, rd); sos.append(ol, time, acts);
+  const used = store.get('fc.craveSOS') || 0; if (used) sos.append(el('p', 'small', `You have used Craving SOS ${used} time${used > 1 ? 's' : ''}. Every wave you ride out makes the next one weaker.`));
+  sos.append(refList(['tetris', 'walkc'], 'Why this works'));
+  box.append(sos);
+  const why = (title, nick, ic, items, refs) => {
+    const d = el('details', 'nucard hcard'); const sm = el('summary'); const i = el('span', 'hic', ic); i.setAttribute('aria-hidden', 'true');
+    const tw = el('span', 'htw'); tw.append(el('span', '', title), el('span', 'nick', nick)); sm.append(i, tw); d.append(sm);
+    const ul = el('ul', 'plain jl'); for (const [h, t] of items) { const li = el('li'); li.append(el('b', '', h + '. '), document.createTextNode(t)); ul.append(li); }
+    d.append(ul); if (refs) d.append(refList(refs)); return d;
+  };
+  const list = el('div');
+  list.append(why('Why cravings hit', 'Know your triggers', '🧲', [
+    ['Too hungry', 'A very big calorie cut or skipped meals make cravings louder. A smaller cut is easier to keep.'],
+    ['Short sleep', 'After short nights, hunger and the pull towards sweet and starchy food go up.'],
+    ['Stress and boredom', 'Food is a quick mood fix. Notice the feeling first, then choose.'],
+    ['Cues', 'The biscuit tin on the counter, the 4 pm tea break, scrolling food videos. Move the cue and the craving often goes with it.']
+  ], ['spiegel', 'epel']));
+  list.append(why('Tricks that help every day', 'Small habits, big effect', '🛠️', [
+    ['Protein first', 'Higher-protein meals keep you fuller and reduce snacking later.'],
+    ['Volume', 'Half the plate vegetables, salad or dal: more food, fewer calories.'],
+    ['Water before meals', 'A glass or two before meals helped people lose more weight.'],
+    ['Eat slowly', 'Putting the spoon down between bites meant fewer calories and more fullness.'],
+    ['Plan your treats', 'Flexible rules beat all-or-nothing ones. A planned treat stops the "I ruined it, so why bother" spiral.']
+  ], ['leidy', 'rolls', 'water', 'slow', 'flex']));
+  list.append(why('Talk to yourself like a coach', 'Not like a critic', '🗣️', [
+    ['Swap the words', 'Not "I have no willpower", but "I had a hard evening, tomorrow I eat breakfast with protein".'],
+    ['Look at the week, not the meal', 'One heavy dinner is about one meal out of 21 this week.'],
+    ['Write down one win a day', 'A walk, a glass of water, a skipped soda. Wins add up and you start to see yourself as someone who does this.']
+  ]));
+  box.append(list);
+  const help = el('div', 'card hshort'); help.append(el('h3', '', 'When it feels bigger than cravings'));
+  help.append(el('p', '', 'If you often eat large amounts and feel out of control, make yourself sick, or feel low most days, you deserve real support, not more willpower. Talk to a doctor or a counsellor.'));
+  const ul = el('ul', 'plain');
+  const li1 = el('li'); li1.append(el('b', '', 'In India: '), document.createTextNode('Tele MANAS, the free 24-hour government mental health line, on 14416 or 1-800-91-4416. '));
+  const a1 = el('a', 'cite', 'About Tele MANAS'); a1.href = 'https://pib.gov.in/PressReleasePage.aspx?PRID=1866498'; a1.target = '_blank'; a1.rel = 'noopener'; li1.append(a1);
+  const li2 = el('li'); li2.append(el('b', '', 'Free reading: '), document.createTextNode('the NHS Better Health weight-loss tips and its free 12-week plan app. '));
+  const a2 = el('a', 'cite', 'NHS Better Health'); a2.href = 'https://www.nhs.uk/better-health/lose-weight/'; a2.target = '_blank'; a2.rel = 'noopener'; li2.append(a2);
+  ul.append(li1, li2); help.append(ul); box.append(help);
+}
+
+const LPANELS = [['body', 'Your body'], ['journey', 'Your journey'], ['temple', 'Body comic'], ['mind', 'Mind and cravings'], ['myths', 'Myth or proven'], ['math', 'The math'], ['eat', 'Eat for your goal'], ['styles', 'Diet styles']];
 let lpCur = null;
 function learnGo(name, noScroll) {
   if (!LPANELS.some(x => x[0] === name)) name = 'body';
   lpCur = name; store.set('fc.learnP', name);
   document.querySelectorAll('#tab-learn [data-lp]').forEach(d => (d.hidden = d.dataset.lp !== name));
   $('lChips').querySelectorAll('button').forEach(b => b.setAttribute('aria-selected', b.dataset.lp === name));
-  if (name === 'math') renderMath(); else if (name === 'eat') renderEat(); else if (name === 'styles') renderStyles(); else if (name === 'journey') renderJourneyLearn(); else if (name === 'temple') renderTemple();
+  if (name === 'math') renderMath(); else if (name === 'eat') renderEat(); else if (name === 'styles') renderStyles(); else if (name === 'journey') renderJourneyLearn(); else if (name === 'temple') renderTemple(); else if (name === 'mind') renderMind(); else if (name === 'myths') renderMyths(); else if (name === 'body') renderBodyMore();
   if (!noScroll && curTab !== 'learn') showTab('learn');
   if (!noScroll) { const top = $('lChips').getBoundingClientRect().top + scrollY - 70; if (scrollY > top) scrollTo(0, Math.max(0, top)); }
 }
