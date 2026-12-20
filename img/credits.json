@@ -4,636 +4,818 @@
 "page": "https://commons.wikimedia.org/wiki/File:Idli_Sambar.JPG",
 "license": "CC BY-SA 3.0",
 "licenseUrl": "http://creativecommons.org/licenses/by-sa/3.0/",
-"artist": "Soumya dey at English Wikipedia"
+"artist": "Soumya dey at English Wikipedia",
+"q": "idli",
+"k": 0
 },
 "dosa": {
 "title": "File:PLAIN DOSA - Mini Madras 2026-03-13.jpg",
 "page": "https://commons.wikimedia.org/wiki/File:PLAIN_DOSA_-_Mini_Madras_2026-03-13.jpg",
 "license": "CC0",
 "licenseUrl": "http://creativecommons.org/publicdomain/zero/1.0/deed.en",
-"artist": "Andy Li"
+"artist": "Andy Li",
+"q": "plain dosa",
+"k": 0
 },
 "masaladosa": {
 "title": "File:Masala dosa 01.jpg",
 "page": "https://commons.wikimedia.org/wiki/File:Masala_dosa_01.jpg",
 "license": "CC BY-SA 4.0",
 "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
-"artist": "Marajozkee"
+"artist": "Marajozkee",
+"q": "masala dosa",
+"k": 0
 },
 "ravadosa": {
 "title": "File:Rava Mysore Dosa.jpg",
 "page": "https://commons.wikimedia.org/wiki/File:Rava_Mysore_Dosa.jpg",
 "license": "CC BY-SA 4.0",
 "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
-"artist": "Oleg Yunakov"
+"artist": "Oleg Yunakov",
+"q": "rava dosa",
+"k": 0
 },
 "setdosa": {
 "title": "File:Set Dosa 1.jpg",
 "page": "https://commons.wikimedia.org/wiki/File:Set_Dosa_1.jpg",
 "license": "CC BY-SA 4.0",
 "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
-"artist": "Yakshitha"
+"artist": "Yakshitha",
+"q": "set dosa",
+"k": 0
 },
 "pesarattu": {
 "title": "File:Pesarattu.jpg",
 "page": "https://commons.wikimedia.org/wiki/File:Pesarattu.jpg",
 "license": "CC BY-SA 3.0",
 "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0",
-"artist": "Ryallabandi at en.wikipedia"
+"artist": "Ryallabandi at en.wikipedia",
+"q": "pesarattu",
+"k": 0
 },
 "appam": {
 "title": "File:Paalappam.JPG",
 "page": "https://commons.wikimedia.org/wiki/File:Paalappam.JPG",
 "license": "CC BY 3.0",
 "licenseUrl": "https://creativecommons.org/licenses/by/3.0",
-"artist": "Jomesh at Malayalam Wikipedia"
+"artist": "Jomesh at Malayalam Wikipedia",
+"q": "appam",
+"k": 0
 },
 "puttu": {
 "title": "File:Puttu (Rice Flour steamed cake).jpg",
 "page": "https://commons.wikimedia.org/wiki/File:Puttu_(Rice_Flour_steamed_cake).jpg",
 "license": "CC BY-SA 4.0",
 "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
-"artist": "Mathew Jibin"
+"artist": "Mathew Jibin",
+"q": "puttu",
+"k": 0
 },
 "upma": {
 "title": "File:Upma South India.JPG",
 "page": "https://commons.wikimedia.org/wiki/File:Upma_South_India.JPG",
 "license": "CC BY-SA 4.0",
 "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
-"artist": "Intodustin"
+"artist": "Intodustin",
+"q": "upma",
+"k": 0
 },
 "pongal": {
 "title": "File:Ven Pongal & sakkarai pongal with vada & bonda.jpg",
 "page": "https://commons.wikimedia.org/wiki/File:Ven_Pongal_%26_sakkarai_pongal_with_vada_%26_bonda.jpg",
 "license": "CC BY-SA 4.0",
 "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
-"artist": "Raamsanjay"
+"artist": "Raamsanjay",
+"q": "ven pongal",
+"k": 0
 },
 "vada": {
 "title": "File:ഉഴുന്നുവടകൾ.JPG",
 "page": "https://commons.wikimedia.org/wiki/File:%E0%B4%89%E0%B4%B4%E0%B5%81%E0%B4%A8%E0%B5%8D%E0%B4%A8%E0%B5%81%E0%B4%B5%E0%B4%9F%E0%B4%95%E0%B5%BE.JPG",
 "license": "CC BY-SA 3.0",
 "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0",
-"artist": "Sugeesh at ml.wikipedia"
+"artist": "Sugeesh at ml.wikipedia",
+"q": "medu vada",
+"k": 0
 },
 "tomatochutney": {
 "title": "File:Tomato Chutney 3.jpg",
 "page": "https://commons.wikimedia.org/wiki/File:Tomato_Chutney_3.jpg",
 "license": "CC BY-SA 4.0",
 "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
-"artist": "Gaurav Dhwaj Khadka"
+"artist": "Gaurav Dhwaj Khadka",
+"q": "tomato chutney",
+"k": 0
 },
 "rasam": {
 "title": "File:Rasam.JPG",
 "page": "https://commons.wikimedia.org/wiki/File:Rasam.JPG",
 "license": "Public domain",
 "licenseUrl": "",
-"artist": "Miansari66"
+"artist": "Miansari66",
+"q": "rasam",
+"k": 1
 },
 "ragi": {
 "title": "File:RAGI MUDDE.JPG",
 "page": "https://commons.wikimedia.org/wiki/File:RAGI_MUDDE.JPG",
 "license": "CC BY-SA 4.0",
 "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
-"artist": "Vsigamany"
+"artist": "Vsigamany",
+"q": "ragi mudde",
+"k": 0
 },
 "aloopoha": {
 "title": "File:Kanda Poha is Favourite Breakfast of Maharashtrian Peoples.jpg",
 "page": "https://commons.wikimedia.org/wiki/File:Kanda_Poha_is_Favourite_Breakfast_of_Maharashtrian_Peoples.jpg",
 "license": "CC BY-SA 4.0",
 "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
-"artist": "Cadat7"
+"artist": "Cadat7",
+"q": "kanda poha",
+"k": 0
 },
 "dhokla": {
 "title": "File:Dhokla 6.jpg",
 "page": "https://commons.wikimedia.org/wiki/File:Dhokla_6.jpg",
 "license": "CC BY-SA 4.0",
 "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
-"artist": "Yakshitha"
+"artist": "Yakshitha",
+"q": "dhokla",
+"k": 0
 },
 "moongchilla": {
 "title": "File:Moonglet chilla with curd and hot tea.jpg",
 "page": "https://commons.wikimedia.org/wiki/File:Moonglet_chilla_with_curd_and_hot_tea.jpg",
 "license": "CC BY-SA 4.0",
 "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
-"artist": "RekhaY07"
+"artist": "RekhaY07",
+"q": "moong dal chilla",
+"k": 0
 },
 "sabudana": {
 "title": "File:Sabudana Khichdi with Sweet curd.JPG",
 "page": "https://commons.wikimedia.org/wiki/File:Sabudana_Khichdi_with_Sweet_curd.JPG",
 "license": "CC BY-SA 4.0",
 "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
-"artist": "Dheerajk88"
+"artist": "Dheerajk88",
+"q": "sabudana khichdi",
+"k": 0
 },
 "chole_bhature": {
 "title": "File:Chole Bhature 6.jpg",
 "page": "https://commons.wikimedia.org/wiki/File:Chole_Bhature_6.jpg",
 "license": "CC BY-SA 4.0",
 "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
-"artist": "Gannu03"
+"artist": "Gannu03",
+"q": "chole bhature",
+"k": 0
 },
 "vadapav": {
 "title": "File:Crunchy Crispy Vada pav.jpg",
 "page": "https://commons.wikimedia.org/wiki/File:Crunchy_Crispy_Vada_pav.jpg",
 "license": "CC BY-SA 4.0",
 "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
-"artist": "Sharvarism"
+"artist": "Sharvarism",
+"q": "vada pav",
+"k": 0
 },
 "misal": {
 "title": "File:*Misal Pav*.jpg",
 "page": "https://commons.wikimedia.org/wiki/File:*Misal_Pav*.jpg",
 "license": "CC BY-SA 4.0",
 "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
-"artist": "Ishanya 1507"
+"artist": "Ishanya 1507",
+"q": "misal pav",
+"k": 0
 },
 "oatsmilk": {
 "title": "File:Oatmeal porridge with fruits.jpg",
 "page": "https://commons.wikimedia.org/wiki/File:Oatmeal_porridge_with_fruits.jpg",
 "license": "CC BY 4.0",
 "licenseUrl": "https://creativecommons.org/licenses/by/4.0",
-"artist": "Shisma"
+"artist": "Shisma",
+"q": "oatmeal porridge",
+"k": 0
 },
 "muesli": {
 "title": "File:Chocolate-muesli.jpg",
 "page": "https://commons.wikimedia.org/wiki/File:Chocolate-muesli.jpg",
 "license": "CC0",
 "licenseUrl": "http://creativecommons.org/publicdomain/zero/1.0/deed.en",
-"artist": "MartinThoma"
+"artist": "MartinThoma",
+"q": "muesli milk bowl",
+"k": 0
 },
 "sandwich": {
 "title": "File:Vegetable Sandwich 2.jpg",
 "page": "https://commons.wikimedia.org/wiki/File:Vegetable_Sandwich_2.jpg",
 "license": "CC BY-SA 4.0",
 "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
-"artist": "Ganesh Mohan T"
+"artist": "Ganesh Mohan T",
+"q": "vegetable sandwich",
+"k": 0
 },
 "eggsandwich": {
 "title": "File:Egg Sandwich.jpg",
 "page": "https://commons.wikimedia.org/wiki/File:Egg_Sandwich.jpg",
 "license": "CC BY-SA 4.0",
 "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
-"artist": "David Gossow"
+"artist": "David Gossow",
+"q": "egg sandwich",
+"k": 0
 },
 "toastbutter": {
 "title": "File:Toast-2.jpg",
 "page": "https://commons.wikimedia.org/wiki/File:Toast-2.jpg",
 "license": "CC BY-SA 3.0",
 "licenseUrl": "http://creativecommons.org/licenses/by-sa/3.0/",
-"artist": "Rainer Z ..."
+"artist": "Rainer Z ...",
+"q": "buttered toast",
+"k": 1
 },
 "rice": {
 "title": "File:JP 日本 Japan 京都 Kyoto 四條 Shijo side Sukiya Restaurant food cooked steamed white rice June 2026 N13P 01.jpg",
 "page": "https://commons.wikimedia.org/wiki/File:JP_%E6%97%A5%E6%9C%AC_Japan_%E4%BA%AC%E9%83%BD_Kyoto_%E5%9B%9B%E6%A2%9D_Shijo_side_Sukiya_Restaurant_food_cooked_steamed_white_rice_June_2026_N13P_01.jpg",
 "license": "CC0",
 "licenseUrl": "http://creativecommons.org/publicdomain/zero/1.0/deed.en",
-"artist": "TKdows 2026"
+"artist": "TKdows 2026",
+"q": "cooked white rice",
+"k": 3
 },
 "jeerarice": {
 "title": "File:Jeera-rice.JPG",
 "page": "https://commons.wikimedia.org/wiki/File:Jeera-rice.JPG",
 "license": "CC BY-SA 2.0",
 "licenseUrl": "https://creativecommons.org/licenses/by-sa/2.0",
-"artist": "Sonia Goyal"
+"artist": "Sonia Goyal",
+"q": "jeera rice",
+"k": 0
 },
 "pulao": {
 "title": "File:VEGETABLE PULAO ~ An Indian cuisine made from fried rice mixed with fried vegetables.jpg",
 "page": "https://commons.wikimedia.org/wiki/File:VEGETABLE_PULAO_~_An_Indian_cuisine_made_from_fried_rice_mixed_with_fried_vegetables.jpg",
 "license": "CC BY-SA 4.0",
 "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
-"artist": "Jagisnowjughead"
+"artist": "Jagisnowjughead",
+"q": "vegetable pulao",
+"k": 1
 },
 "chickenbiryani": {
 "title": "File:A home made plate of mutton biryani served with chicken kassa cooked in the bengali style.jpg",
 "page": "https://commons.wikimedia.org/wiki/File:A_home_made_plate_of_mutton_biryani_served_with_chicken_kassa_cooked_in_the_bengali_style.jpg",
 "license": "CC BY-SA 4.0",
 "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
-"artist": "Subhrajyoti07"
+"artist": "Subhrajyoti07",
+"q": "chicken biryani",
+"k": 0
 },
 "bisibele": {
 "title": "File:Bisi Bele Bath (Bisibelebath).JPG",
 "page": "https://commons.wikimedia.org/wiki/File:Bisi_Bele_Bath_(Bisibelebath).JPG",
 "license": "CC BY-SA 3.0",
 "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0",
-"artist": "Food and Remedy, LLC"
+"artist": "Food and Remedy, LLC",
+"q": "bisi bele bath",
+"k": 0
 },
 "chapati": {
 "title": "File:Chapati-1.jpg",
 "page": "https://commons.wikimedia.org/wiki/File:Chapati-1.jpg",
 "license": "CC0",
 "licenseUrl": "http://creativecommons.org/publicdomain/zero/1.0/deed.en",
-"artist": "safaritravelplus"
+"artist": "safaritravelplus",
+"q": "chapati",
+"k": 3
 },
 "jowar": {
 "title": "File:Uncultivated Greens with Jowar Roti - Zaheerabad.jpg",
 "page": "https://commons.wikimedia.org/wiki/File:Uncultivated_Greens_with_Jowar_Roti_-_Zaheerabad.jpg",
 "license": "CC BY-SA 4.0",
 "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
-"artist": "అనిల్ ఉప్పలపాటి"
+"artist": "అనిల్ ఉప్పలపాటి",
+"q": "jowar roti",
+"k": 0
 },
 "paratha": {
 "title": "File:Paratha from Narathiwas, Thailand.jpg",
 "page": "https://commons.wikimedia.org/wiki/File:Paratha_from_Narathiwas,_Thailand.jpg",
 "license": "CC BY 4.0",
 "licenseUrl": "https://creativecommons.org/licenses/by/4.0",
-"artist": "Vee Satayamas"
+"artist": "Vee Satayamas",
+"q": "paratha",
+"k": 0
 },
 "alooparatha": {
 "title": "File:Aloo Paratha (96238).jpg",
 "page": "https://commons.wikimedia.org/wiki/File:Aloo_Paratha_(96238).jpg",
 "license": "CC BY-SA 4.0",
 "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
-"artist": "Gannu03"
+"artist": "Gannu03",
+"q": "aloo paratha",
+"k": 0
 },
 "puri": {
 "title": "File:Puri Sabji 2026 01 WLF.jpg",
 "page": "https://commons.wikimedia.org/wiki/File:Puri_Sabji_2026_01_WLF.jpg",
 "license": "CC BY-SA 4.0",
 "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
-"artist": "Nizil Shah"
+"artist": "Nizil Shah",
+"q": "puri",
+"k": 0
 },
 "naan": {
 "title": "File:Butter Naan 2.jpg",
 "page": "https://commons.wikimedia.org/wiki/File:Butter_Naan_2.jpg",
 "license": "CC BY-SA 4.0",
 "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
-"artist": "Ganesh Mohan T"
+"artist": "Ganesh Mohan T",
+"q": "butter naan",
+"k": 0
 },
 "kulcha": {
 "title": "File:Kulcha, Indian stuffed bread.jpg",
 "page": "https://commons.wikimedia.org/wiki/File:Kulcha,_Indian_stuffed_bread.jpg",
 "license": "CC BY-SA 2.0",
 "licenseUrl": "https://creativecommons.org/licenses/by-sa/2.0",
-"artist": "Jason Lam"
+"artist": "Jason Lam",
+"q": "kulcha",
+"k": 2
 },
 "bread": {
 "title": "File:Homemade White Bread with Strawberry Jam.jpg",
 "page": "https://commons.wikimedia.org/wiki/File:Homemade_White_Bread_with_Strawberry_Jam.jpg",
 "license": "CC BY 2.0",
 "licenseUrl": "https://creativecommons.org/licenses/by/2.0",
-"artist": "Evan Swigart from Chicago, USA"
+"artist": "Evan Swigart from Chicago, USA",
+"q": "white bread slices",
+"k": 0
 },
 "pav": {
 "title": "File:Bhaji pav 2.jpg",
 "page": "https://commons.wikimedia.org/wiki/File:Bhaji_pav_2.jpg",
 "license": "CC BY-SA 4.0",
 "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
-"artist": "BHAAGIi"
+"artist": "BHAAGIi",
+"q": "pav bread",
+"k": 0
 },
 "dalfry": {
 "title": "File:Dal Tadka-Delhi.jpg",
 "page": "https://commons.wikimedia.org/wiki/File:Dal_Tadka-Delhi.jpg",
 "license": "CC BY-SA 4.0",
 "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
-"artist": "AugustineKajur"
+"artist": "AugustineKajur",
+"q": "dal tadka",
+"k": 3
 },
 "dalmakhani": {
 "title": "File:Dal Makhani.jpg",
 "page": "https://commons.wikimedia.org/wiki/File:Dal_Makhani.jpg",
 "license": "CC BY-SA 2.0",
 "licenseUrl": "https://creativecommons.org/licenses/by-sa/2.0",
-"artist": "Charles Haynes"
+"artist": "Charles Haynes",
+"q": "dal makhani",
+"k": 0
 },
 "rajma": {
 "title": "File:Rajma Chawal by Rama Bhave.jpg",
 "page": "https://commons.wikimedia.org/wiki/File:Rajma_Chawal_by_Rama_Bhave.jpg",
 "license": "CC BY-SA 4.0",
 "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
-"artist": "Shreya151994"
+"artist": "Shreya151994",
+"q": "rajma",
+"k": 4
 },
 "chole": {
 "title": "File:Chana Masala - Mohammed - Spice Of Life 2024-05-27.jpg",
 "page": "https://commons.wikimedia.org/wiki/File:Chana_Masala_-_Mohammed_-_Spice_Of_Life_2024-05-27.jpg",
 "license": "CC0",
 "licenseUrl": "http://creativecommons.org/publicdomain/zero/1.0/deed.en",
-"artist": "Andy Li"
+"artist": "Andy Li",
+"q": "chana masala",
+"k": 0
 },
 "mixveg": {
 "title": "File:Mixed vegetable curry 2.jpg",
 "page": "https://commons.wikimedia.org/wiki/File:Mixed_vegetable_curry_2.jpg",
 "license": "CC BY-SA 4.0",
 "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
-"artist": "Dolon Prova"
+"artist": "Dolon Prova",
+"q": "mixed vegetable curry",
+"k": 0
 },
 "aloo": {
 "title": "File:Aloo sabzi at Mughalsarai Junction.jpg",
 "page": "https://commons.wikimedia.org/wiki/File:Aloo_sabzi_at_Mughalsarai_Junction.jpg",
 "license": "CC BY-SA 4.0",
 "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
-"artist": "Ravi Dwivedi"
+"artist": "Ravi Dwivedi",
+"q": "aloo sabzi",
+"k": 0
 },
 "aloogobi": {
 "title": "File:Aloo gobi.jpg",
 "page": "https://commons.wikimedia.org/wiki/File:Aloo_gobi.jpg",
 "license": "CC BY-SA 2.0",
 "licenseUrl": "https://creativecommons.org/licenses/by-sa/2.0",
-"artist": ""
+"artist": "",
+"q": "aloo gobi",
+"k": 0
 },
 "baingan": {
 "title": "File:Baingan Ka Bharta.JPG",
 "page": "https://commons.wikimedia.org/wiki/File:Baingan_Ka_Bharta.JPG",
 "license": "CC BY-SA 4.0",
 "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
-"artist": "Zeel Patel"
+"artist": "Zeel Patel",
+"q": "baingan bharta",
+"k": 0
 },
 "avial": {
 "title": "File:Avial kerala recipe.jpg",
 "page": "https://commons.wikimedia.org/wiki/File:Avial_kerala_recipe.jpg",
 "license": "CC0",
 "licenseUrl": "http://creativecommons.org/publicdomain/zero/1.0/deed.en",
-"artist": "Abhilashsnair"
+"artist": "Abhilashsnair",
+"q": "avial",
+"k": 3
 },
 "paneerbutter": {
 "title": "File:Paneer butter masala 2.jpg",
 "page": "https://commons.wikimedia.org/wiki/File:Paneer_butter_masala_2.jpg",
 "license": "CC BY-SA 4.0",
 "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
-"artist": "Gannu03"
+"artist": "Gannu03",
+"q": "paneer butter masala",
+"k": 0
 },
 "mattarpaneer": {
 "title": "File:Matar-Paneer.JPG",
 "page": "https://commons.wikimedia.org/wiki/File:Matar-Paneer.JPG",
 "license": "CC BY-SA 4.0",
 "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
-"artist": "Mdsmds0"
+"artist": "Mdsmds0",
+"q": "matar paneer",
+"k": 0
 },
 "soyacurry": {
 "title": "File:Nutrela Soya Chunks Curry.jpg",
 "page": "https://commons.wikimedia.org/wiki/File:Nutrela_Soya_Chunks_Curry.jpg",
 "license": "CC BY-SA 4.0",
 "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
-"artist": "Rashmi Biswas"
+"artist": "Rashmi Biswas",
+"q": "soya chunks curry",
+"k": 0
 },
 "butterchicken": {
 "title": "File:Chicken makhani.jpg",
 "page": "https://commons.wikimedia.org/wiki/File:Chicken_makhani.jpg",
 "license": "CC BY-SA 2.0",
 "licenseUrl": "https://creativecommons.org/licenses/by-sa/2.0",
-"artist": "stu_spivack"
+"artist": "stu_spivack",
+"q": "butter chicken",
+"k": 0
 },
 "chickentikka": {
 "title": "File:Chicken tikka in Araku Valley, Andhra Pradesh 01.jpg",
 "page": "https://commons.wikimedia.org/wiki/File:Chicken_tikka_in_Araku_Valley,_Andhra_Pradesh_01.jpg",
 "license": "CC BY-SA 4.0",
 "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
-"artist": "Satdeep Gill"
+"artist": "Satdeep Gill",
+"q": "chicken tikka",
+"k": 0
 },
 "tandoori": {
 "title": "File:Tandoori chicken Indian.jpg",
 "page": "https://commons.wikimedia.org/wiki/File:Tandoori_chicken_Indian.jpg",
 "license": "CC BY-SA 2.0",
 "licenseUrl": "https://creativecommons.org/licenses/by-sa/2.0",
-"artist": "pelican"
+"artist": "pelican",
+"q": "tandoori chicken",
+"k": 0
 },
 "chickenbreast": {
 "title": "File:Grilled chicken breast, Santo Domingo, La Palma.jpg",
 "page": "https://commons.wikimedia.org/wiki/File:Grilled_chicken_breast,_Santo_Domingo,_La_Palma.jpg",
 "license": "CC0",
 "licenseUrl": "http://creativecommons.org/publicdomain/zero/1.0/deed.en",
-"artist": "Gerda Arendt"
+"artist": "Gerda Arendt",
+"q": "grilled chicken breast",
+"k": 0
 },
 "boiledchicken": {
 "title": "File:Chicken Biryani with Boiled Egg.jpg",
 "page": "https://commons.wikimedia.org/wiki/File:Chicken_Biryani_with_Boiled_Egg.jpg",
 "license": "CC BY 4.0",
 "licenseUrl": "https://creativecommons.org/licenses/by/4.0",
-"artist": "Dr. Chinchu C."
+"artist": "Dr. Chinchu C.",
+"q": "boiled chicken",
+"k": 0
 },
 "keema": {
 "title": "File:Keema and Rice.jpg",
 "page": "https://commons.wikimedia.org/wiki/File:Keema_and_Rice.jpg",
 "license": "CC BY-SA 4.0",
 "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
-"artist": "Cyapoj"
+"artist": "Cyapoj",
+"q": "keema",
+"k": 0
 },
 "fishfry": {
 "title": "File:Indian Style Fish Fry.jpg",
 "page": "https://commons.wikimedia.org/wiki/File:Indian_Style_Fish_Fry.jpg",
 "license": "CC BY-SA 4.0",
 "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
-"artist": "Monali.mishra"
+"artist": "Monali.mishra",
+"q": "fish fry indian",
+"k": 1
 },
 "salmon": {
 "title": "File:Grilled plated salmon fillet (cropped).jpg",
 "page": "https://commons.wikimedia.org/wiki/File:Grilled_plated_salmon_fillet_(cropped).jpg",
 "license": "CC0",
 "licenseUrl": "http://creativecommons.org/publicdomain/zero/1.0/deed.en",
-"artist": "DanaTentis"
+"artist": "DanaTentis",
+"q": "salmon fillet",
+"k": 0
 },
 "eggwhite": {
 "title": "File:Chicken Egg without Eggshell 5859.jpg",
 "page": "https://commons.wikimedia.org/wiki/File:Chicken_Egg_without_Eggshell_5859.jpg",
 "license": "CC BY 3.0",
 "licenseUrl": "https://creativecommons.org/licenses/by/3.0",
-"artist": "Biswarup Ganguly"
+"artist": "Biswarup Ganguly",
+"q": "egg white",
+"k": 0
 },
 "lowfatpaneer": {
 "title": "File:Homemade Paneer cottage cheese cut into cubes.JPG",
 "page": "https://commons.wikimedia.org/wiki/File:Homemade_Paneer_cottage_cheese_cut_into_cubes.JPG",
 "license": "CC BY-SA 4.0",
 "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
-"artist": "Nithyasrm"
+"artist": "Nithyasrm",
+"q": "paneer cubes",
+"k": 0
 },
 "tofu": {
 "title": "File:豆干.jpg",
 "page": "https://commons.wikimedia.org/wiki/File:%E8%B1%86%E5%B9%B2.jpg",
 "license": "CC BY-SA 4.0",
 "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
-"artist": "EHALAM BorG 600M"
+"artist": "EHALAM BorG 600M",
+"q": "firm tofu",
+"k": 0
 },
 "proteinbar": {
 "title": "File:Three protein bars.jpg",
 "page": "https://commons.wikimedia.org/wiki/File:Three_protein_bars.jpg",
 "license": "CC0",
 "licenseUrl": "http://creativecommons.org/publicdomain/zero/1.0/deed.en",
-"artist": "Mx. Granger"
+"artist": "Mx. Granger",
+"q": "protein bar",
+"k": 0
 },
 "cheese": {
 "title": "File:Single wrapped slice of processed cheese.jpg",
 "page": "https://commons.wikimedia.org/wiki/File:Single_wrapped_slice_of_processed_cheese.jpg",
 "license": "CC BY-SA 4.0",
 "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
-"artist": "Amin"
+"artist": "Amin",
+"q": "cheese slice",
+"k": 1
 },
 "greentea": {
 "title": "File:Green Tea Cup with Hollandia milk.jpg",
 "page": "https://commons.wikimedia.org/wiki/File:Green_Tea_Cup_with_Hollandia_milk.jpg",
 "license": "CC BY-SA 4.0",
 "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
-"artist": "Major Lyte"
+"artist": "Major Lyte",
+"q": "green tea cup",
+"k": 0
 },
 "juice": {
 "title": "File:Orange juice 1 edit1.jpg",
 "page": "https://commons.wikimedia.org/wiki/File:Orange_juice_1_edit1.jpg",
 "license": "Public domain",
 "licenseUrl": "",
-"artist": "Agency of the United States Department of Agriculture Edited Version by: Arad"
+"artist": "Agency of the United States Department of Agriculture Edited Version by: Arad",
+"q": "orange juice glass",
+"k": 0
 },
 "sugarcane": {
 "title": "File:Sugarcanejuice.jpg",
 "page": "https://commons.wikimedia.org/wiki/File:Sugarcanejuice.jpg",
 "license": "CC BY-SA 2.0",
 "licenseUrl": "https://creativecommons.org/licenses/by-sa/2.0",
-"artist": "Food Trails"
+"artist": "Food Trails",
+"q": "sugarcane juice",
+"k": 0
 },
 "milkshake": {
 "title": "File:San Vicente, Milkshake, Palawan, Philippines.jpg",
 "page": "https://commons.wikimedia.org/wiki/File:San_Vicente,_Milkshake,_Palawan,_Philippines.jpg",
 "license": "CC BY 4.0",
 "licenseUrl": "https://creativecommons.org/licenses/by/4.0",
-"artist": "Vyacheslav Argenberg"
+"artist": "Vyacheslav Argenberg",
+"q": "milkshake",
+"k": 0
 },
 "wine": {
 "title": "File:Port wine.jpg",
 "page": "https://commons.wikimedia.org/wiki/File:Port_wine.jpg",
 "license": "Public domain",
 "licenseUrl": "",
-"artist": "Jon Sullivan"
+"artist": "Jon Sullivan",
+"q": "glass of wine",
+"k": 1
 },
 "chana": {
 "title": "File:Roasted Chickpea Chana with Salt and Turmeric.jpg",
 "page": "https://commons.wikimedia.org/wiki/File:Roasted_Chickpea_Chana_with_Salt_and_Turmeric.jpg",
 "license": "CC BY-SA 4.0",
 "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
-"artist": "Nizil Shah"
+"artist": "Nizil Shah",
+"q": "roasted chana",
+"k": 0
 },
 "almonds": {
 "title": "File:Almonds - in shell, shell cracked open, shelled, blanched.jpg",
 "page": "https://commons.wikimedia.org/wiki/File:Almonds_-_in_shell,_shell_cracked_open,_shelled,_blanched.jpg",
 "license": "CC BY-SA 4.0",
 "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
-"artist": "Ivar Leidus"
+"artist": "Ivar Leidus",
+"q": "almonds",
+"k": 0
 },
 "seeds": {
 "title": "File:Brown Flax Seeds.jpg",
 "page": "https://commons.wikimedia.org/wiki/File:Brown_Flax_Seeds.jpg",
 "license": "CC BY-SA 3.0",
 "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0",
-"artist": "Sanjay Acharya"
+"artist": "Sanjay Acharya",
+"q": "flax seeds",
+"k": 2
 },
 "samosa": {
 "title": "File:Samosa 4.jpg",
 "page": "https://commons.wikimedia.org/wiki/File:Samosa_4.jpg",
 "license": "CC BY-SA 4.0",
 "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
-"artist": "Gaurav Dhwaj Khadka"
+"artist": "Gaurav Dhwaj Khadka",
+"q": "samosa",
+"k": 0
 },
 "bhel": {
 "title": "File:Bhel puri chat, photographed in West Bengal, India, September 24, 2024.jpg",
 "page": "https://commons.wikimedia.org/wiki/File:Bhel_puri_chat,_photographed_in_West_Bengal,_India,_September_24,_2024.jpg",
 "license": "CC0",
 "licenseUrl": "http://creativecommons.org/publicdomain/zero/1.0/deed.en",
-"artist": "Billjones94"
+"artist": "Billjones94",
+"q": "bhel puri",
+"k": 0
 },
 "sevpuri": {
 "title": "File:Sev Puri 2023.jpg",
 "page": "https://commons.wikimedia.org/wiki/File:Sev_Puri_2023.jpg",
 "license": "CC BY-SA 4.0",
 "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
-"artist": "Yakshitha"
+"artist": "Yakshitha",
+"q": "sev puri",
+"k": 0
 },
 "pizza": {
 "title": "File:Vegetarian Pizza.jpg",
 "page": "https://commons.wikimedia.org/wiki/File:Vegetarian_Pizza.jpg",
 "license": "CC BY-SA 4.0",
 "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
-"artist": "Petar Milošević"
+"artist": "Petar Milošević",
+"q": "pizza",
+"k": 0
 },
 "burger": {
 "title": "File:Windows 7 Whopper - Burger King.jpg",
 "page": "https://commons.wikimedia.org/wiki/File:Windows_7_Whopper_-_Burger_King.jpg",
 "license": "CC BY 2.0",
 "licenseUrl": "https://creativecommons.org/licenses/by/2.0",
-"artist": "philippe.charles9 on Flickr"
+"artist": "philippe.charles9 on Flickr",
+"q": "burger",
+"k": 0
 },
 "frankie": {
 "title": "File:Chicken-kathi-roll-recipe.jpg",
 "page": "https://commons.wikimedia.org/wiki/File:Chicken-kathi-roll-recipe.jpg",
 "license": "CC BY-SA 4.0",
 "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
-"artist": "Vivekpat30"
+"artist": "Vivekpat30",
+"q": "kathi roll",
+"k": 0
 },
 "darkchoc": {
 "title": "File:2023 Gorzka czekolada.jpg",
 "page": "https://commons.wikimedia.org/wiki/File:2023_Gorzka_czekolada.jpg",
 "license": "CC BY-SA 4.0",
 "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
-"artist": "Jacek Halicki"
+"artist": "Jacek Halicki",
+"q": "dark chocolate",
+"k": 0
 },
 "halwa": {
 "title": "File:Delicious Gajar Ka Halwa.jpg",
 "page": "https://commons.wikimedia.org/wiki/File:Delicious_Gajar_Ka_Halwa.jpg",
 "license": "CC BY-SA 4.0",
 "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
-"artist": "Sharvarism"
+"artist": "Sharvarism",
+"q": "gajar halwa",
+"k": 0
 },
 "kheer": {
 "title": "File:Kheer.jpg",
 "page": "https://commons.wikimedia.org/wiki/File:Kheer.jpg",
 "license": "CC BY-SA 2.0",
 "licenseUrl": "https://creativecommons.org/licenses/by-sa/2.0",
-"artist": "stu spivack"
+"artist": "stu spivack",
+"q": "kheer",
+"k": 0
 },
 "banana": {
 "title": "File:Cavendish banana from Maracaibo.jpg",
 "page": "https://commons.wikimedia.org/wiki/File:Cavendish_banana_from_Maracaibo.jpg",
 "license": "CC BY-SA 3.0",
 "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0",
-"artist": "Wilfredo Rodríguez (Wilfredor)"
+"artist": "Wilfredo Rodríguez (Wilfredor)",
+"q": "bananas",
+"k": 0
 },
 "apple": {
 "title": "File:Red Apple.jpg",
 "page": "https://commons.wikimedia.org/wiki/File:Red_Apple.jpg",
 "license": "CC BY 2.0",
 "licenseUrl": "https://creativecommons.org/licenses/by/2.0",
-"artist": "Abhijit Tembhekar from Mumbai, India"
+"artist": "Abhijit Tembhekar from Mumbai, India",
+"q": "red apple",
+"k": 0
 },
 "papaya": {
 "title": "File:Papaya - longitudinal section close-up view.jpg",
 "page": "https://commons.wikimedia.org/wiki/File:Papaya_-_longitudinal_section_close-up_view.jpg",
 "license": "CC BY-SA 4.0",
 "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
-"artist": "Ivar Leidus"
+"artist": "Ivar Leidus",
+"q": "papaya fruit",
+"k": 0
 },
 "guava": {
 "title": "File:Goiaba vermelha.jpg",
 "page": "https://commons.wikimedia.org/wiki/File:Goiaba_vermelha.jpg",
 "license": "CC BY-SA 4.0",
 "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
-"artist": "Rodrigo.Argenton"
+"artist": "Rodrigo.Argenton",
+"q": "guava fruit",
+"k": 0
 },
 "pomegranate": {
 "title": "File:Pomegranate arils.jpg",
 "page": "https://commons.wikimedia.org/wiki/File:Pomegranate_arils.jpg",
 "license": "CC BY-SA 4.0",
 "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
-"artist": "Ivar Leidus"
+"artist": "Ivar Leidus",
+"q": "pomegranate seeds",
+"k": 0
 },
 "chikoo": {
 "title": "File:Sapodilla fruit from Bangladesh.jpg",
 "page": "https://commons.wikimedia.org/wiki/File:Sapodilla_fruit_from_Bangladesh.jpg",
 "license": "CC BY-SA 4.0",
 "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
-"artist": "Sm faysal"
+"artist": "Sm faysal",
+"q": "sapodilla fruit",
+"k": 0
 },
 "salad": {
 "title": "File:Green Salad - Flat Iron 2026-02-24.jpg",
 "page": "https://commons.wikimedia.org/wiki/File:Green_Salad_-_Flat_Iron_2026-02-24.jpg",
 "license": "CC0",
 "licenseUrl": "http://creativecommons.org/publicdomain/zero/1.0/deed.en",
-"artist": "Andy Li"
+"artist": "Andy Li",
+"q": "green salad",
+"k": 0
 },
 "carrot": {
 "title": "File:Carrots of many colors.jpg",
 "page": "https://commons.wikimedia.org/wiki/File:Carrots_of_many_colors.jpg",
 "license": "Public domain",
 "licenseUrl": "",
-"artist": "Stephen Ausmus"
+"artist": "Stephen Ausmus",
+"q": "carrots",
+"k": 0
 },
 "papad": {
 "title": "File:20191205 Ciasta suszone w słońcu, dach w Starym Delhi 0715 6766.jpg",
 "page": "https://commons.wikimedia.org/wiki/File:20191205_Ciasta_suszone_w_s%C5%82o%C5%84cu,_dach_w_Starym_Delhi_0715_6766.jpg",
 "license": "CC BY-SA 4.0",
 "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
-"artist": "Jakub Hałun"
+"artist": "Jakub Hałun",
+"q": "papadum",
+"k": 0
 }
 }

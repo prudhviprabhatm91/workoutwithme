@@ -17,7 +17,7 @@ jobs:
       - uses: actions/setup-python@v5
         with: { python-version: '3.12' }
       - run: pip install pillow
-      - run: rm -rf img/food && python -u tools/fetch_images.py
+      - run: python -u tools/fetch_images.py
         timeout-minutes: 23
       - if: ${{ !cancelled() }}
         run: |
