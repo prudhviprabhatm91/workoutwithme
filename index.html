@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
 <meta name="theme-color" content="#0a0c10">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">
@@ -63,7 +63,7 @@ label.b{position:relative;overflow:hidden}
 input[type=file]{position:absolute;inset:0;width:100%;height:100%;min-height:0;opacity:0;cursor:pointer;font-size:200px;border:0;padding:0}
 .row{display:flex;flex-wrap:wrap;gap:10px;margin:12px 0;align-items:center}
 .row>*{flex:1 1 140px}
-.linkish{background:none;border:0;padding:0;color:var(--acc);font:600 15px Inter,sans-serif;cursor:pointer;text-align:left}
+.linkish{background:none;border:0;padding:0 2px;min-height:44px;display:inline-flex;align-items:center;color:var(--acc);font:600 15px Inter,sans-serif;cursor:pointer;text-align:left}
 select,input,textarea{font:16px Inter,sans-serif;color:var(--ink);background:var(--s2);border:1px solid var(--line);border-radius:14px;padding:12px 14px;min-height:52px;width:100%;appearance:none;-webkit-appearance:none}
 select{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14' fill='none' stroke='%2398a2b3' stroke-width='2.4' stroke-linecap='round'%3E%3Cpath d='M3 5l4 4 4-4'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 14px center;padding-right:38px}
 input::placeholder,textarea::placeholder{color:#6c7586}
@@ -104,7 +104,7 @@ input[type=search]{padding-left:42px;background-image:url("data:image/svg+xml,%3
 /* train */
 .chips{display:flex;gap:8px;overflow-x:auto;padding:2px 0 10px;scrollbar-width:none;margin:0 -16px;padding-left:16px;padding-right:16px}
 .chips::-webkit-scrollbar{display:none}
-.chips button{flex:0 0 auto;border:1px solid var(--line);background:var(--s2);border-radius:999px;padding:9px 16px;font:600 14px Inter,sans-serif;color:var(--ink);min-height:40px;cursor:pointer}
+.chips button{flex:0 0 auto;border:1px solid var(--line);background:var(--s2);border-radius:999px;padding:9px 16px;font:600 14px Inter,sans-serif;color:var(--ink);min-height:44px;cursor:pointer}
 .chips button[aria-selected=true]{background:var(--acc);color:var(--accink);border-color:var(--acc)}
 #exFind{margin-bottom:10px}
 .fit{background:var(--s1);border:1px solid var(--line);border-left:4px solid var(--acc);border-radius:16px;padding:12px 14px;margin:12px 0;font-size:15px}
@@ -380,7 +380,10 @@ ul.plain{padding-left:18px;margin:6px 0}ul.plain li{margin:4px 0}
 .rtile:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
 .rtile .rimg{aspect-ratio:1;display:grid;place-items:center;font-size:40px;background:var(--s3)}
 .rtile .rimg img{width:100%;height:100%;object-fit:cover;display:block}
-.rtile .rt{padding:6px 8px 8px;font-size:12.5px;line-height:1.3}.rtile .rt b{display:block;font-size:13px}
+.rtile .rt{padding:6px 8px 8px;font-size:12.5px;line-height:1.3;overflow-wrap:anywhere}
+.rtile:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.rtile:active,.chips button:active,.pills button:active,.linkish:active{opacity:.75}
+.offbar{position:fixed;left:0;right:0;top:0;z-index:60;background:var(--s3);color:var(--ink);font:600 13px Inter,sans-serif;text-align:center;padding:6px 12px;padding-top:max(6px,env(safe-area-inset-top))}.rtile .rt b{display:block;font-size:13px}
 .rtile .pct{display:inline-block;margin-top:3px;padding:1px 7px;border-radius:99px;background:var(--acc);color:var(--accink);font-weight:700;font-size:11.5px}
 .fgood{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 12px}.fgood .chip{font-size:12.5px}
 .privnote{display:flex;gap:8px;align-items:flex-start;font-size:12.5px;color:var(--mute);margin:8px 0 0}.privnote button{all:unset;cursor:pointer;color:var(--acc);font-weight:600;text-decoration:underline}
@@ -759,9 +762,9 @@ a.b.yt svg{width:18px;height:18px;fill:currentColor;stroke:none}
     <div class="fields">
       <label>Age<input id="pAge" type="number" inputmode="numeric" placeholder="35"></label>
       <label>Sex<select id="pSex"><option>Male</option><option>Female</option></select></label>
-      <input id="pWeight" class="metric" type="number" tabindex="-1" aria-hidden="true">
-      <input id="pHeight" class="metric" type="number" tabindex="-1" aria-hidden="true">
-      <input id="pWaist" class="metric" type="number" tabindex="-1" aria-hidden="true">
+      <input id="pWeight" class="metric" type="number" tabindex="-1" aria-hidden="true" inputmode="decimal">
+      <input id="pHeight" class="metric" type="number" tabindex="-1" aria-hidden="true" inputmode="decimal">
+      <input id="pWaist" class="metric" type="number" tabindex="-1" aria-hidden="true" inputmode="decimal">
       <label class="full">Weight<span class="unitrow"><input id="uWeight" type="number" inputmode="decimal" placeholder="80" aria-label="Weight"><span class="seg" data-u="w"><button type="button" data-v="kg">kg</button><button type="button" data-v="lb">lb</button></span></span></label>
       <label class="full">Height<span class="unitrow"><input id="uHcm" type="number" inputmode="decimal" placeholder="170" aria-label="Height in centimetres"><span class="ftin" id="uHftin" hidden><input id="uHft" type="number" inputmode="numeric" placeholder="5 ft" aria-label="Height, feet"><input id="uHin" type="number" inputmode="decimal" placeholder="7 in" aria-label="Height, inches"></span><span class="seg" data-u="h"><button type="button" data-v="cm">cm</button><button type="button" data-v="ft">ft + in</button></span></span></label>
       <label class="full">Waist at belly button (optional)<span class="unitrow"><input id="uWaist" type="number" inputmode="decimal" aria-label="Waist"><span class="seg" data-u="l"><button type="button" data-v="cm">cm</button><button type="button" data-v="in">in</button></span></span></label>
@@ -1458,14 +1461,20 @@ const fin = Number.isFinite;
 
 // ---------- tabs ----------
 const tabs = [...document.querySelectorAll('nav.tabs button')];
-function showTab(name) {
+const tabScroll = {}; let curTab = 'home';
+function showTab(name, fromBack) {
+  if (!document.getElementById('tab-' + name)) return;
+  if (name === curTab && !document.getElementById('tab-' + name).hidden) return;
+  tabScroll[curTab] = scrollY;
   tabs.forEach(b => b.setAttribute('aria-selected', b.dataset.tab === name));
   document.querySelectorAll('main section').forEach(s => (s.hidden = s.id !== 'tab-' + name));
-  scrollTo(0, 0);
+  curTab = name;
+  scrollTo(0, tabScroll[name] || 0);
+  if (!fromBack) { try { history.pushState({ tab: name }, '', '#' + name); } catch {} }
 }
 tabs.forEach(b => b.addEventListener('click', () => showTab(b.dataset.tab)));
 const fromHash = location.hash.slice(1);
-if (tabs.some(b => b.dataset.tab === fromHash)) showTab(fromHash);
+if (tabs.some(b => b.dataset.tab === fromHash)) showTab(fromHash, true);
 
 // ---------- profile ----------
 const DEFAULTS = { pAge: '', pSex: 'Male', pWeight: '', pHeight: '', pWaist: '', pEquip: 'Dumbbells', pGoal: '', pNotes: '', pAct: 'Light', pDiet: 'Lose fat', pGoal2: '', pFoodPref: 'Eggs', pWhere: 'Gym', pExp: 'Beginner' };
@@ -2871,6 +2880,37 @@ document.addEventListener('toggle', e => {
   if (!closed) return;
   requestAnimationFrame(() => { const r = d.getBoundingClientRect(); if (r.top < 8 || r.top > innerHeight - 80) d.scrollIntoView({ block: 'start', behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' }); });
 }, true);
+// ---------- phone back button, dialogs, keyboard and offline ----------
+try { history.replaceState({ tab: curTab }, '', location.hash || '#home'); } catch {}
+const openDlgs = () => [...document.querySelectorAll('dialog[open]')];
+function dlgClose(d) { const x = d.querySelector('.iconx'); if (x) x.click(); else if (d.close) d.close(); else d.removeAttribute('open'); }
+let backFromDlg = 0;
+addEventListener('popstate', e => {
+  if (backFromDlg) { backFromDlg--; return; }
+  const o = openDlgs(); if (o.length) { dlgClose(o[o.length - 1]); return; }
+  const t = e.state?.tab || (location.hash.slice(1) || 'home'); showTab(t, true);
+});
+// each open dialog gets a history entry, so Back closes it instead of leaving the app
+for (const d of document.querySelectorAll('dialog')) watchDlg(d);
+function watchDlg(d) {
+  if (d.__watched) return; d.__watched = true;
+  new MutationObserver(() => {
+    if (d.open && !d.__pushed) { d.__pushed = true; try { history.pushState({ tab: curTab, dlg: d.id || 1 }, '', location.hash); } catch {} }
+    else if (!d.open && d.__pushed) { d.__pushed = false; if (history.state?.dlg) { backFromDlg++; history.back(); } }
+  }).observe(d, { attributes: true, attributeFilter: ['open'] });
+  // Esc and a tap outside the sheet close it the same way as its close button
+  d.addEventListener('cancel', e => { e.preventDefault(); dlgClose(d); });
+  d.addEventListener('click', e => { if (e.target !== d) return; const r = d.getBoundingClientRect(); if (e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom) dlgClose(d); });
+}
+new MutationObserver(ms => { for (const m of ms) for (const n of m.addedNodes) if (n.nodeName === 'DIALOG') watchDlg(n); }).observe(document.body, { childList: true });
+// keep the field being typed in above the keyboard
+document.addEventListener('focusin', e => {
+  const t = e.target; if (!/^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName) || /checkbox|radio|range|file/.test(t.type)) return;
+  setTimeout(() => { const vh = (window.visualViewport?.height) || innerHeight, r = t.getBoundingClientRect(); if (r.bottom > vh - 16 || r.top < 0) t.scrollIntoView({ block: 'center', behavior: 'auto' }); }, 350);
+});
+// a quiet bar when the phone is offline
+function offBar() { let b = $('offBar'); if (navigator.onLine !== false) { if (b) b.remove(); return; } if (!b) { b = el('div', 'offbar'); b.id = 'offBar'; b.setAttribute('role', 'status'); b.textContent = 'You are offline. Logging still works. Videos and new photos need the internet.'; document.body.append(b); } }
+addEventListener('online', offBar); addEventListener('offline', offBar); offBar();
 // a line for the coach about the day's gaps
 function microCoachLine(pref) {
   const D = microDay(); if (D.meals < 2) return '';
