@@ -710,7 +710,8 @@ a.b.yt svg{width:18px;height:18px;fill:currentColor;stroke:none}
   <div class="card pstep" id="ps1">
     <h3><span class="n">2</span>Your goal</h3>
     <div class="fields">
-      <label class="full">Food goal<select id="pDiet"><option>Lose fat</option><option>Keep weight</option><option>Build muscle</option></select></label>
+      <label class="full">Main goal<select id="pDiet"><option>Lose fat</option><option>Lose fat and build muscle</option><option>Build muscle</option><option>Healthy weight gain</option><option>Maintain weight</option><option>Strength</option><option>Stamina and endurance</option><option>Flexibility and mobility</option><option>General fitness and health</option><option>Sport performance</option></select><span class="small" id="pGoalHint" style="display:block;margin-top:6px;font-weight:400"></span></label>
+      <label class="full">Second goal (optional)<select id="pGoal2"><option value="">None</option><option>Lose fat</option><option>Lose fat and build muscle</option><option>Build muscle</option><option>Healthy weight gain</option><option>Maintain weight</option><option>Strength</option><option>Stamina and endurance</option><option>Flexibility and mobility</option><option>General fitness and health</option><option>Sport performance</option></select></label>
       <label class="full">Activity outside training<select id="pAct"><option value="Sitting">Mostly sitting</option><option value="Light" selected>Light (some walking)</option><option value="Moderate">Moderate (on my feet a lot)</option><option value="Very">Very active (physical job)</option></select></label>
       <label class="full">Food<select id="pFoodPref"><option>Veg</option><option selected>Eggs</option><option>Non-veg</option></select></label>
       <label class="full">Goal in your own words (optional)<input id="pGoal" placeholder="For example: lose belly fat, get stronger"></label>
@@ -739,7 +740,7 @@ a.b.yt svg{width:18px;height:18px;fill:currentColor;stroke:none}
 </section>
 <section id="tab-prog" hidden>
   <div class="pagehead"><div><p class="eyebrow">Your journey</p><h1>Progress</h1></div></div>
-  <div class="chips seg2" id="jGoal" role="group" aria-label="Goal view"><button type="button" data-g="fat">Fat loss</button><button type="button" data-g="muscle">Muscle building</button></div>
+  <div class="chips seg2" id="jGoal" role="group" aria-label="Goal view"><button type="button" data-g="fat">Weight and waist</button><button type="button" data-g="muscle">Strength</button><button type="button" data-g="habits">Habits</button></div>
   <div class="card hero" id="jHead"></div>
   <div class="card" id="jLog">
     <div class="cardhead"><h3>Check-in</h3><span class="small">Weight and tape measure</span></div>
@@ -1360,7 +1361,7 @@ const fromHash = location.hash.slice(1);
 if (tabs.some(b => b.dataset.tab === fromHash)) showTab(fromHash);
 
 // ---------- profile ----------
-const DEFAULTS = { pAge: '', pSex: 'Male', pWeight: '', pHeight: '', pWaist: '', pEquip: 'Dumbbells', pGoal: '', pNotes: '', pAct: 'Light', pDiet: 'Lose fat', pFoodPref: 'Eggs', pWhere: 'Gym', pExp: 'Beginner' };
+const DEFAULTS = { pAge: '', pSex: 'Male', pWeight: '', pHeight: '', pWaist: '', pEquip: 'Dumbbells', pGoal: '', pNotes: '', pAct: 'Light', pDiet: 'Lose fat', pGoal2: '', pFoodPref: 'Eggs', pWhere: 'Gym', pExp: 'Beginner' };
 const store = { get(k) { try { return JSON.parse(localStorage.getItem(k)); } catch { return null; } }, set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch {} } };
 const saved = store.get('fc.profile') || {};
 // training levels: older saves used three words, so map them to the four levels
@@ -1368,6 +1369,75 @@ const EXP_OLD = { 'New to lifting': 'Beginner', 'Some experience': 'Intermediate
 if (EXP_OLD[saved.pExp]) { saved.pExp = EXP_OLD[saved.pExp]; store.set('fc.profile', saved); }
 const LEVELS = ['Beginner', 'Intermediate', 'Experienced', 'Professional'];
 const lvlOf = p => Math.max(0, LEVELS.indexOf((p || profile()).pExp));
+// ---------- goals: each one sets calories, protein, the week plan, the progress view and the coach's advice ----------
+const GOALS = {
+  'Lose fat': { k: 0.8, pr: 1.6, fat: 0.28, cut: true, view: 'fat', why: 'minus 20% for steady fat loss',
+    hint: 'Lose body fat steadily, about 0.5 to 1% of your weight a week, while keeping your muscle.',
+    progs: ['4-week fat-loss starter', 'Brisk walk builder', 'Low-impact intervals', 'Sweat circuit', 'Strength conditioning'],
+    plan: 'Lifting keeps your muscle while you lose fat, and cardio adds to the burn.',
+    every: ['Walk 8,000 to 10,000 steps a day', 'Two brisk 30 to 40 minute cardio sessions a week, on non-lifting days'],
+    coach: 'For fat loss, the calorie target does most of the work, and lifting makes sure the weight you lose is fat, not muscle.' },
+  'Lose fat and build muscle': { k: 0.9, pr: 2.0, fat: 0.27, cut: true, view: 'fat', why: 'minus 10%, a small deficit so you lose fat while you build muscle',
+    hint: 'Lose fat and gain muscle at the same time. This works best for beginners, people coming back to training and people with more fat to lose.',
+    progs: ['Gym foundations A', 'Gym foundations B', 'Strength conditioning', 'Brisk walk builder', 'Upper and lower: lower day', 'Upper and lower: upper day'],
+    plan: 'Lifting comes first: add a little weight or a rep each week, with walking and easy cardio for the extra burn.',
+    every: ['Walk 8,000 to 10,000 steps a day', 'One or two easy 30-minute cardio sessions a week', 'Sleep 7 to 9 hours, because muscle is built while you recover'],
+    coach: 'For losing fat while building muscle, keep protein high every day and add a little weight or a rep each week. Your waist should come down while your lifts go up, even when the scale moves slowly.' },
+  'Build muscle': { k: 1.1, pr: 1.8, fat: 0.27, view: 'muscle', why: 'plus 10% to fuel muscle gain',
+    hint: 'Gain muscle size with a small calorie surplus and steady progress in the gym.',
+    progs: ['Gym foundations A', 'Gym foundations B', 'Upper and lower: upper day', 'Upper and lower: lower day', 'Push day', 'Pull day', 'Leg day', 'Living-room strength'],
+    plan: 'Aim for 10 to 20 hard sets for each muscle a week, mostly in the 6 to 12 rep range.',
+    every: ['Walk 6,000 to 8,000 steps a day for health', 'Keep cardio to one or two easy sessions a week so you recover and grow', 'Sleep 7 to 9 hours'],
+    coach: 'To build muscle, eat a small surplus, hit your protein and add weight or reps over time. Gaining about 0.25 to 0.5% of your weight a month is a good pace.' },
+  'Healthy weight gain': { k: 1.15, pr: 1.6, fat: 0.3, view: 'muscle', why: 'plus 15% for steady weight gain',
+    hint: 'Put on healthy weight, mostly as muscle, if you are underweight or find it hard to gain.',
+    progs: ['Gym foundations A', 'Gym foundations B', 'Living-room strength'],
+    plan: 'Lift 3 days a week so the extra food turns into muscle rather than only fat.',
+    every: ['Eat 3 meals and 2 snacks a day: milk, curd, nuts, peanut butter and bananas make easy extras', 'Keep cardio light: a daily walk is enough', 'Sleep 7 to 9 hours'],
+    coach: 'For healthy weight gain, add filling, nutritious foods like milk, nuts, peanut butter, paneer, eggs and bananas, and lift so it becomes muscle. About 0.25 to 0.5 kg a week is a good pace.' },
+  'Maintain weight': { k: 1.0, pr: 1.2, fat: 0.28, view: 'fat', why: '',
+    hint: 'Keep your weight steady while staying fit and strong.',
+    progs: ['Gym foundations A', 'Sweat circuit', 'Morning flow', 'Core strength', 'Living-room strength'],
+    plan: 'Mix strength on 2 to 3 days with cardio and stretching.',
+    every: ['Walk 8,000 to 10,000 steps a day', 'Two cardio sessions a week', '10 minutes of stretching most days'],
+    coach: 'To keep your weight steady, eat close to your target on most days and weigh in a few times a week. Moving about 1 kg either way is normal.' },
+  'Strength': { k: 1.05, pr: 1.8, fat: 0.28, view: 'muscle', why: 'plus 5% to fuel heavy training', sets: true,
+    hint: 'Lift heavier: train the big lifts with lower reps and longer rest.',
+    progs: ['Gym foundations B', 'Gym foundations A', 'Upper and lower: lower day', 'Upper and lower: upper day', 'Leg day', 'Push day', 'Pull day'],
+    plan: 'The main lifts come first each day, heavy and with full rest; the rest is lighter support work.',
+    every: ['Warm up with 2 or 3 lighter sets before each main lift', 'Walk 6,000 to 8,000 steps a day', 'Sleep 7 to 9 hours'],
+    coach: 'For strength, the main lifts matter most: add a little weight each week while your form score stays high, and rest fully between heavy sets.' },
+  'Stamina and endurance': { k: 1.0, pr: 1.4, fat: 0.25, view: 'habits', why: '', light: true,
+    hint: 'Last longer when you run, cycle, play or climb stairs, without getting out of breath.',
+    progs: ['Brisk walk builder', 'Low-impact intervals', 'Sweat circuit', 'Home burner', 'Strength conditioning'],
+    plan: 'Two strength days keep you strong and injury-free, and three cardio days build your stamina.',
+    every: ['Three cardio sessions a week: two steady ones of 30 to 60 minutes at a pace where you can still talk, and one with harder intervals', 'Add about 10% more time each week', 'Eat carbs before longer sessions: rice, roti, idli or a banana'],
+    coach: 'For stamina, keep most cardio easy enough to talk through, with one harder interval day a week, and eat enough carbs to fuel it.' },
+  'Flexibility and mobility': { k: 1.0, pr: 1.2, fat: 0.28, view: 'habits', why: '', light: true,
+    hint: 'Move more freely, with looser hips, back and shoulders and less stiffness from sitting.',
+    progs: ['Morning flow', 'Desk-day reset', 'Back-friendly core'],
+    plan: 'Two strength days keep your joints strong through their full range; do yoga or mobility on the other days.',
+    every: ['10 to 15 minutes of stretching or yoga every day', 'Hold each stretch for 30 to 60 seconds, breathing slowly, never into pain', 'Stand up and move every 30 to 45 minutes when sitting'],
+    coach: 'For flexibility, a little every day works better than a long session once a week: aim for 10 to 15 minutes daily. Strength work through a full range helps too.' },
+  'General fitness and health': { k: 1.0, pr: 1.2, fat: 0.28, view: 'habits', why: '',
+    hint: 'Feel fitter and healthier overall, with strength, cardio and mobility in balance.',
+    progs: ['Gym foundations A', 'Living-room strength', 'Brisk walk builder', 'Morning flow', 'Back-friendly core'],
+    plan: 'The WHO suggests strength work on 2 or more days and 150 to 300 minutes of moderate activity a week.',
+    every: ['Walk 8,000 to 10,000 steps a day', '150 minutes of brisk activity a week', '10 minutes of stretching most days'],
+    coach: 'For general fitness, showing up matters more than any single workout: 2 to 3 strength days, some cardio and a daily walk.' },
+  'Sport performance': { k: 1.05, pr: 1.6, fat: 0.25, view: 'muscle', why: 'plus 5% to fuel training and matches',
+    hint: 'Get faster, stronger and fitter for a sport such as cricket, football, badminton or kabaddi.',
+    progs: ['Gym foundations B', 'Strength conditioning', 'Sweat circuit', 'Core strength', 'Leg day'],
+    plan: 'Strength on 2 to 3 days, plus speed, jumps and conditioning that match your sport. Lift less in the week of a big match.',
+    every: ['Warm up for 10 minutes before practice and before lifting', 'Short sprints or jumps twice a week, before lifting, while you are fresh', 'Practise your sport skills: the gym supports them, it does not replace them'],
+    coach: 'For sport, train power and speed while you are fresh, keep strength work steady, and ease off before important matches.' }
+};
+const GOAL_OLD = { 'Keep weight': 'Maintain weight' };
+if (GOAL_OLD[saved.pDiet]) { saved.pDiet = GOAL_OLD[saved.pDiet]; store.set('fc.profile', saved); }
+const goalOf = p => (GOALS[(p || profile()).pDiet] ? (p || profile()).pDiet : 'Lose fat');
+const goal2Of = p => { const g = (p || profile()).pGoal2; return GOALS[g] && g !== goalOf(p) ? g : null; };
+function goalHint() { const p = profile(), g = goalOf(p), g2 = goal2Of(p); const h = $('pGoalHint'); if (h) h.textContent = GOALS[g].hint + (g2 ? ` Also: ${GOALS[g2].hint.charAt(0).toLowerCase() + GOALS[g2].hint.slice(1)}` : ''); }
+
 const LEVEL_HINT = ['New to training, or less than 6 months of steady training.', '6 months to 2 years of steady training, comfortable with the main lifts.', '2 or more years, lifting with solid form close to your limit.', 'You compete, coach, or train 5 or more days a week on a planned program.'];
 // how hard and how much, by level. Based on the American College of Sports Medicine's progression guidance (2009) and later reviews on training volume.
 const LEVEL_DOSE = [
@@ -1438,7 +1508,7 @@ function kcalFor(ex, seconds) {
 }
 function profileText() {
   const p = profile();
-  return `Age ${p.pAge}, ${p.pSex}, ${p.pWeight} kg, ${p.pHeight} cm${p.pWaist ? `, waist ${p.pWaist} cm` : ''}. Trains at: ${p.pWhere}, ${p.pExp}. Equipment: ${p.pEquip}. Food goal: ${p.pDiet}, ${p.pFoodPref}. Goal: ${p.pGoal}. Injuries and aches: ${p.pNotes || 'none given'}.`;
+  return `Age ${p.pAge}, ${p.pSex}, ${p.pWeight} kg, ${p.pHeight} cm${p.pWaist ? `, waist ${p.pWaist} cm` : ''}. Trains at: ${p.pWhere}, ${p.pExp}. Equipment: ${p.pEquip}. Main goal: ${goalOf(p)}${goal2Of(p) ? `, second goal: ${goal2Of(p)}` : ''}. Food: ${p.pFoodPref}. Goal in their words: ${p.pGoal}. Injuries and aches: ${p.pNotes || 'none given'}.`;
 }
 
 // ---------- capabilities ----------
@@ -2292,12 +2362,13 @@ function foodTargets() {
   if (!kg || !cm || !age) return null;
   const bmr = 10 * kg + 6.25 * cm - 5 * age + (p.pSex === 'Female' ? -161 : 5);
   const act = { Sitting: 1.2, Light: 1.375, Moderate: 1.55, Very: 1.725 }[p.pAct] || 1.375;
-  const tdee = bmr * act, goal = p.pDiet || 'Lose fat';
-  let kcal = goal === 'Lose fat' ? tdee * 0.8 : goal === 'Build muscle' ? tdee * 1.1 : tdee;
-  if (goal === 'Lose fat') kcal = Math.max(kcal, bmr, p.pSex === 'Female' ? 1200 : 1500);
+  const tdee = bmr * act, goal = goalOf(p), G = GOALS[goal];
+  let kcal = tdee * G.k;
+  if (G.cut) kcal = Math.max(kcal, bmr, p.pSex === 'Female' ? 1200 : 1500);
   // protein: 1.6 g per kg, using the weight at a BMI of 25 when above it (a common adjustment for larger bodies)
   const refKg = Math.min(kg, 25 * (cm / 100) ** 2);
-  return { kcal: Math.round(kcal / 10) * 10, protein: Math.round(refKg * 1.6), tdee: Math.round(tdee), bmr: Math.round(bmr), refKg: Math.round(refKg) };
+  const kc = Math.round(kcal / 10) * 10, protein = Math.round(refKg * G.pr), fat = Math.round(kc * G.fat / 9), carbs = Math.max(0, Math.round((kc - protein * 4 - fat * 9) / 4));
+  return { kcal: kc, protein, fat, carbs, goal, pr: G.pr, tdee: Math.round(tdee), bmr: Math.round(bmr), refKg: Math.round(refKg) };
 }
 function renderFood() {
   const log = foodLog(), t = foodTargets(), sum = { kcal: 0, p: 0, c: 0, f: 0, fib: 0 };
@@ -2309,10 +2380,10 @@ function renderFood() {
   const bar = (el, v, max) => { el.style.width = Math.min(100, max ? (100 * v / max) : 0) + '%'; el.classList.toggle('over', !!max && v > max); };
   bar($('fKcalBar'), sum.kcal, t?.kcal); bar($('fProtBar'), sum.p, t?.protein);
   jFood(sum, t);
-  $('fMacros').textContent = `Carbs ${Math.round(sum.c)} g, fat ${Math.round(sum.f)} g, fibre ${Math.round(sum.fib)} g (aim for 25 to 38 g a day).`;
+  $('fMacros').textContent = `Carbs ${Math.round(sum.c)}${t ? ` of ${t.carbs}` : ''} g, fat ${Math.round(sum.f)}${t ? ` of ${t.fat}` : ''} g, fibre ${Math.round(sum.fib)} g (aim for 25 to 38 g a day).`;
   if (t) proteinPlan(t.protein - sum.p); else $('fProtIdeas').textContent = '';
   $('fTargetNote').textContent = t
-    ? `Target: Mifflin-St Jeor resting burn ${t.bmr} kcal × your activity level = about ${t.tdee} kcal a day${(profile().pDiet || 'Lose fat') === 'Lose fat' ? ', minus 20% for steady fat loss' : (profile().pDiet === 'Build muscle' ? ', plus 10% for muscle gain' : '')}. Protein: 1.6 g per kg${t.refKg < +profile().pWeight ? ` of ${t.refKg} kg (your weight at a body mass index of 25, the usual adjustment for a larger body)` : ' of body weight'}. Your activity level already includes training, so don't eat the workout calories back on top. All numbers are estimates.`
+    ? `Your goal: ${t.goal.toLowerCase()}. Target: Mifflin-St Jeor resting burn ${t.bmr} kcal × your activity level = about ${t.tdee} kcal a day${GOALS[t.goal].why ? `, ${GOALS[t.goal].why}` : ''}. Protein: ${t.pr} g per kg${t.refKg < +profile().pWeight ? ` of ${t.refKg} kg (your weight at a body mass index of 25, the usual adjustment for a larger body)` : ' of body weight'}. Fat: about ${Math.round(GOALS[t.goal].fat * 100)}% of calories (${t.fat} g), and carbs make up the rest (${t.carbs} g). Your activity level already includes training, so don't eat the workout calories back on top. All numbers are estimates.`
     : 'Add your age, height, weight and activity level in Profile to get daily targets.';
   const ul = $('fList'); ul.textContent = '';
   log.items.forEach((it, i) => {
@@ -2870,15 +2941,19 @@ function weekPlan() {
     'Resistance bands': { squat: 'bandsquat', hinge: c.back || c.ham ? 'bandbridge' : 'bandgm', hinge2: 'bandbridge', push: 'bandpress', push2: 'bandpush', vpush: c.sh ? 'pullapart' : 'bandohp', pull: 'bandrow', pull2: 'bandface',
       single: 'latwalk', legs2: 'bandkick', core: 'bandpallof', core2: 'sideplank', arms: 'bandcurl', arms2: 'bandpush' }
   }[where] || {};
-  const sets = D.sets;
-  const days = lv === 3
+  const sets = D.sets, goal = goalOf(p), G = GOALS[goal], g2 = goal2Of(p);
+  let days = lv === 3
     ? [['Day 1: push', ['push', 'push2', 'vpush', 'arms2']], ['Day 2: pull', ['pull', 'pull2', 'hinge', 'arms']], ['Day 3: legs', ['squat', 'hinge2', 'single', 'legs2', 'core']], ['Day 4: upper', ['push2', 'pull', 'vpush', 'pull2', 'arms']], ['Day 5: lower', ['hinge', 'squat', 'single', 'core2']]]
     : lv >= 2
     ? [['Day 1: lower', ['squat', 'hinge', 'single', 'legs2', 'core']], ['Day 2: upper', ['push', 'pull', 'vpush', 'pull2', 'arms']], ['Day 3: lower', ['hinge2', 'single', 'squat', 'core2']], ['Day 4: upper', ['push2', 'pull2', 'pull', 'arms2', 'arms']]]
     : [['Day 1: full body', ['squat', 'push', 'pull', 'hinge2', 'core']], ['Day 2: full body', ['hinge', 'vpush', 'pull2', 'single', 'core2']], ['Day 3: full body', ['single', 'push2', 'pull', 'squat', 'core']]];
+  // stamina and mobility goals: two strength days, so there's room for cardio or yoga
+  if (G.light) days = lv >= 2 ? [['Day 1: full body', ['squat', 'push', 'pull', 'hinge2', 'core']], ['Day 2: full body', ['hinge', 'vpush', 'pull2', 'single', 'core2']]] : days.slice(0, 2);
   const box = $('days'); box.textContent = '';
   const intro = document.createElement('p'); intro.className = 'note';
-  intro.textContent = `Built from your profile: ${where.toLowerCase()}, ${exp.toLowerCase()}${Object.entries(c).filter(([, v]) => v).length ? ', with your caution ticks in mind' : ''}. ${sets} for each exercise, ${D.stop}. Rest ${D.rest}. ${D.grow} Tap an exercise to check your form on it. Change these in Profile.`;
+  const setsTxt = G.sets ? (lv === 0 ? '3 sets of 5 to 8 reps on the first exercise of each day and 2 to 3 sets of 8 to 12 on the rest' : '3 to 5 sets of 3 to 6 reps on the first exercise of each day and 2 to 3 sets of 8 to 12 on the rest') : `${sets} for each exercise`;
+  const restTxt = G.sets ? '2 to 4 minutes on the heavy sets, 60 to 90 seconds on the rest' : D.rest;
+  intro.textContent = `Built from your profile: ${goal.toLowerCase()}${g2 ? ` and ${g2.toLowerCase()}` : ''}, ${where.toLowerCase()}, ${exp.toLowerCase()}${Object.entries(c).filter(([, v]) => v).length ? ', with your caution ticks in mind' : ''}. ${G.plan} ${setsTxt}, ${D.stop}. Rest ${restTxt}. ${D.grow} Tap an exercise to check your form on it. Change these in Profile.`;
   box.append(intro);
   for (const [title, slots] of days) {
     const card = document.createElement('div'); card.className = 'card';
@@ -2894,8 +2969,20 @@ function weekPlan() {
     card.append(ul); box.append(card);
   }
   const every = document.createElement('div'); every.className = 'card';
-  every.innerHTML = '<h3>Every day</h3><ul><li>Walk 8,000 to 10,000 steps</li><li>Stand up every 30 to 45 minutes when sitting</li><li>Two brisk 30 to 40 minute cardio sessions a week, on non-lifting days</li></ul>';
-  box.append(every);
+  const evItems = [...G.every, ...(g2 ? GOALS[g2].every.slice(0, 2) : []), 'Stand up every 30 to 45 minutes when sitting'].filter((x, i, a) => a.indexOf(x) === i);
+  const eh = document.createElement('h3'); eh.textContent = 'Around your workouts'; const eul = document.createElement('ul');
+  for (const x of evItems) { const li = document.createElement('li'); li.textContent = x; eul.append(li); }
+  every.append(eh, eul); box.append(every);
+  // programs that suit the goal, at the person's level where possible
+  const names = [...G.progs, ...(g2 ? GOALS[g2].progs : [])].filter((x, i, a) => a.indexOf(x) === i);
+  let progs = [];
+  try { progs = names.map(n => PROGRAMS.findIndex(pr => pr.name === n)).filter(i => i >= 0); const fit = progs.filter(i => progFits(PROGRAMS[i], lv)); if (fit.length) progs = fit; } catch { progs = []; } // programs load further down the page
+  if (progs.length) {
+    const pc = document.createElement('div'); pc.className = 'card'; const ph = document.createElement('h3'); ph.textContent = 'Programs for your goal'; pc.append(ph);
+    const pul = document.createElement('ul');
+    for (const i of progs.slice(0, 4)) { const li = document.createElement('li'), b = document.createElement('button'); b.className = 'linkish'; b.textContent = `${PROGRAMS[i].name} (${PROGRAMS[i].min} min)`; b.addEventListener('click', () => { showTab('plan'); openProgram(i); scrollTo(0, 0); }); li.append(b); pul.append(li); }
+    pc.append(pul); box.append(pc);
+  }
 }
 weekPlan();
 document.querySelectorAll('#tab-me input,#tab-me select').forEach(e => e.addEventListener('input', () => { weekPlan(); renderWater(); if (e.id === 'pExp' && typeof renderPrograms === 'function') renderPrograms(); }));
@@ -2927,7 +3014,7 @@ function renderHome() {
   $('hDate').textContent = new Date().toLocaleDateString(undefined, { weekday: 'long', day: 'numeric', month: 'long' });
   $('hWaterSmall').textContent = wt ? `${(Math.max(0, wt - w.ml) / 1000).toFixed(1)} L to go` : 'Tap after each glass';
   // next session: one day of the week plan, rotating by date
-  const cards = [...$('days').querySelectorAll('.card')].filter(c => c.querySelector('li button'));
+  const cards = [...$('days').querySelectorAll('.card')].filter(c => c.querySelector('li button') && /^Day/.test((c.querySelector('h3')||{}).textContent||''));
   const box = $('hNext'); box.textContent = '';
   if (cards.length) {
     const c = cards[Math.floor(Date.now() / 864e5) % cards.length];
@@ -3100,6 +3187,7 @@ const PCATS = ['All', ...new Set(PROGRAMS.map(p => p.cat))];
 let progCat = 'All', progLvl = 'Your level';
 // a program fits when it is at your level or one below, or suits all levels
 const progFits = (pr, lv = lvlOf()) => pr.level === 'All levels' || [lv, lv - 1].includes(LEVELS.indexOf(pr.level));
+weekPlan();
 function goForm(id) {
   if (!EXERCISES.some(e => e.id === id)) return;
   exCat = 'All'; store.set('fc.cat', 'All'); $('exFind').value = ''; buildCats(); buildList(false); exSel.value = id; store.set('fc.ex', id); showFit(); resetSet(); showTab('train');
@@ -3284,7 +3372,7 @@ function journeyStats() {
   const adh = n => {
     const ks = []; for (let i = 1; i <= n; i++) ks.push(daddk(today, -i)); // full days only
     const ds = ks.map(k => J.days.get(k)).filter(Boolean), food = ds.filter(d => d.kcal > 0), wat = ds.filter(d => d.water > 0);
-    const lose = (p.pDiet || 'Lose fat') === 'Lose fat';
+    const lose = !!GOALS[goalOf(p)].cut;
     const calOk = food.filter(d => d.kcalTarget && (lose ? d.kcal <= d.kcalTarget * 1.05 && d.kcal >= d.kcalTarget * 0.7 : Math.abs(d.kcal - d.kcalTarget) <= d.kcalTarget * 0.1)).length;
     const protOk = food.filter(d => d.proteinTarget && d.protein >= d.proteinTarget * 0.9).length;
     const watOk = wat.filter(d => d.waterTarget && d.water >= d.waterTarget * 0.9).length;
@@ -3321,7 +3409,7 @@ const kgConv = v => (units.w === 'lb' ? v / 0.45359237 : v), cmConv = v => (unit
 
 // ---------- Progress tab ----------
 let jGoal = null;
-function goalView() { return jGoal || ((profile().pDiet || 'Lose fat') === 'Build muscle' ? 'muscle' : 'fat'); }
+function goalView() { return jGoal || GOALS[goalOf()].view; }
 function renderJourney() {
   if (!window.__jReady || !$('tab-prog')) return;
   const S = journeyStats(), g = goalView();
@@ -3331,6 +3419,8 @@ function renderJourney() {
   head.append(el('p', 'eyebrow', S.start ? `Day ${S.dayN} · since ${fmtDay(S.start)}` : 'Day 1'));
   let line;
   if (!S.start) line = 'Log your weight below to start your journey. Your food, water and sets are saved here every day from now on.';
+  else if (g === 'habits') { const n30 = [...S.trained].filter(k => ddiff(k, S.today) < 30).length; line = `${n30} training day${n30 === 1 ? '' : 's'} in the last 30 days${S.wkStreak ? `, and ${S.wkStreak} week${S.wkStreak === 1 ? '' : 's'} in a row with 2 or more workouts` : ''}. ${goalOf() === 'Flexibility and mobility' ? 'Short daily stretching is what moves this goal.' : goalOf() === 'Stamina and endurance' ? 'Steady weeks build stamina: add about 10% more cardio time each week.' : 'Two or more active days every week is the habit to keep.'}`; }
+  else if (g === 'fat' && goalOf() === 'Maintain weight' && S.w.length >= 2) line = `${Math.abs(S.wNow - S.wStart) <= 1.5 ? 'Steady' : S.wNow > S.wStart ? 'Up' : 'Down'}: ${showKg(Math.abs(S.wNow - S.wStart))} from where you started. Within about 1 to 1.5 kg either way counts as steady.`;
   else if (g === 'fat') line = S.w.length >= 2 ? `${S.wNow < S.wStart ? 'Down' : 'Up'} ${showKg(Math.abs(S.wNow - S.wStart))} since you started${S.ratePct != null ? `, ${S.rate < 0 ? 'losing' : 'gaining'} about ${showKg(Math.abs(S.rate))} a week (${Math.abs(S.ratePct).toFixed(1)}% of your weight). A steady 0.5 to 1% a week keeps muscle.` : '.'}` : 'Log your weight a few mornings a week to see your trend.';
   else { const L = [...S.lifts.values()].filter(x => x.best && x.first && x.best.kind === x.first.kind && x.n > 1).map(x => ({ x, up: x.first.val ? (100 * (x.best.val - x.first.val)) / x.first.val : 0 })).sort((a, b) => b.up - a.up); line = L.length ? `Best gain: ${L[0].x.name}, up ${Math.round(L[0].up)}% since your first logged set. ${S.ratePct != null ? `Weight is ${S.rate >= 0 ? 'rising' : 'falling'} ${Math.abs(S.ratePct).toFixed(2)}% a week, and 0.25 to 0.5% suits lean gains.` : ''}` : 'Record sets in Train, with the weight you used, to see your strength climb.'; }
   head.append(el('h2', '', line));
@@ -3342,7 +3432,7 @@ function renderJourney() {
   const cFood = () => { const c = jCard('Food, protein and water', 'Open Food', () => showTab('food')); const a = S.a7, b = S.a30; c.append(statGrid([[a.foodDays ? `${a.calOk}/${a.foodDays}` : '–', 'days on calorie target'], [a.foodDays ? `${a.protOk}/${a.foodDays}` : '–', 'days protein hit'], [a.waterDays ? `${a.watOk}/${a.waterDays}` : '–', 'days water hit']])); c.append(el('p', 'small', a.foodDays ? `Last 7 days: about ${a.avgKcal} kcal and ${a.avgProt} g protein on the days you logged. Last 30 days: calories on target ${b.calOk} of ${b.foodDays} logged days, protein ${b.protOk} of ${b.foodDays}.` : 'Log your meals in Food. Each day is saved here automatically.')); return c; };
   const cTrain = () => { const c = jCard('Training', 'Open Train', () => showTab('train')); c.append(statGrid([[String(S.a7.trained), 'days trained, last 7'], [String(S.weeks[S.weeks.length - 1].sets), 'sets this week'], [S.weeks[S.weeks.length - 1].volume ? showKg(S.weeks[S.weeks.length - 1].volume).replace(/\.\d/, '') : '–', 'volume this week']])); if (S.weeks.some(x => x.sets)) { const ch = el('div'); ch.innerHTML = barChart(S.weeks, 'sets'); c.append(ch); c.append(el('p', 'small', 'Sets recorded per week, by the Monday each week starts. Volume is weight × reps, so add the weight you used in Train.')); } else c.append(el('p', 'small', 'Record a set in Train, or tap "I did this workout today" on a program, and it shows up here.')); return c; };
   const cStrength = () => { const c = jCard('Strength by exercise', null); const L = [...S.lifts.values()].sort((a, b) => b.last.ts - a.last.ts); if (!L.length) { c.append(el('p', 'small', 'Record a set in Train to start. Add the weight you used to track your estimated one-rep max.')); return c; } const ul = el('ul', 'jlifts'); for (const x of L.slice(0, 12)) { const li = el('li'); const left = el('span'); left.append(el('b', '', x.name)); const last = x.last; left.append(el('small', '', `Last ${ago(last.date)}: ${last.timed ? `${last.seconds || 0} s hold` : `${last.reps} reps${last.kg ? ' × ' + showKg(last.kg) : ''}`}${last.score != null ? `, form ${last.score}` : ''}`)); const right = el('span', 'best'); right.textContent = x.best.kind === 'kg' ? `~${showKg(x.best.val).replace(/\.\d/, '')} 1RM` : x.best.kind === 'sec' ? `best ${Math.round(x.best.val)} s` : `best ${x.best.val} reps`; li.append(left, right); ul.append(li); } c.append(ul); c.append(el('p', 'small', 'One-rep max is estimated with the Epley formula from sets of 12 reps or fewer. Beat your last set by a rep or a little weight to keep progressing.')); return c; };
-  const order = g === 'fat' ? [cWeight, cWaist, cFood, cTrain, cStrength] : [cStrength, cTrain, cFood, cWeight, cWaist];
+  const order = g === 'fat' ? [cWeight, cWaist, cFood, cTrain, cStrength] : g === 'habits' ? [cTrain, cFood, cWeight, cWaist, cStrength] : [cStrength, cTrain, cFood, cWeight, cWaist];
   for (const f of order) box.append(f());
   // recent check-ins
   const list = $('jList'); list.textContent = '';
@@ -3477,7 +3567,7 @@ function levelUpLine(S, p) {
   return '';
 }
 function coachSay(topic) {
-  const p = profile(), S = journeyStats(), N = todayNums(), lose = (p.pDiet || 'Lose fat') === 'Lose fat', out = [];
+  const p = profile(), S = journeyStats(), N = todayNums(), lose = !!GOALS[goalOf(p)].cut, out = [];
   if (!+p.pWeight || !+p.pHeight || !+p.pAge) out.push('Your profile is missing age, height or weight, so the targets below are rough. Fill it in under Profile for advice that fits you.');
   if (topic === 'today') {
     const h = new Date().getHours();
@@ -3496,8 +3586,10 @@ function coachSay(topic) {
       else out.push('Protein is covered for today, so fill up on vegetables, dal or a salad.');
       out.push(left > 0 ? `You have about ${left} kcal left. Half a plate of vegetables, a palm of protein and a fist of rice or two rotis keeps it in range.` : `You're ${-left} kcal over today, so choose vegetables, buttermilk or a clear soup if you're hungry.`);
     }
+    if (N.t) out.push(`For ${N.t.goal.toLowerCase()}, aim for about ${N.t.carbs} g carbs and ${N.t.fat} g fat across the day.${/Stamina|Sport/.test(N.t.goal) ? ' Carbs fuel your training, so have some before longer sessions.' : N.t.goal === 'Healthy weight gain' ? ' Milk, nuts, peanut butter and bananas are easy ways to add more.' : ''}`);
     { const m = microCoachLine(p.pFoodPref || 'Eggs'); if (m) out.push(m); }
   } else if (topic === 'train') {
+    { const g = goalOf(p), g2 = goal2Of(p); out.push(`Your goal: ${g.toLowerCase()}. ${GOALS[g].coach}${g2 ? ` For your second goal, ${g2.toLowerCase()}: ${GOALS[g2].plan}` : ''}`); }
     const last3 = [...S.trained].sort().slice(-3), inRow = (() => { let n = 0; for (let k = S.today; S.trained.has(k); k = daddk(k, -1)) n++; return n; })();
     const recent = J.sets.filter(s => s.score != null && ddiff(s.date, S.today) < 14), older = J.sets.filter(s => s.score != null && ddiff(s.date, S.today) >= 14 && ddiff(s.date, S.today) < 42);
     const avg = a => a.reduce((x, s) => x + s.score, 0) / a.length;
@@ -3723,12 +3815,13 @@ if ('serviceWorker' in navigator && location.protocol === 'https:' && !window.cl
 
 // ---------- choice controls: short lists become tap buttons, the long exercise list opens a sheet ----------
 const selVal = Object.getOwnPropertyDescriptor(HTMLSelectElement.prototype, 'value');
+function setSel(sel, v) { const i = [...sel.options].findIndex(o => o.value === String(v)); sel.selectedIndex = i; }
 function watchSelect(sel, sync) {
-  Object.defineProperty(sel, 'value', { configurable: true, get() { return selVal.get.call(this); }, set(v) { selVal.set.call(this, v); sync(); } });
+  Object.defineProperty(sel, 'value', { configurable: true, get() { return selVal.get.call(this); }, set(v) { setSel(this, v); sync(); } });
   new MutationObserver(sync).observe(sel, { childList: true, subtree: true });
 }
 function pickOption(sel, v, sync) {
-  if (selVal.get.call(sel) === v) return; selVal.set.call(sel, v); sync();
+  if (selVal.get.call(sel) === v) return; setSel(sel, v); sync();
   sel.dispatchEvent(new Event('input', { bubbles: true })); sel.dispatchEvent(new Event('change', { bubbles: true }));
 }
 function pillSelect(sel, labels) {
@@ -3771,7 +3864,10 @@ function sheetSelect(sel, title, badge) {
 }
 sheetSelect($('exercise'), 'Exercise', v => v && v !== 'auto' ? exLevel(v) : '');
 pillSelect($('speed'), { '1': 'Normal speed', '0.5': 'Half speed' });
-for (const id of ['todayTime', 'todayFeel', 'gBy', 'fOil', 'pSex', 'pDiet', 'pAct', 'pFoodPref', 'pWhere', 'pExp']) pillSelect($(id));
+for (const id of ['todayTime', 'todayFeel', 'gBy', 'fOil', 'pSex', 'pAct', 'pFoodPref', 'pWhere', 'pExp']) pillSelect($(id));
+sheetSelect($('pDiet'), 'Main goal'); sheetSelect($('pGoal2'), 'Second goal');
+for (const id of ['pDiet', 'pGoal2']) $(id).addEventListener('input', goalHint);
+goalHint();
 buildFoodList();
 
 window.__homeReady = true;
