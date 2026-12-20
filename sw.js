@@ -13,7 +13,7 @@ self.addEventListener('fetch', e => {
   if (url.origin === self.location.origin) {
     if (req.mode === 'navigate') {
       // fresh page when online, saved copy when offline
-      e.respondWith(fetch(req, { cache: 'no-cache' }).then(res => { if (res.ok) { const copy = res.clone(); caches.open(SHELL).then(c => c.put('./index.html', copy)); } return res; }).catch(() => caches.match('./index.html')));
+      e.respondWith(fetch(req, { cache: 'no-cache' }).then(res => { if (res.ok && /\/(index\.html)?$/.test(url.pathname)) { const copy = res.clone(); caches.open(SHELL).then(c => c.put('./index.html', copy)); } return res; }).catch(() => caches.match('./index.html')));
       return;
     }
     e.respondWith(caches.match(req, { ignoreSearch: true }).then(hit => {

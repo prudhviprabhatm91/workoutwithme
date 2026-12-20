@@ -4,6 +4,9 @@
 <script>
 const log = t => (document.getElementById('out').textContent += t + '\n');
 (async () => {
+  if (navigator.serviceWorker) { for (const r of await navigator.serviceWorker.getRegistrations()) await r.unregister(); }
+  for (const k of await caches.keys()) await caches.delete(k);
+  log('sw cleared');
   const r = await fetch('../index.html?d=' + Date.now(), { cache: 'no-store' });
   let html = await r.text();
   log('bytes ' + html.length + ' bodycomic ' + (html.match(/Body comic/g) || []).length);
