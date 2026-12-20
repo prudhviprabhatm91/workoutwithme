@@ -601,10 +601,6 @@ const fin = Number.isFinite;
 // ---------- in-app notice ----------
 // Android's in-app web view usually can't open the file picker or camera.
 
-$('copyLink').addEventListener('click', async () => {
-  try { await navigator.clipboard.writeText($('pageLink').value); $('copyLink').textContent = 'Copied'; }
-  catch { $('pageLink').select(); $('copyLink').textContent = 'Select and copy'; }
-});
 
 // ---------- tabs ----------
 const tabs = [...document.querySelectorAll('nav button')];
@@ -672,6 +668,13 @@ function say(text, force) {
 
 // ---------- pose model ----------
 let landmarker = null, loading = null, mode = null;
+const MP = 'https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@1.3.0';
+const MODEL = 'https://storage.googleapis.com/mediapipe-models/pose_landmarker/pose_landmarker_lite/float16/1/pose_landmarker_lite.task';
+function withTime(p, sec, what) {
+  let t; const stop = new Promise((_, no) => { t = setTimeout(() => no(new Error(`Loading ${what} took longer than ${sec} seconds`)), sec * 1000); });
+  return Promise.race([p, stop]).finally(() => clearTimeout(t));
+}
+function stageMsg(text) { const e = $('stageEmpty'); e.textContent = text; e.hidden = false; }
 async function fetchWithProgress(url, part, parts) {
   const res = await fetch(url);
   if (!res.ok) throw new Error('Could not load ' + url);
@@ -692,20 +695,25 @@ function getLandmarker() {
   if (loading) return loading;
   $('loading').hidden = false;
   loading = (async () => {
-    const vision = await import('https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@1.3.0/vision_bundle.mjs');
-    const base = 'https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@1.3.0/wasm';
-    const fileset = await vision.FilesetResolver.forVisionTasks(base);
-    const model = await fetchWithProgress('https://storage.googleapis.com/mediapipe-models/pose_landmarker/pose_landmarker_lite/float16/1/pose_landmarker_lite.task', 0, 1);
+    $('loadText').textContent = 'Loading the pose engine…';
+    const vision = await withTime(import(MP + '/vision_bundle.mjs'), 60, 'the pose engine');
+    const fileset = await vision.FilesetResolver.forVisionTasks(MP + '/wasm');
+    const model = await withTime(fetchWithProgress(MODEL, 0, 1), 120, 'the pose model');
     $('loadText').textContent = 'Starting the pose engine, another 15 MB the first time…';
     const opts = d => ({ baseOptions: { modelAssetBuffer: model, delegate: d }, runningMode: 'VIDEO', numPoses: 1, minPoseDetectionConfidence: 0.5, minTrackingConfidence: 0.5 });
-    try { landmarker = await vision.PoseLandmarker.createFromOptions(fileset, opts('GPU')); }
-    catch { landmarker = await vision.PoseLandmarker.createFromOptions(fileset, opts('CPU')); }
+    let lm = null;
+    if (!/[?&]cpu\b/.test(location.search)) {
+      try { lm = await withTime(vision.PoseLandmarker.createFromOptions(fileset, opts('GPU')), 25, 'the GPU engine'); } catch (e) { console.warn('GPU failed, using CPU', e); }
+    }
+    if (!lm) { $('loadText').textContent = 'Starting the pose engine on the processor…'; lm = await withTime(vision.PoseLandmarker.createFromOptions(fileset, opts('CPU')), 90, 'the pose engine'); }
+    landmarker = lm;
     mode = 'VIDEO';
     $('loading').hidden = true;
     return landmarker;
   })().catch(e => {
     loading = null;
-    $('loadText').textContent = 'The pose model did not load. Check your connection and try again. (' + (e?.message || e) + ')';
+    $('loadText').textContent = 'The pose model did not load. Check your internet connection, then reload the page and try again. (' + (e?.message || e) + ')';
+    stageMsg('The pose model did not load, so the video can\'t be checked yet. Reload the page and try again.');
     throw e;
   });
   return loading;
@@ -783,6 +791,7 @@ function onRep(r) {
   $('askSet').disabled = false;
 }
 
+let frameErrs = 0, noBody = 0, framesSeen = 0;
 function processFrame(now) {
   if (!landmarker || video.readyState < 2) return;
   let ts = Math.round(now); if (ts <= lastTs) ts = lastTs + 1; lastTs = ts;
@@ -793,10 +802,13 @@ function processFrame(now) {
   if (proc.width !== pw || proc.height !== ph) { proc.width = pw; proc.height = ph; }
   procCtx.drawImage(video, 0, 0, pw, ph);
   let res;
-  try { res = landmarker.detectForVideo(proc, ts); } catch { return; }
+  try { res = landmarker.detectForVideo(proc, ts); frameErrs = 0; }
+  catch (e) { if (++frameErrs === 30) showCue('Tracking stopped working on this phone. Reload the page with ?cpu at the end of the address.'); console.warn(e); return; }
+  framesSeen++;
   ctx.clearRect(0, 0, w, h);
   const lms = res?.landmarks?.[0];
-  if (!lms) return;
+  if (!lms) { if (++noBody === 45) showCue('I can\'t see a body yet. Keep your whole body, head to feet, in the frame.'); return; }
+  noBody = 0;
   drawPose(ctx, lms, w, h);
   const f = smooth(features(toPoints(lms, w / h)));
   const t = stream ? now / 1000 : video.currentTime;
@@ -840,17 +852,18 @@ function finishSet() {
 async function startVideoFile(file) {
   if (!file) return;
   stopCamera();
-  $('stageEmpty').textContent = 'Getting ready…';
+  stageMsg('Loading the pose model. The first time takes up to a minute on mobile data…');
   try { await setMode('VIDEO'); } catch { return; }
-  resetSet();
+  resetSet(); framesSeen = 0; noBody = 0;
   if (video.src?.startsWith('blob:')) URL.revokeObjectURL(video.src);
   video.srcObject = null;
   video.src = URL.createObjectURL(file); hasFile = true;
   video.playbackRate = +$('speed').value;
   $('stageEmpty').hidden = true;
   video.onended = finishSet;
+  video.onerror = () => { running = false; stageMsg('Your phone could not play this video here. In the camera settings, record at 1080p instead of 4K or 8K, or turn off "High efficiency video", then try again.'); };
   running = true; loop();
-  try { await video.play(); } catch { video.controls = true; }
+  try { await video.play(); } catch { video.controls = true; showCue('Tap the play button on the video to start.'); }
 }
 for (const id of ['recVideo', 'pickVideo']) $(id).addEventListener('change', e => { startVideoFile(e.target.files[0]); e.target.value = ''; });
 $('speed').addEventListener('change', () => (video.playbackRate = +$('speed').value));
@@ -875,7 +888,7 @@ $('liveBtn').addEventListener('click', async () => {
   try { await video.play(); } catch {}
 });
 function camBlocked() {
-  $('camNote').textContent = 'Live camera is blocked in Claude pages, in the app and in Chrome. Use Record a set instead: it opens your phone camera, and when you stop, the video plays back here with reps and cues. If Record a set does nothing, open this page in Chrome.';
+  $('camNote').textContent = 'The camera was not allowed. In Chrome, tap the icon left of the web address, open Permissions, set Camera to Allow, then reload. You can also use Record a set, which opens your camera app.';
   $('camNote').className = 'alert';
 }
 
