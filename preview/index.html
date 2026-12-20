@@ -180,7 +180,8 @@ ol.plan li::before{content:counter(p);position:absolute;left:14px;top:14px;width
 .foodsum{display:grid;grid-template-columns:auto 1fr;gap:16px;align-items:center}
 .foodsum .ring2{width:118px;--c:var(--kcal)}
 .meter{margin:6px 0 12px}
-.meter .mh{display:flex;justify-content:space-between;align-items:baseline;font-size:14px;color:var(--mute);gap:8px}
+.meter .mh span{white-space:nowrap}
+.mh{display:flex;justify-content:space-between;align-items:baseline;font-size:14px;color:var(--mute);gap:8px}
 .meter .mh b{font:800 20px Outfit,sans-serif;color:var(--ink)}
 .meter .bar{height:8px;background:var(--s3);border-radius:6px;overflow:hidden;margin-top:6px}
 .meter .bar i{display:block;height:100%;width:0;background:var(--prot);border-radius:6px}
@@ -266,8 +267,8 @@ input[type=number]{-moz-appearance:textfield;appearance:textfield}
 body:not(.ai) .needs-ai{display:none!important}
 .unitrow{display:flex;gap:8px;align-items:stretch}
 .unitrow input{flex:1;min-width:0}
-.unitrow .seg{flex:none;display:flex;min-width:116px;background:var(--s3);border-radius:12px;padding:3px;gap:2px}
-.unitrow .seg button{flex:1;border:0;background:none;color:var(--mute);font:700 13px Inter,sans-serif;padding:0 10px;border-radius:9px;min-height:40px;cursor:pointer}
+.unitrow .seg{flex:none;display:flex;min-width:136px;background:var(--s3);border-radius:12px;padding:3px;gap:2px}
+.unitrow .seg button{flex:1;white-space:nowrap;border:0;background:none;color:var(--mute);font:700 13px Inter,sans-serif;padding:0 8px;border-radius:9px;min-height:40px;cursor:pointer}
 .unitrow .seg button[aria-pressed=true]{background:var(--acc);color:var(--accink)}
 .ftin{display:flex;gap:6px;flex:1;min-width:0}.ftin input{flex:1;min-width:0}
 .metric{display:none!important}
@@ -325,6 +326,7 @@ label.b.sm{min-height:40px;padding:6px 14px;font-size:14px}
 .loadline{display:flex;flex-direction:column;gap:6px;font:600 13px Inter,sans-serif;color:var(--mute);margin:4px 0 12px}
 .unitlbl{flex:none;display:grid;place-items:center;min-width:48px;background:var(--s3);border-radius:12px;color:var(--ink);font:700 14px Inter,sans-serif}
 .mvacts{display:flex;gap:18px;flex-wrap:wrap}
+.mvacts button{min-height:44px}
 .savebar{position:sticky;bottom:calc(76px + env(safe-area-inset-bottom));background:linear-gradient(transparent,var(--bg) 30%);padding:16px 0 4px;z-index:5}
 .savebar .b{width:100%}.savebar p{text-align:center;margin:6px 0 0;min-height:18px}
 input.bad,select.bad{border-color:var(--warn)!important;box-shadow:0 0 0 3px rgba(255,107,107,.18)}
@@ -500,7 +502,7 @@ a.b.yt svg{width:18px;height:18px;fill:currentColor;stroke:none}
   <div class="chat" id="lcChat" aria-live="polite"></div>
   <div class="coachfoot">
   <div class="qchips" id="lcQs"></div>
-  <div class="askbar"><input id="lcText" placeholder="Ask about food, training or your weight" enterkeyhint="send" aria-label="Ask the coach"><button class="b p" id="lcSend" type="button" aria-label="Ask">Ask</button></div>
+  <div class="askbar"><input id="lcText" placeholder="Ask the coach" enterkeyhint="send" aria-label="Ask the coach"><button class="b p" id="lcSend" type="button" aria-label="Ask">Ask</button></div>
   </div>
   <div class="needs-ai">
   <h3 class="sec">Training notes</h3>
@@ -562,7 +564,6 @@ a.b.yt svg{width:18px;height:18px;fill:currentColor;stroke:none}
     <p class="small" id="fMacros"></p>
     <p class="small">Burned in today's logged sets: <b id="fBurn">0</b> kcal (estimate).</p>
   </div>
-  <div class="card" id="fProtCard"><div class="cardhead"><h3>Protein</h3></div><div id="fProtIdeas"></div></div>
 
   <div class="card">
     <h3>Log a meal</h3>
@@ -586,7 +587,8 @@ a.b.yt svg{width:18px;height:18px;fill:currentColor;stroke:none}
   </div>
 
   <div class="card">
-    <div class="cardhead"><h3>Today's log</h3><button class="linkish" id="fClear" type="button">Clear</button></div>
+    <div class="card" id="fProtCard"><div class="cardhead"><h3>Protein</h3></div><div id="fProtIdeas"></div></div>
+  <div class="cardhead"><h3>Today's log</h3><button class="linkish" id="fClear" type="button">Clear</button></div>
     <p class="small" id="fEmpty">Nothing logged yet today.</p>
     <ul class="foodlog" id="fList"></ul>
   </div>
@@ -2204,8 +2206,8 @@ function renderFood() {
   for (const it of log.items) { const fd = portion(it); if (!fd) continue; for (const k in sum) sum[k] += fd[k] * it.n; }
   const burned = sessionGet().kcal;
   $('fKcal').textContent = Math.round(sum.kcal); $('fProt').textContent = Math.round(sum.p); $('fBurn').textContent = Math.round(burned);
-  $('fKcalT').textContent = t ? `of ${t.kcal} target` : 'add profile for a target';
-  $('fProtT').textContent = t ? `g of ${t.protein} g target` : 'g protein';
+  $('fKcalT').textContent = t ? `of ${t.kcal}` : 'no target yet';
+  $('fProtT').textContent = t ? `of ${t.protein} g` : '';
   const bar = (el, v, max) => { el.style.width = Math.min(100, max ? (100 * v / max) : 0) + '%'; el.classList.toggle('over', !!max && v > max); };
   bar($('fKcalBar'), sum.kcal, t?.kcal); bar($('fProtBar'), sum.p, t?.protein);
   jFood(sum, t);
@@ -2414,7 +2416,7 @@ function proteinPlan(left) {
   const pick = []; let need = left;
   for (const f of opts) { if (need <= 3 || pick.length >= 4) break; const n = f.id === 'egg' ? Math.min(3, Math.ceil(need / f.p)) : 1; pick.push([f, n]); need -= f.p * n; }
   const p = document.createElement('p');
-  p.textContent = `${Math.round(left)} g to go. One way to close it: ` + pick.map(([f, n]) => `${n > 1 ? n + ' × ' : ''}${f.name.toLowerCase()} (${f.serving}${n > 1 ? ' each' : ''}, ${Math.round(f.p * n)} g)`).join(', ') + (need > 3 ? `, and about ${Math.round(need)} g more from your usual meals.` : '.') + ' Spreading it as 25 to 40 g a meal works well.';
+  p.textContent = `${Math.round(left)} g to go. One way to close it: ` + pick.map(([f, n]) => `${n > 1 ? n + ' × ' : ''}${f.name.toLowerCase().replace(/\bgreek\b/, 'Greek')} (${f.serving}${n > 1 ? ' each' : ''}, ${Math.round(f.p * n)} g)`).join(', ') + (need > 3 ? `, and about ${Math.round(need)} g more from your usual meals.` : '.') + ' Spreading it as 25 to 40 g a meal works well.';
   box.append(p);
   const ul = document.createElement('ul'); ul.className = 'ideas';
   for (const f of opts) { const li = document.createElement('li'); const b = document.createElement('button'); b.className = 'linkish'; b.textContent = `${f.name}, ${f.serving}: ${f.p} g protein, ${f.kcal} kcal`; b.addEventListener('click', () => { chooseFood(f.id); $('fChosen').scrollIntoView({ block: 'center' }); }); li.append(b); ul.append(li); }
@@ -3023,7 +3025,7 @@ function coachSay(topic) {
     else {
       const left = N.t.kcal - N.kcal, pl = N.t.protein - N.p;
       const ids = PROTEIN_IDEAS[p.pFoodPref || 'Eggs'] || PROTEIN_IDEAS.Eggs, opts = ids.map(food).filter(f => f && f.p >= 6 && f.p / f.kcal >= 0.05).sort((a, b) => b.p - a.p);
-      if (pl > 5) { const pick = opts.filter(f => f.kcal <= Math.max(150, left)).slice(0, 3); out.push(`Aim for about ${Math.min(40, pl)} g protein in your next meal. Good fits: ${pick.map(f => `${f.name.toLowerCase()} (${f.serving}, ${f.p} g protein, ${f.kcal} kcal)`).join('; ')}.`); }
+      if (pl > 5) { const pick = opts.filter(f => f.kcal <= Math.max(150, left)).slice(0, 3); out.push(`Aim for about ${Math.min(40, pl)} g protein in your next meal. Good fits: ${pick.map(f => `${f.name.toLowerCase().replace(/\bgreek\b/, 'Greek')} (${f.serving}, ${f.p} g protein, ${f.kcal} kcal)`).join('; ')}.`); }
       else out.push('Protein is covered for today, so fill up on vegetables, dal or a salad.');
       out.push(left > 0 ? `You have about ${left} kcal left. Half a plate of vegetables, a palm of protein and a fist of rice or two rotis keeps it in range.` : `You're ${-left} kcal over today, so choose vegetables, buttermilk or a clear soup if you're hungry.`);
     }
@@ -3179,7 +3181,7 @@ function openHow(id, name) {
   $('howMuscles').textContent = H.pat.muscles;
   const fill = (id2, arr) => { const ul = $(id2); ul.textContent = ''; for (const x of arr) ul.append(el('li', '', x)); };
   fill('howCues', H.pat.cues); fill('howMist', H.pat.mistakes);
-  $('howEasy').textContent = H.pat.easier; $('howHard').textContent = H.pat.harder.toLowerCase().includes(H.name.toLowerCase()) ? 'Add weight a little at a time, or pause for 2 seconds at the hardest point' : H.pat.harder;
+  $('howEasy').textContent = H.pat.easier; $('howHard').textContent = H.pat.harder.toLowerCase().includes(H.name.toLowerCase().replace(/\bgreek\b/, 'Greek')) ? 'Add weight a little at a time, or pause for 2 seconds at the hardest point' : H.pat.harder;
   const care = store.get('fc.care') || {}, notes = Object.entries(H.care).filter(([k]) => care[k]).map(([, v]) => v);
   $('howCare').textContent = notes.join(' '); $('howCare').hidden = !notes.length;
   $('howYT').href = H.yt;
