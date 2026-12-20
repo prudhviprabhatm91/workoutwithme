@@ -424,6 +424,12 @@ a.b.yt svg{width:18px;height:18px;fill:currentColor;stroke:none}
 .wnote{border-left:3px solid var(--acc);padding:8px 12px;margin:10px 0;background:var(--s2);border-radius:0 10px 10px 0;font-size:14px;line-height:1.45}
 .wday h4{margin:0 0 6px;font:700 16px Inter,sans-serif}.wday ul{margin:0;padding-left:18px}.wday li{margin:8px 0}
 .sr{position:absolute!important;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.wrow2{flex-wrap:nowrap}.wrow2 .b{flex:1 1 auto;padding:12px 10px}.wminus{flex:0 0 52px!important;font-size:22px!important}
+.wlinks{display:flex;flex-wrap:wrap;gap:6px 18px;margin-top:12px}.wlinks .linkish{min-height:40px;font-size:14px}.wlinks .linkish:disabled{color:var(--mute);opacity:.6}
+.unitin{display:flex;align-items:center;gap:8px;margin-top:6px}.unitin input{flex:1}.unitin .u{color:var(--mute);font-weight:600;min-width:28px}
+.err{color:#ff6b6b;font-size:14px;margin:8px 0 0;min-height:0}.err:empty{display:none}
+.undobar{position:fixed;left:12px;right:12px;bottom:calc(84px + env(safe-area-inset-bottom));max-width:520px;margin:0 auto;display:flex;align-items:center;gap:12px;background:var(--ink);color:var(--bg);border-radius:14px;padding:6px 6px 6px 16px;font:600 14px Inter,sans-serif;z-index:61;box-shadow:0 8px 24px rgba(0,0,0,.35)}
+.undobar span{flex:1}.undobar button{min-height:44px;min-width:72px;border:0;border-radius:10px;background:var(--acc);color:var(--accink);font:700 15px Inter,sans-serif;cursor:pointer}
 </style>
 </head>
 <body>
@@ -681,7 +687,8 @@ a.b.yt svg{width:18px;height:18px;fill:currentColor;stroke:none}
   <div class="card">
     <h3>Water</h3>
     <div class="water"><div class="ring" id="wRing"><span id="wDone">0 L</span></div>
-      <div><p id="wText" style="margin-top:0"></p><div class="row"><button class="b" id="w250" type="button">+ 250 ml</button><button class="b" id="w500" type="button">+ 500 ml</button></div><button class="linkish" id="wUndo" type="button">Undo 250 ml</button></div></div>
+      <div><p id="wText" style="margin-top:0"></p><div class="row wrow2"><button class="b wminus" id="wMinus" type="button" aria-label="Remove one glass">−</button><button class="b" id="w250" type="button">+ 250 ml</button><button class="b" id="w500" type="button">+ 500 ml</button></div></div></div>
+    <div class="wlinks"><button class="linkish" id="wUndo" type="button" disabled>Undo last</button><button class="linkish" id="wEdit" type="button">Edit total</button><button class="linkish" id="wReset" type="button">Reset today</button><button class="linkish" id="wSet" type="button">Glass size and target</button><button class="linkish" id="wPast" type="button">Fix an earlier day</button></div>
     <p class="small" id="wNote"></p>
   </div>
 
@@ -843,6 +850,21 @@ a.b.yt svg{width:18px;height:18px;fill:currentColor;stroke:none}
   </div>
 </dialog>
 <div class="toast" id="toast" hidden role="status"></div>
+<dialog id="wDlg" class="sheetdlg" aria-labelledby="wDlgT"><div class="sheet"><div class="cardhead"><h2 id="wDlgT">Water</h2><button class="iconx" id="wDlgX" type="button" aria-label="Close"><svg viewBox="0 0 24 24" fill="none" stroke-width="2.4" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+  <div id="wDlgEdit"><label class="full">Today's total<span class="unitin"><input id="wEditVal" type="number" inputmode="decimal" min="0" step="any"><span class="u wU">ml</span></span></label></div>
+  <div id="wDlgPast"><label class="full">Day<input id="wPastDay" type="date"></label><label class="full">Water that day<span class="unitin"><input id="wPastVal" type="number" inputmode="decimal" min="0" step="any"><span class="u wU">ml</span></span></label></div>
+  <div id="wDlgSet">
+    <p class="wlab">Show amounts in</p><div class="wchips" id="wUnitChips" role="group" aria-label="Units"></div>
+    <p class="wlab">Glass or bottle size</p><div class="wchips" id="wSizeChips" role="group" aria-label="Glass size"></div>
+    <label class="full">Or your own size<span class="unitin"><input id="wSizeVal" type="number" inputmode="decimal" min="0" step="any"><span class="u wU">ml</span></span></label>
+    <label class="full">Daily target<span class="unitin"><input id="wTargetVal" type="number" inputmode="decimal" min="0" step="any" placeholder="Automatic"><span class="u wU">ml</span></span></label>
+    <p class="small" id="wTargetHint"></p>
+  </div>
+  <p class="err" id="wDlgErr" role="alert"></p>
+  <button class="b p" id="wDlgSave" type="button" style="width:100%;margin-top:12px">Save</button>
+</div></dialog>
+<div class="undobar" id="undoBar" hidden role="status"><span id="undoMsg"></span><button type="button" id="undoBtn">Undo</button></div>
+
 
 <nav class="tabs" role="tablist" aria-label="Sections"><div class="in">
   <button role="tab" data-tab="home" aria-selected="true" type="button"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10.5L12 3l9 7.5V20a1 1 0 01-1 1h-5v-6H9v6H4a1 1 0 01-1-1z"/></svg>Home</button>
@@ -2923,21 +2945,106 @@ function proteinPlan(left) {
   for (const f of opts) { const li = document.createElement('li'); const b = document.createElement('button'); b.className = 'linkish'; b.textContent = `${f.name}, ${f.serving}: ${f.p} g protein, ${f.kcal} kcal`; b.addEventListener('click', () => { chooseFood(f.id); }); li.append(b); ul.append(li); }
   box.append(ul);
 }
-function waterLog() { const w = store.get('fc.water'); return w && w.day === todayKey() ? w : { day: todayKey(), ml: 0 }; }
-function waterTarget() {
+// ---------- water ----------
+// stored in ml; shown in ml/L or US fl oz. Each day starts at zero by itself; past days live in Progress history.
+const OZ = 29.5735;
+function wPrefs() { return Object.assign({ unit: 'ml', size: 250, target: null }, store.get('fc.waterPrefs') || {}); }
+const wFmt = (ml, short) => { const p = wPrefs(); if (p.unit === 'oz') return `${Math.round(ml / OZ)} oz`; return ml >= 1000 && !short ? `${(ml / 1000).toFixed(2).replace(/\.?0+$/, '')} L` : `${Math.round(ml)} ml`; };
+const wToUnit = ml => wPrefs().unit === 'oz' ? Math.round(ml / OZ * 10) / 10 : Math.round(ml);
+const wFromUnit = v => wPrefs().unit === 'oz' ? Math.round(v * OZ) : Math.round(v);
+function waterLog() { const w = store.get('fc.water'); return w && w.day === todayKey() && Number.isFinite(w.ml) ? { log: [], ...w } : { day: todayKey(), ml: 0, log: [] }; }
+function waterSave(w) { w.ml = Math.max(0, Math.min(20000, Math.round(w.ml))); w.log = (w.log || []).slice(-40); store.set('fc.water', w); renderWater(); }
+function waterAuto() {
   const kg = +profile().pWeight; if (!kg) return null;
-  const train = sessionGet().sets > 0;
-  return Math.min(5000, Math.round((kg * 35 + (train ? 500 : 0)) / 100) * 100);
+  const train = sessionGet().sets > 0, act = { Moderate: 250, Very: 500 }[profile().pAct] || 0;
+  return Math.max(1500, Math.min(5000, Math.round((kg * 35 + (train ? 500 : 0) + act) / 100) * 100));
 }
+function waterTarget() { const own = wPrefs().target; return own > 0 ? own : waterAuto(); }
 function renderWater() {
-  const w = waterLog(), t = waterTarget(), pct = t ? Math.min(100, 100 * w.ml / t) : 0;
+  const w = waterLog(), t = waterTarget(), p = wPrefs(), pct = t ? Math.min(100, 100 * w.ml / t) : 0;
   $('wRing').style.setProperty('--p', pct);
-  $('wDone').textContent = (w.ml / 1000).toFixed(2).replace(/0$/, '') + ' L';
-  $('wText').textContent = t ? (w.ml >= t ? `Target of ${(t / 1000).toFixed(1)} L reached.` : `${((t - w.ml) / 1000).toFixed(1)} L to go of about ${(t / 1000).toFixed(1)} L today.`) : 'Add your weight in Profile for a daily water target.';
+  $('wDone').textContent = p.unit === 'oz' ? wFmt(w.ml) : (w.ml / 1000).toFixed(2).replace(/0$/, '') + ' L';
+  $('wText').textContent = t ? (w.ml >= t ? `Target of ${wFmt(t)} reached.` : `${wFmt(t - w.ml)} to go of ${p.target ? 'your' : 'about'} ${wFmt(t)} today.`) : 'Add your weight in Profile for a daily water target.';
+  $('w250').textContent = `+ ${wFmt(p.size, true)}`; $('w500').textContent = `+ ${wFmt(p.size * 2, true)}`;
+  $('wMinus').setAttribute('aria-label', `Remove ${wFmt(p.size, true)}`); $('wMinus').disabled = w.ml <= 0;
+  const last = w.log.length ? w.log[w.log.length - 1] : null;
+  $('wUndo').disabled = !last; $('wUndo').textContent = last ? `Undo ${last.d > 0 ? '+' : '−'}${wFmt(Math.abs(last.d), true)}` : 'Undo last';
+  $('wReset').disabled = w.ml <= 0;
+  const hs = document.querySelector('#hWaterBtn > span:last-child'); if (hs && hs.firstChild) hs.firstChild.textContent = `+ ${wFmt(p.size, true)} water`;
   jWater(w.ml, t); renderHome();
-  $('wNote').textContent = t ? `About 35 ml per kg of body weight${sessionGet().sets > 0 ? ', plus 500 ml because you trained today' : ''}. Drink more in hot weather. Tea, milk and buttermilk count too. If a doctor has limited your fluids, follow that instead.` : '';
+  $('wNote').textContent = p.target ? 'This is the target you set. Clear it in Glass size and target to go back to the automatic one. If a doctor has limited your fluids, follow that.' : t ? `About 35 ml per kg of body weight${sessionGet().sets > 0 ? ', plus 500 ml because you trained today' : ''}${{ Moderate: ', plus a little for an active day', Very: ', plus more for a physical job' }[profile().pAct] || ''}. Drink more in hot weather. Tea, milk and buttermilk count too. If a doctor has limited your fluids, follow that instead.` : '';
 }
-for (const [id, d] of [['w250', 250], ['w500', 500], ['wUndo', -250]]) $(id).addEventListener('click', () => { const w = waterLog(); w.ml = Math.max(0, w.ml + d); store.set('fc.water', w); renderWater(); });
+function waterAdd(d) { const w = waterLog(); const before = w.ml; w.ml = Math.max(0, w.ml + d); const real = w.ml - before; if (!real) return; w.log.push({ d: real, at: Date.now() }); waterSave(w); }
+$('w250').addEventListener('click', () => waterAdd(wPrefs().size));
+$('w500').addEventListener('click', () => waterAdd(wPrefs().size * 2));
+$('wMinus').addEventListener('click', () => waterAdd(-wPrefs().size));
+$('wUndo').addEventListener('click', () => { const w = waterLog(), last = w.log.pop(); if (!last) return; w.ml -= last.d; waterSave(w); });
+$('wReset').addEventListener('click', () => {
+  const w = waterLog(); if (!w.ml) return;
+  if (!confirm(`Reset today's water (${wFmt(w.ml)}) to zero?`)) return;
+  const keep = { ...w, log: [...w.log] }; waterSave({ day: todayKey(), ml: 0, log: [] });
+  undoOffer('Today\'s water reset', () => { store.set('fc.water', keep); renderWater(); });
+});
+// one sheet for editing today, fixing an earlier day and settings
+let wMode = 'edit';
+function wOpen(mode) {
+  wMode = mode; const p = wPrefs(), d = $('wDlg');
+  $('wDlgT').textContent = { edit: 'Edit today\'s water', past: 'Fix an earlier day', set: 'Glass size and target' }[mode];
+  $('wDlgEdit').hidden = mode !== 'edit'; $('wDlgPast').hidden = mode !== 'past'; $('wDlgSet').hidden = mode !== 'set'; $('wDlgErr').textContent = '';
+  document.querySelectorAll('.wU').forEach(u => (u.textContent = p.unit === 'oz' ? 'oz' : 'ml'));
+  if (mode === 'edit') $('wEditVal').value = wToUnit(waterLog().ml);
+  if (mode === 'past') { const y = new Date(); y.setDate(y.getDate() - 1); $('wPastDay').max = dkey(y); $('wPastDay').value = dkey(y); wPastLoad(); }
+  if (mode === 'set') { wSetChips(); $('wSizeVal').value = ''; $('wTargetVal').value = p.target ? wToUnit(p.target) : ''; const a = waterAuto(); $('wTargetHint').textContent = a ? `Leave empty for the automatic target, about ${wFmt(a)} today.` : 'Add your weight in Profile for an automatic target, or type your own.'; }
+  if (d.showModal) d.showModal(); else d.setAttribute('open', '');
+}
+function wClose() { const d = $('wDlg'); if (d.close) d.close(); else d.removeAttribute('open'); }
+function wPastLoad() { const k = $('wPastDay').value, day = window.J ? J.days.get(k) : null; $('wPastVal').value = day && day.water ? wToUnit(day.water) : ''; }
+let wDraft = null;
+function wSetChips() {
+  const p = wDraft || (wDraft = wPrefs());
+  const mk = (box, items, key) => { box.textContent = ''; for (const [v, label] of items) { const b = document.createElement('button'); b.type = 'button'; b.textContent = label; b.setAttribute('aria-pressed', p[key] === v); b.addEventListener('click', () => { p[key] = v; if (key === 'size') $('wSizeVal').value = ''; wSetChips(); document.querySelectorAll('.wU').forEach(u => (u.textContent = p.unit === 'oz' ? 'oz' : 'ml')); }); box.append(b); } };
+  mk($('wUnitChips'), [['ml', 'ml and litres'], ['oz', 'US fl oz']], 'unit');
+  const sizes = p.unit === 'oz' ? [[237, '8 oz'], [355, '12 oz'], [473, '16 oz'], [710, '24 oz'], [946, '32 oz']] : [[150, '150 ml'], [200, '200 ml'], [250, '250 ml'], [300, '300 ml'], [500, '500 ml'], [750, '750 ml'], [1000, '1 L']];
+  mk($('wSizeChips'), sizes, 'size');
+}
+$('wPastDay').addEventListener('change', wPastLoad);
+$('wDlgX').addEventListener('click', () => { wDraft = null; wClose(); });
+$('wDlg').addEventListener('click', e => { if (e.target === $('wDlg')) { wDraft = null; wClose(); } });
+$('wEdit').addEventListener('click', () => wOpen('edit'));
+$('wPast').addEventListener('click', () => wOpen('past'));
+$('wSet').addEventListener('click', () => { wDraft = null; wOpen('set'); });
+$('wDlgSave').addEventListener('click', () => {
+  const err = m => { $('wDlgErr').textContent = m; };
+  const num = (el, max) => { const raw = el.value.trim(); if (raw === '') return ''; const v = Number(raw); if (!Number.isFinite(v) || v < 0) return NaN; return wFromUnit(v) > max ? NaN : wFromUnit(v); };
+  if (wMode === 'edit') {
+    const v = num($('wEditVal'), 15000); if (v === '' || Number.isNaN(v)) return err(`Enter an amount between 0 and ${wFmt(15000)}.`);
+    const w = waterLog(); const d = v - w.ml; if (d) { w.ml = v; w.log.push({ d, at: Date.now() }); waterSave(w); }
+    wClose(); toast('Water updated');
+  } else if (wMode === 'past') {
+    const k = $('wPastDay').value; if (!k || k >= dkey()) return err('Pick a day before today. Change today\'s total with Edit total.');
+    const v = num($('wPastVal'), 15000); if (v === '' || Number.isNaN(v)) return err(`Enter an amount between 0 and ${wFmt(15000)}.`);
+    if (!window.__jReady) return err('Your history is still loading. Try again in a moment.');
+    const old = J.days.get(k); jSaveDay({ water: v, waterTarget: old?.waterTarget || waterTarget() || null }, k).then(() => { renderJourney?.(); });
+    wClose(); toast('Saved for ' + new Date(k + 'T12:00').toLocaleDateString([], { day: 'numeric', month: 'short' }));
+  } else {
+    const p = wDraft || wPrefs(), oldP = wPrefs();
+    store.set('fc.waterPrefs', p); // so amounts are read in the unit just picked
+    const bad = m => { store.set('fc.waterPrefs', oldP); return err(m); };
+    const size = num($('wSizeVal'), 2000); if (Number.isNaN(size) || size === 0) return bad(`A glass or bottle size goes up to ${wFmt(2000)}.`);
+    if (size) p.size = size;
+    const tgt = num($('wTargetVal'), 8000); if (Number.isNaN(tgt) || (tgt !== '' && tgt < 500)) return bad(`A daily target goes from ${wFmt(500)} to ${wFmt(8000)}. Leave it empty for the automatic one.`);
+    p.target = tgt === '' ? null : tgt;
+    store.set('fc.waterPrefs', p); wDraft = null; wClose(); renderWater();
+    toast(tgt && tgt > 5000 ? 'Saved. Over 5 L a day is rarely needed unless a doctor says so.' : 'Water settings saved');
+  }
+});
+// a short "Undo" bar after deleting or resetting something
+let undoT = null, undoFn = null;
+function undoOffer(msg, fn) {
+  undoFn = fn; $('undoMsg').textContent = msg; $('undoBar').hidden = false; clearTimeout(undoT);
+  undoT = setTimeout(() => { $('undoBar').hidden = true; undoFn = null; }, 6000);
+}
+$('undoBtn').addEventListener('click', () => { const f = undoFn; undoFn = null; $('undoBar').hidden = true; clearTimeout(undoT); if (f) { f(); toast('Undone'); } });
 const CRAVE = [
   ['Put protein first.', 'Meals higher in protein keep you fuller for longer and reduce snacking later (Leidy and others, 2015 review, American Journal of Clinical Nutrition).'],
   ['Fill half the plate with vegetables or dal.', 'Foods with more fibre and water give more volume for fewer calories, so you feel full on less (Rolls, 2009, Physiology and Behavior).'],
@@ -3412,7 +3519,7 @@ function renderHome() {
   }
   $('hTip').textContent = $('cTip').textContent; $('hPep').textContent = $('cPep').textContent;
 }
-$('hWaterBtn').addEventListener('click', () => $('w250').click());
+$('hWaterBtn').addEventListener('click', () => waterAdd(wPrefs().size));
 $('hSetupBtn').addEventListener('click', () => startWizard());
 
 // food summary ring
