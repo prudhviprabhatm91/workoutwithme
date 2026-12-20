@@ -1,16 +1,21 @@
 # Builds img/food/<id>.webp and img/credits.json from img/picks.json.
 # Each pick is a Wikimedia Commons search (q) and which acceptable result to use (k; -1 = none).
 # Only freely licensed files are accepted (public domain, CC0, CC BY, CC BY-SA); images are cropped square and resized.
-import json, re, io, os, time, urllib.parse, urllib.request
+import json, re, io, os, sys, time, urllib.error, urllib.parse, urllib.request
 from PIL import Image
-UA = {'User-Agent': 'WorkoutWithMeBuild/1.0 (static site image cache)'}
+UA = {'User-Agent': 'WorkoutWithMeBuild/1.1 (https://github.com/prudhviprabhatm91/workoutwithme; static site image cache)'}
+T0 = time.time()
 OK = re.compile(r'^(cc0|public domain|pd\b|pd-|cc[ -]by(-sa)?[ -]\d)', re.I)
 def get(u):
-    for t in range(4):
+    err = None
+    for t in range(3):
         try:
-            return urllib.request.urlopen(urllib.request.Request(u, headers=UA), timeout=60).read()
+            return urllib.request.urlopen(urllib.request.Request(u, headers=UA), timeout=20).read()
+        except urllib.error.HTTPError as e:
+            err = e; ra = e.headers.get('Retry-After')
+            time.sleep(min(30, int(ra)) if ra and ra.isdigit() else 3 + 4 * t)
         except Exception as e:
-            time.sleep(2 + 3 * t); err = e
+            err = e; time.sleep(3 + 4 * t)
     raise err
 def strip(h): return re.sub(r'\s+', ' ', re.sub(r'<[^>]+>', '', h or '')).strip()
 def cands(q):
@@ -30,17 +35,20 @@ def cands(q):
     return out
 picks = json.load(open('img/picks.json')); os.makedirs('img/food', exist_ok=True)
 credits = {}
+def save():
+    json.dump(credits, open('img/credits.json', 'w'), indent=0, ensure_ascii=False)
 for fid, p in picks.items():
     if p.get('k', 0) < 0: continue
+    if time.time() - T0 > 20 * 60: print('time budget used, stopping', flush=True); break
     try:
         cs = cands(p['q']); c = cs[p.get('k', 0)]
         im = Image.open(io.BytesIO(get(c['thumb']))).convert('RGB'); w, h = im.size; s = min(w, h)
         im = im.crop(((w - s) // 2, (h - s) // 2, (w - s) // 2 + s, (h - s) // 2 + s)).resize((240, 240), Image.LANCZOS)
         im.save(f'img/food/{fid}.webp', 'WEBP', quality=68, method=6)
         credits[fid] = {k: c[k] for k in ('title', 'page', 'license', 'licenseUrl', 'artist')}
-        print('ok', fid, c['title'])
+        print('ok', fid, c['title'], flush=True); save()
     except Exception as e:
-        print('skip', fid, e)
+        print('skip', fid, e, flush=True)
     time.sleep(0.4)
-json.dump(credits, open('img/credits.json', 'w'), indent=0, ensure_ascii=False)
+save()
 print(len(credits), 'images')
