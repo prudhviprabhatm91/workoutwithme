@@ -430,6 +430,10 @@ a.b.yt svg{width:18px;height:18px;fill:currentColor;stroke:none}
 .err{color:#ff6b6b;font-size:14px;margin:8px 0 0;min-height:0}.err:empty{display:none}
 .undobar{position:fixed;left:12px;right:12px;bottom:calc(84px + env(safe-area-inset-bottom));max-width:520px;margin:0 auto;display:flex;align-items:center;gap:12px;background:var(--ink);color:var(--bg);border-radius:14px;padding:6px 6px 6px 16px;font:600 14px Inter,sans-serif;z-index:61;box-shadow:0 8px 24px rgba(0,0,0,.35)}
 .undobar span{flex:1}.undobar button{min-height:44px;min-width:72px;border:0;border-radius:10px;background:var(--acc);color:var(--accink);font:700 15px Inter,sans-serif;cursor:pointer}
+.daynav{display:flex;gap:6px}.daynav button{width:44px;height:44px;border-radius:12px;border:1px solid var(--line);background:var(--s2);color:var(--ink);font:700 20px Inter,sans-serif;cursor:pointer}.daynav button:disabled{opacity:.35;cursor:default}
+.foodlog .fitem{background:none;border:0;padding:0;color:var(--ink);font:inherit;text-align:left;cursor:pointer;flex:1}
+.jlist .acts{display:flex;gap:14px;flex:none}.jlist .acts .linkish{min-height:40px;font-size:14px}
+.danger{color:#ff6b6b!important;border-color:#5a2a2a!important}
 </style>
 </head>
 <body>
@@ -679,9 +683,11 @@ a.b.yt svg{width:18px;height:18px;fill:currentColor;stroke:none}
 
   <div class="card">
     <div class="card" id="fProtCard"><div class="cardhead"><h3>Protein</h3></div><div id="fProtIdeas"></div></div>
-  <div class="cardhead"><h3>Today's log</h3><button class="linkish" id="fClear" type="button">Clear</button></div>
+  <div class="cardhead"><h3 id="fLogTitle">Today's log</h3><div class="daynav"><button type="button" id="fPrev" aria-label="Show the day before">‹</button><button type="button" id="fNext" aria-label="Show the next day" disabled>›</button></div></div>
+    <p class="small" id="fDaySum" hidden></p>
     <p class="small" id="fEmpty">Nothing logged yet today.</p>
     <ul class="foodlog" id="fList"></ul>
+    <div class="wlinks"><button class="linkish" id="fClear" type="button">Clear this day</button><button class="linkish" id="fToday" type="button" hidden>Back to today</button></div>
   </div>
 
   <div class="card">
@@ -805,11 +811,13 @@ a.b.yt svg{width:18px;height:18px;fill:currentColor;stroke:none}
     <div class="photos" id="jPhotos"></div>
   </div>
   <div class="card"><h3>Recent check-ins</h3><ul class="jlist" id="jList"></ul></div>
+  <div class="card"><h3>Recent sets and workouts</h3><p class="small" style="margin-top:0">Fix the reps or weight, or delete one you didn't mean to save.</p><ul class="jlist" id="jSetList"></ul></div>
   <div class="card">
     <h3>Backup</h3>
     <p class="small">Everything here lives only on this phone, in this browser, and is never sent anywhere. Save a backup file now and then, and always before changing phones or clearing your browser.</p>
     <div class="row"><button class="b" id="jExport" type="button">Save backup</button><label class="b">Restore<input type="file" id="jImport" accept="application/json,.json"></label></div>
     <p class="small" id="jBackupMsg" aria-live="polite"></p>
+    <button class="b danger" id="jResetAll" type="button" style="width:100%;margin-top:14px">Reset everything on this phone</button>
   </div>
 </section>
 </main>
@@ -832,6 +840,7 @@ a.b.yt svg{width:18px;height:18px;fill:currentColor;stroke:none}
     <div class="fnums" id="fChosenNums"></div>
     <p class="small" id="fChosenMore" style="margin-top:0"></p>
     <button class="b p" id="fAdd" type="button" style="width:100%">Add to today</button>
+    <button class="b" id="fDel" type="button" style="width:100%;margin-top:10px" hidden>Delete from the log</button>
   </div>
 </dialog>
 <dialog id="howDlg" aria-labelledby="howName">
@@ -862,6 +871,13 @@ a.b.yt svg{width:18px;height:18px;fill:currentColor;stroke:none}
   </div>
   <p class="err" id="wDlgErr" role="alert"></p>
   <button class="b p" id="wDlgSave" type="button" style="width:100%;margin-top:12px">Save</button>
+</div></dialog>
+<dialog id="setDlg" class="sheetdlg" aria-labelledby="setDlgT"><div class="sheet"><div class="cardhead"><h2 id="setDlgT">Edit set</h2><button class="iconx" id="setDlgX" type="button" aria-label="Close"><svg viewBox="0 0 24 24" fill="none" stroke-width="2.4" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+  <label class="full" id="setRepsL">Reps<input id="setReps" type="number" inputmode="numeric" min="0" max="500" step="1"></label>
+  <label class="full" id="setSecsL">Seconds held<input id="setSecs" type="number" inputmode="numeric" min="0" max="3600" step="1"></label>
+  <label class="full">Weight used<span class="unitin"><input id="setKg" type="number" inputmode="decimal" min="0" step="any" placeholder="None"><span class="u uw">kg</span></span></label>
+  <p class="err" id="setErr" role="alert"></p>
+  <button class="b p" id="setSave" type="button" style="width:100%;margin-top:12px">Save</button>
 </div></dialog>
 <div class="undobar" id="undoBar" hidden role="status"><span id="undoMsg"></span><button type="button" id="undoBtn">Undo</button></div>
 
@@ -1935,7 +1951,7 @@ function showSetNumbers() {
 }
 function sessionGet() { const s = store.get('fc.session'); return s && s.day === new Date().toDateString() ? s : { day: new Date().toDateString(), sets: 0, kcal: 0 }; }
 function showSession() { const s = sessionGet(); $('sessText').textContent = `Today: ${s.sets} set${s.sets === 1 ? '' : 's'}, ${s.kcal.toFixed(0)} kcal (estimate)`; renderHome(); }
-$('sessReset').addEventListener('click', () => { store.set('fc.session', { day: new Date().toDateString(), sets: 0, kcal: 0 }); showSession(); });
+$('sessReset').addEventListener('click', () => { const keep = sessionGet(); store.set('fc.session', { day: new Date().toDateString(), sets: 0, kcal: 0 }); showSession(); if (keep.sets) undoOffer('New session started', () => { store.set('fc.session', keep); showSession(); }); });
 showSession();
 // setup checks before and during a set
 const lightCv = document.createElement('canvas'); lightCv.width = 32; lightCv.height = 32;
@@ -2407,7 +2423,24 @@ const FOODS = [
 const FOOD_GROUPS = [...new Set(FOODS.map(f => f.grp))];
 const food = id => FOODS.find(f => f.id === id);
 const todayKey = () => new Date().toDateString();
-function foodLog() { const l = store.get('fc.food'); return l && l.day === todayKey() ? l : { day: todayKey(), items: [] }; }
+// today's food is in fc.food; earlier days move to fc.foodHist (last 35 days) so they can still be fixed
+function foodLog() {
+  const l = store.get('fc.food');
+  if (l && l.day === todayKey() && Array.isArray(l.items)) return l;
+  if (l && Array.isArray(l.items) && l.items.length && l.day) { const k = dkeyOf(l.day); if (k) { const h = store.get('fc.foodHist') || {}; if (!h[k]) { h[k] = { items: l.items.map(x => ({ ...x, photo: null })) }; foodHistSave(h); } } }
+  const fresh = { day: todayKey(), items: [] }; if (l) store.set('fc.food', fresh); return fresh;
+}
+function dkeyOf(dayStr) { const d = new Date(dayStr); return Number.isNaN(+d) ? null : `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; }
+function foodHistSave(h) { const ks = Object.keys(h).sort().reverse(); for (const k of ks.slice(35)) delete h[k]; store.set('fc.foodHist', h); }
+let fDay = null; // null means today
+const todayDk = () => { const d = new Date(); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; };
+function dayLog(k = fDay) { if (!k) return foodLog(); const h = store.get('fc.foodHist') || {}; return { items: [...(h[k]?.items || [])] }; }
+function daySums(l) { const sum = { kcal: 0, p: 0, c: 0, f: 0, fib: 0 }; for (const it of l.items) { const fd = portion(it); if (!fd) continue; for (const x in sum) sum[x] += fd[x] * it.n; } return sum; }
+function setDayLog(k, l) {
+  if (!k) { store.set('fc.food', { day: todayKey(), items: l.items }); return; }
+  const h = store.get('fc.foodHist') || {}; if (l.items.length) h[k] = { items: l.items }; else delete h[k]; foodHistSave(h);
+  const sum = daySums(l); if (window.__jReady) jSaveDay({ kcal: Math.round(sum.kcal), protein: Math.round(sum.p) }, k).then(() => renderJourney());
+}
 function foodTargets() {
   const p = profile(), kg = +p.pWeight, cm = +p.pHeight, age = +p.pAge;
   if (!kg || !cm || !age) return null;
@@ -2437,15 +2470,24 @@ function renderFood() {
     ? `Your goal: ${t.goal.toLowerCase()}. Target: Mifflin-St Jeor resting burn ${t.bmr} kcal × your activity level = about ${t.tdee} kcal a day${GOALS[t.goal].why ? `, ${GOALS[t.goal].why}` : ''}. Protein: ${t.pr} g per kg${t.refKg < +profile().pWeight ? ` of ${t.refKg} kg (your weight at a body mass index of 25, the usual adjustment for a larger body)` : ' of body weight'}. Fat: about ${Math.round(GOALS[t.goal].fat * 100)}% of calories (${t.fat} g), and carbs make up the rest (${t.carbs} g). Your activity level already includes training, so don't eat the workout calories back on top. All numbers are estimates.`
     : 'Add your age, height, weight and activity level in Profile to get daily targets.';
   const ul = $('fList'); ul.textContent = '';
-  log.items.forEach((it, i) => {
+  const view = dayLog(), vk = fDay;
+  const dayName = vk ? new Date(vk + 'T12:00').toLocaleDateString(undefined, { weekday: 'short', day: 'numeric', month: 'short' }) : '';
+  $('fLogTitle').textContent = vk ? `Log for ${dayName}` : 'Today\'s log';
+  $('fNext').disabled = !vk; $('fToday').hidden = !vk;
+  if (vk) { const vs = daySums(view); $('fDaySum').hidden = false; $('fDaySum').textContent = view.items.length ? `That day: ${Math.round(vs.kcal)} kcal, ${Math.round(vs.p)} g protein. Changes here update your Progress history.` : 'Nothing saved for this day. You can still add what you ate.'; } else $('fDaySum').hidden = true;
+  view.items.forEach((it, i) => {
     const fd = portion(it); if (!fd) return;
     const li = document.createElement('li');
-    const s = document.createElement('span'); s.textContent = `${it.time} · ${fd.name}${it.oil && it.oil !== 'Normal' ? ` (${it.oil.toLowerCase()})` : ''}, ${it.n} × ${fd.serving}: ${Math.round(fd.kcal * it.n)} kcal, ${Math.round(fd.p * it.n)} g protein`;
-    const b = document.createElement('button'); b.className = 'linkish'; b.textContent = 'Remove'; b.addEventListener('click', () => { const l = foodLog(); l.items.splice(i, 1); store.set('fc.food', l); renderFood(); });
+    const s = document.createElement('button'); s.type = 'button'; s.className = 'fitem'; s.setAttribute('aria-label', `Edit ${fd.name}`);
+    s.textContent = `${it.time || ''}${it.time ? ' · ' : ''}${fd.name}${it.oil && it.oil !== 'Normal' ? ` (${it.oil.toLowerCase()})` : ''}, ${it.n} × ${fd.serving}: ${Math.round(fd.kcal * it.n)} kcal, ${Math.round(fd.p * it.n)} g protein`;
+    s.addEventListener('click', () => editFood(vk, i));
+    const b = document.createElement('button'); b.type = 'button'; b.className = 'linkish'; b.textContent = 'Remove'; b.setAttribute('aria-label', `Remove ${fd.name}`);
+    b.addEventListener('click', () => removeFood(vk, i));
     if (it.photo) { const im = document.createElement('img'); im.src = it.photo; im.alt = ''; im.className = 'thumb'; li.append(im); }
     li.append(s, ' ', b); ul.append(li);
   });
-  $('fEmpty').hidden = log.items.length > 0;
+  $('fEmpty').hidden = view.items.length > 0; $('fEmpty').textContent = vk ? 'Nothing logged for this day.' : 'Nothing logged yet today.';
+  $('fClear').disabled = !view.items.length;
   renderMicro(); renderFoodRing(); renderHome();
 }
 // oil: light = about 1 teaspoon less per serving, oily = about 2 teaspoons more
@@ -2737,7 +2779,14 @@ function updateChosen() {
 $('fServ').addEventListener('input', updateChosen); $('fOil').addEventListener('change', updateChosen);
 document.querySelectorAll('[data-serv]').forEach(b => b.addEventListener('click', () => { $('fServ').value = b.dataset.serv; updateChosen(); }));
 $('fAdd').addEventListener('click', () => {
-  const n = +$('fServ').value; if (!foodPick || !(n > 0)) return;
+  const n = +$('fServ').value; if (!foodPick) return;
+  if (!(n > 0) || n > 20) { $('fStatus').textContent = 'Servings go from 0.25 to 20.'; toast('Servings go from 0.25 to 20'); return; }
+  if (foodEdit) {
+    const l = dayLog(foodEdit.k), it = l.items[foodEdit.i]; if (!it) { foodEditEnd(); closeSheet(); return; }
+    l.items[foodEdit.i] = { ...it, id: foodPick.id, n, oil: foodPick.oil ? $('fOil').value : undefined };
+    setDayLog(foodEdit.k, l); foodEditEnd(); closeSheet(); foodPick = null; toast('Updated'); renderFood(); return;
+  }
+  if (fDay) { const l = dayLog(fDay); l.items.push({ id: foodPick.id, n, oil: foodPick.oil ? $('fOil').value : undefined, time: '' }); setDayLog(fDay, l); closeSheet(); foodPick = null; toast('Added to that day'); renderFood(); return; }
   const l = foodLog(); const d = new Date();
   l.items.push({ id: foodPick.id, n, oil: foodPick.oil ? $('fOil').value : undefined, time: d.toTimeString().slice(0, 5), photo: foodPhoto });
   store.set('fc.food', l);
@@ -2789,7 +2838,31 @@ $('fMore').addEventListener('click', () => { fShowAll = true; buildFoodList(); }
 $('fSheetX').addEventListener('click', closeSheet);
 $('fSheet').addEventListener('click', e => { if (e.target === $('fSheet')) closeSheet(); });
 $('fFind').addEventListener('input', () => { fShowAll = false; buildFoodList(); });
-$('fClear').addEventListener('click', () => { if (confirm('Clear today\'s food log?')) { store.set('fc.food', { day: todayKey(), items: [] }); renderFood(); } });
+$('fClear').addEventListener('click', () => {
+  const k = fDay, l = dayLog(k); if (!l.items.length) return;
+  if (!confirm(`Clear all ${l.items.length} item${l.items.length === 1 ? '' : 's'} from ${k ? 'this day' : 'today'}'s food log?`)) return;
+  const keep = { items: [...l.items] }; setDayLog(k, { items: [] }); renderFood();
+  undoOffer('Food log cleared', () => { setDayLog(k, keep); renderFood(); });
+});
+let foodEdit = null;
+function foodEditEnd() { foodEdit = null; $('fDel').hidden = true; $('fAdd').textContent = fDay ? 'Add to this day' : 'Add to today'; }
+function editFood(k, i) {
+  const it = dayLog(k).items[i]; if (!it || !food(it.id)) return;
+  chooseFood(it.id); foodEdit = { k, i };
+  $('fServ').value = it.n; if (it.oil) $('fOil').value = it.oil; updateChosen();
+  $('fAdd').textContent = 'Save changes'; $('fDel').hidden = false;
+}
+function removeFood(k, i) {
+  const l = dayLog(k), it = l.items[i]; if (!it) return;
+  l.items.splice(i, 1); setDayLog(k, l); renderFood();
+  undoOffer(`Removed ${food(it.id)?.name || 'item'}`, () => { const m = dayLog(k); m.items.splice(Math.min(i, m.items.length), 0, it); setDayLog(k, m); renderFood(); });
+}
+$('fDel').addEventListener('click', () => { if (!foodEdit) return; const { k, i } = foodEdit; foodEditEnd(); closeSheet(); foodPick = null; removeFood(k, i); });
+$('fSheet').addEventListener('close', () => { if (foodEdit) foodEditEnd(); });
+const shiftDay = (k, d) => { const x = new Date((k || todayDk()) + 'T12:00'); x.setDate(x.getDate() + d); return `${x.getFullYear()}-${String(x.getMonth() + 1).padStart(2, '0')}-${String(x.getDate()).padStart(2, '0')}`; };
+$('fPrev').addEventListener('click', () => { const k = shiftDay(fDay, -1); if (k < shiftDay(null, -35)) { toast('Food logs are kept for 35 days'); return; } fDay = k; foodEditEnd(); renderFood(); });
+$('fNext').addEventListener('click', () => { if (!fDay) return; const k = shiftDay(fDay, 1); fDay = k >= todayDk() ? null : k; foodEditEnd(); renderFood(); });
+$('fToday').addEventListener('click', () => { fDay = null; foodEditEnd(); renderFood(); });
 
 // food photo recognition, on this phone: CLIP (an open image-and-text model) compares the photo with every food name above
 const TFJS = 'https://cdn.jsdelivr.net/npm/@huggingface/transformers@3.8.1';
@@ -3413,7 +3486,7 @@ function wishPlanHTML(plan, w, saved) {
     const edit = document.createElement('button'); edit.type = 'button'; edit.className = 'b'; edit.textContent = 'Change it';
     edit.addEventListener('click', () => { wishState = JSON.parse(JSON.stringify(w)); $('wishText').value = store.get('fc.wishText') || ''; renderWish(); $('wishCard').scrollIntoView({ block: 'start' }); });
     const del = document.createElement('button'); del.type = 'button'; del.className = 'b'; del.textContent = 'Remove';
-    del.addEventListener('click', () => { if (!confirm('Remove this plan? Your profile and history stay as they are.')) return; store.set('fc.wish', null); renderSavedWish(); toast('Plan removed'); });
+    del.addEventListener('click', () => { const keep = store.get('fc.wish'); store.set('fc.wish', null); renderSavedWish(); undoOffer('Plan removed', () => { store.set('fc.wish', keep); renderSavedWish(); }); });
     row.append(edit, del);
   } else {
     const save = document.createElement('button'); save.type = 'button'; save.className = 'b p'; save.textContent = 'Save to my plan';
@@ -3934,7 +4007,8 @@ function renderJourney() {
   const list = $('jList'); list.textContent = '';
   const days = [...J.days.values()].filter(d => d.weight || d.waist || d.chest || d.arm || d.hip || d.thigh).sort((a, b) => (a.date < b.date ? 1 : -1)).slice(0, 10);
   if (!days.length) list.append(el('li', 'small', 'No check-ins yet.'));
-  for (const d of days) { const li = el('li'); const parts = [d.weight && showKg(d.weight), d.waist && 'waist ' + showCm(d.waist), d.chest && 'chest ' + showCm(d.chest), d.arm && 'arm ' + showCm(d.arm), d.hip && 'hips ' + showCm(d.hip), d.thigh && 'thigh ' + showCm(d.thigh)].filter(Boolean); li.append(el('span', '', `${fmtDay(d.date)}: ${parts.join(', ')}`)); const x = el('button', 'linkish', 'Remove'); x.type = 'button'; x.addEventListener('click', async () => { const nu = { ...d }; for (const k of ['weight', 'waist', 'chest', 'arm', 'hip', 'thigh']) delete nu[k]; J.days.set(d.date, nu); await jdb.put('days', nu); renderJourney(); }); li.append(x); list.append(li); }
+  for (const d of days) { const li = el('li'); const parts = [d.weight && showKg(d.weight), d.waist && 'waist ' + showCm(d.waist), d.chest && 'chest ' + showCm(d.chest), d.arm && 'arm ' + showCm(d.arm), d.hip && 'hips ' + showCm(d.hip), d.thigh && 'thigh ' + showCm(d.thigh)].filter(Boolean); li.append(el('span', '', `${fmtDay(d.date)}: ${parts.join(', ')}`)); const acts = el('span', 'acts'); const ed = el('button', 'linkish', 'Edit'); ed.type = 'button'; ed.setAttribute('aria-label', `Edit the check-in for ${fmtDay(d.date)}`); ed.addEventListener('click', () => { $('jDate').value = d.date; jFillLog(); $('jWeight').scrollIntoView({ block: 'center' }); $('jWeight').focus(); $('jSaved').textContent = `Editing ${fmtDay(d.date)}. Change the numbers and tap Save.`; }); const x = el('button', 'linkish', 'Remove'); x.type = 'button'; x.setAttribute('aria-label', `Remove the check-in for ${fmtDay(d.date)}`); x.addEventListener('click', async () => { const keep = { ...d }; const nu = { ...d }; for (const k of ['weight', 'waist', 'chest', 'arm', 'hip', 'thigh']) delete nu[k]; J.days.set(d.date, nu); try { await jdb.put('days', nu); } catch {} renderJourney(); undoOffer(`Check-in for ${fmtDay(d.date)} removed`, async () => { J.days.set(d.date, keep); try { await jdb.put('days', keep); } catch {} renderJourney(); }); }); acts.append(ed, x); li.append(acts); list.append(li); }
+  renderSetList();
   renderPhotos(); renderHomeJourney(S);
 }
 function jLabels() { document.querySelectorAll('.uw').forEach(e => (e.textContent = units.w)); document.querySelectorAll('.ul').forEach(e => (e.textContent = units.l)); }
@@ -3980,6 +4054,62 @@ function renderPhotos() {
 $('jPhoto').addEventListener('change', async e => {
   const f = e.target.files?.[0]; e.target.value = ''; if (!f) return;
   try { const blob = await shrinkPhoto(f); const rec = { date: dkey(), blob }; await jdb.put('photos', rec); J.photos.push(rec); jPersist(); renderPhotos(); toast('Photo saved on this phone'); } catch { toast('That photo could not be read'); }
+});
+
+
+// recent sets and program workouts, with edit and delete
+let setEditing = null;
+function renderSetList() {
+  const ul = $('jSetList'); if (!ul) return; ul.textContent = '';
+  const items = [...J.sets.map(r => ({ r, kind: 'set' })), ...J.workouts.map(r => ({ r, kind: 'workout' }))].sort((a, b) => b.r.ts - a.r.ts).slice(0, 15);
+  if (!items.length) { ul.append(el('li', 'small', 'Nothing yet. Sets you record in Train and programs you mark done show here.')); return; }
+  for (const { r, kind } of items) {
+    const li = el('li');
+    const txt = kind === 'set' ? `${fmtDay(r.date)}: ${r.name}, ${r.timed ? `${r.seconds || 0} s hold` : `${r.reps} reps`}${r.kg ? ' × ' + showKg(r.kg) : ''}${r.score != null ? `, form ${r.score}/100` : ''}` : `${fmtDay(r.date)}: ${r.name} (${r.min} min)`;
+    li.append(el('span', '', txt));
+    const acts = el('span', 'acts');
+    if (kind === 'set') { const ed = el('button', 'linkish', 'Edit'); ed.type = 'button'; ed.setAttribute('aria-label', `Edit ${r.name} on ${fmtDay(r.date)}`); ed.addEventListener('click', () => openSetEdit(r)); acts.append(ed); }
+    const del = el('button', 'linkish', 'Delete'); del.type = 'button'; del.setAttribute('aria-label', `Delete ${r.name} on ${fmtDay(r.date)}`);
+    del.addEventListener('click', async () => {
+      const store_ = kind === 'set' ? 'sets' : 'workouts', arr = kind === 'set' ? J.sets : J.workouts, keep = { ...r };
+      const idx = arr.indexOf(r); if (idx >= 0) arr.splice(idx, 1);
+      try { if (r.id != null) await jdb.del(store_, r.id); } catch {}
+      renderJourney(); renderHome();
+      undoOffer(`${kind === 'set' ? 'Set' : 'Workout'} deleted`, async () => { delete keep.id; try { await jdb.put(store_, keep); } catch {} arr.push(keep); arr.sort((a, b) => a.ts - b.ts); renderJourney(); renderHome(); });
+    });
+    acts.append(del); li.append(acts); ul.append(li);
+  }
+}
+function openSetEdit(r) {
+  setEditing = r; $('setDlgT').textContent = `Edit ${r.name}`; $('setErr').textContent = '';
+  $('setRepsL').hidden = !!r.timed; $('setSecsL').hidden = !r.timed;
+  $('setReps').value = r.reps || 0; $('setSecs').value = r.seconds || 0; $('setKg').value = r.kg ? r1j(kgConv(r.kg)) : '';
+  document.querySelectorAll('.uw').forEach(e => (e.textContent = units.w));
+  const d = $('setDlg'); if (d.showModal) d.showModal(); else d.setAttribute('open', '');
+}
+function closeSetDlg() { const d = $('setDlg'); if (d.close) d.close(); else d.removeAttribute('open'); setEditing = null; }
+$('setDlgX').addEventListener('click', closeSetDlg);
+$('setDlg').addEventListener('click', e => { if (e.target === $('setDlg')) closeSetDlg(); });
+$('setSave').addEventListener('click', async () => {
+  const r = setEditing; if (!r) return;
+  const reps = Math.round(+$('setReps').value), secs = Math.round(+$('setSecs').value), kgRaw = $('setKg').value.trim(), kgv = kgRaw === '' ? 0 : +kgRaw;
+  if (!r.timed && (!Number.isFinite(reps) || reps < 0 || reps > 500)) return ($('setErr').textContent = 'Reps go from 0 to 500.');
+  if (r.timed && (!Number.isFinite(secs) || secs < 0 || secs > 3600)) return ($('setErr').textContent = 'A hold goes from 0 to 3600 seconds.');
+  const kg = kgv ? (units.w === 'lb' ? kgv * 0.45359237 : kgv) : 0;
+  if (!Number.isFinite(kg) || kg < 0 || kg > 500) return ($('setErr').textContent = `Enter a weight up to ${units.w === 'lb' ? '1100 lb' : '500 kg'}, or leave it empty.`);
+  if (r.timed) r.seconds = secs; else r.reps = reps; r.kg = kg ? r1j(kg) : null;
+  try { await jdb.put('sets', r); } catch {}
+  closeSetDlg(); renderJourney(); renderHome(); toast('Set updated');
+});
+// start again from nothing, after a backup
+$('jResetAll').addEventListener('click', async () => {
+  if (!confirm('Delete everything on this phone: profile, food, water, workouts, check-ins, photos and plans? Save a backup first if you might want it back. This can\'t be undone.')) return;
+  const typed = prompt('To confirm, type DELETE in capitals.');
+  if (typed !== 'DELETE') { toast('Nothing was deleted'); return; }
+  try { for (const st of ['days', 'sets', 'workouts', 'photos']) await jdb.clear(st); } catch {}
+  const ks = []; for (let i = 0; i < localStorage.length; i++) { const k = localStorage.key(i); if (k && k.startsWith('fc.')) ks.push(k); }
+  for (const k of ks) localStorage.removeItem(k);
+  toast('Everything deleted. Starting fresh…'); setTimeout(() => location.reload(), 700);
 });
 
 // backup file: everything from this phone in one file you keep
