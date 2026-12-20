@@ -337,6 +337,8 @@ dialog.sheetdlg{border:0;padding:0;margin:auto auto 0;width:100%;max-width:560px
 dialog.sheetdlg::backdrop{background:rgba(0,0,0,.6)}
 dialog.sheetdlg .sheet{padding:18px 18px calc(22px + env(safe-area-inset-bottom))}
 dialog.sheetdlg h2{margin:0;font-size:22px}
+dialog.sheetdlg .optlist{margin-top:0}
+dialog.sheetdlg:has(.optlist) .cardhead{position:sticky;top:-18px;margin:-18px -18px 0;padding:18px 18px 10px;background:var(--s1);z-index:1;border-bottom:1px solid var(--line)}
 select.enh{display:none}
 .pills{display:flex;flex-wrap:wrap;gap:4px;background:var(--s2);border:1px solid var(--line);border-radius:14px;padding:4px;margin-top:6px}
 .pills button{flex:1 1 auto;min-height:44px;border:0;border-radius:10px;background:none;color:var(--ink);font:600 14px Inter,sans-serif;padding:8px 12px;cursor:pointer;line-height:1.2}
