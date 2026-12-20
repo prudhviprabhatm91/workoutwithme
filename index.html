@@ -457,13 +457,29 @@ a.b.yt svg{width:18px;height:18px;fill:currentColor;stroke:none}
 /* learn: hormones */
 .hshort ol{margin:6px 0 0;padding-left:20px}.hshort li{margin:0 0 6px;line-height:1.45}
 .hshort h3{margin:0 0 4px}
-details.nucard summary .hic{display:inline-block;width:30px}
-details.nucard summary .nick{display:block;font:500 13px Inter,sans-serif;color:var(--mute);margin:2px 0 0 30px}
+details.hcard summary{justify-content:flex-start;gap:8px}details.hcard summary::after{margin-left:auto;flex:0 0 auto}
+details.hcard summary .hic{flex:0 0 28px;font-size:20px}.htw{display:flex;flex-direction:column;min-width:0}
+details.hcard summary .nick{font:500 13px Inter,sans-serif;color:var(--mute);margin-top:2px}
 .hcard ul{margin:0 0 6px;padding-left:20px}.hcard li{margin:0 0 4px;line-height:1.45}
 .hcard .myth{background:var(--s2);border-radius:12px;padding:10px 12px;margin:10px 0 6px;line-height:1.5}
 .hcard .myth b{color:var(--warn)}
 .hcard .doc{border-left:3px solid var(--water);padding:2px 0 2px 10px;margin:10px 0 4px;line-height:1.5}
 .hcard a.cite{color:var(--acc);text-decoration:underline;text-underline-offset:2px;white-space:nowrap}
+
+/* learn: math, eat, diet styles */
+.mstep .formula{font:500 14px/1.55 ui-monospace,Menlo,monospace;background:var(--s2);border-radius:10px;padding:10px 12px;overflow-wrap:anywhere;margin:8px 0}
+.mtab{width:100%;border-collapse:collapse;font-size:14px;margin:6px 0}.mtab th,.mtab td{text-align:left;padding:9px 6px;border-bottom:1px solid var(--line)}.mtab th{color:var(--mute);font-weight:600}.mtab tr.mine td{color:var(--acc);font-weight:700}
+details.proof{background:none;border:0;padding:0;margin:4px 0 0;border-radius:0}details.proof summary{color:var(--acc);font:600 14px Inter,sans-serif;min-height:44px;justify-content:flex-start;gap:8px}details.proof ul{margin:0 0 6px}details.proof li{margin:0 0 8px;line-height:1.4}details.proof a{color:var(--ink)}
+.warnline{color:var(--warn)}
+.pchart{width:100%;height:auto;display:block;margin:6px 0}.pchart text{fill:var(--mute);font:11px Inter,sans-serif}.pchart .gl{stroke:var(--line)}.pchart .pl{fill:none;stroke:var(--acc);stroke-width:2.5;stroke-linecap:round;stroke-linejoin:round}
+.plate h4{margin:16px 0 8px;font:700 13px Inter,sans-serif;color:var(--acc);text-transform:uppercase;letter-spacing:.04em}
+.rtile small.good{color:var(--good)}.daytot{margin-top:12px}
+details.dstyle{padding:0 14px}details.dstyle summary{justify-content:flex-start;gap:8px;flex-wrap:wrap;padding:8px 0}details.dstyle summary::after{margin-left:auto}details.dstyle summary b{font-size:16px}
+details.dstyle h4{margin:14px 0 8px;font:700 13px Inter,sans-serif;color:var(--acc);text-transform:uppercase;letter-spacing:.04em}
+.dsi{font-size:20px;width:28px}
+.evb{font:600 12px Inter,sans-serif;padding:3px 9px;border-radius:999px;background:var(--s3);color:var(--mute);white-space:nowrap}.ev-strong{color:var(--good)}.ev-moderate{color:var(--acc)}.ev-weak{color:var(--warn)}.ev-tradition{color:var(--water)}.ev-on{background:var(--acc);color:var(--accink)}
+.bfrow{display:grid;gap:6px;margin-top:12px;font-size:14px;color:var(--mute)}
+.dietbar p{margin:0 0 6px;line-height:1.45}.dietbar.fasting{border-color:var(--water)}.dietbar .row{margin:6px 0 0}.dietbar select{min-height:44px;margin:0 4px}.dietbar label{display:flex;align-items:center;flex-wrap:wrap;gap:4px}
 </style>
 </head>
 <body>
@@ -481,6 +497,7 @@ details.nucard summary .nick{display:block;font:500 13px Inter,sans-serif;color:
 
 <section id="tab-home">
   <div class="pagehead"><div><p class="eyebrow" id="hDate">Today</p><h1 id="hHi">Let's get moving</h1></div></div>
+  <div id="hFast" class="card dietbar" hidden role="status"></div>
   <div class="card hero" id="hSetup" hidden>
     <h2>Set up in a minute</h2>
     <p class="small">Your calorie, protein and water targets come from your age, height, weight and goal. It stays on this phone.</p>
@@ -697,6 +714,7 @@ details.nucard summary .nick{display:block;font:500 13px Inter,sans-serif;color:
     <div id="nuMain" hidden><div id="nuBars"></div><div id="nuGaps"></div><p class="small" id="nuNote"></p></div>
   </div>
 
+  <div id="dietBanner" class="card dietbar" hidden role="status"></div>
   <div class="card">
     <h3>Log a meal</h3>
     <div class="actions" style="margin:10px 0 4px">
@@ -873,6 +891,34 @@ details.nucard summary .nick{display:block;font:500 13px Inter,sans-serif;color:
     <button class="b danger" id="jResetAll" type="button" style="width:100%;margin-top:14px">Reset everything on this phone</button>
   </div>
 </section>
+<section id="tab-learn" hidden>
+  <div class="pagehead"><div><p class="eyebrow">Know your body</p><h1>Learn</h1></div></div>
+  <div class="chips" role="tablist" aria-label="Topics" id="lChips"></div>
+  <div data-lp="body">
+  <h2 class="sec">How your body works</h2>
+  <h3 id="hormHead">Hormones and weight</h3>
+  <p class="small">Hormones are your body's text messages. They don't cancel out calories, but they change how hungry you feel, where fat sits and how well you build muscle. The good news: the fixes are the same simple habits for almost all of them.</p>
+  <div class="card hshort">
+    <h3>The short version</h3>
+    <ol>
+      <li><b>Sleep 7 to 9 hours.</b> Short sleep raises hunger and lowers testosterone.</li>
+      <li><b>Lift weights and walk every day.</b> Working muscles soak up blood sugar.</li>
+      <li><b>Protein at every meal, plenty of fibre.</b> They keep you full for longer.</li>
+      <li><b>Lose belly fat slowly.</b> Less belly fat helps insulin and testosterone.</li>
+      <li><b>Keep alcohol low.</b> It cuts muscle building after training.</li>
+      <li><b>Skip "hormone booster" pills.</b> Most have no proof behind them.</li>
+      <li><b>Worried? Get a blood test from a doctor.</b> Symptoms alone can't tell.</li>
+    </ol>
+  </div>
+  <p class="small">Tap a hormone to see what it does, what helps it, a common myth, and when to see a doctor. Tap a study name to read it.</p>
+  <div id="hormList"></div>
+  <p class="note">General education, not medical advice. If you have diabetes, thyroid disease, PCOS or take any hormone medicine, follow your doctor.</p>
+  <details class="more"><summary>Where this comes from</summary><ol class="credits" id="hormRefs"></ol></details>
+  </div>
+  <div data-lp="math" hidden><div id="lMath"></div></div>
+  <div data-lp="eat" hidden><div id="lEat"></div></div>
+  <div data-lp="styles" hidden><div id="lStyles"></div></div>
+</section>
 </main>
 
 
@@ -933,27 +979,6 @@ details.nucard summary .nick{display:block;font:500 13px Inter,sans-serif;color:
   <p class="err" id="setErr" role="alert"></p>
   <button class="b p" id="setSave" type="button" style="width:100%;margin-top:12px">Save</button>
 </div></dialog>
-<section id="tab-learn" hidden>
-  <div class="pagehead"><div><p class="eyebrow">Learn</p><h1>How your body works</h1></div></div>
-  <h3 id="hormHead">Hormones and weight</h3>
-  <p class="small">Hormones are your body's text messages. They don't cancel out calories, but they change how hungry you feel, where fat sits and how well you build muscle. The good news: the fixes are the same simple habits for almost all of them.</p>
-  <div class="card hshort">
-    <h3>The short version</h3>
-    <ol>
-      <li><b>Sleep 7 to 9 hours.</b> Short sleep raises hunger and lowers testosterone.</li>
-      <li><b>Lift weights and walk every day.</b> Working muscles soak up blood sugar.</li>
-      <li><b>Protein at every meal, plenty of fibre.</b> They keep you full for longer.</li>
-      <li><b>Lose belly fat slowly.</b> Less belly fat helps insulin and testosterone.</li>
-      <li><b>Keep alcohol low.</b> It cuts muscle building after training.</li>
-      <li><b>Skip "hormone booster" pills.</b> Most have no proof behind them.</li>
-      <li><b>Worried? Get a blood test from a doctor.</b> Symptoms alone can't tell.</li>
-    </ol>
-  </div>
-  <p class="small">Tap a hormone to see what it does, what helps it, a common myth, and when to see a doctor. Tap a study name to read it.</p>
-  <div id="hormList"></div>
-  <p class="note">General education, not medical advice. If you have diabetes, thyroid disease, PCOS or take any hormone medicine, follow your doctor.</p>
-  <details class="more"><summary>Where this comes from</summary><ol class="credits" id="hormRefs"></ol></details>
-</section>
 <div class="undobar" id="undoBar" hidden role="status"><span id="undoMsg"></span><button type="button" id="undoBtn">Undo</button></div>
 
 
@@ -3045,7 +3070,8 @@ function renderHormones() {
     const s = document.createElement('summary');
     const ic = document.createElement('span'); ic.className = 'hic'; ic.textContent = h.ic; ic.setAttribute('aria-hidden', 'true');
     const nk = document.createElement('span'); nk.className = 'nick'; nk.textContent = h.nick;
-    s.append(ic, document.createTextNode(h.n), nk); d.append(s);
+    const tw = document.createElement('span'); tw.className = 'htw'; tw.append(document.createTextNode(h.n), nk);
+    s.append(ic, tw); d.append(s);
     const b = document.createElement('div');
     const h4 = document.createElement('h4'); h4.textContent = 'What it does'; const p = document.createElement('p'); p.append(hText(h.what)); b.append(h4, p);
     b.append(hList('What helps', h.helps), hList('What hurts', h.hurts));
@@ -3130,8 +3156,8 @@ function foodRow(f) {
 }
 function buildFoodList() {
   const q = $('fFind').value.trim().toLowerCase().split(/\s+/).filter(Boolean), box = $('fResults'), cats = $('fCats');
-  const rec = recents(), fav = favs();
-  const groups = [...(rec.length ? ['Recent'] : []), ...(fav.length ? ['Favourites'] : []), ...FOOD_GROUPS];
+  const rec = recents(), fav = favs(), fit = window.__dietFit ? window.__dietFit() : null;
+  const groups = [...(fit ? [fit.name] : []), ...(rec.length ? ['Recent'] : []), ...(fav.length ? ['Favourites'] : []), ...FOOD_GROUPS];
   if (!groups.includes(fCat)) fCat = groups[0];
   cats.textContent = '';
   for (const g of groups) {
@@ -3140,7 +3166,7 @@ function buildFoodList() {
     cats.append(c);
   }
   const list = q.length ? FOODS.filter(f => q.every(w => (f.name + ' ' + f.grp).toLowerCase().includes(w)))
-    : fCat === 'Recent' ? rec.map(food) : fCat === 'Favourites' ? fav.map(food) : FOODS.filter(f => f.grp === fCat);
+    : fCat === 'Recent' ? rec.map(food) : fCat === 'Favourites' ? fav.map(food) : fit && fCat === fit.name ? FOODS.filter(fit.fits) : FOODS.filter(f => f.grp === fCat);
   box.textContent = '';
   if (!list.length) { const p = document.createElement('p'); p.className = 'small'; p.textContent = 'No food matches that. Try a shorter word, like dosa or dal, or tap a group above.'; box.append(p); }
   const lim = fShowAll ? list.length : q.length ? 25 : 8;
@@ -4816,8 +4842,564 @@ jLoad().then(jSeed).then(() => { renderFood(); renderWater(); renderJourney(); r
 document.querySelectorAll('[data-go="prog"],nav.tabs button[data-tab="prog"]').forEach(b => b.addEventListener('click', () => renderJourney()));
 if (!store.get('fc.profile') && !store.get('fc.seenWizard')) { store.set('fc.seenWizard', 1); startWizard(); }
 
+
+// ================= Learn: the math, eat for your goal, diet styles, your journey, body temple, how it works =================
+// Every study linked here was looked up on PubMed or the publisher's own page before it was added.
+const PM = id => `https://pubmed.ncbi.nlm.nih.gov/${id}/`;
+const REF = {
+  mifflin: ['Mifflin and others, 1990: the resting burn formula', PM(2305711)],
+  levine: ['Levine, 2002: everyday movement (NEAT)', PM(14692603)],
+  rosenbaum: ['Rosenbaum and Leibel, 2010: the body adapts to dieting', PM(20935667)],
+  garthe: ['Garthe and others, 2011: slower loss kept more muscle and strength', PM(21558571)],
+  kreitzman: ['Kreitzman and others, 1992: glycogen and water make the early drop', PM(1615908)],
+  morton: ['Morton and others, 2018: how much protein helps muscle (review of 49 trials)', PM(28698222)],
+  jager: ['Jäger and others, 2017: sports nutrition society on protein', PM(28642676)],
+  helms: ['Helms and others, 2014: nutrition for lean lifters, protein in a diet', PM(24864135)],
+  devries: ['Devries and others, 2018: higher protein and healthy kidneys', PM(30383278)],
+  timing: ['Schoenfeld and others, 2013: protein timing matters less than the daily total', PM(24299050)],
+  volume: ['Schoenfeld and others, 2017: more weekly sets, more growth', PM(27433992)],
+  load: ['Schoenfeld and others, 2017: light and heavy loads both build muscle near failure', PM(28834797)],
+  aragon: ['Aragon and others, 2017: diets and body composition', PM(28630601)],
+  dietfits: ['Gardner and others, 2018: low-fat vs low-carb, same weight loss at 12 months', PM(29466592)],
+  tre: ['Liu and others, 2022: eating window plus calorie cut vs calorie cut alone', PM(35443107)],
+  ier: ['Schübel and others, 2018: 5:2 style vs daily calorie cut over a year', PM(30475957)],
+  predimed: ['Estruch and others, 2018: Mediterranean diet and heart disease', PM(29897866)],
+  dash: ['Appel and others, 1997: the DASH diet lowers blood pressure', PM(9099655)],
+  veg: ['Melina and others, 2016: dietitians on vegetarian and vegan diets', PM(27886704)],
+  paleo: ['Manheimer and others, 2015: paleo diet, short trials only', PM(26269362)],
+  gluten: ['Lebwohl and others, 2017: gluten-free brings no heart benefit without celiac disease', PM(28465308)],
+  icmr: ['ICMR-NIN, 2024: Dietary Guidelines for Indians', 'https://www.nin.res.in/dietaryguidelines/pdfjs/locale/DGI24thJune2024fin.pdf'],
+  sleep: ['Nedeltcheva and others, 2010: short sleep, less fat lost on the same diet', PM(20921542)],
+  memory: ['Bruusgaard and others, 2010: muscle keeps its extra nuclei after a break (in mice)', PM(20713720)],
+  spot: ['Vispute and others, 2011: 6 weeks of ab work did not cut belly fat', PM(21804427)],
+  fatgo: ['Meerman and Brown, 2014: lost fat leaves mostly as breath', PM(25516540)],
+  rfm: ['Woolcott and Bergman, 2018: body fat from height and waist', PM(30030479)],
+  soda: ['Malik and others, 2010: sugary drinks and type 2 diabetes risk', PM(20693348)],
+  alcohol: ['World Health Organization, 2023: no safe level of alcohol for health', 'https://www.who.int/europe/news/item/04-01-2023-no-level-of-alcohol-consumption-is-safe-for-our-health']
+};
+function refList(keys, title = 'Show me the proof') {
+  const d = el('details', 'proof'); d.append(el('summary', '', title));
+  const ul = el('ul', 'plain');
+  for (const k of keys) { const r = REF[k]; if (!r) continue; const li = el('li'), a = el('a', '', r[0]); a.href = r[1]; a.target = '_blank'; a.rel = 'noopener'; li.append(a); ul.append(li); }
+  d.append(ul); return d;
+}
+const r0 = x => Math.round(x), r5 = x => Math.round(x / 5) * 5, r10 = x => Math.round(x / 10) * 10;
+const kgOrLb = kg => showKg(kg);
+
+// ---------- shared numbers ----------
+const LGOALS = {
+  gain: { n: 'Gain muscle', k: 1.10, pr: 1.8, cut: false, line: 'A small surplus of about 10%, so most of the extra weight is muscle, not fat.' },
+  bb: { n: 'Bodybuilding', k: 1.05, pr: 2.0, cut: false, line: 'Bodybuilders grow in a slow lean bulk (about 5% over) and then diet down in a separate cut phase.' },
+  keep: { n: 'Stay lean', k: 1.0, pr: 1.6, cut: false, line: 'Eat at maintenance, keep protein steady and keep lifting to hold your muscle.' },
+  loss: { n: 'Lose weight', k: 0.78, pr: 1.6, cut: true, line: 'A bigger deficit of about 20 to 25%, still with enough protein and lifting so the weight lost is mostly fat.' },
+  recomp: { n: 'Lose fat, keep muscle', k: 0.9, pr: 2.0, cut: true, line: 'A small deficit of about 10% with high protein. Your waist goes down while your weight may barely move.' }
+};
+const LG_FROM = { 'Lose fat': 'loss', 'Lose fat and build muscle': 'recomp', 'Build muscle': 'gain', 'Healthy weight gain': 'gain', 'Strength': 'gain', 'Sport performance': 'keep' };
+const lgDefault = () => LG_FROM[goalOf()] || 'keep';
+// body fat: what they typed in The math, or a rough estimate from height and waist
+function bodyFat() {
+  const own = +store.get('fc.bf'); if (own >= 3 && own <= 70) return { v: own, own: true };
+  const p = profile(), cm = +p.pHeight; let w = +p.pWaist;
+  const last = [...J.days.values()].filter(d => d.waist).sort((a, b) => (a.date < b.date ? 1 : -1))[0]; if (last) w = last.waist;
+  if (!(cm && w)) return null;
+  const v = 64 - 20 * cm / w + (p.pSex === 'Female' ? 12 : 0);
+  return v >= 3 && v <= 70 ? { v: Math.round(v), own: false } : null;
+}
+function mathNums(gk) {
+  const p = profile(), kg = +p.pWeight, cm = +p.pHeight, age = +p.pAge;
+  if (!kg || !cm || !age) return null;
+  const fem = p.pSex === 'Female';
+  const bmr = 10 * kg + 6.25 * cm - 5 * age + (fem ? -161 : 5);
+  const actK = p.pAct || 'Light', act = { Sitting: 1.2, Light: 1.375, Moderate: 1.55, Very: 1.725 }[actK] || 1.375;
+  const tdee = bmr * act, bf = bodyFat(), lbm = bf ? kg * (1 - bf.v / 100) : null;
+  const katch = lbm ? 370 + 21.6 * lbm : null;
+  const refKg = Math.min(kg, 25 * (cm / 100) ** 2);
+  const G = gk ? LGOALS[gk] : null, app = foodTargets();
+  let kcal = G ? tdee * G.k : app.kcal; const floor = Math.max(bmr, fem ? 1200 : 1500);
+  if (G && G.cut) kcal = Math.max(kcal, floor);
+  const prPerKg = G ? G.pr : app.pr, protein = G ? Math.round(refKg * G.pr) : app.protein;
+  const fat = Math.round(kcal * 0.27 / 9), carbs = Math.max(0, Math.round((kcal - protein * 4 - fat * 9) / 4));
+  return { p, kg, cm, age, fem, bmr, act, actK, tdee, bf, lbm, katch, refKg, kcal: r10(kcal), protein, prPerKg, fat, carbs, floor, G, water: waterAuto() };
 }
 
+// ---------- The math ----------
+function mathStep(n, title, formula, why, refs) {
+  const c = el('div', 'card mstep');
+  c.append(el('p', 'eyebrow', `Step ${n}`), el('h3', '', title));
+  if (formula) { const f = el('p', 'formula'); f.innerHTML = formula; c.append(f); }
+  for (const w of [].concat(why)) c.append(el('p', 'small', w));
+  if (refs && refs.length) c.append(refList(refs));
+  return c;
+}
+function renderMath() {
+  const box = $('lMath'); if (!box) return; box.textContent = '';
+  const N = mathNums(null);
+  if (!N) { const c = el('div', 'card'); c.append(el('p', '', 'Add your age, height, weight and activity in Profile, and the math fills in with your own numbers.')); const b = el('button', 'b p', 'Open Profile'); b.type = 'button'; b.addEventListener('click', () => showTab('me')); c.append(b); box.append(c); return; }
+  const actName = { Sitting: 'mostly sitting', Light: 'light', Moderate: 'moderate', Very: 'very active' }[N.actK];
+  const intro = el('div', 'card hero');
+  intro.append(el('h2', '', 'How your numbers are worked out'), el('p', 'small', 'Each step uses your own profile. These are well-tested formulas, but they are averages. Your real body can be off by 10% either way, so treat every number as a starting point and adjust after 2 to 3 weeks of logging.'));
+  // body fat box
+  const bfRow = el('label', 'full bfrow'); bfRow.append(el('span', '', 'Body fat % if you know it (from a scan or calipers)'));
+  const inp = el('input'); inp.type = 'number'; inp.id = 'mBf'; inp.inputMode = 'decimal'; inp.min = 3; inp.max = 70; inp.step = 0.5;
+  const own = +store.get('fc.bf'); if (own) inp.value = own;
+  inp.placeholder = N.bf && !N.bf.own ? `Rough guess from your waist: ${N.bf.v}%` : 'Leave empty if you don\'t know';
+  inp.addEventListener('change', () => { const v = +inp.value; if (inp.value === '') store.set('fc.bf', null); else if (v >= 3 && v <= 70) store.set('fc.bf', v); else { toast('Body fat should be between 3 and 70%'); return; } renderMath(); });
+  bfRow.append(inp); intro.append(bfRow);
+  if (N.bf && !N.bf.own) intro.append(el('p', 'small', `The guess of about ${N.bf.v}% uses the relative fat mass formula from your height and waist. It is rough, often off by 5 points or more.`));
+  box.append(intro);
+  const sx = N.fem ? '− 161' : '+ 5';
+  box.append(mathStep(1, `Resting burn: about ${r10(N.bmr)} kcal a day`,
+    `10 × ${r1j(N.kg)} kg + 6.25 × ${r0(N.cm)} cm − 5 × ${N.age} years ${sx} = <b>${r0(N.bmr)} kcal</b>`,
+    ['This is what your body burns lying still all day: breathing, heartbeat, brain, keeping warm. It is the Mifflin-St Jeor formula, the one dietitians use most.',
+      N.katch ? `With ${N.bf.v}% body fat, the Katch-McArdle formula (370 + 21.6 × lean mass of ${r0(N.lbm)} kg) gives ${r10(N.katch)} kcal. The two usually land within about 10% of each other.` : 'If you know your body fat, add it above for a second estimate based on lean mass.'],
+    ['mifflin']));
+  box.append(mathStep(2, `Daily burn: about ${r10(N.tdee)} kcal`,
+    `${r0(N.bmr)} × ${N.act} (${actName} day) = <b>${r10(N.tdee)} kcal</b>`,
+    ['The activity number covers walking, standing, chores and your workouts. Everyday movement, called NEAT, is the part that differs most between people, by hundreds of kcal a day. Steps are the easiest way to raise it.',
+      'Your activity level already counts training, so don\'t eat your workout calories back on top.'], ['levine']));
+  // calorie target by goal
+  const goals = el('div', 'card mstep');
+  goals.append(el('p', 'eyebrow', 'Step 3'), el('h3', '', 'Calories for each goal'));
+  const tb = el('table', 'mtab'); tb.innerHTML = '<thead><tr><th>Goal</th><th>Daily kcal</th><th>Change a week</th></tr></thead>';
+  const body = el('tbody');
+  for (const gk of ['loss', 'recomp', 'keep', 'bb', 'gain']) {
+    const g = mathNums(gk), d = g.kcal - N.tdee, wk = d * 7 / 7700;
+    const tr = el('tr'); if (gk === lgDefault()) tr.className = 'mine';
+    tr.append(el('td', '', LGOALS[gk].n + (gk === lgDefault() ? ' (you)' : '')), el('td', '', String(g.kcal)), el('td', '', Math.abs(wk) < 0.05 ? 'about steady' : `${wk < 0 ? '−' : '+'}${kgOrLb(Math.abs(wk))}`));
+    body.append(tr);
+  }
+  tb.append(body); goals.append(tb);
+  const pct1 = N.kg * 0.005, pct2 = N.kg * 0.01;
+  goals.append(el('p', 'small', `A safe pace for fat loss is about 0.5 to 1% of your weight a week, which is ${kgOrLb(pct1)} to ${kgOrLb(pct2)} for you. Slower loss keeps more muscle and strength. The change a week uses the old rule of about 7,700 kcal per kg of fat. It is close for the first weeks, then real loss slows because your body adapts (step 9).`));
+  goals.append(el('p', 'small', `Floors: the app never sets your target below your resting burn (${r10(N.bmr)} kcal) or below ${N.fem ? 1200 : 1500} kcal, whichever is higher, unless a doctor supervises you.`));
+  goals.append(refList(['garthe', 'aragon']));
+  box.append(goals);
+  // protein
+  const lo = Math.round(N.refKg * 1.6), hi = Math.round(N.refKg * 2.2), naive = Math.round(N.kg * 2);
+  const pr = el('div', 'card mstep'); pr.append(el('p', 'eyebrow', 'Step 4'), el('h3', '', `Protein: about ${lo} to ${hi} g a day`));
+  const f = el('p', 'formula');
+  f.innerHTML = N.refKg < N.kg - 1
+    ? `1.6 to 2.2 g × ${r0(N.refKg)} kg (your weight at a BMI of 25) = <b>${lo} to ${hi} g</b>`
+    : `1.6 to 2.2 g × ${r1j(N.kg)} kg = <b>${lo} to ${hi} g</b>`;
+  pr.append(f);
+  pr.append(el('p', 'small', 'Studies find muscle gain levels off at around 1.6 g per kg a day, and 2.2 g covers almost everyone. Going higher is safe for healthy kidneys but mostly just adds calories.'));
+  if (N.refKg < N.kg - 1) pr.append(el('p', 'small', `Why not 2 g × your full ${r0(N.kg)} kg (${naive} g)? Fat tissue needs almost no protein, so at a higher body fat it overshoots. Coaches use your weight at a healthy BMI, or your lean mass.`));
+  if (N.lbm) { const a = Math.round(N.lbm * 2.3), b = Math.round(N.lbm * 3.1); pr.append(el('p', 'small', `By lean mass: ${r0(N.lbm)} kg × 2.3 to 3.1 g = ${a} to ${b} g, the range suggested for lean lifters who are dieting. The higher end matters most when you are already lean.`)); }
+  pr.append(el('p', 'small', `Your app target right now: ${foodTargets().protein} g. Spread it over 3 to 5 meals of 25 to 40 g. The daily total matters more than timing.`));
+  pr.append(el('p', 'small warnline', 'If you have kidney disease, ask your doctor before eating more protein.'));
+  pr.append(refList(['morton', 'jager', 'helms', 'devries', 'timing']));
+  box.append(pr);
+  // fat, carbs, fibre, water
+  const T = foodTargets();
+  box.append(mathStep(5, 'Fat, carbs, fibre and water',
+    `Fat about 27% of ${T.kcal} kcal ÷ 9 = <b>${T.fat} g</b> · Carbs = the rest ÷ 4 = <b>${T.carbs} g</b> · Water ≈ 35 ml × ${r0(N.kg)} kg (+ 500 ml on training days) = <b>${N.water ? (N.water / 1000).toFixed(1) : '–'} litres</b>`,
+    ['Fat: 20 to 35% of calories is the usual healthy range, and dropping too low can affect hormones. Carbs fill what is left and fuel hard training.',
+      'Fibre: aim for 25 to 38 g a day from dal, vegetables, fruit and whole grains. It keeps you full and feeds your gut.',
+      'Water: a rough guide. Pale yellow pee is the simplest check. Drink more in hot weather.'], ['icmr']));
+  // training math
+  const lvl = profile().pExp || 'Beginner', sets = { Beginner: '8 to 10', Intermediate: '10 to 15', Experienced: '12 to 20', Professional: '15 to 20+' }[lvl] || '10 to 15';
+  box.append(mathStep(6, `Training volume: ${sets} hard sets per muscle a week`,
+    'A hard set = a set taken to within 1 to 3 reps of failure (1 to 3 reps in reserve).',
+    [`For your level (${lvl.toLowerCase()}), ${sets} sets per muscle a week is a good place to live. More sets mean more growth up to a point, then recovery becomes the limit.`,
+      'Split them over 2 or more days a week per muscle.'], ['volume']));
+  box.append(mathStep(7, 'Reps and weight',
+    '6 to 12 reps is the comfortable middle. 5 to 30 reps all build muscle if the set ends close to failure.',
+    ['Heavy sets (3 to 6 reps) build strength most. Light sets (15 to 30) build muscle just as well but feel harder on the lungs and burn.',
+      'Progressive overload: when you hit the top of your rep range with good form for all sets, add a rep or about 2.5% more weight next time.'], ['load']));
+  // muscle gain estimates
+  const rate = { Beginner: [0.5, 1], Intermediate: [0.25, 0.5], Experienced: [0.1, 0.25], Professional: [0.05, 0.15] }[lvl] || [0.25, 0.5];
+  box.append(mathStep(8, `Muscle you can add: about ${kgOrLb(rate[0])} to ${kgOrLb(rate[1])} a month`,
+    null,
+    [`This is a coaching rule of thumb for your level, not a study result, and genes change it a lot. Beginners gain fastest. Each year of training, the gains get slower.`,
+      'Coming back after a break? Muscle you had before comes back faster than it took to build the first time, often within weeks.',
+      'In a fat-loss phase, expect to hold muscle or gain a little, not the full amount.'], ['memory']));
+  // projection
+  const pj = el('div', 'card mstep'); pj.append(el('p', 'eyebrow', 'Step 9'), el('h3', '', 'Where your weight could go in 24 weeks'));
+  pj.append(el('p', 'small', `If you eat your target of ${T.kcal} kcal every day. The line updates your daily burn as you get lighter, which is why it curves. The first week includes a drop of water and stored carbs that is not fat.`));
+  const proj = projectWeight(N, T.kcal, 24);
+  const ch = el('div'); ch.innerHTML = projChart(proj); pj.append(ch);
+  const last = proj[proj.length - 1];
+  pj.append(el('p', 'small', `Rough result: ${kgOrLb(N.kg)} → ${kgOrLb(last.w)} in 24 weeks. Real life zig-zags by 1 to 2 kg day to day from water and salt. Your body also adapts: when you diet, you burn a little less than formulas predict, and everyday movement drops without you noticing. That is why progress slows and why steps matter.`));
+  pj.append(refList(['kreitzman', 'rosenbaum']));
+  box.append(pj);
+  const safe = el('div', 'card'); safe.append(el('h3', '', 'Check with a doctor first if'));
+  const ul = el('ul', 'plain'); for (const s of ['You take medicine for diabetes or blood pressure. Eating less can change the dose you need.', 'You have kidney or liver disease.', 'You are pregnant or breastfeeding.', 'You have had an eating disorder.', 'You are under 18.']) ul.append(el('li', '', s));
+  safe.append(ul); box.append(safe);
+}
+function projectWeight(N, kcal, weeks) {
+  let w = N.kg; const out = [{ wk: 0, w }];
+  for (let i = 1; i <= weeks; i++) {
+    const bmr = 10 * w + 6.25 * N.cm - 5 * N.age + (N.fem ? -161 : 5), tdee = bmr * N.act;
+    let dw = (kcal - tdee) * 7 / 7700;
+    if (i === 1 && kcal < tdee) dw -= Math.min(1.5, 0.008 * N.kg); // glycogen and water
+    if (i === 1 && kcal > tdee) dw += Math.min(1, 0.005 * N.kg);
+    w = Math.max(30, w + dw); out.push({ wk: i, w });
+  }
+  return out;
+}
+function projChart(pts) {
+  const W = 320, H = 150, pad = 30, ws = pts.map(p => p.w), lo = Math.min(...ws), hi = Math.max(...ws), span = Math.max(1, hi - lo);
+  const x = i => pad + (W - pad - 8) * i / (pts.length - 1), y = v => 12 + (H - 34) * (1 - (v - lo) / span);
+  const d = pts.map((p, i) => `${i ? 'L' : 'M'}${x(i).toFixed(1)} ${y(p.w).toFixed(1)}`).join(' ');
+  const conv = v => units.w === 'lb' ? Math.round(v / 0.45359237) : Math.round(v);
+  let ticks = ''; for (const i of [0, 8, 16, 24]) if (pts[i]) ticks += `<text x="${x(i)}" y="${H - 4}" text-anchor="middle">wk ${i}</text>`;
+  return `<svg class="pchart" viewBox="0 0 ${W} ${H}" role="img" aria-label="Projected weight from ${conv(pts[0].w)} to ${conv(pts[pts.length - 1].w)} ${units.w} over ${pts.length - 1} weeks">
+<line x1="${pad}" x2="${W - 8}" y1="${y(lo)}" y2="${y(lo)}" class="gl"/><line x1="${pad}" x2="${W - 8}" y1="${y(hi)}" y2="${y(hi)}" class="gl"/>
+<text x="${pad - 4}" y="${y(hi) + 4}" text-anchor="end">${conv(hi)}</text><text x="${pad - 4}" y="${y(lo) + 4}" text-anchor="end">${conv(lo)}</text>
+<path d="${d}" class="pl"/>${ticks}</svg>`;
+}
+
+
+// ---------- diet styles: what fits, and a day of food built from the app's own food list ----------
+const ROOT_VEG = /aloo|potato|sweetpotato|carrot|vadapav|pavbhaji|samosa|masaladosa|chole_bhature/;
+const WHEAT = /chapati|phulka|paratha|puri|naan|kulcha|^bread|brownbread|pav$|vadapav|pavbhaji|upma|ravadosa|sandwich|pizza|burger|pasta|noodles|maggi|cookies|cake|biscuit|samosa|kachori|momos|chole_bhature|beer|halwa|muesli|toastbutter|frankie|shawarma|proteinbar|jalebi/;
+const GRAIN_BEAN = /rice|biryani|pulao|khichdi|bisibele|bele|idli|dosa|uttapam|pesarattu|appam|puttu|idiyappam|upma|pongal|vada|bonda|ragi|poha|dhokla|chilla|oats|muesli|cornflakes|dal|rajma|chole|kadhi|sambar|chapati|phulka|jowar|bajra|paratha|puri|naan|kulcha|bread|pav|sprouts|chana|soya|tofu|corn|noodles|maggi|pasta|pizza|burger|momos|samosa|kachori|pakora|bhel|panipuri|sevpuri|biscuit|cookies|cake|beer|whisky|misal|frankie|shawarma|jalebi|laddu|halwa|sandwich|toast|proteinbar|peanuts|pb|namkeen/;
+const isMeatFish = f => f.grp === 'Chicken, meat, fish' || /biryani|keema|shawarma|momoschicken|frankie/.test(f.id) && !/vegbiryani|eggbiryani/.test(f.id);
+const isDairy = f => /paneer|curd|greekyog|milk|cheese|butter|ghee|lassi|buttermilk|kheer|tea$|coffee$|whey|icecream|rasgulla|gulabjamun|milkshake|kadhi|raita|curdrice|oatsmilk|dalmakhani|makhani|kulfi/.test(f.id);
+const isEgg = f => f.grp === 'Eggs' || /egg|omelette|bhurji/.test(f.id);
+const JUNK = new Set(['Sweets', 'Snacks']);
+const HEALTHY_SNACK = /sprouts|chana|makhana|momosveg/;
+const vegOK = f => !isMeatFish(f) && !isEgg(f);
+const STYLES = [
+  { id: 'if168', n: 'Intermittent fasting 16:8', short: '16:8 fasting', grp: 'Fasting', icon: '⏱', win: [12, 20],
+    what: 'Eat all your food in an 8-hour window, for example 12 noon to 8 pm, and only water, black coffee or plain tea for the other 16 hours.',
+    good: 'Fewer hours to snack means many people eat less without counting. Simple to follow.',
+    ev: ['Moderate', 'In a year-long trial, an eating window plus a calorie cut lost about the same weight as the calorie cut alone. It works because you eat less, not because of the clock.'],
+    risk: 'Hunger and low energy at first. Easy to overeat in the window. Hard if you train early in the morning.',
+    suits: 'People who are rarely hungry in the morning and like simple rules.',
+    avoid: 'Diabetes on insulin or sulfonylureas (risk of low sugar), pregnancy, history of eating disorders, under 18.',
+    refs: ['tre'], fits: f => true },
+  { id: 'if1410', n: 'Gentle fasting 14:10', short: '14:10 fasting', grp: 'Fasting', icon: '🕙', win: [9, 19],
+    what: 'A 10-hour eating window, for example 9 am to 7 pm. Mostly it means no late-night eating.',
+    good: 'Easier than 16:8. Cuts late-night snacking, which often helps sleep and heartburn too.',
+    ev: ['Moderate', 'Same story as 16:8: helpful when it makes you eat less overall.'], risk: 'Few. Don\'t squeeze in a huge dinner just before the window closes.',
+    suits: 'Beginners to fasting and night snackers.', avoid: 'Same cautions as 16:8 if you take diabetes medicine.', refs: ['tre'], fits: f => true },
+  { id: 'f52', n: '5:2 fasting', short: '5:2', grp: 'Fasting', icon: '📅',
+    what: 'Eat normally 5 days a week, and on 2 days that are not back to back eat about 500 to 600 kcal, mostly protein and vegetables.',
+    good: 'Only 2 hard days a week. Some people find that easier than a small cut every day.',
+    ev: ['Moderate', 'Over a year it worked about as well as cutting calories every day, not better.'],
+    risk: 'Low days can bring headaches, irritability and poor workouts. Don\'t lift heavy on a low day.',
+    suits: 'People who prefer a few strict days to daily counting.', avoid: 'Diabetes medicine, pregnancy, eating disorder history, under 18.', refs: ['ier'], fits: f => true },
+  { id: 'ekadashi', n: 'Ekadashi fast', short: 'Ekadashi', grp: 'Religious and traditional', icon: '🪔',
+    what: 'On Ekadashi, many skip grains and beans. Fruit, milk, curd, paneer, nuts, potato, sweet potato, makhana and sabudana are usually allowed. Customs differ by family.',
+    good: 'A day of simple food and mindfulness.',
+    ev: ['Tradition', 'This is a religious practice, not a diet trial, so there is no weight-loss evidence either way.'],
+    risk: 'Fried sabudana and potato snacks are very high in calories. Low protein unless you add paneer, curd or milk.',
+    suits: 'Anyone keeping the fast. Pick the protein foods first.', avoid: 'If you take diabetes medicine, ask your doctor how to adjust it on fasting days.',
+    refs: [], fits: f => !GRAIN_BEAN.test(f.id) && !isMeatFish(f) && !isEgg(f) && !/beer|wine|whisky|cola|maggi/.test(f.id) || /sabudana/.test(f.id) },
+  { id: 'navratri', n: 'Navratri fast', short: 'Navratri', grp: 'Religious and traditional', icon: '🌼',
+    what: 'Usually no grains, no onion or garlic, and often no meat or eggs. Kuttu, singhara and samak flours, sabudana, potato, fruit, milk, curd and paneer are common. Customs differ by family.',
+    good: 'Lots of fruit and dairy. Can be balanced with care.',
+    ev: ['Tradition', 'A religious practice, not a diet trial.'], risk: 'Fried pakoras and puris made with fasting flours add up fast. Watch salt and fried foods.',
+    suits: 'Anyone keeping the fast. Build meals around paneer, curd, milk and fruit.', avoid: 'Diabetes medicine: ask your doctor before fasting.',
+    refs: [], fits: f => !GRAIN_BEAN.test(f.id) && !isMeatFish(f) && !isEgg(f) && !/beer|wine|whisky|cola|maggi/.test(f.id) || /sabudana/.test(f.id) },
+  { id: 'ramadan', n: 'Ramadan fasting', short: 'Ramadan', grp: 'Religious and traditional', icon: '🌙',
+    what: 'No food or water from dawn (suhoor) to sunset (iftar). Many break the fast with dates and water.',
+    good: 'A regular rhythm. People who choose food well often lose a little weight.',
+    ev: ['Tradition', 'A religious practice. Results depend on what you eat at night.'],
+    risk: 'Dehydration in hot weather. Heavy fried iftar foods. Short sleep.',
+    suits: 'Train after iftar, drink water steadily from iftar to suhoor, and make suhoor slow food: oats, eggs, curd, dal.',
+    avoid: 'Diabetes, kidney disease, pregnancy: talk to your doctor before Ramadan. Your faith allows exemptions for health.', refs: [], fits: f => !/beer|wine|whisky/.test(f.id) },
+  { id: 'lowcarb', n: 'Low carb', short: 'Low carb', grp: 'Popular diets', icon: '🥩',
+    what: 'Fewer rice, roti and sweets, more protein, vegetables, nuts and dairy. Usually under 100 to 130 g of carbs a day.',
+    good: 'Many people feel less hungry. Quick early drop on the scale (mostly water from stored carbs).',
+    ev: ['Strong', 'For weight loss, low carb and low fat end up about the same after a year. Pick the one you can stick to.'],
+    risk: 'Harder workouts on very low carbs. Fibre can drop if vegetables don\'t go up.',
+    suits: 'People who overeat rice, roti and sweets.', avoid: 'Diabetes medicine: ask your doctor first, doses may need to change.',
+    refs: ['dietfits', 'aragon'], fits: f => (f.c * 4 <= f.kcal * 0.26 || f.c <= 12 && f.kcal <= 130 && /^(palak|cabbage|bhindi|baingan|salad|cucumber|mushroom|mixveg|aloogobi|avial|sambar|rasam|buttermilk)$/.test(f.id)) && !JUNK.has(f.grp) && !/cola|juice|sugar|honey|jaggery|beer|wine|whisky/.test(f.id) },
+  { id: 'keto', n: 'Keto', short: 'Keto', grp: 'Popular diets', icon: '🥑',
+    what: 'Very low carb, usually under 20 to 50 g a day, so the body runs mainly on fat and ketones.',
+    good: 'Strong appetite control for some. A medical diet for some types of epilepsy.',
+    ev: ['Moderate', 'No better than other diets for fat loss when calories and protein match. Tough to keep up in India where rice and roti are staples.'],
+    risk: '"Keto flu" in the first week, constipation, LDL cholesterol can rise, weaker high-rep workouts.',
+    suits: 'People who like meat, eggs, paneer and nuts and don\'t miss rice.', avoid: 'Diabetes medicine, kidney disease, pregnancy, eating disorder history. Ask your doctor.',
+    refs: ['aragon', 'dietfits'], fits: f => (f.c <= 6 && f.c * 4 <= f.kcal * 0.1 || /^(salad|cucumber|palak|cabbage|mushroom)$/.test(f.id)) && !JUNK.has(f.grp) && !/beer|wine|whisky|cola|juice/.test(f.id) },
+  { id: 'highprot', n: 'High protein', short: 'High protein', grp: 'Popular diets', icon: '💪',
+    what: 'Protein at every meal, about 1.6 to 2.2 g per kg of your healthy weight a day.',
+    good: 'Keeps you full, protects muscle when dieting, helps muscle growth with lifting.',
+    ev: ['Strong', 'Good evidence for muscle and fullness. Safe for healthy kidneys.'], risk: 'Low fibre if protein pushes out dal, vegetables and fruit.',
+    suits: 'Almost everyone who lifts, including you.', avoid: 'Kidney disease: ask your doctor about the right amount.',
+    refs: ['morton', 'jager', 'devries'], fits: f => f.p >= 8 && f.p * 4 / Math.max(1, f.kcal) >= 0.2 },
+  { id: 'carnivore', n: 'Carnivore or "only protein"', short: 'Carnivore', grp: 'Popular diets', icon: '🍖',
+    what: 'Only meat, fish, eggs and sometimes dairy. No plants at all.',
+    good: 'Very simple. Some people eat less because the food is boring.',
+    ev: ['Weak', 'No long-term trials. Most of what you hear is personal stories.'],
+    risk: 'No fibre, vitamin C or plant nutrients. LDL cholesterol often rises. Expensive. Hard on social life. "Only protein" with no fat or carbs can make you ill (rabbit starvation).',
+    suits: 'Honestly, few people. A high-protein diet with plants gets the benefits without the risks.', avoid: 'Kidney disease, heart disease, high cholesterol, pregnancy.',
+    refs: [], fits: f => (isMeatFish(f) || isEgg(f) || /paneer|greekyog|curd|cheese|milk$/.test(f.id)) && f.c * 4 <= f.kcal * 0.15 },
+  { id: 'veg', n: 'Vegetarian', short: 'Vegetarian', grp: 'Food choices', icon: '🥗',
+    what: 'No meat, fish or eggs. Milk, curd and paneer are fine.',
+    good: 'Linked to lower heart disease and type 2 diabetes risk. Easy in India.',
+    ev: ['Strong', 'Dietitians agree a planned vegetarian diet is healthy at every age.'], risk: 'Protein is harder to reach. Watch vitamin B12, iron and zinc.',
+    suits: 'Anyone. Lean on dal, paneer, curd, soya, tofu, chana and sprouts.', avoid: 'No one, if planned. Get B12 checked once a year.',
+    refs: ['veg'], fits: f => vegOK(f) && !/beer|wine|whisky/.test(f.id) },
+  { id: 'egg', n: 'Eggetarian', short: 'Eggetarian', grp: 'Food choices', icon: '🥚',
+    what: 'Vegetarian plus eggs.', good: 'Eggs make protein and B12 much easier.', ev: ['Strong', 'Same as vegetarian, with an easier protein source.'],
+    risk: 'Few. Whole eggs are fine for most people; 1 to 2 a day is common.', suits: 'Vegetarians who want easier protein.', avoid: 'If your doctor has told you to limit eggs.',
+    refs: ['veg'], fits: f => !isMeatFish(f) && !/beer|wine|whisky/.test(f.id) },
+  { id: 'vegan', n: 'Vegan', short: 'Vegan', grp: 'Food choices', icon: '🌱',
+    what: 'No animal foods at all: no milk, curd, ghee, paneer, eggs, meat, fish or honey.',
+    good: 'High in fibre. Linked to lower blood pressure and cholesterol.', ev: ['Strong', 'Healthy when planned, by the same dietitian review.'],
+    risk: 'You must take vitamin B12. Watch calcium, iron, zinc, iodine, omega-3 and protein.',
+    suits: 'Those who choose it. Soya, tofu, dal, chana and peanuts are your protein.', avoid: 'Pregnancy and children need a dietitian\'s plan.',
+    refs: ['veg'], fits: f => vegOK(f) && !isDairy(f) && !/honey|ghee|butter|paneer|whey|cheese|beer|wine|whisky/.test(f.id) },
+  { id: 'jain', n: 'Jain', short: 'Jain', grp: 'Food choices', icon: '🙏',
+    what: 'Vegetarian with no root vegetables (potato, onion, garlic, carrot), no honey, and often no eating after sunset.',
+    good: 'Lots of dal, grains, dairy and above-ground vegetables.', ev: ['Tradition', 'Planned well, it is a healthy vegetarian diet.'],
+    risk: 'Protein can be low. Check restaurant recipes for onion and garlic.', suits: 'Those who follow it. Paneer, curd, dal, moong chilla and soya help protein.',
+    avoid: 'No one, if planned.', refs: ['veg'], fits: f => vegOK(f) && !ROOT_VEG.test(f.id) && !/honey|beer|wine|whisky|mushroom/.test(f.id) },
+  { id: 'med', n: 'Mediterranean', short: 'Mediterranean', grp: 'Healthy patterns', icon: '🫒',
+    what: 'Vegetables, fruit, beans, whole grains, nuts, fish and olive oil, with little red meat and few sweets.',
+    good: 'Among the best-studied diets for heart health.', ev: ['Strong', 'A large trial found fewer heart attacks and strokes.'],
+    risk: 'Nuts and oil are calorie dense, so portions still matter.', suits: 'Anyone. Easy to do the Indian way: dal, sabzi, fish, nuts.', avoid: 'No one.',
+    refs: ['predimed'], fits: f => !JUNK.has(f.grp) && !/mutton|keema|butter|ghee|cola|juice|beer|whisky|sugar|jaggery|biryani|fry|65|paneerbutter|butterchicken/.test(f.id) || HEALTHY_SNACK.test(f.id) },
+  { id: 'dash', n: 'DASH (lower blood pressure)', short: 'DASH', grp: 'Healthy patterns', icon: '❤️',
+    what: 'Lots of vegetables, fruit and low-fat dairy, less salt, fewer sweets and fried foods.',
+    good: 'Lowers blood pressure within weeks.', ev: ['Strong', 'Proven in a controlled feeding trial.'], risk: 'Few. Pickles, papad and namkeen are the big salt sources to cut.',
+    suits: 'Anyone with high or borderline blood pressure.', avoid: 'Kidney disease: ask about potassium.', refs: ['dash'],
+    fits: f => !JUNK.has(f.grp) && !/pickle|papad|namkeen|chips|butter|ghee|cola|beer|whisky|fry|65|biryani|maggi/.test(f.id) || HEALTHY_SNACK.test(f.id) },
+  { id: 'flexi', n: 'Flexitarian', short: 'Flexitarian', grp: 'Healthy patterns', icon: '🔄',
+    what: 'Mostly vegetarian, with meat, fish or eggs a few times a week.', good: 'Flexible, and you get the benefits of eating more plants.',
+    ev: ['Moderate', 'Based on the same evidence as vegetarian eating, with less strictness.'], risk: 'Few.', suits: 'Anyone who wants more plants without rules.', avoid: 'No one.',
+    refs: ['veg'], fits: f => !JUNK.has(f.grp) || HEALTHY_SNACK.test(f.id) },
+  { id: 'icmr', n: 'Balanced Indian plate', short: 'Indian plate', grp: 'Healthy patterns', icon: '🍛',
+    what: 'From India\'s national guidelines: about half the plate vegetables and fruit, a quarter whole grains, and the rest dal, beans, eggs, fish or meat, plus curd or milk and a few nuts.',
+    good: 'Built for Indian food and Indian needs.', ev: ['Strong', 'National guidelines based on the evidence and Indian food habits.'],
+    risk: 'Few. Most of us eat too much rice or roti and too little dal and vegetables.', suits: 'Everyone.', avoid: 'No one.',
+    refs: ['icmr'], fits: f => !JUNK.has(f.grp) && !/cola|beer|whisky|wine|sugar|jaggery|honey|pickle|papad/.test(f.id) || HEALTHY_SNACK.test(f.id) },
+  { id: 'paleo', n: 'Paleo', short: 'Paleo', grp: 'Popular diets', icon: '🦴',
+    what: 'Meat, fish, eggs, vegetables, fruit and nuts. No grains, beans, dairy or sugar.',
+    good: 'Cuts out packaged food, which helps.', ev: ['Weak', 'Only short trials. Some improvements, but nothing that beats other healthy diets.'],
+    risk: 'Cutting dal, beans and dairy removes good protein, fibre and calcium for no clear reason.', suits: 'People who like it. You can get the good part by just cutting packaged food.',
+    avoid: 'Vegetarians would struggle to get protein.', refs: ['paleo'], fits: f => !GRAIN_BEAN.test(f.id) && !isDairy(f) && !JUNK.has(f.grp) && !/sugar|jaggery|honey|beer|whisky|wine|cola|juice/.test(f.id) },
+  { id: 'gf', n: 'Gluten-free', short: 'Gluten-free', grp: 'Medical diets', icon: '🌾',
+    what: 'No wheat, barley or rye. Rice, millets (ragi, jowar, bajra), dal, dairy, meat, eggs, vegetables and fruit are fine.',
+    good: 'Essential for celiac disease. For everyone else there is no health benefit.',
+    ev: ['Strong', 'Essential with celiac disease. Without it, avoiding gluten brought no heart benefit and can cut whole grains.'],
+    risk: 'Gluten-free packaged food is often lower in fibre and higher in sugar. Oats can carry wheat traces unless labelled gluten-free.',
+    suits: 'People with celiac disease or a doctor-confirmed gluten problem.', avoid: 'Get tested for celiac disease before you stop gluten, or the test can come back falsely normal.',
+    refs: ['gluten'], fits: f => !WHEAT.test(f.id) }
+];
+const styleById = id => STYLES.find(s => s.id === id);
+function dietActive() { const d = store.get('fc.diet'); return d && styleById(d.id) ? d : null; }
+function dietFits(f) { const d = dietActive(); return d ? styleById(d.id).fits(f) : true; }
+const prefOK = (f, pref) => pref === 'Veg' ? vegOK(f) : pref === 'Eggs' ? !isMeatFish(f) : true;
+
+// a day of food: pick a protein, a base and a side for each meal, then scale servings toward the targets
+const MEAL_SLOTS = {
+  Breakfast: { P: ['omelette', 'bhurji', 'egg', 'greekyog', 'moongchilla', 'besanchilla', 'lowfatpaneer', 'paneer', 'tofu', 'wheymilk', 'curd', 'milk'], B: ['pesarattu', 'idli', 'oatsmilk', 'oatswater', 'dosa', 'poha', 'upma', 'ragi', 'brownbread', 'sabudana', 'banana'], S: ['sambar', 'papaya', 'apple', 'guava', 'orange', 'banana'] },
+  Lunch: { P: ['chickentikka', 'grilledfish', 'chickencurry', 'fishcurry', 'eggcurry', 'soyacurry', 'lowfatpaneer', 'tofu', 'rajma', 'chole', 'dal', 'palakpaneer', 'curd', 'paneer'], B: ['rice', 'chapati', 'brownrice', 'jowar', 'bajra', 'ragi', 'phulka', 'sweetpotato', 'potato'], S: ['dal', 'palak', 'mixveg', 'bhindi', 'cabbage', 'salad', 'curd', 'cucumber'] },
+  Snack: { P: ['sprouts', 'greekyog', 'whey', 'chana', 'egg', 'paneer', 'curd', 'buttermilk', 'tuna', 'chickenbreast'], B: ['makhana', 'apple', 'guava', 'orange', 'banana', 'papaya'], S: ['almonds', 'peanuts', 'walnut', 'coconutwater'] },
+  Dinner: { P: ['chickenbreast', 'grilledfish', 'tandoori', 'chickencurry', 'fishcurry', 'eggcurry', 'soyacurry', 'tofu', 'lowfatpaneer', 'dal', 'palakpaneer', 'mattarpaneer', 'paneer', 'curd'], B: ['chapati', 'phulka', 'jowar', 'rice', 'brownrice', 'ragi', 'sweetpotato'], S: ['palak', 'mixveg', 'salad', 'bhindi', 'baingan', 'cabbage', 'dal', 'cucumber'] }
+};
+function planDay(T, pref, fits, meals = ['Breakfast', 'Lunch', 'Snack', 'Dinner'], lowCarb = false) {
+  const used = new Set(), plan = [];
+  const pick = list => { for (const id of list) { const f = food(id); if (f && !used.has(id) && prefOK(f, pref) && fits(f)) { used.add(id); return f; } } return null; };
+  for (const m of meals) {
+    const S = MEAL_SLOTS[m] || MEAL_SLOTS.Lunch, items = [];
+    const p = pick(S.P); if (p) items.push({ f: p, n: 1, role: 'P' });
+    if (!lowCarb || m === 'Snack') { const b = pick(S.B); if (b) items.push({ f: b, n: /idli|chapati|phulka|jowar|bajra/.test(b.id) ? 2 : 1, role: 'B' }); }
+    const s = pick(S.S); if (s) items.push({ f: s, n: 1, role: 'S' });
+    if (items.length) plan.push({ m, items });
+  }
+  const all = () => plan.flatMap(x => x.items), sum = k => all().reduce((a, it) => a + it.f[k] * it.n, 0);
+  const maxN = it => it.role === 'P' ? (/egg$|eggwhite/.test(it.f.id) ? 4 : /100 g/.test(it.f.serving) ? 2.5 : 2) : it.role === 'B' ? (/idli|chapati|phulka|jowar|bajra/.test(it.f.id) ? 4 : 2.5) : 2;
+  for (let i = 0; i < 20 && sum('p') < T.protein - 8; i++) {
+    const cand = all().filter(it => it.role === 'P' && it.n < maxN(it)).sort((a, b) => b.f.p / b.f.kcal - a.f.p / a.f.kcal)[0]; if (!cand) break;
+    cand.n += /idli|chapati|phulka|egg$/.test(cand.f.id) ? 1 : 0.5;
+  }
+  for (let i = 0; i < 24 && sum('kcal') < T.kcal - 100; i++) {
+    const cand = all().filter(it => (lowCarb ? it.role !== 'B' : it.role === 'B') && it.n < maxN(it)).sort((a, b) => a.n - b.n)[0];
+    if (!cand) { const nut = pick(['peanuts', 'almonds', 'walnut', 'paneer', 'curd']); if (!nut) break; plan[plan.length - 1].items.push({ f: nut, n: 1, role: 'X' }); continue; }
+    cand.n += /idli|chapati|phulka|jowar|bajra/.test(cand.f.id) ? 1 : 0.5;
+  }
+  for (let i = 0; i < 20 && sum('kcal') > T.kcal + 120; i++) {
+    const cand = all().filter(it => it.role !== 'P' && it.n > (/idli|chapati|phulka|jowar|bajra/.test(it.f.id) ? 1 : 0.5)).sort((a, b) => b.f.kcal * b.n - a.f.kcal * a.n)[0]; if (!cand) break;
+    cand.n -= /idli|chapati|phulka|jowar|bajra/.test(cand.f.id) ? 1 : 0.5;
+  }
+  return { plan, kcal: Math.round(sum('kcal')), p: Math.round(sum('p')), c: Math.round(sum('c')), f: Math.round(sum('f')), fib: Math.round(sum('fib')) };
+}
+const nTxt = (it) => { const n = it.n; if (/idli|chapati|phulka|jowar|bajra|^egg$/.test(it.f.id)) return `${n} × ${it.f.serving.replace(/^1 /, '')}`; return n === 1 ? it.f.serving : `${n} × ${it.f.serving}`; };
+function plateView(day, T) {
+  const w = el('div', 'plates'), mt = microTargets(profile());
+  for (const meal of day.plan) {
+    const c = el('div', 'plate'); c.append(el('h4', '', meal.m));
+    const g = el('div', 'rgrid');
+    for (const it of meal.items) {
+      const b = el('button', 'rtile'); b.type = 'button';
+      const ic = el('span', 'fic big rimg'); setFoodIc(ic, it.f); b.append(ic);
+      const nm = el('span', 'rt'); nm.append(vegDot(it.f), document.createTextNode(it.f.name)); b.append(nm);
+      b.append(el('small', '', nTxt(it)));
+      b.append(el('small', '', `${Math.round(it.f.kcal * it.n)} kcal · ${r1j(it.f.p * it.n)} g protein`));
+      const top = goodIn(it.f, mt).slice(0, 2).map(x => nuShort(x.n).replace(/ \(.*\)/, '')).join(', ');
+      if (top) b.append(el('small', 'good', top));
+      b.setAttribute('aria-label', `${it.f.name}, ${nTxt(it)}, ${Math.round(it.f.kcal * it.n)} kcal, ${r1j(it.f.p * it.n)} grams protein${top ? ', good source of ' + top : ''}`);
+      b.addEventListener('click', () => { showTab('food'); chooseFood(it.f.id); });
+      g.append(b);
+    }
+    c.append(g); w.append(c);
+  }
+  const tot = el('p', 'small daytot');
+  tot.textContent = `Day total: ${day.kcal} kcal of ${T.kcal}, protein ${day.p} g of ${T.protein}, carbs ${day.c} g, fat ${day.f} g, fibre ${day.fib} g. Cooking oil is extra, about 40 kcal a teaspoon.`;
+  w.append(tot);
+  return w;
+}
+
+// ---------- Eat for your goal ----------
+let lgSel = null;
+function renderEat() {
+  const box = $('lEat'); if (!box) return; box.textContent = '';
+  const gk = lgSel || lgDefault(), N = mathNums(gk);
+  const chips = el('div', 'chips'); chips.setAttribute('role', 'tablist'); chips.setAttribute('aria-label', 'Goal');
+  for (const k of Object.keys(LGOALS)) { const b = el('button', '', LGOALS[k].n); b.type = 'button'; b.setAttribute('role', 'tab'); b.setAttribute('aria-selected', k === gk); b.addEventListener('click', () => { lgSel = k; renderEat(); }); chips.append(b); }
+  box.append(chips);
+  if (!N) { box.append(el('p', 'small', 'Add your age, height and weight in Profile to see a plate built for your numbers.')); return; }
+  const G = LGOALS[gk], head = el('div', 'card');
+  head.append(el('h3', '', `${G.n}: about ${N.kcal} kcal and ${N.protein} g protein a day`), el('p', 'small', G.line));
+  const tips = {
+    gain: ['Gain 0.25 to 0.5% of your weight a month. Faster than that is mostly fat.', 'Protein at every meal, plus a carb source around training.', 'Train each muscle with 10 to 20 hard sets a week.'],
+    bb: ['Lean bulk for months, then cut for 8 to 16 weeks. Don\'t try to bulk and stay shredded at once.', 'Protein stays high in both phases.', 'Track waist and photos, not only the scale.'],
+    keep: ['Eat around maintenance and weigh in weekly. Adjust by 100 to 200 kcal if the 4-week average drifts.', 'Keep lifting 2 to 4 times a week to keep muscle.', 'Keep steps up: 7,000 to 10,000 a day.'],
+    loss: ['Lose 0.5 to 1% of your weight a week.', 'Lift 2 to 4 times a week so the weight you lose is fat, not muscle.', 'Fill half the plate with vegetables and dal for fullness.'],
+    recomp: ['Works best for beginners, people returning after a break and people with more body fat. That fits a lot of lifters.', 'Expect waist to drop while the scale barely moves for weeks.', 'Measure your waist weekly and take photos every 4 weeks.']
+  }[gk];
+  const ul = el('ul', 'plain'); for (const t of tips) ul.append(el('li', '', t)); head.append(ul); box.append(head);
+  const pref = profile().pFoodPref || 'Eggs', d = dietActive(), fits = d ? styleById(d.id).fits : (() => true);
+  const day = planDay({ kcal: N.kcal, protein: N.protein }, pref, f => fits(f) && !JUNK.has(f.grp), ['Breakfast', 'Lunch', 'Snack', 'Dinner'], d && /keto|lowcarb|carnivore/.test(d.id));
+  const c = el('div', 'card'); c.append(el('h3', '', 'A sample day for you'), el('p', 'small', `${pref === 'Veg' ? 'Vegetarian' : pref === 'Eggs' ? 'Vegetarian with eggs' : 'With chicken and fish'}${d ? `, ${styleById(d.id).short}` : ''}. Tap any food to see its details or log it. Swap foods freely, the totals are what matter.`));
+  c.append(plateView(day, N)); box.append(c);
+}
+
+// ---------- Diet styles ----------
+let dsOpen = null;
+function renderStyles() {
+  const box = $('lStyles'); if (!box) return; box.textContent = '';
+  const d = dietActive();
+  const intro = el('div', 'card');
+  intro.append(el('h3', '', 'Every diet works the same way underneath'), el('p', 'small', 'Fat loss comes from eating less than you burn, whatever the name. The best diet is the one you can keep for months. Tap a style to see what it is, what the evidence says, and to try it.'));
+  if (d) { const s = styleById(d.id); const p = el('p', 'small', `You are trying ${s.n} since ${fmtDay(d.since)}. `); const b = el('button', 'linkish', 'Switch back to normal'); b.type = 'button'; b.addEventListener('click', dietStop); p.append(b); intro.append(p); }
+  box.append(intro);
+  const groups = [...new Set(STYLES.map(s => s.grp))];
+  for (const g of groups) {
+    box.append(el('h3', 'sec', g));
+    for (const s of STYLES.filter(x => x.grp === g)) box.append(styleCard(s, d));
+  }
+}
+function evBadge(lv) { const b = el('span', 'evb ev-' + lv.toLowerCase(), lv === 'Tradition' ? 'Tradition' : `${lv} evidence`); return b; }
+function styleCard(s, d) {
+  const c = el('details', 'card dstyle'); c.id = 'ds-' + s.id; if (dsOpen === s.id || d?.id === s.id) c.open = true;
+  const sm = el('summary'); sm.append(el('span', 'dsi', s.icon), el('b', '', s.n), evBadge(s.ev[0])); if (d?.id === s.id) sm.append(el('span', 'evb ev-on', 'Trying'));
+  c.append(sm);
+  const rows = [['What it is', s.what], ['Good for', s.good], ['What the research says', s.ev[1]], ['Watch out', s.risk], ['Who it suits', s.suits], ['Check with a doctor first', s.avoid]];
+  for (const [h, t] of rows) { const p = el('p', 'small'); p.append(el('b', '', h + ': '), document.createTextNode(t)); c.append(p); }
+  if (s.refs.length) c.append(refList(s.refs));
+  // foods that fit, with photos
+  const pref = profile().pFoodPref || 'Eggs', t = microTargets(profile());
+  const fit = FOODS.filter(f => s.fits(f) && prefOK(f, pref) && !RICH_SKIP.has(f.id) && !(JUNK.has(f.grp) && !HEALTHY_SNACK.test(f.id)))
+    .map(f => ({ f, sc: f.p * 4 / Math.max(20, f.kcal) + (f.fib || 0) / 10 + goodIn(f, t).length * 0.05 })).sort((a, b) => b.sc - a.sc).slice(0, 9);
+  if (fit.length) {
+    c.append(el('h4', '', 'Good picks that fit'));
+    const g = el('div', 'rgrid');
+    for (const { f } of fit) { const b = el('button', 'rtile'); b.type = 'button'; const ic = el('span', 'fic big rimg'); setFoodIc(ic, f); const nm = el('span', 'rt'); nm.append(vegDot(f), document.createTextNode(f.name)); b.append(ic, nm, el('small', '', `${f.serving} · ${f.kcal} kcal · ${f.p} g protein`)); b.addEventListener('click', () => { showTab('food'); chooseFood(f.id); }); g.append(b); }
+    c.append(g);
+  }
+  const act = el('div', 'actions');
+  if (d?.id === s.id) { const b = el('button', 'b', 'Switch back to normal'); b.type = 'button'; b.addEventListener('click', dietStop); act.append(b); }
+  else { const b = el('button', 'b p', 'Try this'); b.type = 'button'; b.addEventListener('click', () => dietStart(s.id)); act.append(b); }
+  c.append(act);
+  if (d?.id === s.id) c.append(styleDay(s));
+  c.addEventListener('toggle', () => { if (c.open) dsOpen = s.id; });
+  return c;
+}
+function styleDay(s) {
+  const w = el('div'), N = mathNums(null); if (!N) return w;
+  const pref = profile().pFoodPref || 'Eggs';
+  let T = { kcal: N.kcal, protein: N.protein }, meals = ['Breakfast', 'Lunch', 'Snack', 'Dinner'];
+  if (s.id === 'if168') meals = ['Lunch', 'Snack', 'Dinner'];
+  if (s.id === 'ramadan') meals = ['Breakfast', 'Dinner', 'Snack'];
+  if (s.id === 'f52') { T = { kcal: Math.max(500, Math.round(N.tdee * 0.25 / 10) * 10), protein: Math.round(N.protein * 0.6) }; meals = ['Lunch', 'Dinner']; }
+  const day = planDay(T, pref, f => s.fits(f) && (!JUNK.has(f.grp) || HEALTHY_SNACK.test(f.id)), meals, /keto|lowcarb|carnivore/.test(s.id));
+  if (s.id === 'ramadan') { day.plan[0].m = 'Suhoor (before dawn)'; if (day.plan[1]) day.plan[1].m = 'Iftar (sunset)'; if (day.plan[2]) day.plan[2].m = 'Late evening'; }
+  w.append(el('h4', '', s.id === 'f52' ? 'A low day (about 25% of your usual)' : 'A sample day in this style'));
+  w.append(plateView(day, T));
+  return w;
+}
+function dietStart(id) {
+  const old = store.get('fc.diet'), s = styleById(id);
+  const v = { id, since: dkey() }; if (s.win) v.win = s.win.slice();
+  store.set('fc.diet', v); dsOpen = id; renderStyles(); renderDietBanner(); buildFoodList();
+  toast(`Trying ${s.short}. Foods that fit are marked in Food.`);
+  undoOffer(`Trying ${s.short}`, () => { store.set('fc.diet', old); renderStyles(); renderDietBanner(); buildFoodList(); });
+}
+function dietStop() {
+  const old = store.get('fc.diet'); store.set('fc.diet', null); renderStyles(); renderDietBanner(); buildFoodList();
+  undoOffer('Back to your normal eating', () => { store.set('fc.diet', old); renderStyles(); renderDietBanner(); buildFoodList(); });
+}
+// fasting window: a countdown on Home and Food
+const hm = h => { const H = Math.floor(h), M = Math.round((h - H) * 60); return new Date(2000, 0, 1, H, M).toLocaleTimeString(undefined, { hour: 'numeric', minute: '2-digit' }); };
+function fastState(win, now = new Date()) {
+  const h = now.getHours() + now.getMinutes() / 60, [a, b] = win, open = a < b ? h >= a && h < b : h >= a || h < b;
+  const until = open ? (b - h + 24) % 24 : (a - h + 24) % 24;
+  return { open, left: until, next: open ? b : a };
+}
+const durTxt = h => { const H = Math.floor(h), M = Math.round((h - H) * 60); return H ? `${H} h ${M} min` : `${M} min`; };
+function renderDietBanner() {
+  const d = dietActive();
+  for (const id of ['dietBanner', 'hFast']) {
+    const b = $(id); if (!b) continue; b.textContent = '';
+    if (!d) { b.hidden = true; continue; }
+    const s = styleById(d.id); b.hidden = false;
+    const line = el('p'); line.append(el('b', '', `${s.icon} ${s.short}`));
+    if (d.win) {
+      const st = fastState(d.win);
+      line.append(document.createTextNode(st.open ? ` · Eating window open, closes at ${hm(st.next)} (${durTxt(st.left)} left)` : ` · Fasting, ${durTxt(st.left)} until ${hm(st.next)}. Water, black coffee and plain tea are fine.`));
+      b.classList.toggle('fasting', !st.open);
+    } else line.append(document.createTextNode(id === 'dietBanner' ? ' · Foods that fit are in the first group below.' : ' · Foods that fit are marked in Food.'));
+    b.append(line);
+    const row = el('div', 'row');
+    if (d.win) {
+      const ws = el('label', 'small'); ws.append(document.createTextNode('Window '));
+      const s1 = el('select'), s2 = el('select'); s1.setAttribute('aria-label', 'Eating window starts'); s2.setAttribute('aria-label', 'Eating window ends');
+      for (let i = 0; i < 24; i++) { const o1 = el('option', '', hm(i)), o2 = el('option', '', hm(i)); o1.value = o2.value = i; s1.append(o1); s2.append(o2); }
+      s1.value = d.win[0]; s2.value = d.win[1];
+      const save = () => { const v = store.get('fc.diet'); v.win = [+s1.value, +s2.value]; store.set('fc.diet', v); renderDietBanner(); };
+      s1.addEventListener('change', save); s2.addEventListener('change', save);
+      ws.append(s1, document.createTextNode(' to '), s2); row.append(ws);
+    }
+    const more = el('button', 'linkish', 'About this style'); more.type = 'button'; more.addEventListener('click', () => { learnGo('styles'); setTimeout(() => $('ds-' + d.id)?.scrollIntoView({ block: 'start' }), 50); });
+    const stop = el('button', 'linkish', 'Switch back'); stop.type = 'button'; stop.addEventListener('click', dietStop);
+    row.append(more, stop); b.append(row);
+  }
+}
+setInterval(() => { if (dietActive()?.win && !document.hidden) renderDietBanner(); }, 60000);
+
+
+// ---------- Learn tab: topics ----------
+const LPANELS = [['body', 'Your body'], ['math', 'The math'], ['eat', 'Eat for your goal'], ['styles', 'Diet styles']];
+let lpCur = null;
+function learnGo(name, noScroll) {
+  if (!LPANELS.some(x => x[0] === name)) name = 'body';
+  lpCur = name; store.set('fc.learnP', name);
+  document.querySelectorAll('#tab-learn [data-lp]').forEach(d => (d.hidden = d.dataset.lp !== name));
+  $('lChips').querySelectorAll('button').forEach(b => b.setAttribute('aria-selected', b.dataset.lp === name));
+  if (name === 'math') renderMath(); else if (name === 'eat') renderEat(); else if (name === 'styles') renderStyles();
+  if (!noScroll && curTab !== 'learn') showTab('learn');
+  if (!noScroll) { const top = $('lChips').getBoundingClientRect().top + scrollY - 70; if (scrollY > top) scrollTo(0, Math.max(0, top)); }
+}
+(function initLearn() {
+  const row = $('lChips'); row.textContent = '';
+  for (const [k, n] of LPANELS) { const b = el('button', '', n); b.type = 'button'; b.setAttribute('role', 'tab'); b.dataset.lp = k; b.addEventListener('click', () => learnGo(k)); row.append(b); }
+  learnGo(store.get('fc.learnP') || 'body', true);
+  window.__dietFit = () => { const d = dietActive(); return d ? { name: 'Fits ' + styleById(d.id).short, fits: styleById(d.id).fits } : null; };
+  renderDietBanner(); buildFoodList();
+  // numbers in the math and plates follow the profile and the log
+  const again = () => { if (curTab === 'learn') { if (lpCur === 'math') renderMath(); else if (lpCur === 'eat') renderEat(); else if (lpCur === 'styles') renderStyles(); } };
+  document.querySelector('nav.tabs button[data-tab=learn]').addEventListener('click', again);
+  addEventListener('popstate', () => setTimeout(again, 0));
+})();
+
+
+}
 </script>
 <script type="module">const h=self.claude?.hot,$=i=>document.getElementById(i),v=e=>/checkbox|radio/.test(e.type)?e.checked:e.value,was={},t={},L=new Promise(r=>addEventListener('DOMContentLoaded',r)).then(()=>document.querySelectorAll('input,textarea,select').forEach(e=>{if(/^[cr]|-o/.test(e.type)||!/[^a-z](file|select-m.*|pass(wd|words?|code|phrase|port)?|pwd|[a-z]*(secret|token)|(api|private)[\W_]*keys?|cc(n.*)?|(credit|debit)?card(n.*)?|cv[vc]|security[\W_]*(code|num.*)|ssn|iban|pin(code)?|t?otp|(account|routing)[\W_]*n(um(ber)?|o)|one-time)[^a-z]/i.test(['',e.type,e.id,e.name,e.autocomplete,e.ariaLabel,e.placeholder,e.labels?.[0]?.textContent,''].join().replace(/[A-Z]+/g,c=>' '+c)))was[e.id]=v(e)}));let n=0;for(const x of['keydown','pointerdown'])addEventListener(x,e=>e.isTrusted&&(n=0),true);addEventListener('input',e=>{t[e.target.id]=1;h?.snapshot(()=>({_:Object.keys(t).filter(i=>i in was&&$(i)).map(i=>[i,was[i],v($(i))]),n:n+1}))},true);h?.ready(async d=>{await L;if((n=d.n|0)<9)d._?.forEach(([i,a,b])=>{const e=$(i),c=e&&v(e);if(e&&was[i]===a&&c!==b)if(b===!!b)e.click();else if(e.value=b,e.value!==b)e.value=c;else for(const x of['input','change'])e.dispatchEvent(new Event(x,{bubbles:true}))})})</script>
 </body>
