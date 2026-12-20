@@ -43,9 +43,9 @@ section{animation:fade .18s ease-out}
 .sec{margin:24px 0 10px;font-size:18px}
 /* bottom tabs */
 nav.tabs{position:fixed;left:0;right:0;bottom:0;z-index:40;background:rgba(14,16,21,.92);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);border-top:1px solid var(--line);padding:6px 6px calc(6px + env(safe-area-inset-bottom))}
-nav.tabs .in{max-width:640px;margin:0 auto;display:grid;grid-template-columns:repeat(5,1fr)}
+nav.tabs .in{max-width:640px;margin:0 auto;display:grid;grid-template-columns:repeat(6,1fr)}
 nav.tabs button{background:none;border:0;color:var(--mute);font:600 11px Inter,sans-serif;display:flex;flex-direction:column;align-items:center;gap:3px;padding:6px 0;min-height:56px;cursor:pointer}
-nav.tabs button svg{width:24px;height:24px;stroke:currentColor;padding:0;border-radius:999px;box-sizing:content-box;padding:4px 14px;transition:background .15s}
+nav.tabs button svg{width:24px;height:24px;stroke:currentColor;padding:0;border-radius:999px;box-sizing:content-box;padding:4px 10px;transition:background .15s}
 nav.tabs button[aria-selected=true]{color:var(--ink)}
 nav.tabs button[aria-selected=true] svg{background:var(--acc);stroke:var(--accink)}
 /* cards and buttons */
@@ -453,6 +453,17 @@ a.b.yt svg{width:18px;height:18px;fill:currentColor;stroke:none}
 .foodlog .fitem{background:none;border:0;padding:0;color:var(--ink);font:inherit;text-align:left;cursor:pointer;flex:1}
 .jlist .acts{display:flex;gap:14px;flex:none}.jlist .acts .linkish{min-height:40px;font-size:14px}
 .danger{color:#ff6b6b!important;border-color:#5a2a2a!important}
+
+/* learn: hormones */
+.hshort ol{margin:6px 0 0;padding-left:20px}.hshort li{margin:0 0 6px;line-height:1.45}
+.hshort h3{margin:0 0 4px}
+details.nucard summary .hic{display:inline-block;width:30px}
+details.nucard summary .nick{display:block;font:500 13px Inter,sans-serif;color:var(--mute);margin:2px 0 0 30px}
+.hcard ul{margin:0 0 6px;padding-left:20px}.hcard li{margin:0 0 4px;line-height:1.45}
+.hcard .myth{background:var(--s2);border-radius:12px;padding:10px 12px;margin:10px 0 6px;line-height:1.5}
+.hcard .myth b{color:var(--warn)}
+.hcard .doc{border-left:3px solid var(--water);padding:2px 0 2px 10px;margin:10px 0 4px;line-height:1.5}
+.hcard a.cite{color:var(--acc);text-decoration:underline;text-underline-offset:2px;white-space:nowrap}
 </style>
 </head>
 <body>
@@ -922,6 +933,27 @@ a.b.yt svg{width:18px;height:18px;fill:currentColor;stroke:none}
   <p class="err" id="setErr" role="alert"></p>
   <button class="b p" id="setSave" type="button" style="width:100%;margin-top:12px">Save</button>
 </div></dialog>
+<section id="tab-learn" hidden>
+  <div class="pagehead"><div><p class="eyebrow">Learn</p><h1>How your body works</h1></div></div>
+  <h3 id="hormHead">Hormones and weight</h3>
+  <p class="small">Hormones are your body's text messages. They don't cancel out calories, but they change how hungry you feel, where fat sits and how well you build muscle. The good news: the fixes are the same simple habits for almost all of them.</p>
+  <div class="card hshort">
+    <h3>The short version</h3>
+    <ol>
+      <li><b>Sleep 7 to 9 hours.</b> Short sleep raises hunger and lowers testosterone.</li>
+      <li><b>Lift weights and walk every day.</b> Working muscles soak up blood sugar.</li>
+      <li><b>Protein at every meal, plenty of fibre.</b> They keep you full for longer.</li>
+      <li><b>Lose belly fat slowly.</b> Less belly fat helps insulin and testosterone.</li>
+      <li><b>Keep alcohol low.</b> It cuts muscle building after training.</li>
+      <li><b>Skip "hormone booster" pills.</b> Most have no proof behind them.</li>
+      <li><b>Worried? Get a blood test from a doctor.</b> Symptoms alone can't tell.</li>
+    </ol>
+  </div>
+  <p class="small">Tap a hormone to see what it does, what helps it, a common myth, and when to see a doctor. Tap a study name to read it.</p>
+  <div id="hormList"></div>
+  <p class="note">General education, not medical advice. If you have diabetes, thyroid disease, PCOS or take any hormone medicine, follow your doctor.</p>
+  <details class="more"><summary>Where this comes from</summary><ol class="credits" id="hormRefs"></ol></details>
+</section>
 <div class="undobar" id="undoBar" hidden role="status"><span id="undoMsg"></span><button type="button" id="undoBtn">Undo</button></div>
 
 
@@ -931,6 +963,7 @@ a.b.yt svg{width:18px;height:18px;fill:currentColor;stroke:none}
   <button role="tab" data-tab="food" aria-selected="false" type="button"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 3v7a3 3 0 006 0V3M7 3v18M17 21V3c-2.5 1.5-3.5 4-3.5 7.5 0 2 1.5 3 3.5 3"/></svg>Food</button>
   <button role="tab" data-tab="plan" aria-selected="false" type="button"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M13 2L4 14h7l-1 8 9-12h-7z"/></svg>Workouts</button>
   <button role="tab" data-tab="prog" aria-selected="false" type="button"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 20h18M6 16l4-5 3 3 5-7"/></svg>Progress</button>
+  <button role="tab" data-tab="learn" aria-selected="false" type="button"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5a2 2 0 012-2h13v16H6a2 2 0 00-2 2zM4 5v16M8 7h7M8 11h5"/></svg>Learn</button>
 </div></nav>
 
 <script type="module">
@@ -2911,6 +2944,125 @@ document.addEventListener('focusin', e => {
 // a quiet bar when the phone is offline
 function offBar() { let b = $('offBar'); if (navigator.onLine !== false) { if (b) b.remove(); return; } if (!b) { b = el('div', 'offbar'); b.id = 'offBar'; b.setAttribute('role', 'status'); b.textContent = 'You are offline. Logging still works. Videos and new photos need the internet.'; document.body.append(b); } }
 addEventListener('online', offBar); addEventListener('offline', offBar); offBar();
+// ---------- learn: hormones ----------
+// Every study below was checked by title and source before it was added. Keep it that way: no reference that hasn't been read.
+const HREF = {
+  spiegel: ['Spiegel and others, 2004', 'Two nights of 4 hours in bed: leptin down 18%, ghrelin up 28%, hunger up 24%. Annals of Internal Medicine.', 'https://pubmed.ncbi.nlm.nih.gov/15583226/'],
+  taheri: ['Taheri and others, 2004', 'People who slept less had lower leptin, higher ghrelin and a higher BMI. PLoS Medicine.', 'https://pubmed.ncbi.nlm.nih.gov/15602591/'],
+  sumithran: ['Sumithran and others, 2011', 'Hunger hormones stayed shifted a year after weight loss. New England Journal of Medicine.', 'https://pubmed.ncbi.nlm.nih.gov/22029981/'],
+  rosenbaum: ['Rosenbaum and Leibel, 2010', 'The body adapts to dieting by burning a little less.', 'https://pubmed.ncbi.nlm.nih.gov/20935667/'],
+  hall: ['Hall and others, 2015', 'Cutting carbs lowered insulin, but cutting the same calories of fat lost a little more body fat. Cell Metabolism.', 'https://pubmed.ncbi.nlm.nih.gov/26278052/'],
+  dietfits: ['Gardner and others, 2018 (DIETFITS)', 'Low-fat and low-carb gave the same weight loss at 12 months, and insulin levels did not predict who did better. JAMA.', 'https://pubmed.ncbi.nlm.nih.gov/29466592/'],
+  epel: ['Epel and others, 2000', 'Women who released more cortisol under stress tended to carry more belly fat.', 'https://pubmed.ncbi.nlm.nih.gov/11020091/'],
+  leidy: ['Leidy and others, 2015', 'Higher-protein meals help fullness and keeping muscle while losing weight. American Journal of Clinical Nutrition.', 'https://pubmed.ncbi.nlm.nih.gov/25926512/'],
+  leproult: ['Leproult and Van Cauter, 2011', 'One week of 5-hour nights lowered testosterone in healthy young men. JAMA.', 'https://pubmed.ncbi.nlm.nih.gov/21632481/'],
+  corona: ['Corona and others, 2013', 'Losing weight raised testosterone in men with obesity, and more loss gave a bigger rise. European Journal of Endocrinology.', 'https://pubmed.ncbi.nlm.nih.gov/23482592/'],
+  clemesha: ['Clemesha and others, 2019', 'Only about a quarter of "testosterone booster" supplements had any evidence, and some held ingredients linked to lower testosterone. World Journal of Men\u2019s Health.', 'https://pubmed.ncbi.nlm.nih.gov/31385468/'],
+  west: ['West and others, 2009', 'Short hormone spikes after a workout did not increase muscle building. Journal of Physiology.', 'https://pubmed.ncbi.nlm.nih.gov/19736298/'],
+  parr: ['Parr and others, 2014', 'Alcohol after training cut muscle building by 24 to 37%. PLoS One.', 'https://pubmed.ncbi.nlm.nih.gov/24533082/'],
+  alcT: ['Andrology meta-analysis, 2023', 'Regular drinking was linked to lower testosterone and higher oestrogen in healthy men.', 'https://pubmed.ncbi.nlm.nih.gov/37705506/'],
+  vancauter: ['Van Cauter and others, 2000', 'Growth hormone is released mostly in deep sleep, and both fall a lot with age in men. JAMA (University of Chicago summary).', 'https://www.uchicagomedicine.org/forefront/news/2000/august/aging-alters-sleep-and-hormone-levels-sooner-than-expected'],
+  niddk: ['NIDDK (US National Institutes of Health)', 'Hypothyroidism: symptoms, and why tiredness and weight gain alone don\u2019t mean a thyroid problem.', 'https://www.niddk.nih.gov/health-information/endocrine-diseases/hypothyroidism'],
+  meno: ['Menopause study, 2008', 'Visceral (belly) fat went up and energy use went down during the menopause transition.', 'https://pubmed.ncbi.nlm.nih.gov/18332882/'],
+  pcos: ['Teede and others, 2023', 'International PCOS guideline: lifestyle changes for everyone with PCOS, and blood sugar checks. Human Reproduction.', 'https://pure.eur.nl/ws/portalfiles/portal/102751380/dead156.pdf']
+};
+// text with [key] markers becomes text with study links
+function hText(str) {
+  const f = document.createDocumentFragment();
+  for (const part of str.split(/(\[[a-zA-Z]+\])/)) {
+    const m = part.match(/^\[([a-zA-Z]+)\]$/);
+    if (m && HREF[m[1]]) {
+      const a = document.createElement('a'); a.className = 'cite'; a.href = HREF[m[1]][2]; a.target = '_blank'; a.rel = 'noopener';
+      a.textContent = HREF[m[1]][0].replace(/ and others| \(.*\)/g, ''); a.title = HREF[m[1]][1];
+      f.append(document.createTextNode('('), a, document.createTextNode(')'));
+    } else if (part) f.append(document.createTextNode(part));
+  }
+  return f;
+}
+const HORMONES = [
+  { id: 'insulin', ic: '\u{1F511}', n: 'Insulin', nick: 'The storage manager',
+    what: 'After you eat, insulin moves sugar out of your blood into your muscles, liver and fat. It isn\u2019t the enemy: it also feeds your muscles after training.',
+    helps: ['Lifting weights and a 10-minute walk after meals, so working muscles use the sugar.', 'Eating carbs with protein, fibre and vegetables instead of on their own.', 'Losing belly fat, and sleeping well.'],
+    hurts: ['Sugary drinks, sweets and refined snacks most days.', 'Sitting for hours without a break.', 'Carrying a lot of belly fat.'],
+    myth: ['\u201CInsulin makes you fat, so cut all carbs.\u201D', 'Cutting carbs did lower insulin, but cutting the same calories from fat lost a little more body fat [hall]. Over a year, low-carb and low-fat worked equally well, and insulin levels didn\u2019t predict who did better [dietfits]. Total calories still decide fat loss. Pick the style you can stick to.'],
+    doc: 'Very thirsty, peeing a lot, always tired, dark velvety skin on the neck, or diabetes in the family? Ask your doctor for a fasting sugar and HbA1c test.' },
+  { id: 'cortisol', ic: '\u{1F6A8}', n: 'Cortisol', nick: 'The alarm bell',
+    what: 'Your stress hormone. It wakes you up in the morning and gets you through a crisis. A short rise during a hard workout is normal and fine. The problem is when the alarm never switches off.',
+    helps: ['Sleeping 7 to 9 hours at regular times.', 'Daily walks, slow breathing, and time with people you like.', 'Hard training days mixed with easier ones, not exhausting yourself every day.'],
+    hurts: ['Stress that never lets up, and short sleep.', 'Crash diets with very few calories.', 'Lots of tea or coffee late in the day.'],
+    facts: ['Women who released more cortisol under stress tended to carry more belly fat [epel]. Stress also pushes many people towards comfort food and late snacking.'],
+    myth: ['\u201CBelly fat is all cortisol, so I need a cortisol pill.\u201D', 'Calories still decide how much fat you carry. Stress mostly works by making you eat more and sleep less, so the fixes are sleep, movement and calmer days, not a supplement.'],
+    doc: 'Fast weight gain mostly on the belly and face with purple stretch marks, or taking steroid tablets for a long time? See a doctor.' },
+  { id: 'leptin', ic: '\u26FD', n: 'Leptin', nick: 'The fuel gauge',
+    what: 'Made by your fat cells. It tells your brain how much fuel you have stored. When you diet, leptin drops, and your brain answers by making you hungrier and burning a little less.',
+    helps: ['Losing weight steadily, not in a crash.', 'Sleeping enough.', 'Protein and fibre at meals, so you feel full while leptin is low.'],
+    hurts: ['Short sleep: two nights of about 4 hours cut leptin by 18% [spiegel].', 'Very fast, extreme dieting.'],
+    facts: ['After weight loss, hunger hormones were still shifted a year later [sumithran], and the body burns a little less than expected [rosenbaum]. That\u2019s why keeping weight off needs habits you can live with, not a 30-day crash plan.'],
+    myth: ['\u201CMy metabolism is broken.\u201D', 'It adapts, but the change is modest. Losing slowly, lifting weights and eating enough protein keep it small.'],
+    doc: 'Constant hunger with fast weight gain that doesn\u2019t fit how you eat? Mention it to your doctor.' },
+  { id: 'ghrelin', ic: '\u{1F37D}\uFE0F', n: 'Ghrelin', nick: 'The hunger alarm',
+    what: 'Made in your stomach. It rises before meals and makes you hungry, then drops after you eat. Feeling hungry before a meal is normal, not an emergency.',
+    helps: ['Protein at every meal: it keeps you fuller for longer [leidy].', 'Fibre and big-volume foods like salad, vegetables, dal and fruit.', 'Eating at roughly the same times each day.'],
+    hurts: ['Short sleep: after two short nights, ghrelin rose 28% and hunger 24%, with the biggest cravings for sweets, chips and bread [spiegel].', 'People who sleep less tend to have more ghrelin and less leptin [taheri].'],
+    myth: ['\u201CIf I\u2019m hungry, my diet has failed.\u201D', 'Some hunger is part of losing fat. Plan for it with protein, fibre and water instead of fighting it with willpower alone.'],
+    doc: 'Hunger that never stops even after big meals, with weight loss or great thirst? See a doctor.' },
+  { id: 'testo', ic: '\u{1F4AA}', n: 'Testosterone', nick: 'The builder',
+    what: 'Helps build muscle and bone, and affects energy, mood and sex drive. Men have much more than women, but women need some too.',
+    helps: ['Losing belly fat: weight loss raised testosterone in men with obesity, and more loss gave a bigger rise [corona].', 'Sleep: one week of 5-hour nights lowered it in healthy young men [leproult].', 'Lifting weights and eating enough.'],
+    hurts: ['A lot of belly fat, and short sleep.', 'Regular drinking: linked to lower testosterone and higher oestrogen in men [alcT]. Alcohol after training also cut muscle building by 24 to 37% [parr].'],
+    myth: ['\u201CTestosterone booster pills work.\u201D', 'Only about a quarter of them had any evidence, and some held ingredients linked to lower testosterone [clemesha]. And the short hormone rise right after a workout didn\u2019t increase muscle building either [west]. Training hard over months, protein and sleep do that.'],
+    doc: 'Low sex drive, erection problems, low mood and tiredness together? Ask a doctor for a morning blood test. Never take testosterone or steroids without a doctor: they switch off your own production.' },
+  { id: 'thyroid', ic: '\u{1F321}\uFE0F', n: 'Thyroid hormones', nick: 'The thermostat',
+    what: 'Set how fast your body runs. Too little (an underactive thyroid) can bring tiredness, weight gain, feeling cold, dry skin and hair, and low mood. But tiredness and weight gain are common and usually aren\u2019t the thyroid [niddk].',
+    helps: ['Normal iodised salt and a varied diet.', 'Taking thyroid tablets exactly as your doctor prescribed, if you have them.'],
+    hurts: ['Guessing: only a blood test can tell.', 'Iodine, kelp or "thyroid support" pills taken on your own.'],
+    myth: ['\u201CMy thyroid is why I can\u2019t lose weight.\u201D', 'It\u2019s possible, and easy to check. If your test is normal, the usual tools of calories, protein, lifting and sleep apply to you like everyone else.'],
+    doc: 'Several of these signs together, a swelling in the neck, or thyroid problems in the family? Ask your doctor for a thyroid blood test.' },
+  { id: 'gh', ic: '\u{1F319}', n: 'Growth hormone', nick: 'The night-shift repair crew',
+    what: 'Released mostly in deep sleep. It helps repair tissue and use fat for fuel. Deep sleep and growth hormone both fall a lot with age in men [vancauter], which is one more reason to protect your sleep.',
+    helps: ['Going to bed and waking at regular times.', 'A dark, cool, quiet room and the phone away.'],
+    hurts: ['Short or broken sleep.', 'Late nights out followed by catch-up sleep at odd hours.'],
+    myth: ['\u201CThe growth hormone spike after a workout builds my muscle.\u201D', 'Those short spikes didn\u2019t increase muscle building [west]. And growth hormone injections without a doctor are risky and not something to try.'],
+    doc: 'Growth hormone is only given by a specialist for a diagnosed condition.' },
+  { id: 'oest', ic: '\u{1F338}', n: 'Oestrogen', nick: 'Not just for women',
+    what: 'The main female hormone, and it also keeps bones strong in everyone. In women, belly fat tends to go up as oestrogen falls during the menopause years [meno]. In men, regular drinking is linked to higher oestrogen [alcT].',
+    helps: ['Lifting weights for bones and muscle, especially from the 40s onward.', 'Keeping alcohol low.', 'Losing excess belly fat.'],
+    hurts: ['Heavy drinking.', 'Crash diets that stop periods.'],
+    myth: ['\u201CSoy and paneer will mess up my hormones.\u201D', 'Normal food amounts are fine for most people. Hormone worries are a reason for a blood test, not for cutting out foods.'],
+    doc: 'Irregular periods, extra facial hair, acne and weight gain together? Ask a doctor about PCOS. The 2023 international guideline recommends lifestyle changes for everyone with PCOS and blood sugar checks [pcos]. Missed periods, or hot flushes and poor sleep around menopause, are also worth a visit.' }
+];
+function hList(title, items) {
+  const f = document.createDocumentFragment(); if (!items || !items.length) return f;
+  const h = document.createElement('h4'); h.textContent = title; f.append(h);
+  const ul = document.createElement('ul'); for (const t of items) { const li = document.createElement('li'); li.append(hText(t)); ul.append(li); } f.append(ul);
+  return f;
+}
+function renderHormones() {
+  const box = $('hormList'); if (!box) return; box.textContent = '';
+  const used = new Set();
+  for (const h of HORMONES) {
+    const d = document.createElement('details'); d.className = 'nucard hcard'; d.id = 'horm-' + h.id;
+    const s = document.createElement('summary');
+    const ic = document.createElement('span'); ic.className = 'hic'; ic.textContent = h.ic; ic.setAttribute('aria-hidden', 'true');
+    const nk = document.createElement('span'); nk.className = 'nick'; nk.textContent = h.nick;
+    s.append(ic, document.createTextNode(h.n), nk); d.append(s);
+    const b = document.createElement('div');
+    const h4 = document.createElement('h4'); h4.textContent = 'What it does'; const p = document.createElement('p'); p.append(hText(h.what)); b.append(h4, p);
+    b.append(hList('What helps', h.helps), hList('What hurts', h.hurts));
+    if (h.facts) for (const t of h.facts) { const q = document.createElement('p'); q.append(hText(t)); b.append(q); }
+    const my = document.createElement('div'); my.className = 'myth';
+    const mb = document.createElement('b'); mb.textContent = 'Myth: '; my.append(mb, document.createTextNode(h.myth[0] + ' '));
+    const mt = document.createElement('span'); mt.append(hText(h.myth[1])); my.append(mt); b.append(my);
+    const dc = document.createElement('p'); dc.className = 'doc'; const db = document.createElement('b'); db.textContent = 'See a doctor: '; dc.append(db, hText(h.doc)); b.append(dc);
+    d.append(b); box.append(d);
+    for (const t of [h.what, ...(h.helps || []), ...(h.hurts || []), ...(h.facts || []), h.myth[1], h.doc]) for (const m of t.matchAll(/\[([a-zA-Z]+)\]/g)) used.add(m[1]);
+  }
+  const ol = $('hormRefs'); if (ol) { ol.textContent = '';
+    for (const k of Object.keys(HREF)) { if (!used.has(k)) continue; const [n, what, url] = HREF[k];
+      const li = document.createElement('li'); const a = document.createElement('a'); a.href = url; a.target = '_blank'; a.rel = 'noopener'; a.textContent = n; li.append(a, document.createTextNode(': ' + what)); ol.append(li); } }
+}
+renderHormones();
+
 // a line for the coach about the day's gaps
 function microCoachLine(pref) {
   const D = microDay(); if (D.meals < 2) return '';
