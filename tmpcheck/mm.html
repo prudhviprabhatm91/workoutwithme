@@ -70,7 +70,7 @@ async function run(){
  if(step==='shot'){ // show one view for a screenshot: params view, mode, sel, kcal, split
   const v=sp.get('view')||'front';d.querySelector(`.bmviews button[data-v=${v}]`).click();await sleep(1200);
   const mode=sp.get('mode');if(mode){[...d.querySelectorAll('.bmmodes button')][mode==='future'?2:mode==='photo'?1:0].click();await sleep(900);}
-  const sel=sp.get('sel');if(sel){w.eval(`bmPick('${sel}')`);await sleep(400);}
+  const sel=sp.get('sel');if(sel){d.querySelector(`#bmList details[data-m="${sel}"]`).open=true;await sleep(400);}
   if(sp.get('pre')){[...d.querySelectorAll('.bmpre button')].find(b=>b.dataset.k===sp.get('pre')).click();await sleep(900);}
   if(sp.get('split')){const r=d.getElementById('bmSplitR');r.value=sp.get('split');r.dispatchEvent(new Event('input',{bubbles:true}));await sleep(600);}
   const cv=d.getElementById('bmCv');A('shot ready '+views().join(' ')+' canvas '+(cv?cv.width+'x'+cv.height:'none')+' out '+(d.querySelector('.bmfut .big')?.textContent||'')+' | '+(d.querySelector('.bmfut .big+p')?.textContent||'').slice(0,90));
