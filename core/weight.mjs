@@ -43,8 +43,8 @@ export function projectWeight(N, kcal, weeks, opt = {}) {
 // delta can also be { plan: k, min: kcal } to follow the app's own target: k times the day's burn, never under min,
 // worked out again each week, so it keeps a steady gap as the body gets lighter.
 export function planIntake(N, k, min) { return (w, i, tdee) => Math.max(min, bmrAt(N, w, N.age + (i - 1) / 52), tdee * k); }
-export function weightOutlook(N, tdee, delta, weeks) {
-  const plan = typeof delta === 'object' && delta, floor = healthyFloorKg(N);
+export function weightOutlook(N, tdee, delta, weeks, floorKg) {
+  const plan = typeof delta === 'object' && delta, floor = Math.min(N.kg, Math.max(healthyFloorKg(N), floorKg || 0));
   const kcal = plan ? Math.max(plan.min, bmrAt(N, N.kg), tdee * plan.plan) : tdee + delta;
   const pts = projectWeight(N, plan ? planIntake(N, plan.plan, plan.min) : kcal, weeks, { floor });
   const end = pts[pts.length - 1].w, change = end - N.kg;
@@ -95,4 +95,10 @@ export function milestones(N, pts, waist, target = N.fem ? 19 : 12, targetName =
   const mid = (N.fem ? [35, 30, 25] : [30, 25, 20, 15]).filter(p => p > target + 2 && p < bf - 1);
   const steps = [...mid.map(p => [p, `Body fat about ${p}%`, false]), ...(target < bf - 1 ? [[target, targetName, true]] : [])];
   return { bf, lean, list: steps.map(([p, name, last]) => { const kg = lean / (1 - p / 100), i = pts.findIndex(q => q.w <= kg); return { pct: p, name, kg, week: i > 0 ? i : null, last }; }) };
+}
+
+// The lightest the estimate goes while keeping muscle: body fat no lower than 8% (men) or 15% (women).
+export function leanFloorKg(N, waist) {
+  const lean = N.kg * (1 - bodyFatPct(N, waist) / 100);
+  return Math.round(lean / (1 - (N.fem ? 0.15 : 0.08)) * 10) / 10;
 }
