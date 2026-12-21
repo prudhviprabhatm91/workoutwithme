@@ -67,6 +67,7 @@ async function run(){
   for(let i=0;i<240;i++){await sleep(500);const st=d.getElementById('bmStatus');if(st&&/Added|could not|Stopped|could see/.test(st.textContent))break;}
   A('video done in '+Math.round(performance.now()-t1)+'ms calls '+w.__calls+'\nstatus: '+d.getElementById('bmStatus').textContent+'\nviews '+views().join(' ')+'\n'+(await storedAll()));
  }
+ if(step==='check'){A('stored '+(await storedAll())+' | views '+views().join(' '));}
  if(step==='shot'){ // show one view for a screenshot: params view, mode, sel, kcal, split
   const v=sp.get('view')||'front';d.querySelector(`.bmviews button[data-v=${v}]`).click();await sleep(1200);
   const mode=sp.get('mode');if(mode){[...d.querySelectorAll('.bmmodes button')][mode==='future'?2:mode==='photo'?1:0].click();await sleep(900);}
