@@ -53,3 +53,4 @@ The photo checks (food only, no people), the guardrails and the privacy rules ar
 - `core/manual.mjs`: gym sets typed in without the camera, with tests.
 - `core/search.mjs`: one typo-tolerant search (plurals, Indian spellings, aliases, small typos, "did you mean") used by every search box, with tests.
 - `core/portion.mjs`: logging food by pieces, servings or grams (6 almonds = 0.6 serving), with tests.
+- `core/supplement.mjs`: what each no-calorie supplement does for lean muscle and fat loss, and the days-in-a-row streak, with tests.

@@ -204,6 +204,7 @@ ul.foodlog{padding:0;list-style:none;margin:6px 0}
 ul.foodlog li{display:flex;gap:10px;align-items:center;padding:12px 0;border-top:1px solid var(--line);font-size:14px}
 ul.foodlog li:first-child{border-top:0}
 ul.foodlog li span{flex:1}
+ul.foodlog li.hasgoal{flex-wrap:wrap;row-gap:2px}ul.foodlog li .fsgoal{flex:0 0 100%;margin:0}
 ul.foodlog .thumb{width:46px;height:46px;object-fit:cover;border-radius:10px;flex:none}
 ul.foodlog .linkish{color:var(--warn);font-size:13px;flex:none}
 ul.ideas{padding:0;list-style:none;margin:6px 0 0}
@@ -622,6 +623,7 @@ body.pglock{overflow:hidden}
 .scard{background:var(--s1);border:1px solid var(--line);border-radius:16px;padding:12px 14px;margin:8px 0}.scard .stop{display:flex;align-items:center;justify-content:space-between;gap:10px}.scard .small{margin:6px 0 2px}
 .scard .slog{min-height:44px;padding:8px 16px;font-size:14px}
 .ssrc{font-size:12.5px;color:var(--mute);margin:4px 0 0}.ssrc a{color:var(--acc)}
+.sgoal{background:var(--s3);border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin:8px 0}.sgoal p{margin:0;font-size:14px;line-height:1.45}.sgoal .sstreak,.fsgoal .sstreak{margin-top:6px;font-weight:700;color:var(--good)}.fsgoal{display:block;font-size:13px;color:var(--mute);margin:2px 0 0;flex-basis:100%}
 .sgrade span{display:inline-block;border-radius:999px;padding:4px 12px;font:700 13px Inter,sans-serif;background:var(--s3);color:var(--g,var(--ink));border:1px solid var(--g,var(--line))}
 .sfields{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:6px 0}.sfield{display:flex;flex-direction:column;gap:4px;font-size:13px;color:var(--mute)}.sfield.mine span::after{content:" · yours";color:var(--acc)}
 #fSuppUL:empty{display:none}
@@ -1183,6 +1185,7 @@ details.wlog{margin:10px 0 0}details.wlog summary{font-size:14px;color:var(--mut
     <div id="fSuppBox" hidden>
       <p class="sgrade"><span id="fSuppGrade"></span></p>
       <p class="small" id="fSuppNote" style="margin-top:4px"></p>
+      <div class="sgoal" id="fSuppGoal" hidden><p id="fSuppGoalTxt"></p><p class="sstreak" id="fSuppStreak" hidden></p></div>
       <details class="more" id="fSuppEdit"><summary>Match your label (amount per <span id="fSuppUnit"></span>)</summary><div class="sfields" id="fSuppFields"></div><p class="err" id="fSuppErr" role="alert"></p><div class="row"><button class="b" id="fSuppSave" type="button">Save my label</button><button class="b" id="fSuppReset" type="button">Back to typical</button></div></details>
       <p class="alert" id="fSuppUL" style="font-size:14px"></p>
       <p class="small">Follow the dose on your label. Check with a doctor first if you have a medical condition, are pregnant, or take medicines: for example blood thinners (vitamin K, omega 3, high-dose vitamin E), thyroid tablets (take iron and calcium 4 hours apart), diabetes or blood pressure medicines. Keep iron tablets away from children.</p>
@@ -2905,6 +2908,60 @@ function amountWords(f, it) {
   return `${it.n} × ${f.serving}`;
 }
 // </core:portion>
+// <core:supplement>
+// What a supplement does for the goal of building lean muscle and losing fat, for the ones with no calories,
+// protein or vitamins to show, plus a streak of days in a row it was logged. Pure: no DOM, no storage.
+// Sources: NIH Office of Dietary Supplements (exercise and athletic performance), the AIS supplement framework,
+// and the International Society of Sports Nutrition position stand on creatine (2017).
+// short: one line for the food log. long: the fuller note on the food sheet. daily: works by building up with daily use.
+const SUPP_GOAL = {
+  creatine: { daily: true, short: 'No calories or protein and no fat burning. Daily use builds strength over weeks.',
+    long: 'For lean muscle and fat loss: creatine has about 0 kcal and no protein, and it doesn\'t burn fat. What it does is let you get a rep or two more and lift a little heavier, and over weeks that extra work builds more muscle. Take 3 to 5 g every day at any time of day; it builds up in your muscles, so taking it daily matters more than timing. Your weight may rise 1 to 2 kg from water held in the muscle, which is not fat.' },
+  betaalanine: { daily: true, short: 'No calories or protein and no fat burning. Works after weeks of daily use.',
+    long: 'For lean muscle and fat loss: beta-alanine has no calories or protein and doesn\'t burn fat. It may help you push through hard efforts lasting about 1 to 4 minutes, like high-rep sets or intervals. It builds up over about 4 weeks of daily use; split the label dose into smaller ones if your skin tingles.' },
+  citrulline: { short: 'No calories or protein. Little proof it helps strength.',
+    long: 'For lean muscle and fat loss: citrulline has no calories or protein and doesn\'t burn fat. Studies show little or no gain in strength or reps, so it is optional at best.' },
+  hmb: { short: 'No calories or protein. Experts disagree on any benefit.',
+    long: 'For lean muscle and fat loss: HMB has no calories or protein and doesn\'t burn fat. Experts disagree on whether it speeds recovery; it doesn\'t add muscle beyond what training and enough protein already do.' },
+  bcaa: { short: 'Adds little if you already reach your daily protein.',
+    long: 'For lean muscle and fat loss: BCAAs are 3 of the building blocks already in protein foods, and they aren\'t a complete protein, so the app adds no protein for them. If you reach your daily protein, they add little for muscle, and they don\'t burn fat.' },
+  glutamine: { short: 'No shown benefit for muscle or fat loss.',
+    long: 'For lean muscle and fat loss: glutamine has about 20 kcal a scoop and no shown benefit for building muscle or losing fat. It may ease soreness a little.' },
+  carnitine: { short: 'Doesn\'t burn belly fat on its own. Your calorie deficit does that.',
+    long: 'For lean muscle and fat loss: L-carnitine has no calories, and it hasn\'t been shown to burn belly fat on its own. Fat loss comes from eating a little less than you burn, which this app tracks for you.' },
+  ala: { short: 'No shown benefit for exercise or fat loss.',
+    long: 'For lean muscle and fat loss: alpha-lipoic acid has no calories and no shown benefit for exercise, muscle or fat loss.' },
+  preworkout: { short: 'Helps you train harder. It doesn\'t burn fat by itself.',
+    long: 'For lean muscle and fat loss: a pre-workout has only a few calories. The caffeine in it can help you train harder, which helps muscle and fat loss a little, but it doesn\'t burn fat by itself. Take it 30 to 60 minutes before training and not within about 6 hours of bedtime, because poor sleep works against both goals.' },
+  testbooster: { short: 'No effect on muscle, strength or fat.',
+    long: 'For lean muscle and fat loss: studies show no effect on muscle, strength, fat or hormones, and these products can hide banned or risky ingredients. Training, protein and sleep do what they promise.' },
+  ashwagandha: { short: 'No calories and no shown fat loss. May help stress and sleep.',
+    long: 'For lean muscle and fat loss: ashwagandha has no calories and no shown effect on fat loss. Small studies suggest less stress and better sleep, which helps recovery.' },
+  probiotic: { short: 'No direct effect on muscle or fat loss.',
+    long: 'For lean muscle and fat loss: probiotics have no calories and no proven effect on muscle or fat loss.' },
+  glucosamine: { short: 'No effect on muscle or fat. Mixed results for knee pain.',
+    long: 'For lean muscle and fat loss: glucosamine has no calories and no effect on muscle or fat. Results for knee pain are mixed.' }
+};
+const goalNote = id => SUPP_GOAL[id] || null;
+// supplements taken weekly or less often get no streak
+const NO_STREAK = new Set(['vitd60k']);
+const DAY = 86400000;
+const toNum = k => { const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(k || ''); return m ? Date.UTC(+m[1], +m[2] - 1, +m[3]) / DAY : NaN; };
+// days: day keys (YYYY-MM-DD) on which it was logged; today: today's key.
+// Counts back from today if it was logged today, otherwise from yesterday.
+function streak(days, today) {
+  const t = toNum(today); if (!Number.isFinite(t)) return { n: 0, today: false };
+  const set = new Set([...(days || [])].map(toNum).filter(Number.isFinite));
+  const loggedToday = set.has(t); let d = loggedToday ? t : t - 1, n = 0;
+  while (set.has(d) && n < 3660) { n++; d--; }
+  return { n, today: loggedToday };
+}
+function streakWords(name, s, daily = false) {
+  if (!s || !s.n) return '';
+  if (s.today) return s.n === 1 ? `${name}: day 1.${daily ? ' It works through daily use, so log it again tomorrow.' : ''}` : `${name}: ${s.n} days in a row.`;
+  return `${name}: ${s.n} day${s.n === 1 ? '' : 's'} in a row up to yesterday. Log it today to keep it going.`;
+}
+// </core:supplement>
 const exWords = e => (e.name + ' ' + e.g + ' ' + (e.m || []).map(k => PART_WORDS[k] || k).join(' ')).toLowerCase();
 const EX_FIELDS = e => [[e.name, 1], [exWords(e), 0.6]];
 const findEx = (list, q) => search(list, q, EX_FIELDS);
@@ -3766,7 +3823,10 @@ function renderFood() {
     const b = document.createElement('button'); b.type = 'button'; b.className = 'linkish'; b.textContent = 'Remove'; b.setAttribute('aria-label', `Remove ${fd.name}`);
     b.addEventListener('click', () => removeFood(vk, i));
     if (it.photo) { const im = document.createElement('img'); im.src = it.photo; im.alt = ''; im.className = 'thumb'; li.append(im); }
-    li.append(s, ' ', b); ul.append(li);
+    li.append(s, ' ', b);
+    const gn = fd.grp === 'Supplements' ? goalNote(it.id) : null, sw = !vk && fd.grp === 'Supplements' && !view.items.slice(0, i).some(x => x.id === it.id) ? suppStreakText(fd) : '';
+    if (gn || sw) { li.classList.add('hasgoal'); const g = document.createElement('span'); g.className = 'fsgoal'; if (gn) g.append(gn.short); if (sw) { const st = document.createElement('span'); st.className = 'sstreak'; st.textContent = (gn ? ' ' : '') + sw; g.append(st); } li.append(g); }
+    ul.append(li);
   });
   $('fEmpty').hidden = view.items.length > 0; $('fEmpty').textContent = vk ? 'Nothing logged for this day.' : 'Nothing logged yet today.';
   $('fClear').disabled = !view.items.length;
@@ -4028,6 +4088,14 @@ const SUPP_MICRO = {
   massgainer: { ca: 200, na: 200, k: 400 }, electrolyte: { na: 500, k: 200, mg: 50 }, ors: { na: 1725, k: 782 }, beetroot: { k: 300, na: 60 }
 };
 const SUPP_IDS = Object.keys(SUPP);
+// day keys on which a food was logged, from today's log and the saved history (last 35 days)
+function loggedDays(id) {
+  const out = [], h = store.get('fc.foodHist') || {};
+  for (const [k, v] of Object.entries(h)) if ((v.items || []).some(x => x.id === id)) out.push(k);
+  if (foodLog().items.some(x => x.id === id)) out.push(dkeyOf(new Date()));
+  return out;
+}
+const suppStreakText = f => f && f.grp === 'Supplements' && !NO_STREAK.has(f.id) ? streakWords(f.name.replace(/ \(.*\)$| monohydrate$/i, ''), streak(loggedDays(f.id), dkeyOf(new Date())), !!goalNote(f.id)?.daily) : '';
 const isSupp = f => !!f && (f.grp === 'Supplements' || !!SUPP[f.id]);
 // adult upper limits (NIH ODS) for nutrients that supplements can push too high
 const SUPP_UL = { d: [100, 'vitamin D'], fe: [45, 'iron'], zn: [40, 'zinc'], ca: [2500, 'calcium'], c: [2000, 'vitamin C'], a: [3000, 'vitamin A'], b6: [100, 'vitamin B6'] };
@@ -4791,6 +4859,7 @@ function suppSheet(f) {
   const [g, line, src, keys] = SUPP[f.id];
   $('fSuppGrade').textContent = GRADE[g][0]; $('fSuppGrade').style.setProperty('--g', GRADE[g][1]);
   $('fSuppNote').textContent = line;
+  const gn = goalNote(f.id); $('fSuppGoal').hidden = !gn; if (gn) { $('fSuppGoalTxt').textContent = gn.long; const sw = suppStreakText(f); $('fSuppStreak').hidden = !sw; $('fSuppStreak').textContent = sw; }
   const s = $('fSuppSrc'); s.textContent = ''; if (src.length) { s.append('Source: '); src.forEach((k, i) => { const a = document.createElement('a'); a.href = SREF[k][1]; a.target = '_blank'; a.rel = 'noopener noreferrer'; a.textContent = SREF[k][0]; if (i) s.append(' · '); s.append(a); }); }
   const box = $('fSuppFields'); box.textContent = '';
   const mine = (store.get('fc.suppDose') || {})[f.id] || {}, d = SUPP_DEF[f.id] || {};
@@ -5100,6 +5169,7 @@ function renderSuppGuide(box, match) {
       top.append(nm, lg);
       const p = document.createElement('p'); p.className = 'small'; p.textContent = line;
       c.append(top, p);
+      const gn = goalNote(id); if (gn) { const q = document.createElement('p'); q.className = 'small'; q.textContent = gn.long; c.append(q); }
       if (src.length) { const s = document.createElement('p'); s.className = 'ssrc'; s.append('Source: '); src.forEach((k, i) => { const a = document.createElement('a'); a.href = SREF[k][1]; a.target = '_blank'; a.rel = 'noopener noreferrer'; a.textContent = SREF[k][0]; if (i) s.append(' · '); s.append(a); }); c.append(s); }
       box.append(c);
     }
