@@ -404,6 +404,12 @@ ul.plain{padding-left:18px;margin:6px 0}ul.plain li{margin:4px 0}
 .lv{display:inline-block;font:700 11px Inter,sans-serif;letter-spacing:.02em;padding:3px 8px;border-radius:999px;background:var(--s3);color:var(--ink);vertical-align:middle;margin-left:6px}
 .lv0{color:#8ee6a8;background:rgba(80,200,120,.14)}.lv1{color:#ffd166;background:rgba(255,209,102,.14)}.lv2{color:#ff9f6b;background:rgba(255,140,90,.14)}.lv3{color:#ff7aa8;background:rgba(255,100,150,.14)}
 .optlist button .lv{float:right}
+.lineup #luNext{width:100%}
+.chips.wrapc{flex-wrap:wrap;overflow:visible;margin:0;padding:2px 0 8px}
+.zones{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:10px 0 14px}.zones>div{background:var(--s2);border-radius:12px;padding:10px 8px;text-align:center}.zones b{display:block;font-size:17px;margin-bottom:2px}.zones span{display:block;font-size:12px;color:var(--mute);line-height:1.35}
+.recard h3{margin-bottom:4px}.recard .big{font-size:17px;font-weight:600;margin:6px 0 10px}
+.mgroup{margin:18px 0 8px;font-size:15px;color:var(--mute);text-transform:none}
+.mmore{margin-top:12px}#mythSent{height:1px}
 #lChips{flex-wrap:wrap;overflow:visible;margin:0;padding:2px 0 10px}
 .optlist.multi button{position:relative;padding-left:44px}
 .optlist.multi button::before{content:'';position:absolute;left:8px;top:50%;width:22px;height:22px;margin-top:-11px;border:2px solid var(--mute);border-radius:7px;box-sizing:border-box}
@@ -620,6 +626,7 @@ details.dstyle h4{margin:14px 0 8px;font:700 13px Inter,sans-serif;color:var(--a
   <input id="exFind" type="search" placeholder="Search exercises or muscles" autocomplete="off" aria-label="Search exercises">
   <select id="exercise" aria-label="Exercise"></select>
   <button class="linkish" id="luPick" type="button">+ Pick several exercises for today's workout</button>
+<button class="linkish" type="button" data-reps>Reps and sets for your goal</button>
   <div class="card lineup" id="lineup" hidden>
     <div class="cardhead"><h3>Today's workout</h3><span class="small" id="luCount" aria-live="polite"></span></div>
     <ol id="luList" aria-label="Exercises in today's workout"></ol>
@@ -749,6 +756,7 @@ details.dstyle h4{margin:14px 0 8px;font:700 13px Inter,sans-serif;color:var(--a
     <button class="b p" id="askToday" type="button" style="width:100%">Suggest today's workout</button>
     <div class="answer" id="todayAnswer" aria-live="polite"></div>
   </div>
+  <button class="linkish" type="button" data-reps>How many reps and how heavy, for your goal</button>
   <details><summary>What the research supports</summary>
   <ol class="plan">
     <li><b>Lift 3 times a week, whole body.</b> Give each muscle about 10 or more hard sets a week, 6 to 15 reps a set, stopping 1 to 3 reps before failure, and add a little weight or a rep each week. More weekly sets build more muscle (Schoenfeld, Ogborn and Krieger, 2017 review).</li>
@@ -991,6 +999,7 @@ details.dstyle h4{margin:14px 0 8px;font:700 13px Inter,sans-serif;color:var(--a
   <div data-lp="temple" hidden><div id="lTemple"></div></div>
   <div data-lp="mind" hidden><div id="lMind"></div></div>
   <div data-lp="myths" hidden><div id="lMyths"></div></div>
+  <div data-lp="reps" hidden><div id="lReps"></div></div>
 </section>
 </main>
 
@@ -4453,7 +4462,7 @@ function openProgram(i) {
   v.append(tags);
   const who = document.createElement('p'); who.className = 'small'; who.textContent = p.who; v.append(who);
   const rest = document.createElement('p'); rest.className = 'small'; rest.innerHTML = '<b>Rest:</b> '; rest.append(p.rest); v.append(rest);
-  if (!/HIIT|Yoga/.test(p.cat)) { const lv = lvlOf(), D = LEVEL_DOSE[lv], fit = document.createElement('p'); fit.className = 'fit'; fit.textContent = `For you as ${/^[aeiou]/i.test(LEVELS[lv]) ? 'an' : 'a'} ${LEVELS[lv].toLowerCase()}: ${D.sets} on each move, ${D.stop}, resting ${D.rest}. ${D.grow}`; v.append(fit); }
+  if (!/HIIT|Yoga/.test(p.cat)) { const lv = lvlOf(), D = LEVEL_DOSE[lv], fit = document.createElement('p'); fit.className = 'fit'; fit.textContent = `For you as ${/^[aeiou]/i.test(LEVELS[lv]) ? 'an' : 'a'} ${LEVELS[lv].toLowerCase()}: ${D.sets} on each move, ${D.stop}, resting ${D.rest}. ${D.grow}`; v.append(fit); const rl = el('button', 'linkish', 'How many reps and how heavy, for your goal'); rl.type = 'button'; rl.addEventListener('click', () => { const dl = rl.closest('dialog'); if (dl) dlgClose(dl); learnGo('reps'); }); v.append(rl); }
   const ol = document.createElement('ol'); ol.className = 'moves';
   for (const [name, dose, id, cue] of p.items) {
     const li = document.createElement('li');
@@ -5176,7 +5185,7 @@ function sheetSelect(sel, title, badge, multi) {
   let several = false, picked = [], modeBox = null, foot = null;
   const updFoot = () => {
     if (!foot) return; const b = foot.querySelector('.b'), n = picked.length;
-    b.disabled = !n; b.textContent = n ? `Use these ${n} for today's workout` : 'Tick the exercises you want';
+    b.disabled = !n; b.textContent = n === 1 ? 'Use this one for today\'s workout' : n ? `Use these ${n} for today's workout` : 'Tick the exercises you want';
     foot.querySelector('.small').textContent = n ? `${n} ticked. Use the filters to find more.` : 'Tick as many as you like. Use the filters to find more.';
   };
   const add = (box, o) => {
@@ -5359,9 +5368,22 @@ const REF = {
   fatgo: ['Meerman and Brown, 2014: lost fat leaves mostly as breath', PM(25516540)],
   rfm: ['Woolcott and Bergman, 2018: body fat from height and waist', PM(30030479)],
   soda: ['Malik and others, 2010: sugary drinks and type 2 diabetes risk', PM(20693348)],
-  alcohol: ['World Health Organization, 2023: no safe level of alcohol for health', 'https://www.who.int/europe/news/item/04-01-2023-no-level-of-alcohol-consumption-is-safe-for-our-health']
+  alcohol: ['World Health Organization, 2023: no safe level of alcohol for health', 'https://www.who.int/europe/news/item/04-01-2023-no-level-of-alcohol-consumption-is-safe-for-our-health'],
+  cont: ['Schoenfeld and others, 2021: which rep ranges build strength, size and endurance', 'https://mdpi.com/2075-4663/9/2/32'],
+  dup: ['Grgic and others, 2017: changing reps day to day vs a steady plan, similar growth', 'https://pmc.ncbi.nlm.nih.gov/articles/PMC5571788/'],
+  drop: ['Sødal and others, 2023: drop sets build similar muscle in less time', 'https://pmc.ncbi.nlm.nih.gov/articles/PMC10390395/'],
+  concur: ['Schumann and others, 2022: cardio plus lifting did not slow muscle growth', 'https://pmc.ncbi.nlm.nih.gov/articles/PMC8891239/'],
+  sexdiff: ['Roberts and others, 2020: men and women grow muscle at a similar rate (article record)', 'https://ouci.dntb.gov.ua/works/4NeaBQv7'],
+  sievert: ['Sievert and others, 2019: breakfast and weight, review of trials', 'https://pmc.ncbi.nlm.nih.gov/articles/PMC6352874/'],
+  cameron: ['Cameron and others, 2010: six meals a day vs three, same weight loss', PM(19943985)],
+  coco: ['Neelakantan and others, 2020: coconut oil raised LDL cholesterol', PM(31928080)],
+  pontzer: ['Pontzer and others, 2021: daily energy use is steady from 20 to 60', 'https://pmc.ncbi.nlm.nih.gov/articles/PMC8370708/'],
+  sofer: ['Sofer and others, 2011: carbs mostly at dinner, a little more weight lost', 'https://cris.huji.ac.il/en/publications/greater-weight-loss-and-hormonal-changes-after-6-months-diet-with/'],
+  detox: ['Klein and Kiat, 2015: no good evidence for detox diets (Macquarie University summary)', 'https://lighthouse.mq.edu.au/media-releases/migrated/2015/literature-review-finds-no-evidence-to-support-detox-diets-for-weight-loss-or-detoxification'],
+  watch: ['Shcherbina and others, 2017: wrist trackers and calorie errors', PM(28538708)]
 };
 function refList(keys, title = 'Show me the proof') {
+  if (typeof HREF !== 'undefined') for (const k of keys || []) if (!REF[k] && HREF[k]) REF[k] = [`${HREF[k][0]}: ${HREF[k][1]}`, HREF[k][2]];
   const d = el('details', 'proof'); d.append(el('summary', '', title));
   const ul = el('ul', 'plain');
   for (const k of keys) { const r = REF[k]; if (!r) continue; const li = el('li'), a = el('a', '', r[0]); a.href = r[1]; a.target = '_blank'; a.rel = 'noopener'; li.append(a); ul.append(li); }
@@ -6101,47 +6123,174 @@ function renderBodyMore() {
 }
 
 // ---------- Learn: myth or proven ----------
+// g = topic. Every study linked was opened and read before it was added.
+const MGROUPS = [['fat', 'Fat loss'], ['food', 'Food and Indian meals'], ['train', 'Training'], ['supp', 'Supplements and gadgets'], ['body', 'Sleep, hormones and your body']];
 const MYTHS = [
-  { v: 'myth', c: 'Crunches burn belly fat.', t: 'Six weeks of ab exercises did not shrink belly fat. Fat comes off the whole body as you eat a little less. Abs still help your core strength.', r: ['spot'] },
-  { v: 'myth', c: 'Fat turns into muscle.', t: 'They are different tissues. Lost fat leaves your body mostly as breath (carbon dioxide). Muscle is built separately through training and protein.', r: ['fatgo'] },
-  { v: 'true', c: 'Losing 2 kg in week one is mostly water.', t: 'The first drop on a diet is mostly stored carbs and the water bound to them. Fat loss is slower and steadier.', r: ['kreitzman'] },
-  { v: 'myth', c: 'Only heavy weights build muscle.', t: 'Light and heavy loads built similar muscle when sets went close to failure. Heavy weights build more strength.', r: ['load'] },
-  { v: 'true', c: 'More weekly sets build more muscle.', t: 'Up to a point, yes. More hard sets per muscle each week gave more growth.', r: ['volume'] },
-  { v: 'myth', c: 'You must drink a shake within 30 minutes of training.', t: 'Your total protein for the day matters far more than the timing. Have a meal with protein when it suits you.', r: ['timing', 'morton'] },
-  { v: 'part', c: 'A high-protein diet harms your kidneys.', t: 'In healthy people, higher protein did not harm the kidneys. If you already have kidney disease, ask your doctor first.', r: ['devries'] },
-  { v: 'myth', c: 'Low-carb is the only way to lose fat.', t: 'Low-carb and low-fat gave the same weight loss at 12 months. Pick the one you can stick with.', r: ['dietfits'] },
-  { v: 'part', c: 'Eating in a time window burns extra fat.', t: 'An eating window plus a calorie cut lost about the same as the calorie cut alone. It helps only if it helps you eat less.', r: ['tre'] },
-  { v: 'myth', c: 'Gluten-free is healthier for everyone.', t: 'Without celiac disease, avoiding gluten brought no heart benefit and may mean less whole grain.', r: ['gluten'] },
-  { v: 'myth', c: 'A couple of drinks after the gym is harmless.', t: 'Alcohol after training cut muscle building by 24 to 37%. For health, no amount of alcohol is risk-free.', r: ['parr', 'alcohol'] },
-  { v: 'myth', c: 'Testosterone booster pills work.', t: 'Only about a quarter had any evidence, and some held ingredients linked to lower testosterone. Sleep, fat loss and lifting do more.', r: ['clem'] },
-  { v: 'true', c: 'Poor sleep makes you hungrier.', t: 'Two short nights raised the hunger hormone by 28% and hunger by 24%, with cravings for sweet and starchy food.', r: ['spiegel'] },
-  { v: 'true', c: 'Muscle comes back faster after a break.', t: 'Muscle keeps the extra cell nuclei it built, so regaining size is quicker (shown in mice).', r: ['memory'] },
-  { v: 'myth', c: 'Sugary drinks are fine if you work out.', t: '1 to 2 sugary drinks a day went with a 26% higher risk of type 2 diabetes. Water, buttermilk or black tea are better swaps.', r: ['soda'] },
-  { v: 'true', c: 'Losing fat slowly keeps more muscle.', t: 'Athletes who lost weight more slowly kept more muscle and strength than those who lost fast.', r: ['garthe'] }
+  // fat loss
+  { g: 'fat', v: 'myth', c: 'Crunches burn belly fat.', t: 'Six weeks of ab exercises did not shrink belly fat. Fat comes off the whole body as you eat a little less. Abs still help your core strength.', r: ['spot'] },
+  { g: 'fat', v: 'myth', c: 'Sweating more means burning more fat.', t: 'Sweat is water leaving to cool you down, and the kilo you lose in a sweaty session comes back when you drink. Lost fat leaves your body mostly as the air you breathe out.', r: ['fatgo'] },
+  { g: 'fat', v: 'true', c: 'Losing 2 kg in week one is mostly water.', t: 'The first drop on a diet is mostly stored carbs and the water bound to them. Fat loss is slower and steadier.', r: ['kreitzman'] },
+  { g: 'fat', v: 'myth', c: 'Carbs make you fat because of insulin.', t: 'When the same calories were cut, cutting fat lost a little more body fat than cutting carbs, even though insulin fell more on low-carb. The calorie gap decides fat loss.', r: ['hall', 'dietfits'] },
+  { g: 'fat', v: 'myth', c: 'Low-carb is the only way to lose fat.', t: 'Low-carb and low-fat gave the same weight loss at 12 months. Pick the one you can stick with.', r: ['dietfits'] },
+  { g: 'fat', v: 'part', c: 'Starvation mode stops fat loss.', t: 'Your body does burn a little less as you lose weight, so progress slows. It does not stop fat loss when you truly eat less. A stall usually means the gap has shrunk, so check portions first.', r: ['rosenbaum'] },
+  { g: 'fat', v: 'myth', c: 'Walking doesn\'t count, only the gym does.', t: 'Everyday movement like walking and standing differed by hundreds of calories a day between people. Steps add up, and they are easy on your joints.', r: ['levine'] },
+  { g: 'fat', v: 'part', c: 'Eating in a time window burns extra fat.', t: 'An eating window plus a calorie cut lost about the same as the calorie cut alone. It helps only if it helps you eat less.', r: ['tre'] },
+  { g: 'fat', v: 'myth', c: 'Fasting eats away your muscle.', t: 'An eating window with the same calorie cut lost about the same as eating across the day. Lifting and enough daily protein protect muscle, whatever your meal times.', r: ['tre', 'helms'] },
+  { g: 'fat', v: 'myth', c: '5:2 fasting beats eating a little less every day.', t: 'Over a year, a 5:2 style plan and a daily calorie cut gave similar results. Choose the one that fits your week.', r: ['ier'] },
+  { g: 'fat', v: 'part', c: 'You always lose muscle on a diet.', t: 'Not if you keep lifting, keep protein high and lose slowly. Lean lifters held most of their muscle that way.', r: ['helms', 'garthe'] },
+  { g: 'fat', v: 'true', c: 'Losing fat slowly keeps more muscle.', t: 'Athletes who lost weight more slowly kept more muscle and strength than those who lost fast.', r: ['garthe'] },
+  // food
+  { g: 'food', v: 'myth', c: 'Eating carbs at night makes you fat.', t: 'In a 6-month trial, people who ate most of their carbs at dinner lost a little more weight, not less. The day\'s total is what counts.', r: ['sofer'] },
+  { g: 'food', v: 'myth', c: 'Eat every 2 to 3 hours to keep your metabolism high.', t: 'Six meals a day lost no more weight than three meals with the same calories. Eat as often as keeps you full and on plan.', r: ['cameron'] },
+  { g: 'food', v: 'myth', c: 'Breakfast is a must for weight loss.', t: 'In trials, breakfast eaters took in about 260 more calories a day, and skippers weighed slightly less. Have breakfast if you like it, skip it if you don\'t.', r: ['sievert'] },
+  { g: 'food', v: 'myth', c: 'Rice and roti must go if you want to lose fat.', t: 'Low-carb and low-fat diets lost the same weight over a year. Keep rice or roti in a portion that fits your target, with dal, vegetables and protein on the plate.', r: ['dietfits', 'icmr'] },
+  { g: 'food', v: 'part', c: 'Indian food is too heavy for fat loss.', t: 'India\'s own guidelines build healthy plates from dal, grains, vegetables, curd and nuts. The trouble is big portions, deep frying and sweets, not Indian food itself.', r: ['icmr'] },
+  { g: 'food', v: 'myth', c: 'Coconut oil is a heart-healthy fat.', t: 'Coconut oil raised LDL ("bad") cholesterol compared with other vegetable oils. Use it for taste, in small amounts.', r: ['coco'] },
+  { g: 'food', v: 'myth', c: 'Vegetarians can\'t get enough protein to build muscle.', t: 'Dietitians found well-planned vegetarian diets meet protein needs, athletes included. Dal, paneer, curd, soya, milk and nuts add up over the day.', r: ['veg'] },
+  { g: 'food', v: 'myth', c: 'Gluten-free is healthier for everyone.', t: 'Without celiac disease, avoiding gluten brought no heart benefit and may mean less whole grain.', r: ['gluten'] },
+  { g: 'food', v: 'myth', c: 'Sugary drinks are fine if you work out.', t: '1 to 2 sugary drinks a day went with a 26% higher risk of type 2 diabetes. Water, buttermilk or black tea are better swaps.', r: ['soda'] },
+  { g: 'food', v: 'part', c: 'A high-protein diet harms your kidneys.', t: 'In healthy people, higher protein did not harm the kidneys. If you already have kidney disease, ask your doctor first.', r: ['devries'] },
+  { g: 'food', v: 'myth', c: 'Food can\'t lower blood pressure, only pills can.', t: 'A diet rich in fruit, vegetables and low-fat dairy lowered blood pressure within 8 weeks. If you take medicine, keep taking it and tell your doctor.', r: ['dash'] },
+  { g: 'food', v: 'true', c: 'A Mediterranean-style diet protects your heart.', t: 'People given extra olive oil or nuts had fewer heart attacks and strokes. Indian swaps: nuts, seeds, fish, dal and vegetables cooked in a little oil.', r: ['predimed'] },
+  { g: 'food', v: 'part', c: 'Paleo is the proven best diet.', t: 'Paleo trials were short and small. Some showed benefits, but there is no long-term proof it beats other balanced diets.', r: ['paleo'] },
+  // training
+  { g: 'train', v: 'myth', c: 'Only heavy weights build muscle.', t: 'Light and heavy loads built similar muscle when sets went close to failure. Heavy weights build more strength.', r: ['load'] },
+  { g: 'train', v: 'myth', c: 'High reps tone, low reps bulk.', t: 'Light and heavy loads built similar muscle when the sets were hard. "Toned" just means some muscle with less fat on top.', r: ['load', 'cont'] },
+  { g: 'train', v: 'true', c: 'Heavy weights build more strength.', t: 'For your top lift, heavy sets of 1 to 5 reps beat light sets. Muscle growth was similar across loads.', r: ['load', 'cont'] },
+  { g: 'train', v: 'true', c: 'More weekly sets build more muscle.', t: 'Up to a point, yes. More hard sets per muscle each week gave more growth.', r: ['volume'] },
+  { g: 'train', v: 'myth', c: 'Lifting weights makes women bulky.', t: 'Women grew muscle at a similar rate to men relative to their size, but start smaller and gain slowly. Big size takes years of training and a lot of extra food.', r: ['sexdiff'] },
+  { g: 'train', v: 'myth', c: 'Cardio kills your gains.', t: 'Adding cardio did not slow muscle growth or max strength. It cut explosive power a little, more when done in the same session, so keep them a few hours apart if you can.', r: ['concur'] },
+  { g: 'train', v: 'myth', c: 'You need fancy rep schemes to grow.', t: 'Changing reps day to day gave similar growth to a simple steady plan. Enough hard sets and adding weight over time matter most.', r: ['dup', 'volume'] },
+  { g: 'train', v: 'part', c: 'Drop sets build more muscle.', t: 'Drop sets built about the same muscle as normal sets, in less time. Handy when you are short on time.', r: ['drop'] },
+  { g: 'train', v: 'myth', c: 'A couple of drinks after the gym is harmless.', t: 'Alcohol after training cut muscle building by 24 to 37%. For health, no amount of alcohol is risk-free.', r: ['parr', 'alcohol'] },
+  // supplements and gadgets
+  { g: 'supp', v: 'myth', c: 'You must drink a shake within 30 minutes of training.', t: 'Your total protein for the day matters far more than the timing. Have a meal with protein when it suits you.', r: ['timing', 'morton'] },
+  { g: 'supp', v: 'myth', c: 'More protein powder means more muscle.', t: 'The muscle benefit levelled off at about 1.6 g per kg a day for most people. Food can get you there, and a scoop only helps if you fall short.', r: ['morton'] },
+  { g: 'supp', v: 'myth', c: 'Testosterone booster pills work.', t: 'Only about a quarter had any evidence, and some held ingredients linked to lower testosterone. Sleep, fat loss and lifting do more.', r: ['clem'] },
+  { g: 'supp', v: 'myth', c: 'Detox teas and juice cleanses flush out fat and toxins.', t: 'A review found no good trials showing detox diets remove toxins or help lasting weight loss. Your liver and kidneys already do this job. Some detox teas act as laxatives.', r: ['detox'] },
+  { g: 'supp', v: 'myth', c: 'Your smartwatch knows the calories you burned.', t: 'Wrist trackers got heart rate within about 5%, but calories were off by 27% to 93%. Use it for trends, and don\'t eat the number back.', r: ['watch'] },
+  // body, sleep and hormones
+  { g: 'body', v: 'myth', c: 'Fat turns into muscle.', t: 'They are different tissues. Lost fat leaves your body mostly as breath (carbon dioxide). Muscle is built separately through training and protein.', r: ['fatgo'] },
+  { g: 'body', v: 'myth', c: 'Your metabolism crashes after 30.', t: 'In over 6,000 people, daily energy use (adjusted for body size) stayed steady from 20 to 60. Weight creeps up with less movement and muscle, not a birthday.', r: ['pontzer'] },
+  { g: 'body', v: 'true', c: 'Your waist says more than your weight.', t: 'A simple formula using height and waist estimated body fat better than BMI. Measure your waist every 2 weeks.', r: ['rfm'] },
+  { g: 'body', v: 'true', c: 'Poor sleep makes you hungrier.', t: 'Two short nights raised the hunger hormone by 28% and hunger by 24%, with cravings for sweet and starchy food.', r: ['spiegel'] },
+  { g: 'body', v: 'true', c: 'Short sleep makes a diet burn muscle.', t: 'Dieters sleeping 5.5 hours lost less fat and more muscle than when they slept 8.5 hours.', r: ['sleep'] },
+  { g: 'body', v: 'true', c: 'Short sleep lowers testosterone.', t: 'One week of 5-hour nights lowered testosterone in healthy young men.', r: ['leproult'] },
+  { g: 'body', v: 'myth', c: 'Losing weight lowers a man\'s testosterone.', t: 'In men with obesity, losing weight raised testosterone, and more loss gave a bigger rise.', r: ['corona'] },
+  { g: 'body', v: 'myth', c: 'The hormone rush after a workout builds muscle.', t: 'Short hormone spikes after training did not add muscle growth. Training and protein do the work.', r: ['west'] },
+  { g: 'body', v: 'part', c: 'Stress gives you belly fat.', t: 'Women who released more cortisol under stress tended to carry more belly fat. It is a link, not proof that stress alone causes it.', r: ['epel'] },
+  { g: 'body', v: 'true', c: 'Hunger stays higher after you lose weight.', t: 'A year after weight loss, hunger hormones were still shifted. Plan for it with protein, fibre and a steady routine.', r: ['sumithran'] },
+  { g: 'body', v: 'true', c: 'Muscle comes back faster after a break.', t: 'Muscle keeps the extra cell nuclei it built, so regaining size is quicker (shown in mice).', r: ['memory'] }
 ];
-let mythF = 'all';
+let mythF = 'all', mythG = 'all', mythShown = 0, mythIO = null;
+const MYTH_STEP = 10;
 function renderMyths() {
   const box = $('lMyths'); if (!box) return; box.textContent = '';
   if (typeof HREF !== 'undefined' && HREF.clemesha) REF.clem = [`${HREF.clemesha[0]}: ${HREF.clemesha[1]}`, HREF.clemesha[2]];
+  if (mythIO) { mythIO.disconnect(); mythIO = null; }
   box.append(el('h2', 'sec', 'Myth or proven?'));
-  box.append(el('p', '', 'Gym advice you hear all the time, checked against real studies. Tap one to see the answer and the proof.'));
-  const row = el('div', 'chips'); row.setAttribute('role', 'tablist'); row.setAttribute('aria-label', 'Show');
-  for (const [k, n] of [['all', 'All'], ['myth', 'Myths'], ['true', 'Proven'], ['part', 'It depends']]) {
-    const b = el('button', '', n); b.type = 'button'; b.setAttribute('role', 'tab'); b.setAttribute('aria-selected', mythF === k);
-    b.addEventListener('click', () => { mythF = k; renderMyths(); }); row.append(b);
-  }
-  box.append(row);
-  const list = el('div');
+  box.append(el('p', '', `${MYTHS.length} pieces of gym and food advice you hear all the time, checked against real studies. Tap one to see the answer and the proof.`));
+  const chipRow = (label, opts, cur, set) => {
+    const row = el('div', 'chips wrapc'); row.setAttribute('role', 'tablist'); row.setAttribute('aria-label', label);
+    for (const [k, n] of opts) { const b = el('button', '', n); b.type = 'button'; b.setAttribute('role', 'tab'); b.setAttribute('aria-selected', cur === k); b.addEventListener('click', () => { set(k); mythShown = 0; renderMyths(); }); row.append(b); }
+    return row;
+  };
+  box.append(chipRow('Topic', [['all', 'All topics'], ...MGROUPS], mythG, k => (mythG = k)));
+  box.append(chipRow('Show', [['all', 'All'], ['myth', 'Myths'], ['true', 'Proven'], ['part', 'It depends']], mythF, k => (mythF = k)));
+  const order = MGROUPS.map(x => x[0]);
+  const items = MYTHS.filter(m => (mythG === 'all' || m.g === mythG) && (mythF === 'all' || m.v === mythF)).sort((a, b) => order.indexOf(a.g) - order.indexOf(b.g));
+  const list = el('div'); list.id = 'mythList';
   const V = { myth: ['Myth', 'ev-weak'], true: ['Proven', 'ev-strong'], part: ['It depends', 'ev-moderate'] };
-  for (const m of MYTHS.filter(m => mythF === 'all' || m.v === mythF)) {
-    const d = el('details', 'nucard hcard mcard'); const sm = el('summary');
-    const tw = el('span', 'htw'); tw.append(el('span', '', '“' + m.c + '”'));
-    const bd = el('span', 'evb ' + V[m.v][1], V[m.v][0]); sm.append(tw, bd); d.append(sm, el('p', '', m.t), refList(m.r));
+  const status = el('p', 'small'); status.setAttribute('aria-live', 'polite');
+  const more = el('button', 'b wide mmore'); more.type = 'button';
+  const sent = el('div'); sent.id = 'mythSent';
+  let lastG = null;
+  const add = n => {
+    const end = Math.min(items.length, mythShown + n);
+    for (let i = mythShown; i < end; i++) {
+      const m = items[i];
+      if (mythG === 'all' && m.g !== lastG) { lastG = m.g; list.append(el('h3', 'mgroup', MGROUPS.find(x => x[0] === m.g)[1])); }
+      const d = el('details', 'nucard hcard mcard'); const sm = el('summary');
+      const tw = el('span', 'htw'); tw.append(el('span', '', '“' + m.c + '”'));
+      sm.append(tw, el('span', 'evb ' + V[m.v][1], V[m.v][0])); d.append(sm, el('p', '', m.t), refList(m.r));
+      list.append(d);
+    }
+    mythShown = end;
+    const left = items.length - mythShown;
+    status.textContent = items.length ? `Showing ${mythShown} of ${items.length}` : '';
+    more.hidden = left <= 0; more.textContent = `Show ${Math.min(MYTH_STEP, left)} more`;
+    if (left <= 0 && mythIO) { mythIO.disconnect(); mythIO = null; }
+  };
+  more.addEventListener('click', () => add(MYTH_STEP));
+  box.append(list, status, more, sent);
+  if (!items.length) {
+    const e = el('p', 'note', 'Nothing matches these two filters. '); const r = el('button', 'linkish', 'Show everything'); r.type = 'button';
+    r.addEventListener('click', () => { mythG = 'all'; mythF = 'all'; mythShown = 0; renderMyths(); }); e.append(r); list.append(e);
+  }
+  const want = Math.max(MYTH_STEP, mythShown); mythShown = 0; add(want);
+  if ('IntersectionObserver' in self && mythShown < items.length) {
+    mythIO = new IntersectionObserver(es => { if (es.some(x => x.isIntersecting) && !$('tab-learn').hidden && lpCur === 'myths') add(MYTH_STEP); }, { rootMargin: '300px 0px' });
+    mythIO.observe(sent);
+  }
+  box.append(el('p', 'note', 'New findings come out all the time. When a study changes the picture, this list gets updated with the app.'));
+}
+
+// ---------- Learn: reps and sets, picked for the person's goal and level ----------
+const REP_SCHEMES = [
+  { n: 'Heavy weight, low reps (1 to 5)', ev: ['Strong evidence', 'ev-strong'], what: 'A weight you can lift only 1 to 5 times, with long rests of 2 to 4 minutes.', does: 'Builds the most strength on that lift. It builds muscle too, but needs more sets to match moderate reps, and is harder on joints.', ex: 'Squat 4 sets of 5 at a weight where a 6th rep would be a struggle.', r: ['load', 'cont'] },
+  { n: 'Moderate weight, 6 to 12 reps', ev: ['Strong evidence', 'ev-strong'], what: 'The classic muscle-building range, resting 1.5 to 3 minutes.', does: 'Builds muscle well and strength along with it. It is the most time-efficient middle ground for most people.', ex: 'Dumbbell bench press 3 sets of 8 to 12, stopping 1 or 2 reps before you could not do another.', r: ['cont', 'volume'] },
+  { n: 'Light weight, high reps (15 to 30)', ev: ['Strong evidence', 'ev-strong'], what: 'A light weight lifted many times, with short rests.', does: 'Builds muscular endurance, and builds muscle about as well as heavier weights when the sets are taken close to failure. It builds less top-end strength, and the burn makes the last reps tough.', ex: 'Leg press 2 sets of 20 to 25, the last few reps hard.', r: ['load', 'cont'] },
+  { n: 'Straight sets', ev: ['Common practice', 'ev-tradition'], what: 'Same weight and same rep target for every set, for example 3 sets of 10.', does: 'The simplest way to track progress: when you hit the top of the range on every set, add a little weight. Best for beginners.', ex: '3 sets of 10 lat pulldowns at 40 kg. Once all three reach 12, go to 42.5 kg.', r: [] },
+  { n: 'Pyramid', ev: ['Common practice', 'ev-tradition'], what: 'The weight goes up and the reps go down each set.', does: 'The early lighter sets warm you up for the heaviest one. There is no proof it beats straight sets for muscle.', ex: '12 reps, then 10, then 8, then 6, adding weight each set.', r: [] },
+  { n: 'Reverse pyramid', ev: ['Common practice', 'ev-tradition'], what: 'After warming up, the heaviest set comes first, then the weight drops and the reps go up.', does: 'You lift your heaviest weight while fresh. Popular for strength work. No direct study shows it is better.', ex: 'After warm-ups: 6 reps heavy, then 8 with 10% less, then 10 with 10% less again.', r: [] },
+  { n: 'Drop sets', ev: ['Some evidence', 'ev-moderate'], what: 'Go close to failure, then drop the weight by about 20 to 30% and keep going without a rest, once or twice.', does: 'Built about the same muscle as normal sets in less time. Very tiring, so use it on the last set of a small exercise, not on squats or deadlifts.', ex: 'Lateral raises: 12 reps at 8 kg, straight to 6 kg, then to 4 kg.', r: ['drop'] },
+  { n: 'Changing reps through the week (undulating)', ev: ['Some evidence', 'ev-moderate'], what: 'Each training day uses a different rep range: a heavy day, a medium day and a light day.', does: 'Gave similar muscle growth to a steady plan. Many people like the variety, and the heavy day keeps strength coming. Pick it if it keeps you training.', ex: 'Monday 5 to 6 reps, Wednesday 8 to 12, Friday 12 to 15.', r: ['dup'] },
+  { n: 'Adding weight week by week (linear)', ev: ['Some evidence', 'ev-moderate'], what: 'Keep the reps and add a small step of weight each week or each session.', does: 'Works very well in the first year of training. Gains in size were similar to the undulating style. It slows down later, which is when changing reps through the week helps.', ex: 'Week 1: 3 sets of 8 at 60 kg. Week 2: 62.5 kg. Week 3: 65 kg.', r: ['dup'] }
+];
+function repPlan(p) {
+  const g = goalOf(p), lv = lvlOf(p), lvN = LEVELS[lv].toLowerCase();
+  if (g === 'Flexibility and mobility') return { big: '10 to 15 slow, controlled reps through your full range, 2 to 3 sets.', why: 'For mobility, moving well through the whole range matters more than heavy weight. Keep 2 or 3 reps in reserve.', week: [['Day 1', 'Full body, 2 sets of 12 to 15, slow lowering'], ['Day 2', 'Mobility flow, then 2 sets of 10 to 12 on the moves you want to own']] };
+  if (lv === 0) return { big: '2 to 3 sets of 10 to 15 reps, stopping 2 or 3 reps before you could not do another.', why: `As a ${lvN}, learning each movement comes first. Use straight sets and add a rep each session, then a little weight once every set reaches 15. Heavy sets and drop sets can wait about 6 months.`, week: [['Day 1', 'Full body, 10 to 15 reps'], ['Day 2', 'Full body, 10 to 15 reps'], ['Day 3', 'Full body, 10 to 15 reps']] };
+  if (g === 'Strength') return { big: 'Main lifts at 3 to 6 reps, plus extra work at 8 to 12.', why: 'Heavy sets build strength best, and the lighter work builds the muscle that later lets you lift more.', week: lv >= 2 ? [['Heavy day', 'Main lifts 4 to 5 sets of 3 to 5'], ['Medium day', 'Main lifts 3 to 4 sets of 6 to 8'], ['Light day', 'Extra work 3 sets of 10 to 12']] : [['Day A', 'Main lifts 3 sets of 5 to 6, extra work 3 sets of 10'], ['Day B', 'Main lifts 3 sets of 6 to 8, extra work 3 sets of 10 to 12']] };
+  if (g === 'Stamina and endurance') return { big: '12 to 20 reps with short rests of 45 to 60 seconds, plus one day at 8 to 10 reps.', why: 'Higher reps build muscular endurance, and the one moderate day keeps your muscle and strength while you train for stamina. Keep cardio and lifting a few hours apart when you can.', week: [['Day 1', 'Circuit, 15 to 20 reps'], ['Day 2', 'Strength, 8 to 10 reps'], ['Day 3', 'Circuit, 12 to 15 reps']] };
+  if (g === 'Sport performance') return { big: 'Heavy sets of 3 to 6 for strength, fast low-rep jumps or throws, and 8 to 12 for muscle.', why: 'Strength and speed come from heavier, faster sets. Do cardio and lifting a few hours apart, because doing both in one session cut explosive power in studies.', week: [['Day 1', 'Heavy 3 to 6, then 3 to 5 fast jumps'], ['Day 2', 'Muscle work 8 to 12'], ['Day 3', 'Heavy 4 to 6, then throws or sprints']] };
+  // muscle, fat loss, weight gain, maintain and general health
+  const cut = GOALS[g] && GOALS[g].cut;
+  if (lv === 1) return { big: 'Mostly 8 to 12 reps, with one heavier day a week at 6 to 8 reps on your big lifts.', why: `As ${/^[aeiou]/i.test(lvN) ? 'an' : 'a'} ${lvN}, 8 to 12 reps build muscle well and are easy to track. The heavier day keeps your strength growing. ${cut ? 'While losing fat, keep lifting heavy enough to hold your muscle, and skip long drop-set sessions.' : 'Add a rep or a little weight each week.'}`, week: [['Day 1', 'Big lifts 3 sets of 6 to 8'], ['Day 2', '3 sets of 8 to 12'], ['Day 3', '3 sets of 10 to 12']] };
+  return { big: 'Mostly 8 to 12 reps, plus one heavy day a week at 5 or 6 reps on your big lifts.', why: `With your training level, 8 to 12 reps on most sets builds muscle, and one heavy day keeps strength climbing so you can keep adding weight. ${cut ? 'While losing fat, that heavy day also helps you keep the muscle you have.' : 'A drop set on the last set of a small exercise is a time-saver, not a must.'}`, week: [['Heavy day', 'Big lifts 4 sets of 5 to 6, then extra work at 8 to 10'], ['Muscle day', '3 to 4 sets of 8 to 12'], ['Lighter day', '3 sets of 10 to 15, one drop set on the last small exercise']] };
+}
+function renderReps() {
+  const box = $('lReps'); if (!box) return; box.textContent = '';
+  const p = profile(), g = goalOf(p), g2 = goal2Of(p), lv = lvlOf(p), plan = repPlan(p);
+  box.append(el('h2', 'sec', 'Reps and sets'));
+  box.append(el('p', '', 'How heavy to go and how many times to lift it changes what you build. Here is what each rep range does and what fits your goal.'));
+  const z = el('div', 'zones');
+  for (const [b, t, s] of [['1 to 5', 'Strength', 'Heavy weight, long rests'], ['6 to 12', 'Muscle', 'The practical middle'], ['15+', 'Endurance', 'Light weight, short rests']]) { const c = el('div'); c.append(el('b', '', b), el('span', '', t), el('span', '', s)); z.append(c); }
+  box.append(z);
+  box.append(el('p', 'small', 'Muscle grows across all three ranges when the sets are hard, so close to failure counts more than the exact number. Heavy sets win for strength.'));
+  const rc = el('div', 'card recard');
+  rc.append(el('h3', '', 'Recommended for you'));
+  rc.append(el('p', 'small', `From your profile: ${g}${g2 ? ', then ' + g2.toLowerCase() : ''}, ${LEVELS[lv].toLowerCase()}.`));
+  rc.append(el('p', 'big', plan.big), el('p', '', plan.why));
+  const ol = el('ol', 'plan'); for (const [d, t] of plan.week) { const li = el('li'); li.append(el('b', '', d + ': '), document.createTextNode(t)); ol.append(li); } rc.append(ol);
+  if (g2 && g2 !== g) { const p2 = Object.assign({}, p, { pDiet: g2 }), q = repPlan(p2); if (q.big !== plan.big) rc.append(el('p', 'small', `For your second goal (${g2.toLowerCase()}): ${q.big}`)); }
+  if ((p.pNotes || '').trim()) rc.append(el('p', 'small', 'You noted aches or past injuries in your profile. On heavy days use machines or dumbbells, stop 2 reps short, and switch to 10 to 12 reps on days it flares up.'));
+  const row = el('div', 'row'); const ed = el('button', 'linkish', 'Change goal or level'); ed.type = 'button'; ed.addEventListener('click', () => { showTab('me'); const f = $('pExp'); if (f) setTimeout(() => f.focus(), 60); }); row.append(ed); rc.append(row);
+  box.append(rc);
+  box.append(el('h3', 'mgroup', 'Ways to set up your reps'));
+  const list = el('div');
+  for (const s of REP_SCHEMES) {
+    const d = el('details', 'nucard hcard mcard'); const sm = el('summary'); const tw = el('span', 'htw'); tw.append(el('span', '', s.n));
+    sm.append(tw, el('span', 'evb ' + s.ev[1], s.ev[0])); d.append(sm);
+    for (const [k, v] of [['What it is: ', s.what], ['What it does: ', s.does], ['Example: ', s.ex]]) { const pp = el('p'); pp.append(el('b', '', k), document.createTextNode(v)); d.append(pp); }
+    if (s.r.length) d.append(refList(s.r)); else d.append(el('p', 'small', 'A common gym method with no direct study comparing it to straight sets.'));
     list.append(d);
   }
   box.append(list);
-  box.append(el('p', 'note', 'New findings come out all the time. When a study changes the picture, this list gets updated with the app.'));
+  box.append(el('p', 'note', 'Whatever you choose: enough hard sets each week, and a little more weight or one more rep over time, matter more than the scheme.'));
 }
+document.addEventListener('click', e => { const b = e.target.closest && e.target.closest('[data-reps]'); if (b) learnGo('reps'); });
+['pDiet', 'pGoal2', 'pExp', 'pNotes'].forEach(id => { const f = $(id); if (f) f.addEventListener('change', () => { if (lpCur === 'reps') renderReps(); }); });
 
 // ---------- Home: a tip for today, picked for the person's goal ----------
 const CUTG = ['Lose fat', 'Lose fat and build muscle', 'Maintain weight', 'General fitness and health'];
@@ -6267,14 +6416,14 @@ function renderMind() {
   ul.append(li1, li2); help.append(ul); box.append(help);
 }
 
-const LPANELS = [['body', 'Your body'], ['journey', 'Your journey'], ['temple', 'Body comic'], ['mind', 'Mind and cravings'], ['myths', 'Myth or proven'], ['math', 'The math'], ['eat', 'Eat for your goal'], ['styles', 'Diet styles']];
+const LPANELS = [['body', 'Your body'], ['journey', 'Your journey'], ['temple', 'Body comic'], ['mind', 'Mind and cravings'], ['myths', 'Myth or proven'], ['reps', 'Reps and sets'], ['math', 'The math'], ['eat', 'Eat for your goal'], ['styles', 'Diet styles']];
 let lpCur = null;
 function learnGo(name, noScroll) {
   if (!LPANELS.some(x => x[0] === name)) name = 'body';
   lpCur = name; store.set('fc.learnP', name);
   document.querySelectorAll('#tab-learn div[data-lp]').forEach(d => (d.hidden = d.dataset.lp !== name));
   $('lChips').querySelectorAll('button').forEach(b => b.setAttribute('aria-selected', b.dataset.lp === name));
-  if (name === 'math') renderMath(); else if (name === 'eat') renderEat(); else if (name === 'styles') renderStyles(); else if (name === 'journey') renderJourneyLearn(); else if (name === 'temple') renderTemple(); else if (name === 'mind') renderMind(); else if (name === 'myths') renderMyths(); else if (name === 'body') renderBodyMore();
+  if (name === 'math') renderMath(); else if (name === 'eat') renderEat(); else if (name === 'styles') renderStyles(); else if (name === 'journey') renderJourneyLearn(); else if (name === 'temple') renderTemple(); else if (name === 'mind') renderMind(); else if (name === 'myths') renderMyths(); else if (name === 'reps') renderReps(); else if (name === 'body') renderBodyMore();
   if (!noScroll && curTab !== 'learn') showTab('learn');
   if (!noScroll) { const top = $('lChips').getBoundingClientRect().top + scrollY - 70; if (scrollY > top) scrollTo(0, Math.max(0, top)); }
 }
@@ -6285,7 +6434,7 @@ function learnGo(name, noScroll) {
   window.__dietFit = () => { const d = dietActive(); return d ? { name: 'Fits ' + styleById(d.id).short, fits: styleById(d.id).fits } : null; };
   renderDietBanner(); buildFoodList();
   // numbers in the math and plates follow the profile and the log
-  const again = () => { if (curTab === 'learn') { if (lpCur === 'math') renderMath(); else if (lpCur === 'eat') renderEat(); else if (lpCur === 'styles') renderStyles(); } };
+  const again = () => { if (curTab === 'learn') { if (lpCur === 'math') renderMath(); else if (lpCur === 'eat') renderEat(); else if (lpCur === 'styles') renderStyles(); else if (lpCur === 'reps') renderReps(); } };
   document.querySelector('nav.tabs button[data-tab=learn]').addEventListener('click', again);
   addEventListener('popstate', () => setTimeout(again, 0));
 })();
