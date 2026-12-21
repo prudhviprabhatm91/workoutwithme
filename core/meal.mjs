@@ -37,3 +37,10 @@ export function firstDish(text) {
   for (const [id, re] of DISH_RE) if (re.test(t)) return id;
   return null;
 }
+// once a dish is found in a piece of text, the words that name it (its kind too, like "chicken" in
+// "chicken biryani") are spent, so they don't come back as a second item such as chicken breast
+const DISH_KIND = ['chicken', 'mutton', 'gosht', 'lamb', 'goat', 'egg', 'veg', 'vegetable', 'paneer', 'dum', 'murgh', 'moong', 'masala'];
+export function dishBlank(seg, name) {
+  const words = new Set([...String(name || '').replace(/\(.*?\)/g, ' ').toLowerCase().split(/[^a-z]+/).filter(w => w.length >= 3), ...DISH_KIND]);
+  return String(seg).replace(/[a-z]+/g, w => words.has(w) ? ' '.repeat(w.length) : w);
+}
