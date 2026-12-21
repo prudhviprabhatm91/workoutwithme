@@ -282,6 +282,11 @@ body:not(.ai) .needs-ai{display:none!important}
 .unitrow .seg{flex:none;display:flex;min-width:136px;background:var(--s3);border-radius:12px;padding:3px;gap:2px}
 .unitrow .seg button{flex:1;white-space:nowrap;border:0;background:none;color:var(--mute);font:700 13px Inter,sans-serif;padding:0 8px;border-radius:9px;min-height:40px;cursor:pointer}
 .unitrow .seg button[aria-pressed=true]{background:var(--acc);color:var(--accink)}
+.fmode{display:flex;background:var(--s3);border-radius:12px;padding:3px;gap:2px;margin-top:14px}
+.fmode button{flex:1;border:0;background:none;color:var(--mute);font:700 14px Inter,sans-serif;border-radius:9px;min-height:40px;cursor:pointer}
+.fmode button[aria-pressed=true]{background:var(--acc);color:var(--accink)}
+#fQuick{display:contents}
+.dym .linkish{font:inherit;padding:0;min-height:0}
 .ftin{display:flex;gap:6px;flex:1;min-width:0}.ftin input{flex:1;min-width:0}
 .metric{display:none!important}
 .install{display:flex;gap:14px;align-items:center}
@@ -738,6 +743,7 @@ details.wlog{margin:10px 0 0}details.wlog summary{font-size:14px;color:var(--mut
   <div class="chips" id="exParts" role="tablist" aria-label="Body part"></div>
   <input id="exFind" type="search" placeholder="Search exercises or muscles" autocomplete="off" aria-label="Search exercises">
   <div class="alert info" id="exActHint" hidden><span>Walks, runs, rides and sports aren't camera exercises. Log them here instead.</span> <button class="b p actOpen" type="button" id="exActBtn">Log a walk or activity</button></div>
+  <div id="exDym" hidden></div>
   <select id="exercise" aria-label="Exercise"></select>
   <button class="linkish" id="luPick" type="button">+ Pick several exercises for today's workout</button>
   <button class="linkish actOpen" type="button">+ Log a walk, run, sport or other activity</button>
@@ -981,6 +987,7 @@ details.wlog{margin:10px 0 0}details.wlog summary{font-size:14px;color:var(--mut
   <details class="how"><summary>How these numbers are worked out</summary>
     <p id="fTargetNote"></p>
     <p><b>Foods:</b> per typical home portion, from the Indian Food Composition Tables 2017 (ICMR-National Institute of Nutrition) for Indian dishes and USDA FoodData Central for the rest. Restaurant and home recipes vary, often by 20 to 30 percent.</p>
+    <p><b>Pieces and grams:</b> for foods you count, like almonds, dates, idli or roti, you can log pieces instead of servings. The app divides by how many pieces one serving holds, so 6 almonds is 0.6 of the 10-almond serving. Grams divide by the serving's weight. Soaking doesn't change the nutrition of a nut, only its weight.</p>
     <p><b>Photo guesses:</b> CLIP, an open image model, runs on your phone and compares your photo with the food names in this list. It can't weigh the food, so you choose the portion.</p>
     <p><b>Calorie target:</b> Mifflin-St Jeor resting burn × activity level, minus 20 percent for fat loss or plus 10 percent for muscle gain, never below your resting burn.</p>
     <p><b>Protein:</b> 1.6 g per kg a day (Morton and others, 2018 review). Above a body mass index of 25 it uses the weight at a body mass index of 25 instead.</p>
@@ -1166,7 +1173,9 @@ details.wlog{margin:10px 0 0}details.wlog summary{font-size:14px;color:var(--mut
 <dialog id="fSheet" class="sheetdlg" aria-labelledby="fChosenName">
   <div class="sheet">
     <div class="cardhead"><div class="fhead"><span class="fic big" id="fChosenIc" aria-hidden="true"></span><div><h2 id="fChosenName"></h2><p class="small" id="fChosenServ" style="margin:2px 0 0"></p></div></div><button class="iconx" id="fSheetX" type="button" aria-label="Close"><svg viewBox="0 0 24 24" fill="none" stroke-width="2.4" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
-    <div class="servs"><span id="fServLbl">How many servings?</span><button class="b" data-serv="0.5" type="button">½</button><button class="b" data-serv="1" type="button">1</button><button class="b" data-serv="1.5" type="button">1½</button><button class="b" data-serv="2" type="button">2</button><input id="fServ" type="number" step="0.5" min="0.5" value="1" inputmode="decimal" aria-label="Servings"></div>
+    <div class="fmode" id="fMode" role="group" aria-label="Count by"><button type="button" data-m="pieces" aria-pressed="false">Pieces</button><button type="button" data-m="servings" aria-pressed="true">Servings</button><button type="button" data-m="grams" aria-pressed="false">Grams</button></div>
+    <div class="servs"><span id="fServLbl">How many servings?</span><span id="fQuick"></span><input id="fServ" type="number" step="0.5" min="0" value="1" inputmode="decimal" aria-label="Servings"></div>
+    <p class="err" id="fServErr" role="alert"></p>
     <div id="fOilRow" hidden><p class="lbl">How much oil?</p><select id="fOil" aria-label="Oil"><option>Light</option><option selected>Normal</option><option>Oily</option></select></div>
     <div class="fnums" id="fChosenNums"></div>
     <p class="small" id="fChosenMore" style="margin-top:0"></p>
@@ -2677,7 +2686,228 @@ const exLevel = id => LEVELS[EX_LEVEL[id] || 0];
 const PARTS = [['all', 'Any body part'], ['chest', 'Chest'], ['back', 'Back'], ['shoulders', 'Shoulders'], ['biceps', 'Biceps'], ['triceps', 'Triceps'], ['forearms', 'Forearms and grip'], ['core', 'Abs and core'], ['lowback', 'Lower back'], ['glutes', 'Glutes'], ['quads', 'Front of thighs'], ['hams', 'Hamstrings'], ['calves', 'Calves and shins'], ['hips', 'Hips and inner thighs'], ['neck', 'Neck'], ['full', 'Full body'], ['cardio', 'Cardio']];
 const PART_WORDS = { chest: 'chest pecs', back: 'back lats upper back traps posture', shoulders: 'shoulders delts', biceps: 'biceps arms', triceps: 'triceps arms', forearms: 'forearms grip wrists', core: 'abs core belly stomach tummy obliques waist six pack', lowback: 'lower back spine', glutes: 'glutes butt bum hips', quads: 'quads thighs legs knees', hams: 'hamstrings back of thigh legs', calves: 'calves shins ankles legs', hips: 'hips inner thighs adductors groin', neck: 'neck traps', full: 'full body', cardio: 'cardio heart lungs stamina fat burn' };
 const partName = k => (PARTS.find(p => p[0] === k) || [, k])[1];
+// <core:search>
+// Typo-tolerant search shared by every search box (foods, own foods, supplements, exercises, Ask coach).
+// Pure functions: no DOM, no storage, so the phone app can reuse them as they are.
+// Ranking: exact word, then start of a word, then inside a word, then the same sound (Indian spellings),
+// then small typos (Damerau-Levenshtein: 1 edit for words up to 5 letters, 2 for longer ones).
+
+const SEARCH_MAX_Q = 80; // longer input is cut, so a pasted essay can't slow the page
+
+// lowercase, no accents, letters and digits only, single spaces
+function norm(s) {
+  return String(s == null ? '' : s).slice(0, 400).normalize('NFKD').replace(/[\u0300-\u036f]/g, '')
+    .toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim();
+}
+
+// plural to singular, so bananas = banana and berries = berry
+function stem(w) {
+  if (w.length <= 3 || /\d/.test(w)) return w;
+  if (/ies$/.test(w) && w.length > 4) return w.slice(0, -3) + 'y';
+  if (/(ch|sh|x|ss|zz)es$/.test(w)) return w.slice(0, -2);
+  if (/oes$/.test(w)) return w.slice(0, -2);
+  if (/(ss|us|is)$/.test(w)) return w;
+  if (/s$/.test(w)) return w.slice(0, -1);
+  return w;
+}
+
+// a sound key that treats common Indian spellings as the same word:
+// daal = dal, rotti = roti, paneer = panir, makhane = makhana, chiku = chikoo, kela, bhindi = bindi
+function phon(w) {
+  let k = stem(w)
+    .replace(/ck/g, 'k').replace(/ph/g, 'f').replace(/q/g, 'k').replace(/z/g, 'j').replace(/w/g, 'v')
+    .replace(/([kgcjtdpbs])h/g, '$1')
+    .replace(/ee|ea|ie|ii/g, 'i').replace(/oo|ou|uu/g, 'u').replace(/aa/g, 'a')
+    .replace(/(.)\1+/g, '$1');
+  if (k.length > 3) k = k.replace(/[aeiouy]+$/, '');
+  k = k.replace(/y$/, 'i');
+  return k;
+}
+
+// Damerau-Levenshtein (optimal string alignment), stops early once past max
+function editDistance(a, b, max = 9) {
+  if (a === b) return 0;
+  const la = a.length, lb = b.length;
+  if (Math.abs(la - lb) > max) return max + 1;
+  let p2 = null, p1 = Array.from({ length: lb + 1 }, (_, j) => j);
+  for (let i = 1; i <= la; i++) {
+    const cur = [i]; let best = i;
+    for (let j = 1; j <= lb; j++) {
+      const cost = a[i - 1] === b[j - 1] ? 0 : 1;
+      let v = Math.min(p1[j] + 1, cur[j - 1] + 1, p1[j - 1] + cost);
+      if (p2 && i > 1 && j > 1 && a[i - 1] === b[j - 2] && a[i - 2] === b[j - 1]) v = Math.min(v, p2[j - 2] + 1);
+      cur.push(v); if (v < best) best = v;
+    }
+    if (best > max) return max + 1;
+    p2 = p1; p1 = cur;
+  }
+  return p1[lb];
+}
+
+const allowedEdits = n => n < 3 ? 0 : n <= 5 ? 1 : 2;
+
+const wordsOf = s => norm(s).split(' ').filter(Boolean);
+
+// prepare an item's searchable text once: fields are [text, weight] pairs (name 1, aliases 0.9, extra 0.6)
+function prepare(fields) {
+  return fields.filter(f => f && f[0]).map(([text, w]) => {
+    const words = wordsOf(text), stems = words.map(stem);
+    return { w: w == null ? 1 : w, full: words.join(' '), joined: words.join(''), words, stems, keys: stems.map(phon) };
+  });
+}
+
+// how well one query word fits one prepared field, 0 to 100
+function wordScore(q, f, relax) {
+  const qs = stem(q), qk = phon(q);
+  let best = 0;
+  const up = v => { if (v > best) best = v; };
+  for (let i = 0; i < f.words.length; i++) {
+    const w = f.words[i], s = f.stems[i], k = f.keys[i];
+    if (w === q || s === qs) { up(100); break; }
+    if (q.length >= 2 && (w.startsWith(q) || s.startsWith(qs))) up(85);
+    if (qk.length >= 3 && k === qk) up(72);
+    else if (qk.length >= 3 && k.startsWith(qk)) up(64);
+    const max = allowedEdits(qs.length) + (relax ? 1 : 0);
+    if (max > 0) {
+      // the sound key is shorter than the word, so it gets its own, smaller allowance and none when very short
+      const kmax = qk.length >= 4 ? Math.min(max, allowedEdits(qk.length) + (relax ? 1 : 0)) : -1;
+      const d = Math.min(editDistance(qs, s, max), kmax >= 0 ? editDistance(qk, k, kmax) : 99);
+      if (d <= max) up(58 - 10 * d);
+      // a typo in a word that isn't finished yet: compare with the start of the word
+      if (qs.length >= 4 && s.length > qs.length) {
+        const dp = Math.min(editDistance(qs, s.slice(0, qs.length), max), editDistance(qs, s.slice(0, qs.length + 1), max));
+        if (dp <= max) up(50 - 10 * dp);
+      }
+    }
+  }
+  if (best < 100 && q.length >= 3 && (f.full.includes(q) || f.joined.includes(q))) up(78);
+  return best;
+}
+
+// score a whole query against a prepared item: every query word has to fit somewhere
+function scoreItem(qWords, prepared, relax = false) {
+  if (!qWords.length) return 0;
+  let tot = 0;
+  for (const q of qWords) {
+    let b = 0;
+    for (const f of prepared) { const v = wordScore(q, f, relax) * f.w; if (v > b) b = v; }
+    if (b <= 0) return 0;
+    tot += b;
+  }
+  return tot / qWords.length;
+}
+
+const queryWords = q => wordsOf(String(q == null ? '' : q).slice(0, SEARCH_MAX_Q)).slice(0, 8);
+
+// search a list. fieldsOf(item) gives [[text, weight], ...]. Returns items, best first; ties keep list order.
+function search(items, q, fieldsOf, opts = {}) {
+  const qw = queryWords(q);
+  if (!qw.length) return [];
+  const cache = opts.cache || new WeakMap();
+  const out = [];
+  items.forEach((it, i) => {
+    if (it == null) return;
+    let p = typeof it === 'object' ? cache.get(it) : null;
+    if (!p) { p = prepare(fieldsOf(it)); if (typeof it === 'object') cache.set(it, p); }
+    const s = scoreItem(qw, p, !!opts.relax);
+    if (s >= (opts.min || 1)) out.push({ it, s, i, n: p[0] ? p[0].words.length : 99 });
+  });
+  // equal scores: the shorter name is the closer match (Paneer before Paneer paratha)
+  out.sort((a, b) => b.s - a.s || a.n - b.n || a.i - b.i);
+  // once the words really appear somewhere, near-miss spellings only add noise (creatine is not carnitine)
+  const top = out.length ? out[0].s : 0;
+  const keep = out.filter(x => (opts.relax || top < 78 || x.s >= 60) && x.s >= top * 0.7);
+  return keep.map(x => x.it);
+}
+
+// when nothing matches: the closest few names, one more typo allowed, for a "Did you mean" line
+function suggest(items, q, fieldsOf, n = 3, cache) {
+  return search(items, q, fieldsOf, { relax: true, cache, min: 28 }).slice(0, n);
+}
+
+// the closest known word, for correcting a typo before a keyword search (Ask coach)
+function closestWord(vocab, w) {
+  const qs = stem(norm(w)); if (qs.length < 4) return null;
+  const qk = phon(qs), max = allowedEdits(qs.length);
+  let best = null, bd = max + 1;
+  for (const v of vocab) {
+    if (Math.abs(v.length - qs.length) > max) continue;
+    const d = Math.min(editDistance(qs, v, max), editDistance(qk, phon(v), max));
+    if (d < bd) { bd = d; best = v; if (d === 0) break; }
+  }
+  return best;
+}
+// </core:search>
+// <core:portion>
+// How much of a food you ate: by pieces (6 almonds), by servings (1.5) or by grams (40 g).
+// Everything is stored as servings, so old log entries keep working; pieces and grams only convert.
+
+const NOT_COUNT = /\b(g|gm|gms|grams?|kg|ml|l|litres?|liters?|cups?|bowls?|glass(es)?|tablespoons?|teaspoons?|tbsps?|tsps?|katoris?|plates?|sachets?|scoops?|tablets?|capsules?|shots?|servings?|packs?|cans?|doses?|pegs?)\b/i;
+
+// how many pieces one serving holds, from the serving text: '10 nuts' = 10, '2 pieces' = 2,
+// '1 medium' = 1, '30 g, about 50' = 50, '1 cup' = none (not something you count)
+function piecesPerServing(serving) {
+  const s = String(serving || '').trim();
+  const about = s.match(/\babout (\d+)\b/i);
+  if (about && +about[1] > 0) return +about[1];
+  const m = s.match(/^(\d+)\s+([a-z][a-z ,()-]*)$/i);
+  if (!m || +m[1] <= 0) return null;
+  if (NOT_COUNT.test(m[2])) return null;
+  return +m[1];
+}
+
+const MODES = ['pieces', 'servings', 'grams'];
+const LIMIT_SERVINGS = 20;
+
+// the modes that make sense for a food, best first
+function modesFor(f) {
+  const pc = piecesPerServing(f && f.serving), out = [];
+  if (pc) out.push('pieces');
+  out.push('servings');
+  if (f && +f.g > 0) out.push('grams');
+  return out;
+}
+const defaultMode = f => modesFor(f)[0];
+
+// amount typed in a mode -> servings (null when it can't be used)
+function toServings(f, mode, amount) {
+  const a = +amount; if (!(a > 0) || !Number.isFinite(a)) return null;
+  if (mode === 'pieces') { const pc = piecesPerServing(f.serving); return pc ? a / pc : null; }
+  if (mode === 'grams') return +f.g > 0 ? a / +f.g : null;
+  return a;
+}
+// servings -> the amount to show in a mode (for editing a log entry)
+function fromServings(f, mode, n) {
+  if (mode === 'pieces') { const pc = piecesPerServing(f.serving); return pc ? Math.round(n * pc * 100) / 100 : null; }
+  if (mode === 'grams') return +f.g > 0 ? Math.round(n * f.g) : null;
+  return Math.round(n * 100) / 100;
+}
+// the check before saving: a positive amount, and no more than 20 servings
+function checkAmount(f, mode, amount) {
+  const n = toServings(f, mode, amount);
+  if (n == null) return { ok: false, why: mode === 'grams' ? 'Type the grams, more than 0.' : mode === 'pieces' ? 'Type how many pieces, 1 or more.' : 'Type the servings, more than 0.' };
+  if (n > LIMIT_SERVINGS) return { ok: false, why: `That's more than ${LIMIT_SERVINGS} servings. Check the number.` };
+  if (n < 0.02) return { ok: false, why: 'That amount is too small to count.' };
+  return { ok: true, n: Math.round(n * 1000) / 1000 };
+}
+// words for the sheet: "1 serving = 10 nuts, about 14 g, so 1 piece is about 1.4 g"
+function servingWords(f) {
+  const pc = piecesPerServing(f.serving), g = +f.g;
+  const sv = String(f.serving).replace(/,?\s*about (\d+)\b/i, ' (about $1 pieces)');
+  let t = `1 serving = ${sv}${g > 0 && !/\bg\b/.test(f.serving) ? `, about ${g} g` : ''}`;
+  if (pc && pc > 1 && g > 0) t += `. 1 piece is about ${Math.round(g / pc * 10) / 10} g`;
+  return t;
+}
+// how a log entry reads: "6 pieces", "40 g", "1.5 × 1 cup"
+function amountWords(f, it) {
+  if (it.mode === 'pieces' && it.qty) return `${it.qty} ${it.qty === 1 ? 'piece' : 'pieces'}`;
+  if (it.mode === 'grams' && it.qty) return `${it.qty} g`;
+  return `${it.n} × ${f.serving}`;
+}
+// </core:portion>
 const exWords = e => (e.name + ' ' + e.g + ' ' + (e.m || []).map(k => PART_WORDS[k] || k).join(' ')).toLowerCase();
+const EX_FIELDS = e => [[e.name, 1], [exWords(e), 0.6]];
+const findEx = (list, q) => search(list, q, EX_FIELDS);
 // The moves that work each body part most directly, best first. A body-part filter lists these at the top
 // so the first pick is a main mover for that part, not a move where it only helps (leg press for glutes).
 const PART_LEAD = {
@@ -2732,8 +2962,8 @@ const ACT_WORDS = /\b(walk\w*|run\w*|jog\w*|cycl\w*|bike|biking|ride|riding|card
 function buildList(pickFirst) {
   const q = $('exFind').value.trim().toLowerCase(), cur = exSel.value || store.get('fc.ex') || 'goblet';
   const actQ = ACT_WORDS.test(q); $('exActHint').hidden = !actQ;
-  const words = q.split(/\s+/).filter(Boolean);
-  const match = e => e.id === 'auto' || ((exCat === 'All' || e.g === exCat) && (exPart === 'all' || (e.m || []).includes(exPart)) && words.every(w => exWords(e).includes(w)));
+  const hits = q ? new Set(findEx(EXERCISES, q)) : null;
+  const match = e => e.id === 'auto' || ((exCat === 'All' || e.g === exCat) && (exPart === 'all' || (e.m || []).includes(exPart)) && (!hits || hits.has(e)));
   exSel.textContent = '';
   const add = (parent, e) => { const o = document.createElement('option'); o.value = e.id; o.textContent = e.name; parent.append(o); };
   add(exSel, EXERCISES[0]);
@@ -2753,6 +2983,11 @@ function buildList(pickFirst) {
     const og = document.createElement('optgroup'); og.label = `${g} (${list.length})`;
     list.forEach(e => add(og, e)); exSel.append(og);
     first = first || list[0].id;
+  }
+  const dym = $('exDym'); dym.textContent = ''; dym.hidden = true;
+  if (q && !first && !actQ) {
+    const pool = EXERCISES.filter(e => e.id !== 'auto' && (exCat === 'All' || e.g === exCat));
+    dym.append(dymLine(suggest(pool, q, EX_FIELDS, 3), e => { $('exFind').value = e.name; buildList(true); }, exCat === 'All' ? 'No exercise matches that. Try a shorter word, like squat or press.' : `No ${exCat.toLowerCase()} exercise matches that. Try All, or a shorter word.`)); dym.hidden = false;
   }
   if (actQ && !first) { add(exSel, EXERCISES.find(e => e.id === cur) || EXERCISES[0]); exSel.selectedIndex = exSel.options.length - 1; return; } // an activity word with no camera match: keep the exercise you had
   const keep = [...exSel.options].some(o => o.value === cur);
@@ -3309,6 +3544,17 @@ const FOODS = [
   ['pb', 'Peanut butter', '1 tablespoon', 16, 95, 3.5, 3.5, 8, 1, 'Nuts and seeds', 0],
   ['seeds', 'Flax or chia seeds', '1 tablespoon', 10, 53, 2, 3, 3.5, 3.5, 'Nuts and seeds', 0],
   ['dates', 'Dates', '2 pieces', 16, 45, 0.4, 12, 0, 1.3, 'Nuts and seeds', 0],
+  ['pistachio', 'Pistachios', '30 g, about 50', 30, 168, 6, 8.2, 14, 3.2, 'Nuts and seeds', 0],
+  ['raisins', 'Raisins (kishmish)', '2 tablespoons', 20, 60, 0.6, 16, 0.1, 0.7, 'Nuts and seeds', 0],
+  ['anjeer', 'Dried figs (anjeer)', '2 pieces', 17, 42, 0.6, 11, 0.2, 1.7, 'Nuts and seeds', 0],
+  ['pumpkinseeds', 'Pumpkin seeds', '1 tablespoon', 10, 56, 3, 1.1, 4.9, 0.6, 'Nuts and seeds', 0],
+  ['sunflowerseeds', 'Sunflower seeds', '1 tablespoon', 10, 58, 2.1, 2, 5.1, 0.9, 'Nuts and seeds', 0],
+  ['sesame', 'Sesame seeds (til)', '1 tablespoon', 9, 52, 1.6, 2.1, 4.5, 1.1, 'Nuts and seeds', 0],
+  ['drycoconut', 'Dried coconut (kopra), grated', '2 tablespoons', 10, 66, 0.7, 2.4, 6.5, 1.6, 'Nuts and seeds', 0],
+  ['hazelnut', 'Hazelnuts', '10 nuts', 15, 94, 2.2, 2.5, 9.1, 1.5, 'Nuts and seeds', 0],
+  ['brazilnut', 'Brazil nuts', '2 nuts', 10, 66, 1.4, 1.2, 6.7, 0.8, 'Nuts and seeds', 0],
+  ['mixednuts', 'Mixed nuts (unsalted)', '30 g', 30, 178, 5.2, 7.6, 15, 2.7, 'Nuts and seeds', 0],
+  ['apricot', 'Dried apricots', '5 pieces', 35, 84, 1.2, 22, 0.2, 2.6, 'Nuts and seeds', 0],
   ['samosa', 'Samosa', '1 piece', 100, 260, 4, 30, 14, 2.5, 'Snacks', 1],
   ['kachori', 'Kachori', '1 piece', 60, 240, 4, 24, 14, 2, 'Snacks', 1],
   ['pakora', 'Pakora / bhaji', '4 pieces', 80, 230, 5, 20, 15, 2.5, 'Snacks', 1],
@@ -3324,7 +3570,7 @@ const FOODS = [
   ['maggi', 'Instant noodles', '1 pack', 70, 310, 7, 43, 12, 2, 'Snacks', 0],
   ['pizza', 'Pizza', '1 slice', 107, 285, 12, 36, 10, 2.5, 'Snacks', 0],
   ['burger', 'Burger', '1 burger', 180, 350, 17, 35, 15, 2, 'Snacks', 0],
-  ['fries', 'French fries', '1 medium', 117, 365, 4, 48, 17, 4, 'Snacks', 0],
+  ['fries', 'French fries', '1 medium pack', 117, 365, 4, 48, 17, 4, 'Snacks', 0],
   ['pasta', 'Pasta with sauce', '1 cup', 200, 280, 9, 45, 7, 3, 'Snacks', 0],
   ['shawarma', 'Chicken shawarma roll', '1 roll', 250, 500, 28, 45, 22, 3, 'Snacks', 0],
   ['frankie', 'Paneer or chicken roll', '1 roll', 200, 420, 18, 45, 18, 3, 'Snacks', 1],
@@ -3350,6 +3596,19 @@ const FOODS = [
   ['pomegranate', 'Pomegranate seeds', '1 cup', 174, 144, 2.9, 33, 2, 7, 'Fruit', 0],
   ['pineapple', 'Pineapple', '1 cup', 165, 82, 0.9, 22, 0.2, 2.3, 'Fruit', 0],
   ['chikoo', 'Sapota / chikoo', '1 medium', 100, 83, 0.4, 20, 1.1, 5.3, 'Fruit', 0],
+  ['pear', 'Pear (nashpati)', '1 medium', 178, 101, 0.6, 27, 0.2, 5.5, 'Fruit', 0],
+  ['kiwi', 'Kiwi', '1 fruit', 75, 46, 0.9, 11, 0.4, 2.3, 'Fruit', 0],
+  ['jamun', 'Jamun (black plum)', '1 cup, about 20', 135, 81, 1, 21, 0.3, 0.8, 'Fruit', 0],
+  ['muskmelon', 'Muskmelon (kharbuja)', '1 cup', 160, 54, 1.3, 13, 0.3, 1.4, 'Fruit', 0],
+  ['custardapple', 'Custard apple (sitaphal)', '1 medium, pulp', 100, 94, 2.1, 24, 0.3, 4.4, 'Fruit', 0],
+  ['strawberry', 'Strawberries', '1 cup', 150, 48, 1, 12, 0.4, 3, 'Fruit', 0],
+  ['blueberry', 'Blueberries', '1 cup', 148, 84, 1.1, 21, 0.5, 3.6, 'Fruit', 0],
+  ['plum', 'Plum (aloo bukhara)', '1 medium', 66, 30, 0.5, 7.5, 0.2, 0.9, 'Fruit', 0],
+  ['litchi', 'Litchi', '10 fruits', 95, 63, 0.8, 16, 0.4, 1.2, 'Fruit', 0],
+  ['amla', 'Amla (Indian gooseberry)', '1 fruit', 30, 13, 0.3, 3.1, 0.2, 1.3, 'Fruit', 0],
+  ['jackfruit', 'Jackfruit (ripe)', '1 cup', 165, 157, 2.8, 38, 1.1, 2.5, 'Fruit', 0],
+  ['mosambi', 'Sweet lime (mosambi)', '1 medium, pulp', 130, 35, 1, 6.7, 0.3, 2.7, 'Fruit', 0],
+  ['lemon', 'Lemon juice', '1 tablespoon', 15, 3, 0.1, 1, 0, 0, 'Fruit', 0],
   ['salad', 'Green salad', '1 bowl', 150, 30, 1.5, 6, 0.2, 2, 'Vegetables', 0],
   ['cucumber', 'Cucumber', '1 medium', 200, 30, 1.3, 7, 0.2, 1, 'Vegetables', 0],
   ['carrot', 'Carrot', '1 medium', 60, 25, 0.6, 6, 0.1, 1.7, 'Vegetables', 0],
@@ -3412,6 +3671,36 @@ const FOODS = [
   ['pickle', 'Pickle', '1 teaspoon', 10, 30, 0.2, 1, 3, 0.3, 'Extras', 0],
   ['papad', 'Papad (roasted)', '1 piece', 12, 40, 2.5, 7, 0.3, 1, 'Extras', 0]
 ].map(([id, name, serving, g, kcal, p, c, f, fib, grp, oil]) => ({ id, name, serving, g, kcal, p, c, f, fib, grp, oil: !!oil }));
+// other names people search by: Hindi, Telugu and other Indian names, and common spellings
+const FOOD_ALIAS = {
+  idli: 'iddli idly', dosa: 'dosai dosey', sambar: 'sambhar', rasam: 'charu chaaru saaru', ragi: 'finger millet nachni', poha: 'aval atukulu chivda', upma: 'uppittu', pongal: 'khara pongal',
+  rice: 'chawal annam bhaat', curdrice: 'perugu annam thayir sadam dahi chawal', chapati: 'roti phulka chapathi', dal: 'daal pappu paruppu lentils', dalfry: 'daal tadka', rajma: 'kidney beans', chole: 'chana masala chickpeas',
+  aloo: 'potato alu', aloogobi: 'cauliflower', bhindi: 'okra ladies finger bendakaya', baingan: 'brinjal eggplant vankaya', palak: 'spinach palakura', cabbage: 'beans poriyal',
+  egg: 'anda guddu muttai', omelette: 'omlet', bhurji: 'scrambled egg', paneer: 'cottage cheese panir', curd: 'dahi perugu thayir yogurt yoghurt', buttermilk: 'chaas majjiga mor chaach', milk: 'doodh paalu', lassi: 'lassi',
+  ghee: 'neyyi nei', sugar: 'chini cheeni', jaggery: 'gur bellam vellam', oil: 'tel nune', honey: 'shahad', tea: 'chai', coffee: 'kaapi filter coffee',
+  chickencurry: 'murgh kodi', chickenbreast: 'murgh kodi', mutton: 'gosht lamb goat', fishcurry: 'machli chepa meen', prawn: 'shrimp royyalu jhinga',
+  banana: 'kela arati pandu vazhaipazham', apple: 'seb', orange: 'santra narinja kamala', papaya: 'papita boppayi', mango: 'aam mamidi', watermelon: 'tarbooj tarbuj puchakaya', grapes: 'angoor draksha', guava: 'amrood jama peru',
+  pomegranate: 'anar danimma', pineapple: 'ananas', chikoo: 'chiku sapota sapodilla', pear: 'nashpati naspati', kiwi: 'kiwifruit', jamun: 'java plum neredu naval', muskmelon: 'kharbuja kharbooja cantaloupe melon',
+  custardapple: 'sitaphal seethaphal sharifa', strawberry: 'berries berry', blueberry: 'berries berry', plum: 'aloo bukhara alubukhara', litchi: 'lychee lichi', amla: 'nellikai usirikaya gooseberry',
+  jackfruit: 'kathal panasa chakka', mosambi: 'mosambi musambi sweet lime batavi', lemon: 'nimbu nimmakaya lime', coconutwater: 'tender coconut nariyal pani elaneer kobbari neellu',
+  peanuts: 'groundnut moongphali palli verusenaga', almonds: 'badam', cashew: 'kaju jeedipappu', walnut: 'akhrot', dates: 'khajur kharjuram', seeds: 'alsi flaxseed chia avise',
+  makhana: 'fox nut foxnut lotus seed phool makhana', pistachio: 'pista', raisins: 'kishmish kismis dry grapes', anjeer: 'figs fig anjir', pumpkinseeds: 'kaddu ke beej', sunflowerseeds: 'surajmukhi',
+  sesame: 'til nuvvulu ellu', drycoconut: 'copra kopra khopra desiccated coconut', hazelnut: 'hazel', brazilnut: 'brazil', mixednuts: 'dry fruits trail mix', apricot: 'khubani jardalu',
+  sweetpotato: 'shakarkandi genasu', corn: 'bhutta makka mokkajonna', cucumber: 'kheera dosakaya', carrot: 'gajar', jowar: 'jonna sorghum', bajra: 'sajja pearl millet', soya: 'soya chunks meal maker nutrela',
+  whey: 'protein powder', psyllium: 'isabgol', vitb12: 'b12 cobalamin', vitd3: 'vitamin d', omega3: 'fish oil', creatine: 'creatin',
+};
+FOODS.forEach(f => { f.alias = FOOD_ALIAS[f.id] || ''; });
+const FOOD_FIELDS = f => [[f.name, 1], [f.alias, 0.9], [f.grp, 0.6]];
+const findFoods = (list, q) => search(list, q, FOOD_FIELDS);
+const didYouMean = (list, q, fields = FOOD_FIELDS) => suggest(list, q, fields, 3);
+// "Did you mean" line: each suggestion is a button that fills the search box
+function dymLine(sugs, pick, none) {
+  const p = document.createElement('p'); p.className = 'small dym';
+  if (!sugs.length) { p.textContent = none; return p; }
+  p.append('No exact match. Did you mean ');
+  sugs.forEach((x, i) => { const b = document.createElement('button'); b.type = 'button'; b.className = 'linkish'; b.textContent = x.name; b.addEventListener('click', () => pick(x)); p.append(b, i < sugs.length - 2 ? ', ' : i === sugs.length - 2 ? ' or ' : '?'); });
+  return p;
+}
 let FOOD_GROUPS = [...new Set(FOODS.map(f => f.grp))];
 const RECOG = FOODS.filter(f => f.grp !== 'Supplements'); // the foods the photo recogniser chooses from
 const food = id => FOODS.find(f => f.id === id);
@@ -3472,7 +3761,7 @@ function renderFood() {
     const fd = portion(it); if (!fd) return;
     const li = document.createElement('li');
     const s = document.createElement('button'); s.type = 'button'; s.className = 'fitem'; s.setAttribute('aria-label', `Edit ${fd.name}`);
-    s.textContent = `${it.time || ''}${it.time ? ' · ' : ''}${fd.name}${it.oil && it.oil !== 'Normal' ? ` (${it.oil.toLowerCase()})` : ''}, ${it.n} × ${fd.serving}: ${Math.round(fd.kcal * it.n)} kcal, ${Math.round(fd.p * it.n)} g protein`;
+    s.textContent = `${it.time || ''}${it.time ? ' · ' : ''}${fd.name}${it.oil && it.oil !== 'Normal' ? ` (${it.oil.toLowerCase()})` : ''}, ${amountWords(fd, it)}: ${Math.round(fd.kcal * it.n)} kcal, ${Math.round(fd.p * it.n)} g protein`;
     s.addEventListener('click', () => editFood(vk, i));
     const b = document.createElement('button'); b.type = 'button'; b.className = 'linkish'; b.textContent = 'Remove'; b.setAttribute('aria-label', `Remove ${fd.name}`);
     b.addEventListener('click', () => removeFood(vk, i));
@@ -3488,6 +3777,8 @@ const OIL = { Light: [-40, -4.5], Normal: [0, 0], Oily: [80, 9] };
 const MICRO = {"idli":[0.484,10.5,16.6,64.1,0.309,120,0.05,0.0,0.0,0.039,0.163,0.023,0.019,0.278,0.035,32.4,0.0],"dosa":[0.708,15.8,24.2,94.1,0.474,200,0.07,0.0,0.0,0.759,0.407,0.034,0.029,0.45,0.055,45.7,0.0],"masaladosa":[0.956,22.8,41.1,381,0.689,479,0.07,6.3,0.0,2.1,2.3,0.112,0.047,1.5,0.283,55.6,0.0],"ravadosa":[0.326,9.1,11.8,59.8,0.338,276,0.0,0.74,0.0,1.5,0.405,0.058,0.022,0.747,0.051,13.9,0.0],"setdosa":[0.864,20.0,29.4,115,0.617,280,0.08,0.0,0.0,0.875,0.472,0.044,0.036,0.624,0.074,52.8,0.0],"uttapam":[0.891,24.1,31.3,172,0.6,320,6.4,3.5,0.0,0.953,1.7,0.055,0.042,0.625,0.098,58.3,0.0],"pesarattu":[2.1,43.3,59.0,394,0.876,241,1.8,2.2,0.0,0.961,2.9,0.195,0.075,0.767,0.134,190,0.0],"appam":[0.266,5.7,6.1,38.5,0.251,120,0.0,0.165,0.0,0.032,0.028,0.016,0.01,0.315,0.031,2.7,0.0],"puttu":[0.685,13.3,14.8,99.4,0.601,123,0.0,0.495,0.0,0.08,0.07,0.039,0.023,0.721,0.072,7.1,0.0],"idiyappam":[0.24,8.4,7.5,34.5,0.327,80.1,0.0,0.0,0.0,0.033,0.03,0.021,0.015,0.48,0.048,2.4,0.0],"upma":[0.867,22.1,32.1,200,0.679,600,66.0,7.5,0.0,1.4,4.9,0.18,0.064,1.9,0.119,50.3,0.0],"pongal":[1.3,31.3,38.4,233,0.838,555,59.7,0.72,0.0,0.317,2.0,0.121,0.055,0.978,0.121,97.0,0.0],"vada":[1.4,25.5,48.4,181,0.608,164,0.18,0.222,0.0,1.7,0.952,0.05,0.046,0.256,0.054,114,0.0],"bonda":[0.245,15.1,5.6,36.9,0.199,202,2.7,0.05,0.01,2.0,0.58,0.027,0.022,0.258,0.011,5.9,0.037],"sambar":[1.5,46.5,51.3,478,0.811,649,119,13.8,0.0,1.1,9.3,0.194,0.077,1.2,0.165,115,0.0],"chutney":[0.552,5.2,8.2,79.7,0.268,122,0.09,0.615,0.0,0.061,0.3,0.025,0.009,0.127,0.024,20.6,0.0],"tomatochutney":[0.232,6.1,8.8,69.6,0.163,159,6.3,2.4,0.0,0.714,1.3,0.034,0.01,0.577,0.031,12.6,0.0],"rasam":[0.37,10.5,13.6,164,0.206,632,16.9,5.5,0.0,0.216,3.2,0.048,0.018,0.385,0.046,28.8,0.0],"ragi":[1.9,172,68.5,204,1.1,123,0.0,0.0,0.0,0.1,null,0.185,0.085,0.67,0.025,17.0,0.0],"poha":[1.8,22.1,28.1,146,0.797,476,0.03,2.6,0.0,1.9,0.43,0.097,0.043,1.8,0.134,27.6,0.0],"aloopoha":[1.7,21.4,31.9,277,0.807,517,0.03,5.6,0.0,1.7,1.3,0.118,0.047,2.0,0.243,24.4,0.0],"dhokla":[1.5,25.6,51.0,269,0.899,417,3.3,0.05,0.01,1.1,2.9,0.15,0.047,0.536,0.15,132,0.037],"besanchilla":[1.5,16.8,51.9,292,0.874,256,4.8,2.1,0.0,1.1,3.7,0.156,0.038,0.599,0.167,134,0.0],"moongchilla":[2.0,41.9,57.7,388,0.821,241,1.8,2.2,0.0,0.955,2.9,0.191,0.072,0.687,0.126,189,0.0],"sabudana":[1.7,27.3,32.4,226,0.643,476,0.0,2.2,0.0,2.4,0.93,0.126,0.027,2.2,0.148,41.4,0.0],"chole_bhature":[4.1,71.2,78.2,608,2.3,959,12.0,7.3,0.0,5.0,7.9,0.347,0.145,1.8,0.348,305,0.0],"pavbhaji":[1.7,52.5,52.9,650,1.0,1105,335,30.0,0.225,0.85,19.9,0.25,0.111,2.7,0.4,64.0,0.026],"vadapav":[1.0,11.5,34.2,306,0.625,481,0.2,3.7,0.0,2.1,2.5,0.135,0.033,1.3,0.211,56.5,0.0],"misal":[4.0,81.7,110,762,1.7,954,11.4,7.4,0.0,2.8,6.9,0.387,0.146,1.8,0.26,333,0.0],"oatsmilk":[1.9,262,92.8,452,2.6,88.8,110,0.0,0.2,0.248,1.2,0.384,0.416,0.564,0.128,32.4,0.9],"oatswater":[1.9,21.6,70.8,172,1.6,119,0.0,0.0,0.0,0.168,0.8,0.304,0.056,0.384,0.048,22.4,0.0],"muesli":[null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null],"cornflakes":[null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null],"sandwich":[0.667,17.3,17.1,174,0.413,347,48.3,5.7,0.075,0.312,7.8,0.075,0.036,0.721,0.064,19.0,0.009],"eggsandwich":[1.4,37.5,15.9,128,0.947,415,114,0.74,1.1,0.666,0.66,0.074,0.251,0.554,0.113,35.9,0.454],"toastbutter":[0.434,7.3,8.1,40.4,0.259,243,54.7,0.0,0.12,0.206,0.668,0.044,0.017,0.453,0.014,9.6,0.014],"rice":[0.44,15.4,13.8,63.2,0.6,2.8,0.0,0.0,0.0,0.06,0.055,0.039,0.028,0.88,0.088,4.4,0.0],"brownrice":[0.975,14.9,93.0,145,1.3,4.5,0.0,0.0,0.0,0.39,1.2,0.26,0.058,3.3,0.325,13.0,0.0],"jeerarice":[0.48,17.0,15.0,69.2,0.654,200,42.0,0.0,0.0,0.206,0.49,0.042,0.03,0.96,0.096,4.8,0.0],"lemonrice":[0.85,24.5,28.7,131,0.918,476,0.05,1.9,0.0,1.9,0.36,0.094,0.042,1.9,0.127,25.0,0.0],"tamarindrice":[0.755,22.3,25.1,111,0.85,554,0.0,0.0,0.0,2.2,0.46,0.08,0.038,1.7,0.117,19.2,0.0],"curdrice":[0.42,158,25.6,238,1.2,529,32.4,0.6,0.12,0.121,0.285,0.068,0.191,0.816,0.108,12.0,0.444],"khichdi":[1.9,46.8,54.4,373,1.1,643,109,7.0,0.0,0.376,6.8,0.182,0.084,1.4,0.185,139,0.0],"pulao":[0.91,34.6,28.5,210,0.963,647,110,10.0,0.0,1.8,8.0,0.099,0.065,1.6,0.187,23.1,0.0],"chickenbiryani":[1.7,57.1,42.2,328,2.8,948,20.1,1.6,0.175,2.7,3.2,0.127,0.227,6.9,0.477,16.9,0.295],"muttonbiryani":[3.6,58.8,null,468,5.2,945,4.0,1.6,null,2.7,null,0.143,0.555,4.5,null,15.2,1.0],"eggbiryani":[1.6,56.4,29.2,196,1.6,941,80.0,1.5,1.0,3.0,0.915,0.089,0.279,1.4,0.245,34.1,0.445],"vegbiryani":[1.2,62.9,38.4,303,1.3,897,158,14.1,0.015,2.7,11.2,0.134,0.106,2.0,0.245,32.4,0.056],"friedrice":[0.91,34.6,28.5,210,0.963,1001,110,10.0,0.0,2.6,8.2,0.099,0.065,1.6,0.187,23.1,0.0],"bisibele":[1.7,52.4,57.6,455,1.2,806,152,10.0,0.0,0.334,8.0,0.206,0.088,1.7,0.195,112,0.0],"chapati":[1.1,10.2,41.1,109,0.78,39.9,0.0,0.0,0.0,0.21,0.57,0.15,0.051,1.5,0.12,13.2,0.0],"phulka":[0.792,7.5,30.1,79.9,0.572,0.44,0.0,0.0,0.0,0.154,0.418,0.11,0.037,1.1,0.088,9.7,0.0],"jowar":[1.0,3.9,49.5,109,0.51,0.6,0.0,0.0,0.0,0.15,null,0.099,0.03,1.1,0.132,6.0,0.0],"bajra":[1.9,8.1,37.2,79.5,0.84,1.8,0.0,0.0,0.0,0.27,null,0.075,0.06,0.258,0.081,10.8,0.0],"paratha":[1.4,13.6,54.8,145,1.0,119,0.0,0.0,0.0,1.5,1.1,0.2,0.068,2.0,0.16,17.6,0.0],"alooparatha":[1.9,19.0,77.3,333,1.4,317,0.0,3.0,0.0,2.0,2.2,0.29,0.093,3.1,0.32,26.0,0.0],"paneerparatha":[1.9,209,76.5,222,null,323,72.0,0.0,null,null,null,0.262,0.165,2.5,0.22,26.0,0.2],"puri":[0.54,5.1,20.6,54.5,0.39,39.6,0.0,0.0,0.0,1.3,0.585,0.075,0.026,0.75,0.06,6.6,0.0],"naan":[0.664,15.7,12.8,68.0,0.42,313,42.4,0.025,0.095,0.174,0.595,0.068,0.031,0.694,0.024,14.8,0.029],"kulcha":[0.66,8.2,12.1,58.9,0.385,276,0.0,0.0,0.0,0.833,0.365,0.066,0.022,0.688,0.022,14.3,0.0],"bread":[0.216,2.7,4.0,19.3,0.126,130,0.0,0.0,0.0,0.011,0.054,0.022,0.007,0.225,0.007,4.7,0.0],"brownbread":[0.612,5.8,23.3,61.7,0.442,138,0.0,0.0,0.0,0.119,0.323,0.085,0.029,0.85,0.068,7.5,0.0],"pav":[0.324,4.0,5.9,28.9,0.189,197,0.0,0.0,0.0,0.016,0.081,0.032,0.011,0.338,0.011,7.0,0.0],"dal":[1.9,46.5,65.1,511,0.983,399,4.5,1.4,0.0,0.054,0.79,0.228,0.069,1.1,0.106,161,0.0],"dalfry":[1.9,49.3,66.7,537,1.0,439,6.6,2.8,0.0,1.1,1.5,0.235,0.073,1.1,0.122,164,0.0],"dalmakhani":[2.5,46.4,76.7,346,1.0,490,55.0,0.315,0.12,0.324,2.6,0.105,0.08,0.5,0.098,185,0.014],"rajma":[4.2,78.6,74.8,791,1.5,604,10.5,7.2,0.0,1.4,11.9,0.285,0.121,1.2,0.244,205,0.0],"chole":[3.2,59.6,62.2,526,1.8,604,12.0,6.9,0.0,1.7,6.9,0.26,0.116,0.942,0.314,286,0.0],"kadhi":[0.633,126,31.9,257,0.926,604,27.2,0.5,0.1,0.96,1.5,0.089,0.153,0.291,0.089,59.4,0.37],"mixveg":[0.91,39.0,28.6,338,0.52,471,286,26.0,0.0,1.6,19.8,0.13,0.078,1.2,0.195,45.5,0.0],"aloo":[0.399,7.0,27.5,478,0.341,439,4.2,10.2,0.0,1.3,3.6,0.124,0.026,1.8,0.368,13.5,0.0],"aloogobi":[0.48,18.4,23.7,437,0.351,456,0.0,38.2,0.0,1.5,12.5,0.095,0.054,1.2,0.306,45.9,0.0],"bhindi":[0.806,107,74.1,389,0.754,402,46.8,29.9,0.0,2.4,41.2,0.26,0.078,1.3,0.286,78.0,0.0],"baingan":[0.348,15.8,19.9,332,0.243,436,7.5,5.8,0.0,1.6,5.7,0.061,0.056,0.887,0.126,31.5,0.0],"cabbage":[0.807,49.4,17.6,240,0.326,417,6.0,44.2,0.0,1.2,91.5,0.079,0.05,0.33,0.149,54.2,0.0],"palak":[3.8,141,112,796,0.759,504,657,40.1,0.0,3.8,676,0.117,0.269,1.0,0.292,274,0.0],"avial":[1.3,53.9,32.4,380,0.749,437,246,22.7,0.015,1.2,16.8,0.129,0.091,1.1,0.18,44.8,0.056],"palakpaneer":[3.4,410,108,752,null,656,671,34.8,null,null,null,0.121,0.352,0.942,0.288,242,0.3],"paneerbutter":[0.861,397,46.3,279,null,734,272,8.3,null,null,null,0.083,0.181,0.525,0.122,19.4,0.426],"kadaipaneer":[0.445,393,25.3,256,null,607,167,52.4,null,null,null,0.072,0.184,0.545,0.196,18.5,0.4],"mattarpaneer":[1.1,307,36.2,301,null,605,148,29.5,null,null,null,0.196,0.206,1.6,0.164,51.0,0.3],"mushroom":[0.672,8.6,14.0,439,0.675,440,6.3,5.7,0.24,1.5,1.6,0.11,0.487,4.4,0.15,25.5,0.048],"soyacurry":[3.3,91.9,107,935,0.946,599,13.3,5.6,0.0,1.6,4.2,0.267,0.1,1.1,0.247,115,0.0],"chickencurry":[1.6,26.4,31.6,368,2.5,731,34.6,6.3,0.22,2.5,6.3,0.104,0.235,7.9,0.5,17.9,0.33],"butterchicken":[1.8,25.5,43.4,385,2.6,808,144,6.9,0.425,0.96,9.7,0.113,0.218,7.4,0.461,16.2,0.326],"chickentikka":[1.3,37.6,39.5,356,1.4,614,11.8,0.075,0.145,1.2,0.62,0.096,0.164,17.8,0.784,6.2,0.497],"tandoori":[1.7,37.6,31.7,322,2.9,635,30.1,0.075,0.275,1.2,4.1,0.096,0.281,9.1,0.524,10.2,0.446],"chicken65":[1.6,18.8,28.6,275,2.6,654,23.0,0.0,0.23,3.4,4.2,0.092,0.234,8.2,0.464,10.7,0.345],"chickenbreast":[1.0,15.0,29.0,256,1.0,270,6.0,0.0,0.1,0.27,0.3,0.07,0.11,13.7,0.6,4.0,0.34],"boiledchicken":[1.0,15.0,29.0,256,1.0,192,6.0,0.0,0.1,0.27,0.3,0.07,0.11,13.7,0.6,4.0,0.34],"mutton":[4.2,28.6,null,560,5.9,726,12.6,6.3,null,2.4,null,0.126,0.686,4.6,null,15.7,1.3],"keema":[4.0,25.4,null,471,5.5,559,5.7,7.5,null,1.8,null,0.141,0.635,4.3,null,18.6,1.2],"fishcurry":[1.4,42.7,43.1,594,0.91,722,34.6,6.1,3.3,2.3,2.9,0.087,0.103,4.7,0.386,23.2,2.2],"fishfry":[0.68,25.5,25.5,340,0.51,422,17.0,0.0,2.5,2.1,0.485,0.043,0.068,3.4,0.255,8.5,1.7],"grilledfish":[0.8,30.0,30.0,400,0.6,276,20.0,0.0,3.0,0.6,0.1,0.05,0.08,4.0,0.3,10.0,2.0],"prawn":[0.988,79.7,45.1,324,1.9,854,12.6,6.1,0.0,3.0,2.8,0.052,0.035,2.9,0.185,30.2,1.5],"salmon":[0.34,15.0,30.0,384,0.43,61.0,58.0,3.7,13.1,3.5,0.5,0.34,0.14,8.0,0.65,34.0,2.8],"tuna":[1.6,17.0,27.0,237,0.7,338,17.0,0.0,1.7,0.3,0.0,0.03,0.07,13.3,0.35,4.0,2.5],"egg":[0.875,28.0,6.0,69.0,0.645,71.0,80.0,0.0,1.0,0.525,0.15,0.02,0.23,0.04,0.085,23.5,0.445],"eggwhite":[0.026,2.3,3.6,53.8,0.01,54.8,0.0,0.0,0.0,0.0,0.0,0.0,0.145,0.033,0.003,1.3,0.03],"omelette":[1.8,58.3,13.0,153,1.3,378,160,0.74,2.0,2.1,0.59,0.045,0.463,0.092,0.182,48.9,0.89],"bhurji":[1.8,60.5,14.6,184,1.3,418,164,2.5,2.0,2.3,1.4,0.052,0.467,0.157,0.196,51.4,0.89],"eggcurry":[1.9,66.9,19.4,277,1.4,735,177,7.7,2.0,2.9,4.0,0.071,0.477,0.352,0.238,58.7,0.89],"friedegg":[0.77,24.6,5.3,60.7,0.568,141,70.4,0.0,0.88,0.862,0.232,0.018,0.202,0.035,0.075,20.7,0.392],"paneer":[0.2,480,20.0,100,null,18.0,180,0.0,null,null,null,0.03,0.2,0.1,0.05,10.0,0.5],"lowfatpaneer":[0.2,450,20.0,110,null,20.0,40.0,0.0,null,null,null,0.03,0.2,0.1,0.05,10.0,0.5],"tofu":[2.7,350,58.0,121,1.6,12.0,0.0,0.1,0.0,0.01,2.4,0.08,0.05,0.2,0.05,19.0,0.0],"soya":[2.8,72.3,87.0,715,0.738,6.0,0.6,0.0,0.0,0.036,1.2,0.21,0.075,0.78,0.171,91.5,0.0],"whey":[null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null],"wheymilk":[0.075,300,27.5,350,1.2,110,138,0.0,0.25,0.1,0.5,0.1,0.45,0.225,0.1,12.5,1.1],"proteinbar":[null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null],"curd":[0.075,182,18.0,232,0.885,69.0,40.5,0.75,0.15,0.09,0.3,0.045,0.21,0.12,0.045,10.5,0.555],"greekyog":[0.119,187,18.7,240,0.884,61.2,1.7,0.0,0.0,0.017,0.0,0.034,0.476,0.357,0.102,11.9,1.3],"hungcurd":[0.07,110,11.0,141,0.52,36.0,1.0,0.0,0.0,0.01,0.0,0.02,0.28,0.21,0.06,7.0,0.75],"milk":[0.075,300,27.5,350,1.2,110,138,0.0,0.25,0.1,0.5,0.1,0.45,0.225,0.1,12.5,1.1],"skimmilk":[0.075,305,27.5,390,1.1,105,5.0,0.0,0.0,0.025,0.0,0.125,0.45,0.225,0.1,12.5,1.2],"fullmilk":[0.075,282,25.0,330,0.925,108,115,0.0,0.25,0.175,0.75,0.125,0.425,0.225,0.1,12.5,1.1],"cheese":[0.08,120,5.4,32.0,0.6,260,40.0,0.0,0.06,0.06,0.48,0.006,0.06,0.02,0.014,1.6,0.2],"butter":[0.001,1.2,0.1,1.2,0.004,28.8,34.2,0.0,0.075,0.115,0.35,0.001,0.002,0.002,0.0,0.15,0.009],"buttermilk":[0.04,96.8,9.6,124,0.472,351,21.6,0.4,0.08,0.048,0.16,0.024,0.112,0.064,0.024,5.6,0.296],"lassi":[0.085,206,20.4,264,1.0,78.2,45.9,0.85,0.17,0.102,0.34,0.051,0.238,0.136,0.051,11.9,0.629],"tea":[0.015,60.0,8.5,110,0.24,24.0,27.5,0.0,0.05,0.02,0.1,0.02,0.1,0.145,0.02,2.5,0.225],"teanosugar":[0.015,60.0,8.5,110,0.24,24.0,27.5,0.0,0.05,0.02,0.1,0.02,0.1,0.145,0.02,2.5,0.225],"coffee":[0.022,90.0,10.5,135,0.36,34.5,41.2,0.0,0.075,0.03,0.15,0.03,0.143,0.143,0.03,3.8,0.338],"blackcoffee":[0.0,0.0,7.2,96.0,0.0,4.8,0.0,0.0,0.0,0.0,0.0,0.0,0.024,0.24,0.0,0.0,0.0],"greentea":[0.048,0.0,2.4,19.2,0.0,2.4,0.0,0.0,0.0,0.0,0.0,0.0,0.144,0.072,0.024,2.4,0.0],"coconutwater":[0.725,60.0,62.5,625,0.25,262,0.0,6.0,0.0,0.0,0.0,0.075,0.15,0.2,0.075,7.5,0.0],"cola":[0.33,6.6,0.0,6.6,0.0,13.2,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0],"dietcola":[0.33,6.6,0.0,6.6,0.0,13.2,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0],"juice":[0.5,27.5,27.5,500,0.125,2.5,25.0,125,0.0,0.1,0.25,0.225,0.075,1.0,0.1,75.0,0.0],"sugarcane":[null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null],"milkshake":[0.105,311,28.6,383,1.1,131,153,0.24,0.31,0.281,0.81,0.131,0.487,0.255,0.112,13.5,1.2],"beer":[0.066,13.2,19.8,89.1,0.033,13.2,0.0,0.0,0.0,0.0,0.0,0.033,0.099,1.7,0.165,19.8,0.066],"wine":[0.69,12.0,18.0,190,0.21,6.0,0.0,0.0,0.0,0.0,0.0,0.0,0.045,0.33,0.09,1.5,0.0],"whisky":[0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0],"sprouts":[2.1,43.1,59.0,415,0.84,163,6.0,4.7,0.0,0.214,3.5,0.196,0.075,0.749,0.136,192,0.0],"chana":[1.9,31.5,34.5,262,1.0,7.2,0.9,1.2,0.0,0.246,2.7,0.144,0.063,0.462,0.162,167,0.0],"makhana":[0.42,18.0,null,null,null,null,0.0,0.0,0.0,null,null,null,null,null,null,null,0.0],"peanuts":[1.4,27.6,50.4,212,0.981,5.4,0.0,0.0,0.0,2.5,0.0,0.192,0.042,3.6,0.105,72.0,0.0],"almonds":[0.518,37.7,37.8,103,0.437,0.14,0.0,0.0,0.0,3.6,0.0,0.028,0.16,0.504,0.02,6.2,0.0],"cashew":[1.0,5.5,43.8,99.0,0.87,1.8,0.0,0.075,0.0,0.135,5.1,0.063,0.009,0.159,0.063,3.8,0.0],"walnut":[0.406,13.7,22.1,61.7,0.433,0.28,0.14,0.182,0.0,0.098,0.378,0.048,0.021,0.154,0.076,13.7,0.0],"pb":[0.272,6.9,26.9,89.3,0.4,56.0,0.0,0.0,0.0,1.4,0.048,0.024,0.016,2.1,0.07,7.8,0.0],"seeds":[0.67,45.0,37.0,60.0,0.45,2.5,0.0,0.1,0.0,0.04,0.43,0.12,0.017,0.59,0.047,6.0,0.0],"dates":[0.16,6.2,6.9,105,0.046,0.32,0.0,0.064,0.0,0.008,0.432,0.008,0.011,0.203,0.027,3.0,0.0],"samosa":[0.646,9.0,18.0,190,0.439,357,3.0,5.8,0.0,3.6,3.7,0.099,0.031,1.1,0.133,17.8,0.0],"kachori":[null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null],"pakora":[1.3,18.1,44.5,255,0.751,253,0.5,2.2,0.0,3.2,3.1,0.138,0.036,0.476,0.159,115,0.0],"bhel":[null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null],"panipuri":[null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null],"sevpuri":[null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null],"chips":[0.48,7.2,20.7,382,0.33,158,0.0,5.9,0.0,1.5,6.3,0.018,0.024,1.3,0.192,6.0,0.0],"namkeen":[null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null],"biscuit":[null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null],"momosveg":[0.819,26.9,17.3,143,0.448,480,2.0,15.8,0.0,0.693,30.8,0.091,0.041,0.735,0.086,33.0,0.0],"momoschicken":[1.3,18.4,24.0,190,1.5,518,10.0,1.1,0.1,0.783,1.9,0.103,0.125,4.1,0.238,19.4,0.15],"noodles":[null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null],"maggi":[null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null],"pizza":[null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null],"burger":[null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null],"fries":[0.948,21.1,43.3,677,0.562,246,0.0,5.5,0.0,2.2,18.7,0.199,0.035,3.5,0.433,35.1,0.0],"pasta":[null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null],"shawarma":[null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null],"frankie":[null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null],"cookies":[null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null],"chocolate":[0.94,75.6,25.2,149,0.92,31.6,23.6,0.0,0.0,0.2,2.3,0.044,0.12,0.156,0.016,4.4,0.3],"darkchoc":[2.4,14.6,45.6,143,0.66,4.0,0.4,0.0,0.0,0.12,1.5,0.006,0.016,0.21,0.008,0.0,0.056],"icecream":[0.059,84.5,9.2,131,0.455,52.8,77.9,0.396,0.132,0.198,0.198,0.026,0.158,0.079,0.033,3.3,0.257],"cake":[null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null],"gulabjamun":[null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null],"rasgulla":[null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null],"jalebi":[null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null],"laddu":[0.729,7.1,24.9,127,0.42,9.8,67.5,0.0,null,0.348,2.0,0.073,0.017,0.264,0.073,65.5,0.0],"halwa":[null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null],"kheer":[0.1,138,14.0,168,0.531,52.0,55.2,0.0,0.12,0.093,0.368,0.066,0.208,0.236,0.061,6.6,0.54],"banana":[0.307,5.9,31.9,422,0.177,1.2,3.5,10.3,0.0,0.118,0.59,0.035,0.083,0.791,0.437,23.6,0.0],"apple":[0.218,10.9,9.1,195,0.073,1.8,5.5,8.4,0.0,0.328,4.0,0.036,0.055,0.164,0.073,5.5,0.0],"orange":[0.13,52.0,13.0,235,0.091,0.0,14.3,69.2,0.0,0.234,0.0,0.117,0.052,0.364,0.078,39.0,0.0],"papaya":[0.362,29.0,30.4,264,0.116,11.6,68.2,88.3,0.0,0.435,3.8,0.029,0.043,0.522,0.058,53.6,0.0],"mango":[0.264,18.1,16.5,277,0.148,1.6,89.1,60.1,0.0,1.5,6.9,0.05,0.066,1.1,0.198,71.0,0.0],"watermelon":[0.365,10.6,15.2,170,0.152,1.5,42.6,12.3,0.0,0.076,0.152,0.046,0.03,0.274,0.076,4.6,0.0],"grapes":[0.54,15.0,10.5,286,0.105,3.0,4.5,4.8,0.0,0.285,21.9,0.105,0.105,0.285,0.135,3.0,0.0],"guava":[0.26,18.0,22.0,417,0.23,2.0,31.0,228,0.0,0.73,2.6,0.07,0.04,1.1,0.11,49.0,0.0],"pomegranate":[0.522,17.4,20.9,411,0.609,5.2,0.0,17.7,0.0,1.0,28.5,0.122,0.087,0.505,0.139,66.1,0.0],"pineapple":[0.478,21.4,19.8,180,0.198,1.6,5.0,78.9,0.0,0.033,1.2,0.132,0.05,0.825,0.181,29.7,0.0],"chikoo":[0.8,21.0,12.0,193,0.1,12.0,3.0,14.7,0.0,null,null,0.0,0.02,0.2,0.04,14.0,0.0],"salad":[0.75,37.5,19.5,300,0.3,15.0,180,18.0,0.0,0.45,60.0,0.06,0.06,0.6,0.105,45.0,0.0],"cucumber":[0.56,32.0,26.0,294,0.4,4.0,10.0,5.6,0.0,0.06,32.8,0.06,0.06,0.2,0.08,14.0,0.0],"carrot":[0.18,19.8,7.2,192,0.144,41.4,501,3.5,0.0,0.396,7.9,0.042,0.036,0.588,0.084,11.4,0.0],"sweetpotato":[1.1,40.5,27.0,345,0.3,40.5,1180,19.2,0.0,1.4,3.1,0.09,0.075,0.81,0.255,9.0,0.0],"potato":[0.465,7.5,33.0,568,0.405,7.5,0.0,11.1,0.0,0.015,3.1,0.15,0.03,2.2,0.45,15.0,0.0],"corn":[0.675,4.5,39.0,327,0.93,1.5,19.5,8.2,0.0,0.135,0.6,0.135,0.09,2.5,0.21,34.5,0.0],"ghee":[0.0,0.2,0.0,0.25,0.0,0.1,42.0,0.0,null,0.14,0.43,0.0,0.0,0.0,0.0,0.0,0.0],"oil":[0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,1.0,0.25,0.0,0.0,0.0,0.0,0.0,0.0],"sugar":[0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0],"jaggery":[null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null],"honey":[0.088,1.3,0.42,10.9,0.046,0.84,0.0,0.105,0.0,0.0,0.0,0.0,0.008,0.025,0.004,0.42,0.0],"pickle":[null,null,null,null,null,250,null,null,null,null,null,null,null,null,null,null,null],"papad":[0.76,13.8,26.7,98.3,0.335,593,0.1,0.0,0.0,0.05,0.3,0.027,0.025,0.14,0.028,62.8,0.0]};
 // ---------- vitamins and minerals ----------
 // order of values in MICRO: iron, calcium, magnesium, potassium, zinc, sodium, vitamins A, C, D, E, K, B1, B2, B3, B6, B9 (folate), B12
+// added Dec 2026: per-portion values from USDA FoodData Central (SR Legacy) per 100 g; amla and sweet lime from IFCT 2017
+Object.assign(MICRO, {"pear":[0.32,16,12.5,206,0.178,1.78,1.78,7.65,0,0.214,7.83,0.0214,0.0463,0.287,0.0516,12.5,0],"kiwi":[0.232,25.5,12.8,234,0.105,2.25,3,69.5,0,1.09,30.2,0.0203,0.0188,0.256,0.0473,18.8,0],"jamun":[0.257,25.7,20.3,107,null,18.9,4.05,19.3,0,null,null,0.0081,0.0162,0.351,0.0513,null,0],"muskmelon":[0.336,14.4,19.2,427,0.288,25.6,270,58.7,0,0.08,4,0.0656,0.0304,1.17,0.115,33.6,0],"custardapple":[0.6,24,21,247,0.1,9,0,36.3,0,null,null,0.11,0.113,0.883,0.2,14,0],"strawberry":[0.615,24,19.5,230,0.21,1.5,1.5,88.2,0,0.435,3.3,0.036,0.033,0.579,0.0705,36,0],"blueberry":[0.414,8.88,8.88,114,0.237,1.48,4.44,14.4,0,0.844,28.6,0.0548,0.0607,0.619,0.077,8.88,0],"plum":[0.112,3.96,4.62,104,0.066,0,11.2,6.27,0,0.172,4.22,0.0185,0.0172,0.275,0.0191,3.3,0],"litchi":[0.294,4.75,9.5,162,0.0665,0.95,0,67.9,0,0.0665,0.38,0.0104,0.0617,0.573,0.095,13.3,0],"amla":[0.36,15,null,null,null,null,null,180,0,null,null,null,null,null,null,null,0],"jackfruit":[0.38,39.6,47.8,739,0.214,3.3,8.25,22.6,0,0.561,null,0.173,0.0907,1.52,0.543,39.6,0],"mosambi":[null,33.8,null,237,null,null,null,61.1,0,null,null,null,null,null,null,null,0],"lemon":[0.012,0.9,0.9,15.4,0.0075,0.15,0.15,5.81,0,0.0225,0,0.0036,0.00225,0.0136,0.0069,3,0],"pistachio":[1.18,31.5,36.3,308,0.66,0.3,7.8,1.68,0,0.858,null,0.261,0.048,0.39,0.51,15.3,0],"raisins":[0.376,10,6.4,150,0.044,2.2,0,0.46,0,0.024,0.7,0.0212,0.025,0.153,0.0348,1,0],"anjeer":[0.345,27.5,11.6,116,0.0935,1.7,0,0.204,0,0.0595,2.65,0.0145,0.0139,0.105,0.018,1.53,0],"pumpkinseeds":[0.882,4.6,59.2,80.9,0.781,0.7,0.1,0.19,0,0.218,0.73,0.0273,0.0153,0.499,0.0143,5.8,0],"sunflowerseeds":[0.525,7.8,32.5,64.5,0.5,0.9,0.3,0.14,0,3.52,0,0.148,0.0355,0.834,0.135,22.7,0],"sesame":[1.31,87.8,31.6,42.1,0.698,0.99,0,0,0,0.0225,0,0.0712,0.0222,0.406,0.0711,8.73,0],"drycoconut":[0.332,2.6,9,54.3,0.201,3.7,0,0.15,0,0.044,0.03,0.006,0.01,0.0603,0.03,0.9,0],"hazelnut":[0.705,17.1,24.4,102,0.367,0,0.15,0.945,0,2.25,2.13,0.0964,0.0169,0.27,0.0844,16.9,0],"brazilnut":[0.243,16,37.6,65.9,0.406,0.3,0,0.07,0,0.565,0,0.0617,0.0035,0.0295,0.0101,2.2,0],"mixednuts":[1.11,21,67.5,179,1.14,3.6,0.3,0.12,0,3.3,null,0.06,0.06,1.41,0.0891,15,0],"apricot":[0.931,19.3,11.2,407,0.136,3.5,63,0.35,0,1.52,1.08,0.00525,0.0259,0.906,0.05,3.5,0]});
 const MK = ['fe', 'ca', 'mg', 'k', 'zn', 'na', 'a', 'c', 'd', 'e', 'vk', 'b1', 'b2', 'b3', 'b6', 'b9', 'b12'];
 const NU = [
   { k: 'a', n: 'Vitamin A', u: 'µg', kind: 'Vitamin',
@@ -4079,29 +4370,49 @@ function portion(it) { const fd = food(it.id); if (!fd) return null; const o = f
 let foodPick = null, foodPhoto = null;
 function chooseFood(id) {
   foodPick = food(id); if (!foodPick) return;
-  setFoodIc($('fChosenIc'), foodPick); renderGood(foodPick); $('fChosenName').textContent = foodPick.name; $('fChosenServ').textContent = `1 serving is ${foodPick.serving}, about ${foodPick.g} g`;
-  $('fServ').value = 1; $('fOilRow').hidden = !foodPick.oil; $('fOil').value = 'Normal'; $('fMyBox').hidden = !foodPick.mine; suppSheet(foodPick); updateChosen();
+  setFoodIc($('fChosenIc'), foodPick); renderGood(foodPick); $('fChosenName').textContent = foodPick.name; $('fChosenServ').textContent = servingWords(foodPick);
+  $('fOilRow').hidden = !foodPick.oil; $('fOil').value = 'Normal'; $('fMyBox').hidden = !foodPick.mine; suppSheet(foodPick);
+  const ms = fModes(foodPick); $('fMode').hidden = ms.length < 2; $('fMode').querySelectorAll('button').forEach(b => { b.hidden = !ms.includes(b.dataset.m); });
+  fModeSet(ms[0], 1); // count foods start in pieces, set to one serving's worth (10 almonds); type 6 for six
   const d = $('fSheet'); if (!d.open) { if (d.showModal) d.showModal(); else d.setAttribute('open', ''); }
 }
+// pieces, servings or grams: the shared core code converts, and the log keeps servings
+let fMode = 'servings', fLastN = 1; // fLastN keeps the exact amount when you switch between pieces, servings and grams
+const fModes = f => f.grp === 'Supplements' ? ['servings'] : modesFor(f);
+const fCurN = () => foodPick ? toServings(foodPick, fMode, $('fServ').value) || 0 : 0;
+function fModeSet(m, n = fLastN) {
+  if (!foodPick) return; fMode = m; fLastN = n;
+  $('fMode').querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', b.dataset.m === m));
+  const pc = piecesPerServing(foodPick.serving), g = +foodPick.g || 100;
+  const quick = m === 'pieces' ? (pc >= 6 ? [1, 2, Math.round(pc / 2), pc] : [1, 2, 3, 4]).filter((v, i, a) => a.indexOf(v) === i).map(v => [v, String(v)])
+    : m === 'grams' ? [0.5, 1, 1.5, 2].map(x => Math.round(g * x)).map(v => [v, `${v}`]) : [[0.5, '½'], [1, '1'], [1.5, '1½'], [2, '2']];
+  const box = $('fQuick'); box.textContent = '';
+  for (const [v, t] of quick) { const b = document.createElement('button'); b.type = 'button'; b.className = 'b'; b.dataset.serv = v; b.textContent = t; if (m === 'grams') b.style.width = '58px'; b.addEventListener('click', () => { $('fServ').value = v; fLastN = fCurN(); updateChosen(); }); box.append(b); }
+  $('fServ').step = m === 'servings' ? '0.25' : m === 'pieces' ? '1' : '5'; $('fServ').setAttribute('aria-label', m === 'pieces' ? 'Pieces' : m === 'grams' ? 'Grams' : 'Servings');
+  if (m === 'pieces') $('fServLbl').textContent = 'How many pieces?'; else if (m === 'grams') $('fServLbl').textContent = 'How many grams?'; else if (foodPick.grp !== 'Supplements') $('fServLbl').textContent = 'How many servings?';
+  $('fServ').value = fromServings(foodPick, m, n) ?? 1; updateChosen();
+}
+$('fMode').querySelectorAll('button').forEach(b => b.addEventListener('click', () => fModeSet(b.dataset.m)));
 function updateChosen() {
-  if (!foodPick) return; document.querySelectorAll('[data-serv]').forEach(b => b.classList.toggle('p', +b.dataset.serv === +$('fServ').value)); const n = +$('fServ').value || 0, fd = portion({ id: foodPick.id, oil: $('fOil').value });
+  if (!foodPick) return; document.querySelectorAll('#fQuick [data-serv]').forEach(b => b.classList.toggle('p', +b.dataset.serv === +$('fServ').value)); const n = fCurN(), fd = portion({ id: foodPick.id, oil: $('fOil').value }); $('fServErr').textContent = '';
   $('fChosenNums').innerHTML = [[Math.round(fd.kcal * n), 'kcal'], [+(fd.p * n).toFixed(1), 'g protein'], [Math.round(fd.c * n), 'g carbs'], [Math.round(fd.f * n), 'g fat']].map(([v, l]) => `<div><b>${v}</b><span>${l}</span></div>`).join('');
-  $('fChosenMore').textContent = `${(fd.fib * n).toFixed(1)} g fibre.${foodPick.oil ? ' Oil changes the calories and fat.' : ''}${foodPick.mine ? ' Your own estimate.' : ''}`;
+  const pcs = fMode === 'pieces' ? +$('fServ').value : 0;
+  $('fChosenMore').textContent = `${fMode !== 'servings' && n > 0 ? `That's ${Math.round(n * 100) / 100} of a serving${fMode === 'pieces' && foodPick.g ? `, about ${Math.round(n * foodPick.g)} g` : ''}. ` : ''}${(fd.fib * n).toFixed(1)} g fibre.${foodPick.oil ? ' Oil changes the calories and fat.' : ''}${foodPick.mine ? ' Your own estimate.' : ''}${pcs && foodPick.grp === 'Nuts and seeds' ? ' Soaked or dry, each piece has the same nutrition.' : ''}`;
   if (SUPP[foodPick.id]) suppULNote(foodPick);
 }
-$('fServ').addEventListener('input', updateChosen); $('fOil').addEventListener('change', updateChosen);
-document.querySelectorAll('[data-serv]').forEach(b => b.addEventListener('click', () => { $('fServ').value = b.dataset.serv; updateChosen(); }));
+$('fServ').addEventListener('input', () => { fLastN = fCurN(); updateChosen(); }); $('fOil').addEventListener('change', updateChosen);
 $('fAdd').addEventListener('click', () => {
-  const n = +$('fServ').value; if (!foodPick) return;
-  if (!(n > 0) || n > 20) { $('fStatus').textContent = 'Servings go from 0.25 to 20.'; toast('Servings go from 0.25 to 20'); return; }
+  if (!foodPick) return;
+  const chk = checkAmount(foodPick, fMode, $('fServ').value); if (!chk.ok) { $('fServErr').textContent = chk.why; toast(chk.why); return; }
+  const n = chk.n, how = fMode === 'servings' ? {} : { mode: fMode, qty: +$('fServ').value };
   if (foodEdit) {
     const l = dayLog(foodEdit.k), it = l.items[foodEdit.i]; if (!it) { foodEditEnd(); closeSheet(); return; }
-    l.items[foodEdit.i] = { ...it, id: foodPick.id, n, oil: foodPick.oil ? $('fOil').value : undefined };
+    l.items[foodEdit.i] = { ...it, id: foodPick.id, n, oil: foodPick.oil ? $('fOil').value : undefined, mode: how.mode, qty: how.qty };
     setDayLog(foodEdit.k, l); foodEditEnd(); closeSheet(); foodPick = null; toast('Updated'); renderFood(); return;
   }
-  if (fDay) { const l = dayLog(fDay); l.items.push({ id: foodPick.id, n, oil: foodPick.oil ? $('fOil').value : undefined, time: '' }); setDayLog(fDay, l); closeSheet(); foodPick = null; toast('Added to that day'); renderFood(); return; }
+  if (fDay) { const l = dayLog(fDay); l.items.push({ id: foodPick.id, n, ...how, oil: foodPick.oil ? $('fOil').value : undefined, time: '' }); setDayLog(fDay, l); closeSheet(); foodPick = null; toast('Added to that day'); renderFood(); return; }
   const l = foodLog(); const d = new Date();
-  l.items.push({ id: foodPick.id, n, oil: foodPick.oil ? $('fOil').value : undefined, time: d.toTimeString().slice(0, 5), photo: foodPhoto });
+  l.items.push({ id: foodPick.id, n, ...how, oil: foodPick.oil ? $('fOil').value : undefined, time: d.toTimeString().slice(0, 5), photo: foodPhoto });
   store.set('fc.food', l);
   // keep photos small and only the last few, so the browser's storage doesn't fill up
   const withPhoto = l.items.filter(x => x.photo); if (withPhoto.length > 6) { withPhoto[0].photo = null; store.set('fc.food', l); }
@@ -4142,10 +4453,10 @@ function buildFoodList() {
     c.addEventListener('click', () => { fCat = g; fShowAll = g === 'Recent' || g === 'Favourites'; $('fFind').value = ''; buildFoodList(); });
     cats.append(c);
   }
-  const list = q.length ? FOODS.filter(f => q.every(w => (f.name + ' ' + f.grp).toLowerCase().includes(w)))
+  const list = q.length ? findFoods(FOODS, $('fFind').value)
     : fCat === 'Recent' ? rec.map(food) : fCat === 'Favourites' ? fav.map(food) : fit && fCat === fit.name ? FOODS.filter(fit.fits) : fCat === 'Supplements' ? SUPP_IDS.map(food).filter(Boolean) : FOODS.filter(f => f.grp === fCat);
   box.textContent = '';
-  if (!list.length) { const p = document.createElement('p'); p.className = 'small'; p.textContent = 'No food matches that. Try a shorter word, like dosa or dal, or add it as your own food below.'; box.append(p); }
+  if (!list.length) box.append(dymLine(q.length ? didYouMean(FOODS, $('fFind').value) : [], f => { $('fFind').value = f.name; fShowAll = false; buildFoodList(); }, 'No food matches that. Try a shorter word, like dosa or dal, or add it as your own food below.'));
   const lim = fShowAll ? list.length : q.length ? 25 : 8;
   for (const f of list.slice(0, lim)) box.append(foodRow(f));
   $('fMore').hidden = list.length <= lim; $('fMore').textContent = q.length ? `Show all ${list.length} matches` : `Show all ${list.length} in ${fCat}`;
@@ -4165,7 +4476,7 @@ function foodEditEnd() { foodEdit = null; $('fDel').hidden = true; $('fAdd').tex
 function editFood(k, i) {
   const it = dayLog(k).items[i]; if (!it || !food(it.id)) return;
   chooseFood(it.id); foodEdit = { k, i };
-  $('fServ').value = it.n; if (it.oil) $('fOil').value = it.oil; updateChosen();
+  if (it.oil) $('fOil').value = it.oil; fModeSet(it.mode && fModes(food(it.id)).includes(it.mode) ? it.mode : 'servings', it.n);
   $('fAdd').textContent = 'Save changes'; $('fDel').hidden = false;
 }
 function removeFood(k, i) {
@@ -4497,7 +4808,7 @@ function suppSheet(f) {
   suppULNote(f);
 }
 function suppULNote(f) {
-  const n = +$('fServ').value || 0, D = microDay(), m = microOf(f.id), add = {};
+  const n = fCurN(), D = microDay(), m = microOf(f.id), add = {};
   if (m) for (const k of Object.keys(SUPP_UL)) add[k] = (D.sum[k] || 0) + (m[k] || 0) * n;
   const over = m ? suppUL({ sum: add }) : [];
   $('fSuppUL').textContent = over.length ? `With this, today's total from food and supplements is above the adult upper limit for ${over.join(', ')}. Check the dose on your label, or ask a doctor if it was prescribed.` : '';
@@ -4598,11 +4909,22 @@ const QTY_RE = /(?:^|\s)(\d+(?:\.\d+)?|\d+\/\d+|half|quarter|an?|one|two|three|f
 const QTY_START = /^\s*(\d+(?:\.\d+)?|\d+\/\d+|half|quarter|an?|one|two|three|four|five|six)\s*(g|gms?|grams?|kg|ml|l|litres?|liters?|cups?|bowls?|katoris?|plates?|glass(?:es)?|tbsps?|tablespoons?|tsps?|teaspoons?|spoons?|scoops?|handfuls?|slices?|pieces?|pcs)?\b/;
 // a match must start a word, so "something" is not read as methi
 function wordMatch(seg, re) { const g = new RegExp(re.source, 'g'); let m; while ((m = g.exec(seg))) { if (!/[a-z]/.test(seg[m.index - 1] || ' ')) return m; if (!m[0]) g.lastIndex++; } return null; }
+// typo fix for typed or spoken ingredients: a word no ingredient recognises is swapped for the closest ingredient word
+const ING_KEEP = /^(with|and|some|little|about|around|fried|boiled|cooked|roasted|grilled|steamed|soaked|raw|plain|fresh|small|medium|large|big|full|half|quarter|cups?|bowls?|grams?|katoris?|plates?|glass(es)?|spoons?|scoops?|slices?|pieces?|handfuls?|tablespoons?|teaspoons?|litres?|liters?|also|added|made|from|into|just|only|more|less|then|that|this|they|very|each|without|curry|masala|sabzi|gravy|sauce|mixed|mix)$/;
+let ING_VOCAB = null;
+function ingFix(seg) {
+  if (!ING_VOCAB) ING_VOCAB = [...new Set(ING.flatMap(x => norm(x.name.replace(/\(.*?\)/g, ' ')).split(' ')).filter(w => w.length >= 4 && !/\d/.test(w)))];
+  return seg.replace(/[a-z]{4,}/g, w => {
+    if (ING_KEEP.test(w) || ING.some(x => wordMatch(w, x.re))) return w;
+    const c = closestWord(ING_VOCAB, w); return c && ING.some(x => wordMatch(c, x.re)) ? c : w;
+  });
+}
 function myParse(text) {
   const segs = cleanText(text, 300).replace(/https?:\/\/\S+|www\.\S+/gi, ' ').toLowerCase().replace(/\b(millets?|siri ?dhanya\w*|foxtail|kodo|barnyard|korra|samai|saamai|varagu|navane|brown)\s+rice\b/g, (a, b) => b === 'brown' ? a : b).replace(/(\d)\s*\/\s*(\d)/g, '$1§$2').split(/[,;+&\n/]|\band\b|\bwith\b|\bplus\b|\balong with\b/).map(x => ' ' + x.replace(/§/g, '/') + ' ');
   const order = [...ING_FIRST.map(ing), ...ING.filter(x => !ING_FIRST.includes(x.id))];
   const out = [];
   for (let seg of segs) {
+    seg = ingFix(seg);
     let first = true;
     for (const x of order) {
       const m = wordMatch(seg, x.re); if (!m) continue;
@@ -4727,7 +5049,7 @@ function guideRows(list, n, need) {
 function renderGuide() {
   const q = $('gFind').value.trim().toLowerCase().split(/\s+/).filter(Boolean), box = $('gList'); box.textContent = '';
   document.querySelectorAll('#gBy button').forEach(b => b.setAttribute('aria-selected', b.dataset.v === gView));
-  const match = f => q.every(w => (f.name + ' ' + f.grp).toLowerCase().includes(w));
+  const hits = q.length ? new Set(findFoods(FOODS, $('gFind').value)) : null, match = f => !hits || hits.has(f);
   $('gIntro').textContent = { type: 'Every food by group, with the numbers for one typical home portion. Tap a row to log it.', need: 'The best picks for each goal, ranked. The highlighted number is why it made the list. Tap one to log it.', supp: 'What the research says about common supplements, graded by strength of evidence. Food comes first; supplements fill gaps.' }[gView];
   if (gView === 'supp') return renderSuppGuide(box, match);
   if (gView === 'need') {
@@ -4745,7 +5067,7 @@ function renderGuide() {
       if (list.length > 6 && !q.length) { const m = document.createElement('button'); m.type = 'button'; m.className = 'linkish'; m.textContent = gOpen[need.t] ? 'Show fewer' : `Show all ${list.length}`; m.addEventListener('click', () => { gOpen[need.t] = !gOpen[need.t]; renderGuide(); }); c.append(m); }
       box.append(c);
     }
-    if (!box.children.length) box.textContent = 'No food matches that search.';
+    if (!box.children.length) box.append(dymLine(didYouMean(FOODS.filter(f => !NOT_GUIDE(f)), $('gFind').value), f => { $('gFind').value = f.name; renderGuide(); }, 'No food matches that search.'));
     return;
   }
   for (const g of FOOD_GROUPS.filter(g => g !== 'Supplements')) {
@@ -4764,7 +5086,7 @@ function renderGuide() {
     }
     tb.append(body); d.append(tb); box.append(d);
   }
-  if (!box.children.length) box.textContent = 'No food matches that search.';
+  if (!box.children.length) box.append(dymLine(didYouMean(FOODS.filter(f => !NOT_GUIDE(f)), $('gFind').value), f => { $('gFind').value = f.name; renderGuide(); }, 'No food matches that search.'));
 }
 function renderSuppGuide(box, match) {
   const note = document.createElement('p'); note.className = 'alert info'; note.textContent = 'Follow the dose on your own label. Check with a doctor first if you have a medical condition, are pregnant, or take medicines. Grades are for healthy adults who train.'; box.append(note);
@@ -6256,9 +6578,14 @@ $('actDel').addEventListener('click', async () => {
 function manExList() {
   const q = $('manFind').value.trim().toLowerCase().split(/\s+/).filter(Boolean), sel = $('manEx'), was = sel.value;
   sel.textContent = '';
-  const L = EXERCISES.filter(e => e.id !== 'auto' && e.g !== 'Stretching and mobility' && q.every(w => exWords(e).includes(w))).slice(0, 80);
+  const pool = EXERCISES.filter(e => e.id !== 'auto' && e.g !== 'Stretching and mobility');
+  let L = q.length ? findEx(pool, $('manFind').value) : pool, near = false;
+  if (!L.length && q.length) { L = suggest(pool, $('manFind').value, EX_FIELDS, 5); near = L.length > 0; }
+  L = L.slice(0, 80);
+  if (near) sel.append(new Option('No exact match. Closest:', ''));
   for (const e of L) sel.append(new Option(e.name, e.id));
   if (!L.length) sel.append(new Option('No match. Try another word.', ''));
+  if (near) sel.selectedIndex = 1;
   if (L.some(e => e.id === was)) sel.value = was;
   manUi();
 }
@@ -6782,6 +7109,9 @@ function askPaint() {
 async function askSearch(q) {
   const C = askCorpus(), mine = /\b(i|my|me|mine)\b/i.test(q), howMuch = /\bhow (much|many|fast)\b|\bwhat is my\b/i.test(q);
   let qt = [...new Set(askToks(q))];
+  // a typo is swapped for the closest word the coach knows (protien = protein), using the shared search code
+  if (!C.vocab) C.vocab = [...C.df.keys()].filter(t => t.length >= 4);
+  qt = [...new Set(qt.map(t => C.df.has(t) || t.length < 4 || /\d/.test(t) ? t : (closestWord(C.vocab, t) || t)))];
   // in "how much X should I eat" the verb adds nothing, so search on X alone
   const hasMath = C.list.some(p => p.src === 'The math' && p.ans);
   if (mine && howMuch && hasMath) { const k = qt.filter(t => !ASK_VERB.has(t)); if (k.length && C.list.some(p => p.src === 'The math' && k.some(t => p.tt.has(t)))) qt = k; }

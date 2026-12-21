@@ -51,3 +51,5 @@ The photo checks (food only, no people), the guardrails and the privacy rules ar
 - `core/burn.mjs`: calories burned from sets, reps and weight, with tests (Dec 2026).
 - `core/activity.mjs`: walks, runs, sports and other activities (Compendium METs, checks, versioned records, migration), with tests.
 - `core/manual.mjs`: gym sets typed in without the camera, with tests.
+- `core/search.mjs`: one typo-tolerant search (plurals, Indian spellings, aliases, small typos, "did you mean") used by every search box, with tests.
+- `core/portion.mjs`: logging food by pieces, servings or grams (6 almonds = 0.6 serving), with tests.
