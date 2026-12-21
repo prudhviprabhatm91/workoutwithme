@@ -7924,7 +7924,7 @@ function renderMath() {
 }
 // <core:weight>
 // Weight over time if someone eats the same number of calories every day.
-// Pure functions: no browser, no storage. Used by "The math" and the "If I eat this" photo view.
+// Pure functions: no browser, no storage. Used by "The math" and the "Future me" photo view.
 // N is { kg, cm, age, fem, act } where act is the activity multiplier (1.2 to 1.725).
 
 const KCAL_PER_KG = 7700;
@@ -7963,7 +7963,7 @@ function projectWeight(N, kcal, weeks, opt = {}) {
   return out;
 }
 
-// Everything the "If I eat this" screen says, in one object.
+// Everything the "Future me" screen says, in one object.
 // delta: kcal a day above (+) or below (-) today's burn. tdee: today's burn.
 function weightOutlook(N, tdee, delta, weeks) {
   const kcal = tdee + delta, floor = healthyFloorKg(N), pts = projectWeight(N, kcal, weeks, { floor });
@@ -9247,7 +9247,7 @@ async function bmTurn(file) {
 }
 // ---- drawing ----
 // Gently widens or narrows the whole body by region (belly most, then hips, chest, thighs, arms and face), never saved.
-// The "If I eat this" picture: the background stays still, only the person is made narrower or wider, then laid back on top.
+// The "Future me" picture: the background stays still, only the person is made narrower or wider, then laid back on top.
 // The spot the old outline leaves is filled from the wall on either side, so nothing tears or smears.
 function bmSolidMask(M) {
   // the phone's outline, with holes inside the body filled (anything the background cannot reach from the edge)
@@ -9421,7 +9421,7 @@ async function renderMap() {
   const st = el('p', 'small bmstatus'); st.id = 'bmStatus'; st.setAttribute('aria-live', 'polite'); st.hidden = true;
   if (e) {
     const tabs = el('div', 'pills bmmodes'); tabs.setAttribute('role', 'group'); tabs.setAttribute('aria-label', 'Show');
-    for (const [k, n] of [['map', 'Muscles'], ['photo', 'Photo'], ['future', 'If I eat this']]) { const b = el('button', '', n); b.type = 'button'; b.setAttribute('aria-pressed', bmapMode === k); b.addEventListener('click', () => { if (bmapMode !== k) { bmapMode = k; renderMap(); } }); tabs.append(b); }
+    for (const [k, n] of [['map', 'Muscles'], ['photo', 'Photo'], ['future', 'Future me']]) { const b = el('button', '', n); b.type = 'button'; b.setAttribute('aria-pressed', bmapMode === k); b.addEventListener('click', () => { if (bmapMode !== k) { bmapMode = k; renderMap(); } }); tabs.append(b); }
     card.append(tabs);
     const wrap = el('div', 'bmwrap');
     const cv = el('canvas', 'bmcv'); cv.id = 'bmCv'; cv.width = e.img.width; cv.height = e.img.height; cv.style.aspectRatio = `${e.img.width} / ${e.img.height}`; cv.style.maxWidth = `calc(74vh * ${(e.img.width / e.img.height).toFixed(4)})`;
