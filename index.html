@@ -3724,6 +3724,7 @@ const FOODS = [
   ['vitd60k', 'Vitamin D3 60,000 IU (weekly sachet or capsule)', '1 dose', 1, 0, 0, 0, 0, 0, 'Supplements', 0],
   ['omega3', 'Omega 3 fish oil capsule', '1 capsule (1 g)', 1, 9, 0, 0, 1, 0, 'Supplements', 0],
   ['creatine', 'Creatine monohydrate', '1 scoop (5 g)', 5, 0, 0, 0, 0, 0, 'Supplements', 0],
+  ['wheyiso', 'Whey protein isolate', '1 scoop (30 g)', 30, 110, 26, 1, 0.5, 0, 'Supplements', 0],
   ['casein', 'Casein protein', '1 scoop', 33, 120, 24, 3, 1, 0, 'Supplements', 0],
   ['plantprotein', 'Plant protein (pea or soy)', '1 scoop', 33, 125, 22, 3, 2.5, 1, 'Supplements', 0],
   ['massgainer', 'Mass gainer', '1 serving', 100, 380, 15, 75, 2.5, 1, 'Supplements', 0],
@@ -3770,7 +3771,7 @@ const FOOD_ALIAS = {
   makhana: 'fox nut foxnut lotus seed phool makhana', pistachio: 'pista', raisins: 'kishmish kismis dry grapes', anjeer: 'figs fig anjir', pumpkinseeds: 'kaddu ke beej', sunflowerseeds: 'surajmukhi',
   sesame: 'til nuvvulu ellu', drycoconut: 'copra kopra khopra desiccated coconut', hazelnut: 'hazel', brazilnut: 'brazil', mixednuts: 'dry fruits trail mix', apricot: 'khubani jardalu',
   sweetpotato: 'shakarkandi genasu', corn: 'bhutta makka mokkajonna', cucumber: 'kheera dosakaya', carrot: 'gajar', jowar: 'jonna sorghum', bajra: 'sajja pearl millet', soya: 'soya chunks meal maker nutrela',
-  whey: 'protein powder', psyllium: 'isabgol', vitb12: 'b12 cobalamin', vitd3: 'vitamin d', omega3: 'fish oil', creatine: 'creatin',
+  whey: 'protein powder supplement shake', wheymilk: 'protein powder supplement shake', wheyiso: 'whey isolate protein powder supplement shake iso', casein: 'protein powder', plantprotein: 'protein powder vegan', psyllium: 'isabgol', vitb12: 'b12 cobalamin', vitd3: 'vitamin d', omega3: 'fish oil', creatine: 'creatin',
 };
 FOODS.forEach(f => { f.alias = FOOD_ALIAS[f.id] || ''; });
 const FOOD_FIELDS = f => [[f.name, 1], [f.alias, 0.9], [f.grp, 0.6]];
@@ -4085,6 +4086,8 @@ const GRADE = { strong: ['Strong evidence', 'var(--good)'], low: ['Helps if you 
 // [grade, what it does, sources, nutrients shown for editing]
 const SUPP = {
   whey: ['strong', 'A quick way to reach your daily protein, which helps build and keep muscle when you train. It is food, not magic: dal, eggs or chicken do the same job.', ['odsx', 'ais'], []],
+  wheymilk: ['strong', 'Whey mixed in milk: the milk adds about 8 g more protein and about 145 kcal.', ['odsx', 'ais'], []],
+  wheyiso: ['strong', 'Whey with most of the lactose and fat filtered out, so more protein for the calories. Numbers are typical for one scoop; match them to your own label.', ['odsx', 'ais'], []],
   casein: ['strong', 'Slow-digesting milk protein. Counts toward your daily protein just like whey.', ['odsx', 'ais'], ['ca']],
   plantprotein: ['strong', 'Pea or soy protein. Counts toward your daily protein; useful if you skip dairy.', ['odsx', 'ais'], ['fe', 'na']],
   massgainer: ['some', 'Mostly carbs with some protein. Only useful if you struggle to eat enough; it works against fat loss.', ['ais'], []],
@@ -5137,7 +5140,7 @@ document.querySelectorAll('#tab-me input,#tab-me select').forEach(e => e.addEven
 
 // ---------- food guide ----------
 // Two different views: "By food group" lists every food in tables; "By what you need" ranks the best picks for each goal.
-const NOT_GUIDE = f => isSupp(f) && f.id !== 'whey' || f.grp === 'My foods';
+const NOT_GUIDE = f => isSupp(f) && f.id !== 'whey' && f.id !== 'wheymilk' || f.grp === 'My foods';
 const fastCarb = f => /white|naan|kulcha|pav|puri|bhature|bread|biscuit|cookies|cake|cola|juice|sugar|jalebi|rasgulla|gulab|maggi|noodles|cornflakes|sabudana|sugarcane/i.test(f.name) && !/brown/i.test(f.name);
 const NEEDS = [
   { t: 'High protein', ic: '💪', why: 'Builds and keeps muscle. Ranked by protein for every 100 kcal, so lean picks come first.', ok: f => f.p >= 6 && f.kcal > 0, score: f => f.p / f.kcal, val: f => `${f.p} g protein`, sub: f => `${Math.round(100 * f.p / f.kcal)} g per 100 kcal · ${f.kcal} kcal` },
