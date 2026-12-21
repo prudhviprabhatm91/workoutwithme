@@ -620,7 +620,7 @@ body.pglock{overflow:hidden}
 .sfields{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:6px 0}.sfield{display:flex;flex-direction:column;gap:4px;font-size:13px;color:var(--mute)}.sfield.mine span::after{content:" · yours";color:var(--acc)}
 #fSuppUL:empty{display:none}
 .myrow{display:flex;gap:8px;align-items:stretch;margin-top:6px}.myrow input{flex:1}.myrow .b{min-height:48px;padding:8px 14px}
-.myings{list-style:none;margin:8px 0;padding:0}.myings li{display:flex;align-items:center;gap:8px;margin:6px 0}.myings select{flex:1;min-width:0}.myings input{width:76px;flex:none}
+.myings{list-style:none;margin:8px 0;padding:0}.myings li{margin:6px 0}.myings .ingrow{display:flex;align-items:center;gap:8px}.myings .ingk{display:block;font-size:13px;color:var(--mute,#9aa3ad);margin:2px 0 0 4px}.myings select{flex:1;min-width:0}.myings input{width:76px;flex:none}
 .estbox{background:rgba(198,244,50,.07);border:1px solid rgba(198,244,50,.3);border-radius:14px;padding:10px 12px;font-size:14px;margin:10px 0}
 .mygrid{display:grid;grid-template-columns:1fr 1fr;gap:8px}.mygrid label{display:flex;flex-direction:column;gap:4px;font-size:13px;color:var(--mute)}
 details.wlog{margin:10px 0 0}details.wlog summary{font-size:14px;color:var(--mute)}.wlist{list-style:none;margin:0;padding:0}.wlist li{display:flex;justify-content:space-between;align-items:center;gap:8px;border-top:1px solid var(--line);font-size:14px}
@@ -647,6 +647,8 @@ details.wlog{margin:10px 0 0}details.wlog summary{font-size:14px;color:var(--mut
 .avcrop{position:relative;width:min(78vw,300px);aspect-ratio:1;margin:10px auto;overflow:hidden;border-radius:16px;background:#000;touch-action:none;cursor:grab}
 .avcrop img{position:absolute;max-width:none;user-select:none;-webkit-user-drag:none;pointer-events:none}
 .avring{position:absolute;inset:0;border-radius:50%;box-shadow:0 0 0 999px rgba(0,0,0,.55);border:2px solid rgba(255,255,255,.8);pointer-events:none}
+.askbox{background:var(--s2);border:1px solid var(--line);border-radius:16px;padding:12px;margin:4px 0 12px}.askbox .qchips{margin:0;padding:0 0 6px}
+.libbox{margin-top:10px;border:1px solid var(--line);border-radius:14px;padding:10px 12px}.libbox summary{cursor:pointer;font-weight:600;min-height:32px;display:flex;align-items:center}.liblist{list-style:none;padding:0;margin:6px 0 0}.liblist li{display:flex;align-items:center;gap:10px;margin:6px 0}.liblist img,.libph{width:48px;height:48px;border-radius:10px;object-fit:cover;flex:none;background:var(--s2)}.libt{flex:1;min-width:0}.libt b{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.libt small{color:var(--mute,#9aa3ad)}
 </style>
 </head>
 <body>
@@ -919,6 +921,9 @@ details.wlog{margin:10px 0 0}details.wlog summary{font-size:14px;color:var(--mut
     <div class="flist" id="fResults"></div>
     <button class="linkish" id="fMore" type="button" hidden></button>
     <button class="b fnew" id="fNew" type="button"><svg viewBox="0 0 24 24" fill="none" stroke-width="2.4" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>Not in the list? Add your own food</button>
+    <details class="libbox" id="fLibBox" hidden><summary>Your saved meal photos (<span id="fLibN">0</span>)</summary>
+      <p class="small">Kept on this phone only. When you log a food while a scanned photo is open, I keep a small copy so I can spot the same meal next time. Body, progress and profile photos are never added.</p>
+      <ul class="liblist" id="fLibList"></ul></details>
   </div>
 
   <div class="card">
@@ -1180,6 +1185,7 @@ details.wlog{margin:10px 0 0}details.wlog summary{font-size:14px;color:var(--mut
     <div class="cardhead"><h2 id="myTitle">Add a food that isn't listed</h2><button class="iconx" id="myX" type="button" aria-label="Close"><svg viewBox="0 0 24 24" fill="none" stroke-width="2.4" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
     <label class="lbl" for="myName">Name or description</label>
     <div class="myrow"><input id="myName" maxlength="60" placeholder="e.g. millet bowl with chicken and capsicum" autocomplete="off"><button class="b" id="myRead" type="button">Read it</button></div>
+    <p class="small" id="mySaid" hidden></p>
     <p class="small">I pick out the ingredients from the name with usual amounts. Change the grams to match your plate.</p>
     <ul class="myings" id="myIngs"></ul>
     <p class="small" id="myNoIng">No ingredients yet.</p>
@@ -3892,7 +3898,7 @@ $('fAdd').addEventListener('click', () => {
   const rec = recents().filter(x => x !== foodPick.id); store.set('fc.foodRecent', [foodPick.id, ...rec].slice(0, 12));
   const added = foodPick; closeSheet(); foodPick = null; buildFoodList(); renderFood();
   undoOffer(`Added ${added.name}`, () => { const m = foodLog(), k = m.items.lastIndexOf(m.items.filter(x => x.id === added.id).pop()); if (k >= 0) { m.items.splice(k, 1); store.set('fc.food', m); } renderFood(); });
-  if (!$('fScan').hidden && $('fGuesses').children.length) { scanAdded.add(added.id); document.querySelectorAll(`#fGuesses .gchip[data-id="${added.id}"]`).forEach(scanMark); $('fStatus').textContent = 'Added. Add another part of this meal, or tap Done.'; }
+  if (!$('fScan').hidden && $('fGuesses').children.length) { if (scanEmb) libSave(added, scanEmb, foodPhoto); scanAdded.add(added.id); document.querySelectorAll(`#fGuesses .gchip[data-id="${added.id}"]`).forEach(scanMark); $('fStatus').textContent = 'Added. Add another part of this meal, or tap Done.'; }
   else { foodPhoto = null; $('fStatus').textContent = `Added ${added.name} to today.`; }
 });
 const GROUP_ICON = { 'South Indian breakfast': '🥞', 'North Indian breakfast': '🫓', 'Breakfast and cereals': '🥣', 'Rice dishes': '🍚', 'Breads': '🍞', 'Dals and curries': '🍛', 'Chicken, meat, fish': '🍗', 'Eggs': '🥚', 'Dairy and protein': '🥛', 'Vegetables': '🥦', 'Fruit': '🍎', 'Nuts and seeds': '🥜', 'Snacks': '🥨', 'Sweets': '🍮', 'Drinks': '🥤', 'Extras': '🧂' };
@@ -4011,9 +4017,42 @@ function clipModel() {
   return clipP;
 }
 function scanProg(frac) { const b = $('fProg'); if (!b) return; if (frac == null && !clipMsg) { b.hidden = true; return; } b.hidden = false; $('fProgBar').style.width = frac == null ? '35%' : Math.round(100 * Math.max(0.03, Math.min(1, frac))) + '%'; b.classList.toggle('busy', frac == null); }
-let scanRun = 0, scanAdded = new Set();
+let scanRun = 0, scanAdded = new Set(), scanEmb = null;
+// your own meal photo library, kept on this phone: a small photo, its picture fingerprint and the food you logged for it
+const LIB_KEY = 'fc.foodLib', LIB_MAX = 120, LIB_SURE = 0.88;
+const libGet = () => (store.get(LIB_KEY) || []).filter(x => x && x.id && x.e);
+const libPack = v => { const b = new Int8Array(v.length), k = 127 / (Math.max(...v.map(Math.abs)) || 1); v.forEach((x, i) => { b[i] = Math.round(x * k); }); let t = ''; for (const x of new Uint8Array(b.buffer)) t += String.fromCharCode(x); return btoa(t); };
+const libUnpack = s => { const t = atob(s), b = new Int8Array(t.length); for (let i = 0; i < t.length; i++) b[i] = (t.charCodeAt(i) << 24) >> 24; const v = Array.from(b), n = Math.hypot(...v) || 1; return v.map(x => x / n); };
+const cosine = (a, b) => { let d = 0; for (let i = 0; i < a.length; i++) d += a[i] * b[i]; return d; };
+function libSave(f, emb, img) {
+  const list = libGet(), e = libPack(emb);
+  const same = list.find(x => x.id === f.id && cosine(libUnpack(x.e), emb) > 0.95);
+  if (same) { same.n = (same.n || 1) + 1; same.at = Date.now(); if (img && !same.img) same.img = img; }
+  else list.unshift({ k: 'l' + Date.now().toString(36) + Math.random().toString(36).slice(2, 5), id: f.id, name: f.name, e, img: img || null, n: 1, at: Date.now() });
+  list.sort((a, b) => b.at - a.at);
+  try { store.set(LIB_KEY, list.slice(0, LIB_MAX)); } catch { store.set(LIB_KEY, list.slice(0, Math.floor(LIB_MAX / 2)).map((x, i) => i > 20 ? { ...x, img: null } : x)); }
+  renderLib();
+}
+function libMatch(emb) {
+  const best = new Map();
+  for (const x of libGet()) { if (!food(x.id)) continue; const c = cosine(libUnpack(x.e), emb); if (c >= LIB_SURE && c > (best.get(x.id) || 0)) best.set(x.id, c); }
+  return [...best].sort((a, b) => b[1] - a[1]).slice(0, 3);
+}
+function renderLib() {
+  const list = libGet(), box = $('fLibBox'); if (!box) return;
+  box.hidden = !list.length; $('fLibN').textContent = list.length;
+  const ul = $('fLibList'); ul.textContent = '';
+  for (const x of list) {
+    const li = document.createElement('li');
+    if (x.img) { const im = document.createElement('img'); im.src = x.img; im.alt = ''; li.append(im); } else { const ph = document.createElement('span'); ph.className = 'libph'; ph.setAttribute('aria-hidden', 'true'); li.append(ph); }
+    const t = document.createElement('span'); t.className = 'libt'; const b = document.createElement('b'); b.textContent = (food(x.id) || x).name; const sm = document.createElement('small'); sm.textContent = x.n > 1 ? `Logged from a photo ${x.n} times` : 'Logged from a photo once'; t.append(b, sm);
+    const del = document.createElement('button'); del.type = 'button'; del.className = 'iconx'; del.setAttribute('aria-label', `Remove the saved photo for ${b.textContent}`); del.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke-width="2.4" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>';
+    del.addEventListener('click', () => { const before = libGet(); store.set(LIB_KEY, before.filter(y => y.k !== x.k)); renderLib(); undoOffer('Saved photo removed', () => { store.set(LIB_KEY, before); renderLib(); }); });
+    li.append(t, del); ul.append(li);
+  }
+}
 function scanReset(msg) {
-  scanRun++; foodPhoto = null; scanAdded = new Set();
+  scanRun++; foodPhoto = null; scanAdded = new Set(); scanEmb = null;
   $('fScan').hidden = true; $('fPreview').removeAttribute('src'); $('fGuesses').textContent = ''; $('fScanBtns').hidden = true;
   $('fProg').hidden = true; $('fStatus').textContent = msg || SCAN_HINT;
 }
@@ -4022,6 +4061,41 @@ function scanCrops(c) {
   out.push(cut(w * 0.2, h * 0.2, w * 0.6, h * 0.6));
   for (const [x, y] of [[0, 0], [0.4, 0], [0, 0.4], [0.4, 0.4]]) out.push(cut(w * x, h * y, w * 0.6, h * 0.6));
   return out;
+}
+// when the scan isn't sure: ask what's in the photo, by typing or by voice, and estimate it
+const ASK_CHIPS = [['Rice', '1 cup rice'], ['Millet rice', '1 cup millet'], ['Chapati', '2 chapati'], ['Dal', '1 katori dal'], ['Chicken', '100 g chicken'], ['Eggs', '2 eggs'], ['Paneer', '50 g paneer'], ['Vegetables', '1 cup vegetables'], ['Curd', '1 katori curd'], ['Soup', '1 bowl soup']];
+function scanAsk(box) {
+  const w = document.createElement('div'); w.className = 'askbox';
+  w.innerHTML = `<p class="lbl" style="margin-top:0">What's in it?</p>
+    <p class="small" style="margin-top:0">Say or type the foods and roughly how much, for example “1 cup millet rice, 100 g chicken, half capsicum, a bowl of tomato soup”.</p>
+    <div class="wishin"><label class="sr" for="fAskIn">What's in your meal</label><textarea id="fAskIn" rows="3" maxlength="300" placeholder="1 cup millet rice, 100 g chicken, half capsicum, a bowl of tomato soup"></textarea>
+    <button id="fAskMic" class="micbtn" type="button" aria-pressed="false" aria-label="Speak instead of typing"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></button></div>
+    <p class="small" id="fAskNote" role="status" aria-live="polite"></p>
+    <p class="small" style="margin:2px 0 6px">Voice typing uses your browser's own speech service. In Chrome that goes through Google. Nothing else leaves your phone.</p>
+    <div class="qchips" id="fAskChips" aria-label="Quick add"></div>
+    <button class="b p" id="fAskGo" type="button" style="width:100%;margin-top:8px">Work out the calories</button>
+    <p class="err" id="fAskErr" role="alert"></p>`;
+  box.append(w);
+  const inp = w.querySelector('#fAskIn');
+  for (const [label, phrase] of ASK_CHIPS) {
+    const b = document.createElement('button'); b.type = 'button'; b.textContent = '+ ' + label;
+    b.addEventListener('click', () => { inp.value = (inp.value.trim() ? inp.value.trim().replace(/,$/, '') + ', ' : '') + phrase; inp.focus(); });
+    w.querySelector('#fAskChips').append(b);
+  }
+  micFor(w.querySelector('#fAskMic'), inp, w.querySelector('#fAskNote'), 'Got it. Check the words, then tap Work out the calories.');
+  w.querySelector('#fAskGo').addEventListener('click', () => {
+    const t = inp.value.trim(), err = w.querySelector('#fAskErr'); err.textContent = '';
+    if (!t) { err.textContent = 'Say or type what is in the photo first.'; inp.focus(); return; }
+    const rows = myParse(t);
+    if (!rows.length) { err.textContent = 'I couldn\'t pick out any foods from that. Try simple words with an amount, like “1 cup rice, 1 katori dal, 100 g chicken”.'; return; }
+    scanAskOpen(t, rows);
+  });
+}
+function scanAskOpen(t, rows) {
+  const name = t.replace(/\s+/g, ' ').replace(/^./, c => c.toUpperCase()).slice(0, 60);
+  myOpen(name); myRows = rows; myRender();
+  $('myServ').value = '1 meal'; $('myTitle').textContent = 'Check your meal';
+  $('mySaid').hidden = false; $('mySaid').textContent = `You said: “${t}”`;
 }
 function scanChip(id, label, sub) {
   const f = food(id), b = document.createElement('button'); b.type = 'button'; b.className = 'gchip'; b.dataset.id = id;
@@ -4034,7 +4108,7 @@ function scanChip(id, label, sub) {
 function scanMark(b) { b.classList.add('added'); const s = b.querySelector('small') || b.querySelector('.gt').appendChild(document.createElement('small')); s.textContent = 'Added ✓ · tap to add more'; }
 async function recognise(canvases) {
   if (!Array.isArray(canvases)) canvases = [canvases];
-  const run = ++scanRun, t0 = Date.now(); scanAdded = new Set();
+  const run = ++scanRun, t0 = Date.now(); scanAdded = new Set(); scanEmb = null;
   $('fGuesses').textContent = ''; closeSheet(); $('fScanBtns').hidden = false; $('fRescan').textContent = 'Scan again';
   const tick = setInterval(() => {
     if (run !== scanRun) { clearInterval(tick); return; }
@@ -4050,18 +4124,27 @@ async function recognise(canvases) {
     const embed = async canvas => { const blob = await new Promise(r => canvas.toBlob(r, 'image/jpeg', 0.9)); const { image_embeds } = await m.vis(await m.proc(await m.T.RawImage.fromBlob(blob))); const e = Array.from(image_embeds.data), n = Math.hypot(...e); return e.map(x => x / n); };
     let whole = null;
     for (const c of canvases) { const e = await embed(c); whole = whole ? whole.map((x, i) => x + e[i]) : e; if (run !== scanRun) return; }
+    { const n = Math.hypot(...whole) || 1; scanEmb = whole.map(x => x / n); }
+    const mine = libMatch(scanEmb);
     for (const c of parts) { embs.push(await embed(c)); if (run !== scanRun) return; }
     const probs = v => { const n = Math.hypot(...v), s = m.txt.map(t => t.reduce((a, x, j) => a + x * v[j] / n, 0) * 100), mx = Math.max(...s), z = s.reduce((a, x) => a + Math.exp(x - mx), 0); return s.map(x => Math.exp(x - mx) / z); };
     const pw = probs(whole), top = pw.map((p, i) => [i, p]).sort((a, b) => b[1] - a[1]).slice(0, 3);
     const seen = new Set(top.map(([i]) => i)), partList = [];
     for (const e of embs) { const pp = probs(e); let bi = 0; for (let i = 1; i < pp.length; i++) if (pp[i] > pp[bi]) bi = i; if (pp[bi] >= SCAN_PART && !partList.some(x => x[0] === bi)) partList.push([bi, pp[bi]]); }
     clearInterval(tick); if (run !== scanRun) return;
-    const box = $('fGuesses'), sure = top[0][1] >= SCAN_SURE;
-    window.__lastScan = { top: top.map(([i, p]) => [RECOG[i].id, +p.toFixed(3)]), parts: partList.map(([i, p]) => [RECOG[i].id, +p.toFixed(3)]) };
-    $('fStatus').textContent = sure ? 'Best guesses. Tap the right one to log it, or search below if none is right.' : 'I\'m not sure what this is. Search below for each part of your meal, or tap one of these if it\'s close.';
-    const h1 = document.createElement('p'); h1.className = 'lbl'; h1.textContent = sure ? 'Best guesses' : 'Closest matches (low confidence)'; box.append(h1);
+    const box = $('fGuesses'), sure = top[0][1] >= SCAN_SURE || mine.length > 0;
+    window.__lastScan = { top: top.map(([i, p]) => [RECOG[i].id, +p.toFixed(3)]), parts: partList.map(([i, p]) => [RECOG[i].id, +p.toFixed(3)]), mine: mine.map(([id, c]) => [id, +c.toFixed(3)]) };
+    if (!mine.length) $('fStatus').textContent = sure ? 'Best guesses. Tap the right one to log it, or search below if none is right.' : 'I couldn\'t make out the food in your photo. Tell me what\'s in it below, and I\'ll work out the calories.';
+    if (mine.length) {
+      $('fStatus').textContent = 'This looks like a meal you logged from a photo before. Tap it to log it again, or pick another below.';
+      const h0 = document.createElement('p'); h0.className = 'lbl'; h0.textContent = 'From your saved meals'; box.append(h0);
+      const g0 = document.createElement('div'); g0.className = 'glist'; for (const [id] of mine) g0.append(scanChip(id, null, `Matches your saved photo · ${food(id).kcal} kcal per ${food(id).serving}`)); box.append(g0);
+      for (const [id] of mine) seen.add(RECOG.findIndex(r => r.id === id));
+    }
+    if (!sure) scanAsk(box);
+    const h1 = document.createElement('p'); h1.className = 'lbl'; h1.textContent = mine.length ? 'Other guesses' : sure ? 'Best guesses' : 'Or tap a close match (low confidence)'; box.append(h1);
     const g1 = document.createElement('div'); g1.className = 'glist';
-    for (const [i, p] of (sure ? top.filter(([, q], k) => k === 0 || q >= 0.05) : top)) g1.append(scanChip(RECOG[i].id, null, sure ? `${Math.round(p * 100)}% match · ${RECOG[i].kcal} kcal` : `${RECOG[i].kcal} kcal per ${RECOG[i].serving}`));
+    for (const [i, p] of (sure ? top.filter(([, q], k) => k === 0 || q >= 0.05) : top).filter(([i]) => !mine.some(([id]) => id === RECOG[i].id))) g1.append(scanChip(RECOG[i].id, null, sure ? `${Math.round(p * 100)}% match · ${RECOG[i].kcal} kcal` : `${RECOG[i].kcal} kcal per ${RECOG[i].serving}`));
     box.append(g1);
     const extra = partList.filter(([i]) => !seen.has(i));
     if (extra.length) {
@@ -4216,17 +4299,50 @@ const ING = [
   ['honey', 'Honey', 304, 0.3, 82, 0, 0, 10, /honey/]
 ].map(([id, name, kcal, p, c, f, fib, g, re, each]) => ({ id, name, kcal, p, c, f, fib, g, re, each: !!each }));
 const ing = id => ING.find(x => x.id === id);
-// read a description like "millet bowl with 150 g chicken, capsicum and 2 eggs" into ingredients and amounts
+// read a description like "1 cup millet rice, 100 g chicken, half capsicum and a bowl of tomato soup" into ingredients and grams
+const ING_FIRST = ['soup', 'ketchup', 'eggwhite', 'brownrice', 'sweetpotato', 'greekyog'];
+const ING_WHOLE = { capsicum: 120, onion: 100, tomato: 100, carrot: 60, cucumber: 200, potato: 150, sweetpotato: 150, apple: 150, banana: 100, egg: 50, eggwhite: 33, roti: 40, bread: 30 };
+const ING_WET = new Set(['soup', 'milk', 'curd', 'dal', 'greekyog']), ING_LEAFY = new Set(['capsicum', 'onion', 'tomato', 'broccoli', 'carrot', 'beans', 'cabbage', 'spinach', 'cucumber', 'mushroom', 'peas', 'corn', 'lettuce', 'veg', 'sprouts', 'fruit']);
+const QTY_WORDS = { a: 1, an: 1, one: 1, two: 2, three: 3, four: 4, five: 5, six: 6, half: 0.5, quarter: 0.25 };
+function unitGrams(unit, x) {
+  const wet = ING_WET.has(x.id), leafy = ING_LEAFY.has(x.id);
+  if (!unit) return ING_WHOLE[x.id] || x.g;
+  if (/^(g|gm|gms|grams?|ml)$/.test(unit)) return 1;
+  if (/^(kg|l|litres?|liters?)$/.test(unit)) return 1000;
+  if (/^cups?$/.test(unit)) return wet ? 240 : leafy ? 90 : 175;
+  if (/^bowls?$/.test(unit)) return wet ? 250 : leafy ? 120 : 180;
+  if (/^katoris?$/.test(unit)) return wet ? 150 : leafy ? 100 : 150;
+  if (/^plates?$/.test(unit)) return 300;
+  if (/^glass(es)?$/.test(unit)) return 250;
+  if (/^(tbsps?|tablespoons?)$/.test(unit)) return 15;
+  if (/^(tsps?|teaspoons?)$/.test(unit)) return 5;
+  if (/^spoons?$/.test(unit)) return 10;
+  if (/^scoops?$/.test(unit)) return 30;
+  if (/^handfuls?$/.test(unit)) return 30;
+  if (/^slices?$/.test(unit)) return 30;
+  return ING_WHOLE[x.id] || x.g; // pieces
+}
+const QTY_RE = /(?:^|\s)(\d+(?:\.\d+)?|\d+\/\d+|half|quarter|an?|one|two|three|four|five|six)\s*(g|gms?|grams?|kg|ml|l|litres?|liters?|cups?|bowls?|katoris?|plates?|glass(?:es)?|tbsps?|tablespoons?|tsps?|teaspoons?|spoons?|scoops?|handfuls?|slices?|pieces?|pcs)?\s*(?:of\s+)?(?:(?:cooked|boiled|grilled|steamed|plain|small|medium|large|big|full|fresh|chopped|sliced|roasted)\s+)*$/;
+const QTY_START = /^\s*(\d+(?:\.\d+)?|\d+\/\d+|half|quarter|an?|one|two|three|four|five|six)\s*(g|gms?|grams?|kg|ml|l|litres?|liters?|cups?|bowls?|katoris?|plates?|glass(?:es)?|tbsps?|tablespoons?|tsps?|teaspoons?|spoons?|scoops?|handfuls?|slices?|pieces?|pcs)?\b/;
+// a match must start a word, so "something" is not read as methi
+function wordMatch(seg, re) { const g = new RegExp(re.source, 'g'); let m; while ((m = g.exec(seg))) { if (!/[a-z]/.test(seg[m.index - 1] || ' ')) return m; if (!m[0]) g.lastIndex++; } return null; }
 function myParse(text) {
-  let s = ' ' + String(text || '').toLowerCase().replace(/[,+&/]/g, ' , ') + ' ';
+  const segs = String(text || '').toLowerCase().replace(/\b(millets?|siri ?dhanya\w*|foxtail|kodo|barnyard|korra|samai|saamai|varagu|navane|brown)\s+rice\b/g, (a, b) => b === 'brown' ? a : b).replace(/(\d)\s*\/\s*(\d)/g, '$1§$2').split(/[,;+&\n/]|\band\b|\bwith\b|\bplus\b|\balong with\b/).map(x => ' ' + x.replace(/§/g, '/') + ' ');
+  const order = [...ING_FIRST.map(ing), ...ING.filter(x => !ING_FIRST.includes(x.id))];
   const out = [];
-  for (const x of ING) {
-    const m = s.match(x.re); if (!m) continue;
-    if (x.id === 'oil' && out.some(o => o.id === 'oil')) continue;
-    const before = s.slice(Math.max(0, m.index - 14), m.index), q = before.match(/(\d+(?:\.\d+)?)\s*(g|gm|grams?|ml)?\s*(?:of\s+)?$/);
-    const g = q ? (q[2] ? +q[1] : x.each || x.id === 'oil' ? +q[1] * x.g : +q[1] * x.g) : x.g;
-    out.push({ id: x.id, g: Math.max(1, Math.min(2000, Math.round(g))) });
-    if (x.id !== 'oil') s = s.slice(0, m.index) + ' '.repeat(m[0].length) + s.slice(m.index + m[0].length);
+  for (let seg of segs) {
+    let first = true;
+    for (const x of order) {
+      const m = wordMatch(seg, x.re); if (!m) continue;
+      if (x.id === 'oil' && out.some(o => o.id === 'oil')) continue;
+      const q = seg.slice(0, m.index).match(QTY_RE) || (first ? seg.match(QTY_START) : null); first = false;
+      let n = 1, unit = '';
+      if (q) { n = /\//.test(q[1]) ? q[1].split('/').reduce((a, b) => +a / +b) : (QTY_WORDS[q[1]] ?? +q[1]); unit = q[2] || ''; }
+      const g = q ? n * unitGrams(unit, x) : x.g;
+      out.push({ id: x.id, g: Math.max(1, Math.min(2000, Math.round(g))) });
+      if (x.id === 'soup' || x.id === 'ketchup') break; // "tomato soup" is soup, not tomatoes
+      if (x.id !== 'oil') seg = seg.slice(0, m.index) + ' '.repeat(m[0].length) + seg.slice(m.index + m[0].length);
+    }
   }
   return out;
 }
@@ -4239,6 +4355,7 @@ function myFoodsLoad() {
   FOOD_GROUPS = [...new Set(FOODS.map(f => f.grp))];
 }
 myFoodsLoad();
+setTimeout(() => renderLib(), 0);
 function myRender() {
   const ul = $('myIngs'); ul.textContent = '';
   myRows.forEach((r, i) => {
@@ -4246,11 +4363,12 @@ function myRender() {
     for (const x of ING) { const o = document.createElement('option'); o.value = x.id; o.textContent = x.name; sel.append(o); } sel.value = r.id;
     sel.addEventListener('change', () => { r.id = sel.value; r.g = ing(r.id).g; myRender(); });
     const g = document.createElement('input'); g.type = 'number'; g.min = '1'; g.max = '2000'; g.inputMode = 'decimal'; g.value = r.g; g.setAttribute('aria-label', `Grams of ${ing(r.id).name}`);
-    g.addEventListener('input', () => { r.g = +g.value; myCalc(); });
     const u = document.createElement('span'); u.className = 'small'; u.textContent = 'g';
+    const k = document.createElement('span'); k.className = 'ingk'; const kt = () => { const z = ing(r.id); k.textContent = r.g > 0 ? `≈ ${Math.round(z.kcal * r.g / 100)} kcal · ${r1(z.p * r.g / 100)} g protein` : ''; }; kt();
+    g.addEventListener('input', () => { r.g = +g.value; kt(); myCalc(); });
     const x = document.createElement('button'); x.type = 'button'; x.className = 'iconx'; x.setAttribute('aria-label', `Remove ${ing(r.id).name}`); x.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke-width="2.4" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>';
     x.addEventListener('click', () => { myRows.splice(i, 1); myRender(); });
-    li.append(sel, g, u, x); ul.append(li);
+    const row = document.createElement('div'); row.className = 'ingrow'; row.append(sel, g, u, x); li.append(row, k); ul.append(li);
   });
   $('myNoIng').hidden = myRows.length > 0; myCalc();
 }
@@ -4261,7 +4379,7 @@ function myCalc() {
   $('myEst').textContent = myRows.length ? `Estimate from ${myRows.length} ingredient${myRows.length === 1 ? '' : 's'}: ${Math.round(t.kcal)} kcal, ${r1(t.p)} g protein, ${r1(t.c)} g carbs, ${r1(t.f)} g fat, ${r1(t.fib)} g fibre for ${Math.round(t.g)} g.` : 'Add what is in it, or type the numbers from a label below.';
 }
 function myOpen(name, editId) {
-  myEditId = editId || null; myOwn = false; $('myErr').textContent = '';
+  myEditId = editId || null; myOwn = false; $('myErr').textContent = ''; $('mySaid').hidden = true;
   const f = editId ? food(editId) : null;
   $('myTitle').textContent = f ? 'Edit your food' : 'Add a food that isn\'t listed';
   $('myName').value = f ? f.name : (name || ''); $('myServ').value = f ? f.serving : '1 bowl';
@@ -5007,22 +5125,23 @@ $('wishBuild').addEventListener('click', () => {
 $('wishText').addEventListener('keydown', e => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); $('wishGo').click(); } });
 
 // voice: the browser's own speech-to-text. Some browsers send the audio to their maker's service to do this.
-(() => {
-  const SR = window.SpeechRecognition || window.webkitSpeechRecognition, mic = $('wishMic'), note = $('wishMicNote');
+function micFor(mic, box, note, doneMsg) {
+  const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
   let rec = null, base = '';
-  if (!SR) { mic.addEventListener('click', () => { note.textContent = 'Voice isn\'t built into this browser. Tap the box and use the microphone on your keyboard instead.'; $('wishText').focus(); }); return; }
+  if (!SR) { mic.addEventListener('click', () => { note.textContent = 'Voice isn\'t built into this browser. Tap the box and use the microphone on your keyboard instead.'; box.focus(); }); return; }
   mic.addEventListener('click', () => {
     if (rec) { rec.stop(); return; }
     rec = new SR(); rec.lang = /^en/i.test(navigator.language) ? navigator.language : 'en-IN'; rec.interimResults = true; rec.continuous = false; rec.maxAlternatives = 1;
-    base = $('wishText').value.trim(); mic.setAttribute('aria-pressed', 'true'); mic.classList.add('on'); note.textContent = 'Listening… say what you want, then pause.';
-    rec.onresult = e => { let t = ''; for (const r of e.results) t += r[0].transcript; $('wishText').value = (base ? base + ' ' : '') + t.trim(); };
+    base = box.value.trim(); mic.setAttribute('aria-pressed', 'true'); mic.classList.add('on'); note.textContent = 'Listening… speak, then pause.';
+    rec.onresult = e => { let t = ''; for (const r of e.results) t += r[0].transcript; box.value = (base ? base + ' ' : '') + t.trim(); };
     rec.onerror = e => {
       note.textContent = { 'not-allowed': 'The microphone is blocked for this page. Allow it in your browser\'s site settings, or type instead.', 'service-not-allowed': 'Voice typing is turned off in this browser. Type instead, or use your keyboard\'s microphone.', 'no-speech': 'I didn\'t hear anything. Tap the mic and try again.', network: 'Voice typing needs an internet connection here. Type instead, or use your keyboard\'s microphone.', 'audio-capture': 'No microphone was found. Type instead.' }[e.error] || 'Voice typing stopped. Try again, or type instead.';
     };
-    rec.onend = () => { mic.setAttribute('aria-pressed', 'false'); mic.classList.remove('on'); rec = null; if (note.textContent.startsWith('Listening')) { note.textContent = $('wishText').value.trim() ? 'Got it. Check the words, then tap Understand my words.' : ''; } };
+    rec.onend = () => { mic.setAttribute('aria-pressed', 'false'); mic.classList.remove('on'); rec = null; if (note.textContent.startsWith('Listening')) { note.textContent = box.value.trim() ? doneMsg : ''; } };
     try { rec.start(); } catch { rec = null; mic.setAttribute('aria-pressed', 'false'); mic.classList.remove('on'); note.textContent = 'Voice typing couldn\'t start. Type instead.'; }
   });
-})();
+}
+micFor($('wishMic'), $('wishText'), $('wishMicNote'), 'Got it. Check the words, then tap Understand my words.');
 renderSavedWish();
 $('nuX').addEventListener('click', nuClose);
 $('nuDlg').addEventListener('click', e => { if (e.target === $('nuDlg')) nuClose(); });
