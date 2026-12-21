@@ -54,3 +54,4 @@ The photo checks (food only, no people), the guardrails and the privacy rules ar
 - `core/search.mjs`: one typo-tolerant search (plurals, Indian spellings, aliases, small typos, "did you mean") used by every search box, with tests.
 - `core/portion.mjs`: logging food by pieces, servings or grams (6 almonds = 0.6 serving), with tests.
 - `core/supplement.mjs`: what each no-calorie supplement does for lean muscle and fat loss, and the days-in-a-row streak, with tests.
+- `core/weight.mjs`: the Future me weight model (up to 5 years, slows as you get lighter, stops at a healthy weight), waist and photo change, body-fat milestones to a visible six-pack, with tests.
