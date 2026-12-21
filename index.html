@@ -546,6 +546,54 @@ details.dstyle h4{margin:14px 0 8px;font:700 13px Inter,sans-serif;color:var(--a
 .evb{font:600 12px Inter,sans-serif;padding:3px 9px;border-radius:999px;background:var(--s3);color:var(--mute);white-space:nowrap}.ev-strong{color:var(--good)}.ev-moderate{color:var(--acc)}.ev-weak{color:var(--warn)}.ev-tradition{color:var(--water)}.ev-on{background:var(--acc);color:var(--accink)}
 .bfrow{display:grid;gap:6px;margin-top:12px;font-size:14px;color:var(--mute)}
 .dietbar p{margin:0 0 6px;line-height:1.45}.dietbar.fasting{border-color:var(--water)}.dietbar .row{margin:6px 0 0}.dietbar select{min-height:44px;margin:0 4px}.dietbar label{display:flex;align-items:center;flex-wrap:wrap;gap:4px}
+.askai{padding:12px 14px;margin:10px 0}.askrow{display:flex;gap:12px;align-items:center}.askrow .small{flex:1;margin:0;text-align:left}.askrow .b,.askrow .linkish{flex:none}.askai .prog{margin:10px 0 2px}
+.askbub{max-width:94%}.askwait{margin:0;color:var(--mute)}.askh{font-size:12px;font-weight:700;color:var(--mute);margin:12px 0 4px!important;text-transform:uppercase;letter-spacing:.04em}.askh:first-child{margin-top:0!important}
+.asksrc{display:flex;flex-direction:column;align-items:flex-start;gap:2px;width:100%;text-align:left;background:var(--s2);border:1px solid var(--line);border-radius:14px;padding:10px 36px 10px 12px;margin:8px 0 0;color:var(--ink);font:500 14px/1.35 Inter,sans-serif;cursor:pointer;min-height:48px;position:relative}
+.asksrc::after{content:'\203A';position:absolute;right:12px;top:50%;transform:translateY(-50%);font-size:24px;line-height:1;color:var(--acc)}.askfrom{font-size:11px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;color:var(--acc)}.askt{font-weight:600}.asksrc.sm .askt{font-weight:500}
+.askfood{display:block;width:100%;text-align:left;background:var(--s2);border:1px solid var(--line);border-radius:14px;padding:10px 12px;margin:6px 0 0;color:var(--ink);font:400 14px/1.4 Inter,sans-serif;cursor:pointer;min-height:48px}
+.askflash{outline:2px solid var(--acc);outline-offset:3px}@media (prefers-reduced-motion:no-preference){.askflash{animation:askfl 2.4s ease-out forwards}}@keyframes askfl{0%,60%{outline-color:var(--acc)}100%{outline-color:transparent}}
+#tab-learn .pagehead .b{flex:none}
+.pgbtns{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0 4px}
+.pgbtns .b{flex:1;min-width:140px}
+#pgView{margin-top:4px}
+#pgView button[aria-pressed=true]{background:var(--acc);color:var(--accink);border-color:var(--acc)}
+.pgblock:empty{display:none}
+.pgblock{margin-top:14px}
+.pgblock h4{margin:0;font-size:15px}
+.pgsel{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:8px 0}
+.pgsel label{font-size:12px;color:var(--mute);display:flex;flex-direction:column;gap:4px}
+.pgsel select{min-height:44px}
+.pgslide{position:relative;border-radius:14px;overflow:hidden;background:#111;aspect-ratio:3/4}
+.pgslide canvas,.pgtopimg canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+.pgtopimg{position:absolute;inset:0}
+.pgline{position:absolute;top:0;bottom:0;width:2px;margin-left:-1px;background:var(--acc);pointer-events:none}
+.pgtag{position:absolute;top:8px;font:700 11px Inter,sans-serif;background:rgba(0,0,0,.6);color:#fff;padding:4px 8px;border-radius:8px}
+.pgtag.l{left:8px}.pgtag.r{right:8px}
+.pgrange{width:100%;margin:10px 0 0;min-height:44px;accent-color:var(--acc)}
+.pgpair{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.pgpair figure{margin:0}.pgpair canvas{width:100%;aspect-ratio:3/4;border-radius:12px;display:block;background:#111}
+.pgpair figcaption{font-size:12px;color:var(--mute);margin-top:4px}
+.photos figcaption{display:flex;flex-wrap:wrap;gap:2px 8px;align-items:center}
+.pgvt{font-weight:700;color:var(--ink)}
+.pgdate{font:12px Inter,sans-serif;color:var(--mute);background:none;border:0;padding:0;min-height:32px;max-width:100%}
+.pglegend{display:flex;gap:6px;align-items:center;flex-wrap:wrap;margin-top:2px}
+.pgk{display:inline-block;width:10px;height:10px;border-radius:2px;margin-left:6px}
+.pgk.a{background:var(--acc);opacity:.6}.pgk.t{border:1.5px solid var(--ink)}
+body.pglock{overflow:hidden}
+.pgcam{position:fixed;inset:0;z-index:1000;background:#000;color:#fff;display:flex;flex-direction:column}
+.pgtip{margin:0;padding:calc(10px + env(safe-area-inset-top)) 14px 8px;font-size:14px;line-height:1.4}
+.pgstage{position:relative;flex:1;min-height:0}
+.pgstage video,.pgstage img,.pgguide{position:absolute;inset:0;width:100%;height:100%;object-fit:contain}
+.pgstage .mirror{transform:scaleX(-1)}
+.pgghost{opacity:.35;pointer-events:none}
+.pgguide{pointer-events:none}
+.pgguide svg{position:absolute;left:0;top:6%;width:100%;height:89%}
+.pgmark{position:absolute;left:0;right:0;border-top:2px dashed rgba(255,255,255,.55);font:700 11px Inter,sans-serif;color:rgba(255,255,255,.8);padding:2px 8px}
+.pgmark.h{top:5%}.pgmark.f{top:95%}
+.pgcount{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font:800 96px Inter,sans-serif;text-shadow:0 2px 16px rgba(0,0,0,.6);pointer-events:none}
+.pgbar{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;padding:10px 12px calc(12px + env(safe-area-inset-bottom))}
+.pgbar .b{min-height:48px}
+.pgbar [hidden]{display:none}
 </style>
 </head>
 <body>
@@ -702,11 +750,12 @@ details.dstyle h4{margin:14px 0 8px;font:700 13px Inter,sans-serif;color:var(--a
 
 <section id="tab-coach" hidden>
   <div class="pagehead"><div><p class="eyebrow">Built in and free</p><h1>Coach</h1></div><button class="linkish" data-go="home" type="button">Back</button></div>
-  <p class="note">Answers come from your own profile and logs, worked out on this phone. This is general fitness guidance, not medical advice.</p>
+  <p class="note">Answers come from this app's own guides and your logs, worked out on this phone. Nothing you type is sent anywhere. This is general fitness guidance, not medical advice.</p>
+  <div class="card askai" id="askAi"></div>
   <div class="chat" id="lcChat" aria-live="polite"></div>
   <div class="coachfoot">
   <div class="qchips" id="lcQs"></div>
-  <div class="askbar"><input id="lcText" placeholder="Ask the coach" enterkeyhint="send" aria-label="Ask the coach"><button class="b p" id="lcSend" type="button" aria-label="Ask">Ask</button></div>
+  <div class="askbar"><input id="lcText" placeholder="Ask about food, training, myths…" enterkeyhint="send" aria-label="Ask the coach" autocomplete="off"><button class="b p" id="lcSend" type="button" aria-label="Ask">Ask</button></div>
   </div>
   <div class="needs-ai">
   <h3 class="sec">Training notes</h3>
@@ -957,11 +1006,16 @@ details.dstyle h4{margin:14px 0 8px;font:700 13px Inter,sans-serif;color:var(--a
     <p class="note">Weigh in the morning, after the toilet and before eating. Units follow your Profile.</p>
   </div>
   <div id="jCards"></div>
-  <div class="card">
-    <div class="cardhead"><h3>Progress photos</h3><label class="b sm">Add photo<input type="file" id="jPhoto" accept="image/*"></label></div>
-    <p class="small">Saved only on this phone. Same spot, light and time of day each time makes them easy to compare.</p>
-    <div class="compare" id="jCompare"></div>
+  <div class="card" id="pgCard">
+    <div class="cardhead"><h3>Progress photos</h3></div>
+    <div class="chips seg2" id="pgView" role="group" aria-label="Photo view"><button type="button" data-v="front">Front</button><button type="button" data-v="side">Side</button></div>
+    <p class="small" id="pgTip"></p>
+    <div class="pgbtns"><button class="b p sm" type="button" id="pgCam">Take with guide</button><label class="b sm">Pick a photo<input type="file" id="jPhoto" accept="image/*"></label></div>
+    <p class="small" id="pgMsg" aria-live="polite"></p>
+    <div id="pgTrend" class="pgblock"></div>
+    <div id="pgCmp" class="pgblock"></div>
     <div class="photos" id="jPhotos"></div>
+    <p class="note">Photos and their readings stay on this phone. Nothing is uploaded.</p>
   </div>
   <div class="card"><h3>Recent check-ins</h3><ul class="jlist" id="jList"></ul></div>
   <div class="card"><h3>Recent sets and workouts</h3><p class="small" style="margin-top:0">Fix the reps or weight, or delete one you didn't mean to save.</p><ul class="jlist" id="jSetList"></ul></div>
@@ -974,7 +1028,7 @@ details.dstyle h4{margin:14px 0 8px;font:700 13px Inter,sans-serif;color:var(--a
   </div>
 </section>
 <section id="tab-learn" hidden>
-  <div class="pagehead"><div><p class="eyebrow">Know your body</p><h1>Learn</h1></div></div>
+  <div class="pagehead"><div><p class="eyebrow">Know your body</p><h1>Learn</h1></div><button class="b sm" id="lAsk" type="button">Ask a question</button></div>
   <div class="chips" role="tablist" aria-label="Topics" id="lChips"></div>
   <div data-lp="body">
   <h2 class="sec">How your body works</h2>
@@ -4731,18 +4785,262 @@ async function shrinkPhoto(file) {
   c.width = Math.round(img.naturalWidth * k); c.height = Math.round(img.naturalHeight * k); c.getContext('2d').drawImage(img, 0, 0, c.width, c.height); URL.revokeObjectURL(img.src);
   return new Promise(ok => c.toBlob(b => ok(b), 'image/jpeg', 0.82));
 }
-let photoUrls = [];
-function renderPhotos() {
-  for (const u of photoUrls) URL.revokeObjectURL(u); photoUrls = [];
-  const grid = $('jPhotos'), cmp = $('jCompare'); grid.textContent = ''; cmp.textContent = '';
-  const url = p => { if (!(p.blob instanceof Blob)) return ''; const u = URL.createObjectURL(p.blob); photoUrls.push(u); return u; };
-  if (J.photos.length >= 2) { const a = J.photos[0], b = J.photos[J.photos.length - 1]; for (const [p, t] of [[a, 'First'], [b, 'Latest']]) { const f = el('figure'); const i = el('img'); i.src = url(p); i.alt = `${t} progress photo, ${fmtDay(p.date)}`; f.append(i, el('figcaption', '', `${t}: ${fmtDay(p.date)}`)); cmp.append(f); } }
-  for (const p of [...J.photos].reverse()) { const f = el('figure'); const i = el('img'); i.src = url(p); i.alt = `Progress photo, ${fmtDay(p.date)}`; i.loading = 'lazy'; const x = el('button', 'linkish', 'Delete'); x.type = 'button'; x.addEventListener('click', async () => { if (!confirm('Delete this photo from your phone?')) return; await jdb.del('photos', p.id); J.photos = J.photos.filter(q => q.id !== p.id); renderPhotos(); }); const cap = el('figcaption', '', fmtDay(p.date)); cap.append(' ', x); f.append(i, cap); grid.append(f); }
+// ---------- guided progress photos: same pose each time, compare, and a waist trend ----------
+// Photos and their readings stay in this browser on this phone. The body outline is read on the phone.
+const PG_VIEWS = { front: 'Front', side: 'Side' };
+let pgView = store.get('fc.pgView') === 'side' ? 'side' : 'front';
+let pgMode = store.get('fc.pgMode') === 'side' ? 'side' : 'slider';
+let pgPick = { front: [null, null], side: [null, null] };
+const PG_TIP = {
+  front: 'Face the phone, feet hip width apart, arms held a little away from your sides.',
+  side: 'Turn your right side to the phone, feet together, arms folded across your chest.'
+};
+const PG_SAME = 'Same spot, same light, fitted clothes. Phone at waist height, about 2 to 3 metres away, with a little space above your head and below your feet.';
+const pgViewOf = p => (p.view === 'side' ? 'side' : 'front');
+
+// Width of the body outline on one row, through the column nearest the body's middle.
+function pgRun(mask, mw, mh, y, cx) {
+  y = Math.round(y); cx = Math.round(cx); if (y < 0 || y >= mh || cx < 0 || cx >= mw) return null;
+  const at = x => mask[y * mw + x] > 0.5;
+  let c = cx;
+  if (!at(c)) { c = -1; for (let d = 1; d < mw * 0.04; d++) { if (cx + d < mw && at(cx + d)) { c = cx + d; break; } if (cx - d >= 0 && at(cx - d)) { c = cx - d; break; } } if (c < 0) return null; }
+  let l = c, r = c; while (l > 0 && at(l - 1)) l--; while (r < mw - 1 && at(r + 1)) r++;
+  return { l, r, w: r - l + 1 };
 }
+// The middle value over a few rows, so one stray pixel row doesn't decide it.
+function pgRows(mask, mw, mh, y, cx, span = 2) {
+  const runs = []; for (let d = -span; d <= span; d++) { const r = pgRun(mask, mw, mh, y + d, cx); if (r) runs.push(r); }
+  if (!runs.length) return null; runs.sort((a, b) => a.w - b.w); return runs[runs.length >> 1];
+}
+// Reads one photo: is the whole body in frame, and how wide is the waist and the hips compared with body height.
+function pgMeasure(mask, mw, mh, pts, view) {
+  const P = i => [pts[i][0] * mw, pts[i][1] * mh], v = i => pts[i][2] ?? 1, mid = (a, b) => [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2];
+  const sh = mid(P(11), P(12)), hp = mid(P(23), P(24)), torso = hp[1] - sh[1], issues = [];
+  if (!(torso > mh * 0.06)) return { ok: false, issues: ['I couldn\'t find your body clearly. Stand facing the phone with your whole body in the frame.'] };
+  // top of the head and bottom of the feet, from the outline in a band around the body
+  const bl = Math.max(0, Math.floor(hp[0] - torso * 0.9)), br = Math.min(mw - 1, Math.ceil(hp[0] + torso * 0.9));
+  const rowHas = y => { for (let x = bl; x <= br; x++) if (mask[y * mw + x] > 0.5) return true; return false; };
+  let top = 0; while (top < mh && !rowHas(top)) top++;
+  let bot = mh - 1; while (bot > top && !rowHas(bot)) bot--;
+  const hPx = bot - top + 1, feet = Math.min(v(27), v(28));
+  if (top <= 1) issues.push('Leave a little space above your head.');
+  if (bot >= mh - 2 || feet < 0.4) issues.push('Your feet are cut off. Step back so your whole body fits.');
+  if (hPx < mh * 0.5) issues.push('Step a little closer. You look small in the frame.');
+  if (hp[0] < mw * 0.28 || hp[0] > mw * 0.72) issues.push('Stand in the middle of the frame.');
+  const sw = Math.abs(P(11)[0] - P(12)[0]) / torso;
+  if (view === 'front' && sw < 0.3) issues.push('This looks like a side photo. Face the phone, or switch to Side.');
+  if (view === 'side' && sw > 0.45) issues.push('This looks like a front photo. Turn sideways, or switch to Front.');
+  // the waist line sits about a quarter of the way from the hips up to the shoulders, near the belly button
+  const wy = hp[1] - torso * 0.25, hy = hp[1] + torso * 0.04;
+  const wr = pgRows(mask, mw, mh, wy, hp[0]), hr = pgRows(mask, mw, mh, hy, hp[0]);
+  let waistOk = !!wr;
+  if (wr && view === 'front') {
+    // arms resting on the sides join the outline and make the waist look wider
+    for (const i of [13, 14, 15, 16]) { const [x, y] = P(i); if (v(i) > 0.4 && y > wy - torso * 0.3 && y < wy + torso * 0.45 && x >= wr.l - 2 && x <= wr.r + 2) { waistOk = false; break; } }
+    if (!waistOk) issues.push('Hold your arms a little away from your sides so the waist outline is clear.');
+  }
+  const framed = !issues.some(t => /feet|space above|small in the frame/.test(t));
+  const ok = framed && waistOk && !issues.some(t => /looks like a/.test(t));
+  return { ok, issues, wR: wr ? +(wr.w / hPx).toFixed(4) : null, hR: hr ? +(hr.w / hPx).toFixed(4) : null, fill: +(hPx / mh).toFixed(3) };
+}
+// Distance round an ellipse (Ramanujan), from the waist width at the front and its depth from the side.
+function pgCirc(w, d) { const a = w / 2, b = d / 2; return Math.PI * (3 * (a + b) - Math.sqrt((3 * a + b) * (a + 3 * b))); }
+const pgDays = (a, b) => Math.abs((new Date(a) - new Date(b)) / 864e5);
+// The waist trend: full estimates where a side photo is within 10 days of a front one, otherwise the width.
+function pgSeries() {
+  const cm = +profile().pHeight; if (!cm) return { need: 'height', pts: [] };
+  const okp = J.photos.filter(p => p.m && p.m.ok && p.m.wR), fr = okp.filter(p => pgViewOf(p) === 'front'), sd = okp.filter(p => pgViewOf(p) === 'side');
+  const byDate = new Map();
+  for (const f of fr) {
+    let best = null; for (const s of sd) { const g = pgDays(f.date, s.date); if (g <= 10 && (!best || g < best.g)) best = { s, g }; }
+    const w = f.m.wR * cm, rec = best ? { date: f.date, v: pgCirc(w, best.s.m.wR * cm), w } : { date: f.date, w };
+    const old = byDate.get(f.date); if (!old || (rec.v && !old.v)) byDate.set(f.date, rec);
+  }
+  const all = [...byDate.values()].sort((a, b) => (a.date < b.date ? -1 : 1)), circ = all.filter(r => r.v);
+  const kind = circ.length >= Math.max(1, all.length / 2) ? 'circ' : 'width', pts = kind === 'circ' ? circ.map(r => ({ date: r.date, v: r.v })) : all.map(r => ({ date: r.date, v: r.w }));
+  const tape = [...J.days.values()].filter(d => d.waist).map(d => ({ date: d.date, v: d.waist })).sort((a, b) => (a.date < b.date ? -1 : 1));
+  // match the photo estimate to tape readings taken within a week, when there are any
+  let k = null, kn = 0;
+  if (kind === 'circ') {
+    const rs = []; for (const p of pts) { const t = tape.find(t => pgDays(t.date, p.date) <= 7); if (t) rs.push(t.v / p.v); }
+    if (rs.length) { rs.sort((a, b) => a - b); k = Math.min(1.25, Math.max(0.8, rs[rs.length >> 1])); kn = rs.length; for (const p of pts) p.v *= k; }
+  }
+  return { kind, pts, tape, k, kn };
+}
+// Joints and the full-size body outline for one picture.
+async function pgDetect(c) {
+  if (self.__fcTestPose) { const r = await self.__fcTestPose(c, true); if (!r || !r.pts) return null; return { pts: r.pts, mask: r.maskArr ? r.maskArr.data : null, mw: r.maskArr ? r.maskArr.w : 0, mh: r.maskArr ? r.maskArr.h : 0 }; }
+  let lm = await setMode('IMAGE'), mk = false, res;
+  try { await lm.setOptions({ outputSegmentationMasks: true }); mk = true; } catch {}
+  try { res = await detectStill(c); }
+  finally { if (mk) { try { (await getLandmarker()).setOptions({ outputSegmentationMasks: false }); } catch {} } }
+  const lms = res?.landmarks?.[0]; let mask = null, mw = 0, mh = 0;
+  try { const m = res?.segmentationMasks?.[0]; if (m) { mask = m.getAsFloat32Array().slice(); mw = m.width; mh = m.height; } } catch (e) { console.warn('outline', e); }
+  try { (res?.segmentationMasks || []).forEach(m => m.close && m.close()); } catch {}
+  if (!lms) return null;
+  return { pts: lms.map(p => [+p.x.toFixed(4), +p.y.toFixed(4), +(p.visibility ?? 1).toFixed(2)]), mask, mw, mh };
+}
+function pgSmall(src) {
+  const w0 = src.naturalWidth || src.videoWidth || src.width, h0 = src.naturalHeight || src.videoHeight || src.height;
+  const k = Math.min(1, 1080 / Math.max(w0, h0)), c = document.createElement('canvas'); c.width = Math.round(w0 * k); c.height = Math.round(h0 * k);
+  c.getContext('2d').drawImage(src, 0, 0, c.width, c.height); return c;
+}
+const pgBlob = c => new Promise((ok, no) => c.toBlob(b => (b ? ok(b) : no(new Error('no image'))), 'image/jpeg', 0.82));
+let pgBusy = false;
+// Saves the photo first, then reads it, so a slow or failed reading never loses the photo.
+async function pgSave(c, date, view = pgView) {
+  if (pgBusy) return; pgBusy = true; const say = t => { $('pgMsg').textContent = t; };
+  try {
+    const blob = await pgBlob(c), rec = { date, blob, view };
+    try { rec.id = await jdb.put('photos', rec); } catch {}
+    J.photos.push(rec); J.photos.sort((a, b) => (a.date < b.date ? -1 : 1)); jPersist(); renderPhotos();
+    say(`Saved your ${PG_VIEWS[view].toLowerCase()} photo for ${fmtDay(date)}. Reading your outline on this phone…`);
+    let r = null; try { r = await pgDetect(c); } catch (e) { console.warn('pose', e); }
+    if (!r || !r.mask) { say(r ? 'Saved. This phone gave me the joints but not the outline, so this photo has no waist reading.' : 'Saved. I couldn\'t find a whole body in it, so this one has no waist reading. Stand back so head to feet are in the frame.'); return; }
+    rec.pts = r.pts; rec.m = pgMeasure(r.mask, r.mw, r.mh, r.pts, view);
+    try { if (rec.id != null) await jdb.put('photos', rec); } catch {}
+    renderPhotos();
+    say(rec.m.ok ? `Saved and read. ${view === 'front' ? 'A side photo today adds a fuller waist estimate.' : 'Your waist estimate is updated below.'}` : `Saved, but this one won't count in the waist trend: ${rec.m.issues.join(' ')}`);
+  } catch { say('That photo could not be saved. Try again.'); }
+  finally { pgBusy = false; }
+}
+const pgUrls = [];
+const pgUrl = p => { if (!(p.blob instanceof Blob)) return ''; const u = URL.createObjectURL(p.blob); pgUrls.push(u); return u; };
+const pgImg = p => new Promise(ok => { const i = new Image(); i.onload = () => ok(i); i.onerror = () => ok(null); i.src = pgUrl(p); });
+// Draws a photo so the body sits in the same place and size as in the other photo.
+async function pgDraw(p, cv) {
+  const W = cv.width = 360, H = cv.height = 480, g = cv.getContext('2d'); if (!g) return;
+  g.fillStyle = '#111'; g.fillRect(0, 0, W, H);
+  const im = await pgImg(p); if (!im) return; const iw = im.naturalWidth, ih = im.naturalHeight;
+  let s, tx, ty; const P = p.pts;
+  if (P && P[11] && P[23]) {
+    const X = i => P[i][0] * iw, Y = i => P[i][1] * ih, shY = (Y(11) + Y(12)) / 2, hpX = (X(23) + X(24)) / 2, hpY = (Y(23) + Y(24)) / 2;
+    const ank = Math.min(P[27][2] ?? 1, P[28][2] ?? 1) > 0.4 ? (Y(27) + Y(28)) / 2 : null;
+    s = ank ? (0.62 * H) / Math.max(1, ank - shY) : (0.25 * H) / Math.max(1, hpY - shY); tx = W / 2 - s * hpX; ty = 0.2 * H - s * shY;
+  } else { s = Math.max(W / iw, H / ih); tx = (W - iw * s) / 2; ty = (H - ih * s) / 2; }
+  g.drawImage(im, tx, ty, iw * s, ih * s);
+}
+function pgCompare(box, list) {
+  if (list.length < 2) { if (list.length === 1) box.append(el('p', 'small', `Take another ${PG_VIEWS[pgView].toLowerCase()} photo later and you can compare the two here.`)); return; }
+  const pick = pgPick[pgView], idx = i => (i != null && i < list.length ? i : null);
+  let a = idx(pick[0]) ?? 0, b = idx(pick[1]) ?? list.length - 1; if (a === b) a = 0, b = list.length - 1;
+  const head = el('div', 'cardhead'); head.append(el('h4', '', 'Compare'));
+  const modes = el('div', 'chips seg2'); modes.setAttribute('role', 'group'); modes.setAttribute('aria-label', 'Compare view');
+  for (const [k, t] of [['slider', 'Slider'], ['side', 'Side by side']]) { const m = el('button', '', t); m.type = 'button'; m.setAttribute('aria-pressed', String(pgMode === k)); m.setAttribute('aria-selected', String(pgMode === k)); m.addEventListener('click', () => { pgMode = k; store.set('fc.pgMode', k); renderPhotos(); }); modes.append(m); }
+  head.append(modes); box.append(head);
+  const sels = el('div', 'pgsel'), opt = (s, cur) => list.forEach((p, i) => { const o = el('option', '', fmtDay(p.date)); o.value = i; o.selected = i === cur; s.append(o); });
+  const sa = el('select'), sb = el('select'); sa.setAttribute('aria-label', 'Before photo'); sb.setAttribute('aria-label', 'After photo'); opt(sa, a); opt(sb, b);
+  const la = el('label', '', 'Before'), lb = el('label', '', 'After'); la.append(sa); lb.append(sb); sels.append(la, lb); box.append(sels);
+  sa.addEventListener('change', () => { pgPick[pgView] = [+sa.value, +sb.value]; renderPhotos(); }); sb.addEventListener('change', () => { pgPick[pgView] = [+sa.value, +sb.value]; renderPhotos(); });
+  const ca = el('canvas'), cb = el('canvas'), da = fmtDay(list[a].date), db = fmtDay(list[b].date);
+  ca.setAttribute('role', 'img'); cb.setAttribute('role', 'img'); ca.setAttribute('aria-label', `Before, ${da}`); cb.setAttribute('aria-label', `After, ${db}`);
+  if (pgMode === 'side') {
+    const g = el('div', 'pgpair'); for (const [cv, t] of [[ca, 'Before · ' + da], [cb, 'After · ' + db]]) { const f = el('figure'); f.append(cv, el('figcaption', '', t)); g.append(f); } box.append(g);
+  } else {
+    const st = el('div', 'pgslide'), top = el('div', 'pgtopimg'), line = el('div', 'pgline'), r = el('input');
+    top.append(cb); st.append(ca, top, line, el('span', 'pgtag l', 'Before · ' + da), el('span', 'pgtag r', 'After · ' + db));
+    r.type = 'range'; r.min = 0; r.max = 100; r.value = 50; r.className = 'pgrange'; r.setAttribute('aria-label', 'Slide to compare before and after');
+    const set = () => { top.style.clipPath = `inset(0 0 0 ${r.value}%)`; line.style.left = r.value + '%'; }; r.addEventListener('input', set); set();
+    box.append(st, r);
+  }
+  pgDraw(list[a], ca); pgDraw(list[b], cb);
+  if (!list[a].pts || !list[b].pts) box.append(el('p', 'small', 'Photos read on this phone are lined up by your shoulders, hips and feet. Older photos are shown as they are.'));
+}
+function pgTrend(box) {
+  const S = pgSeries(); box.textContent = '';
+  if (S.need === 'height') { box.append(el('p', 'small', 'Add your height in Profile and I can turn your photos into a waist trend.')); return; }
+  if (!S.pts.length) { box.append(el('p', 'small', 'Take a front photo with the guide and I\'ll track your waist from it. A side photo on the same day gives a fuller estimate.')); return; }
+  const h = el('div', 'cardhead'); h.append(el('h4', '', S.kind === 'circ' ? 'Waist trend from photos' : 'Waist width from front photos')); box.append(h);
+  const now = S.pts[S.pts.length - 1].v, first = S.pts[0].v;
+  box.append(statGrid([[showCm(now), S.kind === 'circ' ? 'estimate now' : 'width now'], [S.pts.length > 1 ? signed(now - first, showCm) : '–', 'since first photo'], [String(S.pts.length), S.pts.length === 1 ? 'reading' : 'readings']]));
+  if (S.pts.length > 1 || S.tape.length) { const ch = el('div'); ch.innerHTML = pgChart(S); box.append(ch); }
+  box.append(el('p', 'small', `${S.kind === 'circ' ? 'Each photo reading can be 3 to 5 cm off' : 'Front photos only give your waist width. Add a side photo on the same day for a full waist estimate. Each reading can be a few cm off'}, so watch the direction over a few weeks. Check with a tape at the belly button once a month in your check-in.${S.k ? ` Matched to your tape on ${S.kn} ${S.kn === 1 ? 'date' : 'dates'}.` : ''}`));
+}
+function pgChart(S) {
+  const W = 320, H = 140, L = 52, R = 8, T = 10, B = 22, all = [...S.pts, ...(S.kind === 'circ' ? S.tape : [])];
+  const ds = all.map(p => p.date).sort(), x0 = ds[0], span = Math.max(1, pgDays(x0, ds[ds.length - 1]));
+  const band = S.kind === 'circ' ? 4 : 0, vals = all.map(p => cmConv(p.v)), lo = Math.min(...vals) - cmConv(band), hi = Math.max(...vals) + cmConv(band), pad = Math.max(0.5, (hi - lo) * 0.1), y0 = lo - pad, y1 = hi + pad;
+  const X = d => L + ((W - L - R) * pgDays(x0, d)) / span, Y = v => T + ((H - T - B) * (y1 - cmConv(v))) / (y1 - y0);
+  const line = S.pts.map((p, i) => `${i ? 'L' : 'M'}${X(p.date).toFixed(1)},${Y(p.v).toFixed(1)}`).join('');
+  const area = band && S.pts.length > 1 ? `<path d="${S.pts.map((p, i) => `${i ? 'L' : 'M'}${X(p.date).toFixed(1)},${Y(p.v + band).toFixed(1)}`).join('')}${[...S.pts].reverse().map(p => `L${X(p.date).toFixed(1)},${Y(p.v - band).toFixed(1)}`).join('')}Z" fill="var(--acc)" opacity=".12"/>` : '';
+  const dots = S.pts.map(p => `<circle cx="${X(p.date).toFixed(1)}" cy="${Y(p.v).toFixed(1)}" r="3" fill="var(--acc)"/>`).join('');
+  const tape = S.kind === 'circ' ? S.tape.map(p => `<rect x="${(X(p.date) - 3).toFixed(1)}" y="${(Y(p.v) - 3).toFixed(1)}" width="6" height="6" fill="none" stroke="var(--ink)" stroke-width="1.5"/>`).join('') : '';
+  const u = units.l, f = v => (Math.round(v * 10) / 10).toString();
+  return `<svg class="chart" viewBox="0 0 ${W} ${H}" role="img" aria-label="Waist trend chart"><line x1="${L}" x2="${W - R}" y1="${H - B}" y2="${H - B}" stroke="var(--line)"/><text x="${L - 4}" y="${T + 8}" text-anchor="end" font-size="10" fill="var(--mute)">${f(y1)}</text><text x="${L - 4}" y="${H - B}" text-anchor="end" font-size="10" fill="var(--mute)">${f(y0)} ${u}</text><text x="${L}" y="${H - 6}" font-size="10" fill="var(--mute)">${fmtDay(x0)}</text>${area}<path d="${line}" fill="none" stroke="var(--acc)" stroke-width="2"/>${dots}${tape}</svg>${S.kind === 'circ' ? '<p class="small pglegend"><i class="pgk a"></i>From photos, shaded ±4 cm <i class="pgk t"></i>Tape</p>' : ''}`;
+}
+function renderPhotos() {
+  while (pgUrls.length) URL.revokeObjectURL(pgUrls.pop());
+  const grid = $('jPhotos'), cmp = $('pgCmp'), tr = $('pgTrend'); if (!grid) return; grid.textContent = ''; cmp.textContent = '';
+  $('pgView').querySelectorAll('button').forEach(b => { const on = b.dataset.v === pgView; b.setAttribute('aria-pressed', String(on)); b.setAttribute('aria-selected', String(on)); });
+  $('pgTip').textContent = `${PG_TIP[pgView]} ${PG_SAME}`;
+  pgTrend(tr);
+  const list = J.photos.filter(p => pgViewOf(p) === pgView && p.blob instanceof Blob);
+  pgCompare(cmp, list);
+  for (const p of [...J.photos].reverse()) {
+    const f = el('figure'), i = el('img'); i.src = pgUrl(p); i.alt = `${PG_VIEWS[pgViewOf(p)]} progress photo, ${fmtDay(p.date)}`; i.loading = 'lazy';
+    const cap = el('figcaption'), tag = el('span', 'pgvt', PG_VIEWS[pgViewOf(p)] + (p.m ? (p.m.ok ? ' · read' : ' · not counted') : ''));
+    if (p.m && !p.m.ok && p.m.issues.length) tag.title = p.m.issues.join(' ');
+    const dt = el('input'); dt.type = 'date'; dt.value = p.date; dt.max = dkey(); dt.className = 'pgdate'; dt.setAttribute('aria-label', `Date of this ${PG_VIEWS[pgViewOf(p)].toLowerCase()} photo`);
+    dt.addEventListener('change', async () => { if (!/^\d{4}-\d{2}-\d{2}$/.test(dt.value) || dt.value > dkey()) { dt.value = p.date; return; } p.date = dt.value; try { if (p.id != null) await jdb.put('photos', p); } catch {} J.photos.sort((a, b) => (a.date < b.date ? -1 : 1)); renderPhotos(); toast('Photo date changed'); });
+    const x = el('button', 'linkish', 'Delete'); x.type = 'button'; x.setAttribute('aria-label', `Delete the ${PG_VIEWS[pgViewOf(p)].toLowerCase()} photo from ${fmtDay(p.date)}`);
+    x.addEventListener('click', async () => { if (!confirm('Delete this photo from your phone?')) return; try { if (p.id != null) await jdb.del('photos', p.id); } catch {} J.photos = J.photos.filter(q => q !== p); pgPick = { front: [null, null], side: [null, null] }; renderPhotos(); });
+    cap.append(tag, dt, x); f.append(i, cap); grid.append(f);
+  }
+}
+$('pgView').querySelectorAll('button').forEach(b => b.addEventListener('click', () => { pgView = b.dataset.v; store.set('fc.pgView', pgView); renderPhotos(); }));
 $('jPhoto').addEventListener('change', async e => {
   const f = e.target.files?.[0]; e.target.value = ''; if (!f) return;
-  try { const blob = await shrinkPhoto(f); const rec = { date: dkey(), blob }; await jdb.put('photos', rec); J.photos.push(rec); jPersist(); renderPhotos(); toast('Photo saved on this phone'); } catch { toast('That photo could not be read'); }
+  let c; try { c = pgSmall(await loadImage(f)); } catch { $('pgMsg').textContent = 'That photo could not be read. Try another one.'; return; }
+  // a photo from the gallery keeps the day it was taken, when the phone tells us
+  const lm = f.lastModified ? dkeyOf(new Date(f.lastModified)) : null, date = lm && lm <= dkey() && pgDays(lm, dkey()) < 1100 ? lm : dkey();
+  await pgSave(c, date);
 });
+// The guided camera: the last photo of the same view shows faintly on top, so you can stand the same way.
+let pgCamOpen = null;
+function pgBeep(ctx, hz, ms) { try { const o = ctx.createOscillator(), g = ctx.createGain(); o.frequency.value = hz; g.gain.value = 0.08; o.connect(g); g.connect(ctx.destination); o.start(); o.stop(ctx.currentTime + ms / 1000); } catch {} }
+async function pgOpenCam() {
+  if (pgCamOpen) return;
+  if (!navigator.mediaDevices?.getUserMedia) { $('pgMsg').textContent = 'This browser can\'t open the camera here. Use Pick a photo instead.'; return; }
+  const view = pgView, back = document.activeElement, ov = el('div', 'pgcam'); ov.setAttribute('role', 'dialog'); ov.setAttribute('aria-modal', 'true'); ov.setAttribute('aria-label', `${PG_VIEWS[view]} progress photo`);
+  const stage = el('div', 'pgstage'), vid = el('video'), ghost = el('img', 'pgghost'), guide = el('div', 'pgguide'), cnt = el('div', 'pgcount'), shot = el('img', 'pgshot');
+  vid.muted = true; vid.autoplay = true; vid.playsInline = true; vid.setAttribute('playsinline', ''); ghost.alt = ''; shot.alt = 'The photo you just took'; shot.hidden = true; cnt.setAttribute('aria-live', 'assertive');
+  const prev = [...J.photos].reverse().find(p => pgViewOf(p) === view && p.blob instanceof Blob);
+  if (prev) ghost.src = pgUrl(prev); else ghost.hidden = true;
+  guide.innerHTML = `<span class="pgmark h">Head here</span><span class="pgmark f">Feet here</span>${prev ? '' : `<svg viewBox="0 0 100 200" preserveAspectRatio="xMidYMid meet" aria-hidden="true"><path d="${view === 'front' ? 'M50 8a11 13 0 1 0 .1 0M38 36h24l12 6 8 44-8 2-7-32-2 44 4 86h-12l-6-70-6 70h-12l4-86-2-44-7 32-8-2 8-44z' : 'M52 8a11 13 0 1 0 .1 0M44 36h14l6 10 2 40-6 4-1 6 3 86h-11l-5-70-3 70h-9l3-86-2-46 2-30z'}" fill="none" stroke="#fff" stroke-width="1.2" stroke-dasharray="3 3" opacity=".75"/></svg>`}`;
+  const tip = el('p', 'pgtip', `${PG_TIP[view]} ${prev ? 'Line yourself up with the faint photo from last time.' : 'Fit your body inside the outline.'}`);
+  const bar = el('div', 'pgbar'), bClose = el('button', 'b sm', 'Cancel'), bFlip = el('button', 'b sm', 'Switch camera'), bGo = el('button', 'b p', 'Take in 10 s'), bNow = el('button', 'b sm', 'Take now');
+  const bUse = el('button', 'b p', 'Use photo'), bRe = el('button', 'b sm', 'Retake'); bUse.hidden = bRe.hidden = true;
+  for (const b of [bClose, bFlip, bGo, bNow, bUse, bRe]) b.type = 'button';
+  bar.append(bClose, bFlip, bNow, bGo, bRe, bUse); stage.append(vid, ghost, guide, shot, cnt); ov.append(tip, stage, bar); document.body.append(ov); document.body.classList.add('pglock');
+  let stream = null, facing = 'user', timer = null, taken = null, actx = null;
+  const stop = () => { if (stream) stream.getTracks().forEach(t => t.stop()); stream = null; };
+  const close = () => { clearInterval(timer); stop(); try { actx && actx.close(); } catch {} ov.remove(); document.body.classList.remove('pglock'); document.removeEventListener('keydown', key); pgCamOpen = null; if (back && back.focus) back.focus(); };
+  const key = e => { if (e.key === 'Escape') close(); };
+  document.addEventListener('keydown', key);
+  const start = async () => {
+    stop(); vid.classList.toggle('mirror', facing === 'user'); ghost.classList.toggle('mirror', facing === 'user');
+    try { stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: facing, width: { ideal: 1080 }, height: { ideal: 1920 } }, audio: false }); vid.srcObject = stream; await vid.play().catch(() => {}); bGo.disabled = bNow.disabled = false; tip.textContent = `${PG_TIP[view]} ${prev ? 'Line yourself up with the faint photo from last time.' : 'Fit your body inside the outline.'}`; }
+    catch (e) { tip.textContent = e && e.name === 'NotAllowedError' ? 'The camera is blocked. Allow it in your browser settings, or use Pick a photo instead.' : 'The camera could not start. Use Pick a photo instead.'; bGo.disabled = bNow.disabled = true; }
+  };
+  const snap = () => {
+    clearInterval(timer); timer = null; cnt.textContent = '';
+    if (!vid.videoWidth) { tip.textContent = 'The camera isn\'t ready yet. Try again in a moment.'; bGo.disabled = false; return; }
+    taken = pgSmall(vid); shot.src = taken.toDataURL('image/jpeg', 0.85); shot.hidden = false; shot.classList.toggle('mirror', facing === 'user'); ghost.hidden = true; vid.hidden = true; guide.hidden = true;
+    bGo.hidden = bNow.hidden = bFlip.hidden = true; bUse.hidden = bRe.hidden = false; bUse.focus(); stop();
+  };
+  bGo.addEventListener('click', () => {
+    if (timer) return; bGo.disabled = true; let n = 10; cnt.textContent = n;
+    try { actx = actx || new (self.AudioContext || self.webkitAudioContext)(); } catch {}
+    timer = setInterval(() => { n--; if (n > 0) { cnt.textContent = n; if (actx && n <= 3) pgBeep(actx, 880, 90); } else { if (actx) pgBeep(actx, 1320, 200); snap(); bGo.disabled = false; } }, 1000);
+  });
+  bNow.addEventListener('click', snap);
+  bFlip.addEventListener('click', () => { facing = facing === 'user' ? 'environment' : 'user'; start(); });
+  bRe.addEventListener('click', () => { taken = null; shot.hidden = true; vid.hidden = false; guide.hidden = false; ghost.hidden = !prev; bGo.hidden = bNow.hidden = bFlip.hidden = false; bUse.hidden = bRe.hidden = true; bGo.disabled = bNow.disabled = false; start(); });
+  bUse.addEventListener('click', async () => { const c = taken; close(); if (c) await pgSave(c, dkey(), view); });
+  bClose.addEventListener('click', close);
+  pgCamOpen = { close }; bGo.focus(); await start();
+}
+$('pgCam').addEventListener('click', pgOpenCam);
 
 
 // recent sets and program workouts, with edit and delete
@@ -4795,6 +5093,7 @@ $('jResetAll').addEventListener('click', async () => {
   const typed = prompt('To confirm, type DELETE in capitals.');
   if (typed !== 'DELETE') { toast('Nothing was deleted'); return; }
   try { for (const st of ['days', 'sets', 'workouts', 'photos']) await jdb.clear(st); } catch {}
+  try { askKill('reset'); (await askDb())?.close(); indexedDB.deleteDatabase('fc-ask'); } catch {}
   const ks = []; for (let i = 0; i < localStorage.length; i++) { const k = localStorage.key(i); if (k && k.startsWith('fc.')) ks.push(k); }
   for (const k of ks) localStorage.removeItem(k);
   toast('Everything deleted. Starting fresh…'); setTimeout(() => location.reload(), 700);
@@ -4803,8 +5102,8 @@ $('jResetAll').addEventListener('click', async () => {
 // backup file: everything from this phone in one file you keep
 const blobToData = b => new Promise(ok => { const r = new FileReader(); r.onload = () => ok(r.result); r.readAsDataURL(b); });
 $('jExport').addEventListener('click', async () => {
-  const local = {}; for (let i = 0; i < localStorage.length; i++) { const k = localStorage.key(i); if (k.startsWith('fc.') && !k.startsWith('fc.foodvec')) local[k] = localStorage.getItem(k); }
-  const photos = []; for (const p of J.photos) if (p.blob instanceof Blob) photos.push({ date: p.date, data: await blobToData(p.blob) });
+  const local = {}; for (let i = 0; i < localStorage.length; i++) { const k = localStorage.key(i); if (k.startsWith('fc.') && !k.startsWith('fc.foodvec') && !k.startsWith('fc.ask')) local[k] = localStorage.getItem(k); }
+  const photos = []; for (const p of J.photos) if (p.blob instanceof Blob) photos.push({ date: p.date, view: p.view, pts: p.pts, m: p.m, data: await blobToData(p.blob) });
   const data = { app: 'formcoach', version: 1, exported: new Date().toISOString(), local, days: [...J.days.values()], sets: J.sets, workouts: J.workouts, photos };
   const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([JSON.stringify(data)], { type: 'application/json' })); a.download = `form-coach-backup-${dkey()}.json`;
   document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 4000);
@@ -4818,7 +5117,7 @@ $('jImport').addEventListener('change', async e => {
   for (const s of ['days', 'sets', 'workouts', 'photos']) await jdb.clear(s);
   for (const d of data.days) if (d && typeof d.date === 'string') await jdb.put('days', d);
   for (const s of ['sets', 'workouts']) for (const r of (data[s] || [])) { if (r && typeof r.date === 'string') { const c = { ...r }; delete c.id; await jdb.put(s, c); } }
-  for (const p of (data.photos || [])) { if (typeof p?.data === 'string' && p.data.startsWith('data:image/')) { const blob = await (await fetch(p.data)).blob(); await jdb.put('photos', { date: p.date, blob }); } }
+  for (const p of (data.photos || [])) { if (typeof p?.data === 'string' && p.data.startsWith('data:image/')) { const blob = await (await fetch(p.data)).blob(); const r = { date: p.date, blob }; if (p.view === 'side' || p.view === 'front') r.view = p.view; if (Array.isArray(p.pts) && p.pts.length === 33) r.pts = p.pts; if (p.m && typeof p.m === 'object') r.m = { ok: !!p.m.ok, issues: Array.isArray(p.m.issues) ? p.m.issues.map(String).slice(0, 6) : [], wR: +p.m.wR || null, hR: +p.m.hR || null, fill: +p.m.fill || null }; await jdb.put('photos', r); } }
   for (const [k, v] of Object.entries(data.local || {})) if (k.startsWith('fc.') && typeof v === 'string') localStorage.setItem(k, v);
   $('jBackupMsg').textContent = 'Restored. Reloading…'; setTimeout(() => location.reload(), 600);
 });
@@ -4856,7 +5155,10 @@ const LC_QS = [
   ['strength', 'Am I getting stronger?'],
   ['form', 'What should I fix in my form?'],
   ['week', 'How did my week go?'],
-  ['crave', "I'm craving junk food"]
+  ['crave', "I'm craving junk food"],
+  ['q', 'Do crunches burn belly fat?'],
+  ['q', 'How much protein is in paneer?'],
+  ['q', 'Is 16:8 fasting good for fat loss?']
 ];
 function todayNums() {
   const t = foodTargets(), log = foodLog(), sum = { kcal: 0, p: 0 };
@@ -4972,15 +5274,367 @@ function lcAsk(topic, label) {
   chat.append(bot); me.scrollIntoView({ block: 'start' }); scrollBy(0, -70);
 }
 function renderCoach() {
+  askBoot(); askPaint();
   const qs = $('lcQs'); if (qs.childElementCount) return;
-  for (const [k, q] of LC_QS) { const b = el('button', '', q); b.type = 'button'; b.addEventListener('click', () => lcAsk(k, q)); qs.append(b); }
-  if (!$('lcChat').childElementCount) { const hi = el('div', 'bub bot'); const H = new Date().getHours(); hi.append(el('p', '', `Good ${H < 12 ? 'morning' : H < 17 ? 'afternoon' : 'evening'}. Here's where you stand.`)); for (const l of coachSay('today')) hi.append(el('p', '', l)); $('lcChat').append(hi); }
+  for (const [k, q] of LC_QS) { const b = el('button', '', q); b.type = 'button'; b.addEventListener('click', () => k === 'q' ? askAnswer(q) : lcAsk(k, q)); qs.append(b); }
+  if (!$('lcChat').childElementCount) { const hi = el('div', 'bub bot'); const H = new Date().getHours(); hi.append(el('p', '', `Good ${H < 12 ? 'morning' : H < 17 ? 'afternoon' : 'evening'}. Here's where you stand.`)); for (const l of coachSay('today')) hi.append(el('p', '', l)); hi.append(el('p', 'small', 'You can also ask me anything about training, food, myths, diets, vitamins or hormones. I answer only from this app\'s guides and show you the card each answer comes from.')); $('lcChat').append(hi); }
 }
-function lcSend() { const v = $('lcText').value.trim(); if (!v) return; $('lcText').value = ''; lcAsk(LC_RED.test(v) ? 'red' : lcTopic(v), v); }
+function lcSend() { const v = $('lcText').value.trim(); if (!v) return; $('lcText').value = ''; if (LC_RED.test(v)) { lcAsk('red', v); return; } const t = lcTopic(v); askAnswer(v, t && lcMine(v) ? t : null); }
 $('lcSend').addEventListener('click', lcSend);
 $('lcText').addEventListener('keydown', e => { if (e.key === 'Enter') lcSend(); });
 document.querySelectorAll('[data-go="coach"]').forEach(b => b.addEventListener('click', () => { $('lcChat').textContent = ''; $('lcQs').textContent = ''; renderCoach(); }));
 function homeCoachLine() { const box = $('hCoachLine'); if (!box || !window.__jReady) return; const lines = coachSay('today').filter(l => !/profile is missing/.test(l)); box.textContent = lines[0] || 'Ask me what to eat, what to train or why the scale is stuck.'; }
+
+// ---------- Ask coach: answers only from this app's own guides, searched on this phone ----------
+// Keyword search works straight away. A small search model (all-MiniLM-L6-v2, Apache 2.0 licence) can be downloaded once for
+// smarter matching. It runs in a background worker on this phone, and nothing typed here is sent anywhere.
+const ASK_MODEL_URL = 'https://huggingface.co/Xenova/all-MiniLM-L6-v2/resolve/main/onnx/model_quantized.onnx';
+const ASK_STOP = new Set(('a an the is are was were be been being am do does did doing done have has had having i me my mine myself we our you your yours it its of in on at to for from by with and or but if then so than that this these those what which who whom whose how why when where can could should would will shall may might must about into over under again more most some any no not only own same too very just also there here out up off as get got go going want need tell know please really much many lot lots thing things like way ok okay hi hello hey thanks thank anything something every each dont doesnt isnt im ive id ill vs per happen happens happened mean means').split(' '));
+const ASK_SYN = { tummy: 'belly', stomach: 'belly', paunch: 'belly', abdomen: 'belly', yoghurt: 'curd', yogurt: 'curd', dahi: 'curd', fibre: 'fiber', workout: 'train', exercise: 'train', exercis: 'train', training: 'train', gym: 'train', kilos: 'kilo', kgs: 'kilo', kg: 'kilo', lose: 'loss', losing: 'loss', lost: 'loss', weightloss: 'loss', sweets: 'sugar', sweet: 'sugar', calories: 'calorie', kcal: 'calorie', cals: 'calorie', carbohydrate: 'carb', carbohydrates: 'carb', carbs: 'carb', veggie: 'vegetarian', veg: 'vegetarian', muscles: 'muscle', reps: 'rep', repetition: 'rep', sleeping: 'sleep', slept: 'sleep', fasting: 'fast', fasted: 'fast', supplement: 'supplement', supplements: 'supplement', vit: 'vitamin', ab: 'abs' };
+function askStem(w) {
+  w = ASK_SYN[w] || w;
+  if (w.length > 4) {
+    if (w.endsWith('ies')) w = w.slice(0, -3) + 'y';
+    else if (/(ss|us|is)$/.test(w)) { /* keep */ }
+    else if (/(ches|shes|xes)$/.test(w)) w = w.slice(0, -2);
+    else if (w.endsWith('s')) w = w.slice(0, -1);
+  }
+  if (w.length > 5 && w.endsWith('ing')) w = w.slice(0, -3);
+  else if (w.length > 5 && w.endsWith('ed')) w = w.slice(0, -2);
+  return ASK_SYN[w] || w;
+}
+const ASK_VERB = new Set(['eat', 'drink', 'need', 'take', 'have', 'get', 'consume', 'intake', 'aim', 'day', 'daily']);
+const ASK_PHRASE = [[/\bhow (much|many kilos?|many kg|fast) (weight |fat )?(can|should|will) i (lose|drop)\b/g, ' calories for each goal safe pace loss '], [/\b(bmr|basal metabolic rate|resting metabolism|metabolic rate)\b/g, ' resting burn '], [/\b(tdee|maintenance calories?|total daily energy)\b/g, ' daily burn '], [/\bcalories? (should i|do i|to) (eat|need|have)\b|\bcalorie target\b/g, ' calories for each goal '], [/\bhow (fast|quickly|much) (can|will|could) (i|you) (build|gain|grow|add|put on) muscle\b/g, ' muscle you can add ']];
+function askToks(s) { let t = String(s).toLowerCase(); for (const [re, to] of ASK_PHRASE) t = t.replace(re, to); return (t.replace(/\bvit(?:amin)?s?\.?\s*([abcdek])\s*(\d{0,2})\b/g, ' vitamin vitamin$1$2 $1$2 ').normalize('NFKD').replace(/[\u0300-\u036f]/g, '').replace(/['’]/g, '').match(/[a-z0-9]+/g) || []).filter(w => w.length > 1 && !ASK_STOP.has(w)).map(askStem).filter(w => !ASK_STOP.has(w)); }
+function askHash(s) { let h = 0x811c9dc5; for (let i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 0x01000193); } return (h >>> 0).toString(36) + s.length.toString(36); }
+// split text into sentences without breaking numbers like 0.5 (no look-behind, so older iPhones can run it)
+function askSentences(text) {
+  const out = [], re = /[.!?]["”’)]*\s+(?=[A-Z0-9“"(‘])/g; let last = 0, m;
+  while ((m = re.exec(text))) { const end = m.index + m[0].trimEnd().length; out.push(text.slice(last, end).trim()); last = m.index + m[0].length; }
+  out.push(text.slice(last).trim()); return out.filter(s => s.length > 2);
+}
+const askClean = s => String(s || '').replace(/\s*\[[a-z0-9, ]+\]/gi, '').replace(/\s+/g, ' ').trim();
+
+// open a Learn card (or any card) and draw the eye to it
+function askFocus(sel, text) {
+  setTimeout(() => {
+    const norm = s => String(s || '').toLowerCase().replace(/[“”"‘’']/g, '').replace(/\s+/g, ' ').trim();
+    const want = norm(text), all = [...document.querySelectorAll(sel)];
+    const hit = !want ? all[0] : all.find(x => norm((x.querySelector('summary') || x.querySelector('h2,h3,h4') || x).textContent).includes(want)) || all.find(x => norm(x.textContent).includes(want));
+    if (!hit) return;
+    if (hit.tagName === 'DETAILS' && !hit.open) hit.open = true;
+    hit.scrollIntoView({ block: 'center', behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
+    hit.classList.remove('askflash'); void hit.offsetWidth; hit.classList.add('askflash'); setTimeout(() => hit.classList.remove('askflash'), 2400);
+  }, 80);
+}
+
+// every passage the coach can answer from, built from the same data the app shows
+let askC = null;
+function askCorpus() {
+  if (askC) return askC;
+  const L = [];
+  const add = (src, title, text, go, lead, ans) => {
+    title = askClean(title); text = askClean(text); if (!text) return;
+    // long cards are cut into a few pieces so each one stays about a paragraph
+    const sents = askSentences(text), parts = []; let cur = '';
+    for (const s of sents) { if (cur && (cur.length + s.length) > 520) { parts.push(cur); cur = s; } else cur = cur ? cur + ' ' + s : s; }
+    if (cur) parts.push(cur);
+    parts.forEach((part, part0) => L.push({ src, title, text: part, part: part0, go, lead, ans, etext: `${title}. ${part}`, key: askHash(`${title}\n${part}`) }));
+  };
+  // myths, in the same order as the Myth or proven list
+  const order = MGROUPS.map(x => x[0]), myths = MYTHS.slice().sort((a, b) => order.indexOf(a.g) - order.indexOf(b.g));
+  const VL = { myth: 'Myth', true: 'Proven', part: 'It depends' };
+  myths.forEach((m, i) => add('Myth or proven', `“${m.c}”`, `${VL[m.v] || ''}. ${m.t}`, () => { mythG = 'all'; mythF = 'all'; mythShown = i + 1; learnGo('myths'); askFocus('#lMyths details', m.c); }, VL[m.v]));
+  for (const m of MODERN) add('Modern methods', m.n, `${m.what} ${m.why}`, () => { learnGo('modern'); askFocus(`#lModern details[data-md="${m.id}"]`); });
+  for (const h of HORMONES) add('Hormones', `${h.n}, ${h.nick.toLowerCase()}`, `${h.what} What helps: ${h.helps.join(' ')} What hurts it: ${h.hurts.join(' ')} A common myth: ${h.myth[0]} ${h.myth[1] || ''} When to see a doctor: ${h.doc}`, () => { learnGo('body'); askFocus('#horm-' + h.id); });
+  for (const s of STYLES) add('Diet styles', s.n, `${s.what} Good for: ${s.good} What the research says: ${s.ev[1]} Watch out: ${s.risk} Who it suits: ${s.suits} Check with a doctor first: ${s.avoid}`, () => { learnGo('styles'); askFocus('#ds-' + s.id); });
+  for (const r of REP_SCHEMES) add('Reps and sets', r.n, `${r.what} ${r.does} Example: ${r.ex}`, () => { learnGo('reps'); askFocus('#lReps details, #lReps .card, #lReps li', r.n); });
+  for (const st of JSTAGES) { for (const b of st.body) add('Your journey', `${st.t}: ${b[0]}`, b[1], () => { learnGo('journey'); askFocus('#lJourney details', st.t); }); if (st.fix) add('Your journey', `${st.t}: what to do`, st.fix, () => { learnGo('journey'); askFocus('#lJourney details', st.t); }); }
+  for (const x of [JSLEEP, JBODY]) add('Your journey', x.t, x.text, () => { learnGo('journey'); askFocus('#lJourney details, #lJourney .card', x.t); });
+  for (const h of HABITS) add('Body comic', h.n, Object.entries(h.hits || {}).map(([k, v]) => `${(ORGANS[k] || k).replace(/^\S+\s/, '')}: ${v}`).join(' '), () => { learnGo('temple'); askFocus('#lTemple button', h.n); });
+  add('Mind and cravings', 'Craving SOS', SOS_STEPS.map(([h, t]) => `${h}. ${t}`).join(' '), () => { learnGo('mind'); askFocus('#lMind .sos'); });
+  for (const [t, w] of CRAVE) add('Mind and cravings', t, `${t} ${w}`, () => { learnGo('mind'); askFocus('#lMind .card, #lMind li', t); });
+  for (const t of TIPS) { const s0 = askSentences(t.t)[0] || t.t; add('Tip', s0.length > 70 ? s0.slice(0, 67).replace(/\s+\S*$/, '') + '…' : s0.replace(/\.$/, ''), t.t, () => learnGo(t.lp || 'body')); }
+  for (const n of NU) add('Vitamins and minerals', n.n, [n.good, n.fit, n.low && `If you are low: ${n.low}`, n.risk && `Who runs low: ${n.risk}.`, n.veg && `Vegetarian foods: ${n.veg.replace(/[.\s]+$/, '')}.`, n.nonveg && `Non-vegetarian foods: ${n.nonveg.replace(/[.\s]+$/, '')}.`, n.much && `Too much: ${n.much}`].filter(Boolean).join(' '), () => openNutrient(n.k));
+  for (const [t, fn] of GUIDE) { const fs = FOODS.filter(fn); if (fs.length) add('Food guide', t, `Foods in the app's food table that fit "${t}": ${fs.slice(0, 14).map(f => f.name).join(', ')}${fs.length > 14 ? `, and ${fs.length - 14} more` : ''}.`, () => { showTab('food'); $('gFind').value = ''; $('gBy').value = 'need'; renderGuide(); askFocus('#gList details', t); }); }
+  for (const e of EXERCISES) {
+    if (e.id === 'auto') continue;
+    let H; try { H = howTo(e.id); } catch { continue; }
+    const mus = H.m?.length ? H.m.map(k => k === 'cardio' ? 'heart and lungs' : partName(k).toLowerCase()).join(', ') : H.pat.muscles;
+    const dot = a => a.map(x => x.replace(/[.\s]+$/, '')).join('. ') + '.';
+    add('How to do it', H.name, `${H.about || ''} Works: ${mus}. Do it like this: ${dot(H.pat.cues)} Avoid: ${dot(H.pat.mistakes)}`, () => openHow(e.id), null, `Do it like this: ${dot(H.pat.cues.slice(0, 3))}`);
+  }
+  // cards whose words are written straight into the page or worked out from the profile
+  const harvest = (src, root, go) => {
+    for (const c of root) {
+      const k = c.cloneNode(true); k.querySelectorAll('button,input,select,label,.chips,ol.credits,.refs,svg,table,figure,details.proof,.eyebrow').forEach(x => x.remove());
+      const head = k.querySelector('h2,h3,h4,summary'), title = head ? [...head.childNodes].map(n => n.textContent.replace(/\p{Extended_Pictographic}|\uFE0F/gu, '').trim()).filter(Boolean).join(': ') : src; if (head) head.remove();
+      // keep words from separate lines apart, so "kcal" and "This" don't run together
+      k.querySelectorAll('p,li,div,h4,h5').forEach(x => { const t = x.textContent.trim(); if (t && !/[.!?:]$/.test(t) && !x.querySelector('p,li,div')) x.append('.'); x.append(' '); });
+      const f = src === 'The math' && k.querySelector('.formula'), mine = src === 'The math' && c.querySelector('tr.mine');
+      const first = src === 'The math' && askSentences(askClean(k.textContent))[0];
+      const ans = mine ? `For your goal (${askClean(mine.cells[0].textContent).replace(/ \(you\)$/, '')}): about ${askClean(mine.cells[1].textContent)} kcal a day, ${askClean(mine.cells[2].textContent)} a week.` : f ? `${askClean(title)}. How it's worked out: ${askClean(f.textContent).replace(/\.$/, '')}.` : first && /\d/.test(title) ? `${askClean(title)}. ${first}` : undefined;
+      add(src, title, k.textContent, () => go(title), '', ans);
+    }
+  };
+  try {
+    renderMath(); renderEat(); renderReps(); renderMind();
+    harvest('The math', document.querySelectorAll('#lMath .card'), t => { learnGo('math'); askFocus('#lMath .card', t); });
+    harvest('Eat for your goal', document.querySelectorAll('#lEat .card'), t => { learnGo('eat'); askFocus('#lEat .card', t); });
+    harvest('Reps and sets', document.querySelectorAll('#lReps .recard'), t => { learnGo('reps'); askFocus('#lReps .card', t); });
+    harvest('Mind and cravings', [...document.querySelectorAll('#lMind .card, #lMind details')].filter(x => !x.classList.contains('sos')), t => { learnGo('mind'); askFocus('#lMind .card, #lMind details', t); });
+    harvest('Hormones', document.querySelectorAll('#tab-learn .hshort'), t => { learnGo('body'); askFocus('#tab-learn .hshort'); });
+    harvest('Food guide', [...document.querySelectorAll('#tab-food .card.eat')].flatMap(c => { const hs = c.querySelectorAll(':scope > h3'); if (hs.length < 2) return [c]; return [...hs].map(h => { const d = document.createElement('div'); let n = h; do { d.append(n.cloneNode(true)); n = n.nextElementSibling; } while (n && n.tagName !== 'H3'); return d; }); }), () => { showTab('food'); askFocus('#tab-food .card.eat'); });
+    if (lpCur && curTab === 'learn') learnGo(lpCur, true);
+  } catch {}
+  // keyword index
+  const df = new Map(); let tot = 0;
+  for (const p of L) {
+    const tt = askToks(p.title), bt = askToks(p.text), tf = new Map();
+    for (const t of tt) tf.set(t, (tf.get(t) || 0) + 2);
+    for (const t of bt) tf.set(t, (tf.get(t) || 0) + 1);
+    p.tf = tf; p.tt = new Set(tt); p.len = tt.length * 2 + bt.length; tot += p.len;
+    for (const t of tf.keys()) df.set(t, (df.get(t) || 0) + 1);
+  }
+  askC = { list: L, df, avg: tot / Math.max(1, L.length), N: L.length };
+  return askC;
+}
+
+// food questions get numbers straight from the food table, never from a model
+const ASK_FOODWORD = new Set(['plain', 'boiled', 'fried', 'cooked', 'raw', 'roasted', 'curry', 'with', 'and', 'masala', 'small', 'large', 'medium', 'homemade', 'home', 'style', 'piece', 'cup', 'bowl', 'one', 'two', 'south', 'north', 'indian', 'mixed', 'dry', 'gravy', 'sabzi', 'fry', 'veg', 'vegetable', 'vegetarian', 'whole', 'white', 'light', 'tea', 'sweet', 'sugar']);
+const ASK_GEN = new Set(['protein', 'water', 'fiber', 'carb', 'fat', 'calorie', 'vitamin', 'sugar', 'salt', 'bar', 'powder', 'shake', 'drink', 'juice', 'snack', 'meal', 'breakfast', 'lunch', 'dinner', 'egg']);
+const ASK_NUTRIQ = /calor|kcal|protein|carb|fat\b|fats\b|fib(re|er)|nutrition|nutrient|serving|portion|healthy|\bgood\b|\bbad\b|how much|eat|food/i;
+function askFoods(q) {
+  const qs = new Set(askToks(q)); if (!qs.size) return [];
+  const rows = [];
+  for (const f of FOODS) {
+    const base = f.name.split(' (')[0].replace(' / ', ' or ');
+    const ft = [...new Set(askToks(base))].filter(t => !ASK_FOODWORD.has(t)); if (!ft.length) continue;
+    const hits = ft.filter(t => qs.has(t)); if (!hits.length) continue;
+    rows.push({ f, h: hits.length, frac: hits.length / ft.length, n: ft.length, real: hits.some(t => !ASK_GEN.has(t)) });
+  }
+  if (!rows.length) return [];
+  rows.sort((a, b) => b.h - a.h || b.frac - a.frac || a.n - b.n || a.f.name.length - b.f.name.length);
+  const full = rows.filter(r => r.frac === 1 && r.h === rows[0].h);
+  if (full.length) return full.slice(0, 3).map(r => r.f);
+  return ASK_NUTRIQ.test(q) ? rows.filter(r => r.frac >= 0.5 && r.real).slice(0, 3).map(r => r.f) : [];
+}
+
+// the search model, kept in a background worker
+const ASK = { st: 'off', w: null, seq: 0, wait: new Map(), vec: new Map(), files: {}, msg: '', done: 0, total: 0, last: 0, booted: false };
+const askSupported = () => typeof Worker !== 'undefined' && typeof WebAssembly !== 'undefined' && 'caches' in self && !!self.indexedDB;
+function askWorker() {
+  if (ASK.w) return ASK.w;
+  const w = new Worker('./coach-worker.js', { type: 'module' });
+  w.onmessage = e => { const m = e.data || {}; ASK.last = Date.now(); if (m.t === 'prog') return askProg(m.p); const cb = ASK.wait.get(m.id); if (!cb) return; ASK.wait.delete(m.id); if (m.t === 'err') cb.no(new Error(m.msg)); else cb.ok(m); };
+  w.onerror = e => { if (e.preventDefault) e.preventDefault(); askKill(e.message || 'The search engine could not start'); };
+  return (ASK.w = w);
+}
+function askKill(msg) { for (const cb of ASK.wait.values()) cb.no(new Error(msg)); ASK.wait.clear(); if (ASK.w) { try { ASK.w.terminate(); } catch {} ASK.w = null; } }
+function askCall(msg) { return new Promise((ok, no) => { const id = ++ASK.seq; ASK.wait.set(id, { ok, no }); try { askWorker().postMessage({ ...msg, id }); } catch (e) { ASK.wait.delete(id); no(e); } }); }
+function askProg(p) {
+  if (!p || !p.file) return;
+  if (p.status === 'progress' && p.total) ASK.files[p.file] = { l: p.loaded || 0, t: p.total };
+  else if (p.status === 'done' && ASK.files[p.file]) ASK.files[p.file].l = ASK.files[p.file].t;
+  if (ASK.st === 'loading') askPaint();
+}
+// saved answer vectors, so the work is done once
+let askDB = null;
+function askDb() {
+  if (askDB) return askDB;
+  askDB = new Promise(ok => { try { const r = indexedDB.open('fc-ask', 1); r.onupgradeneeded = () => r.result.createObjectStore('vec'); r.onsuccess = () => ok(r.result); r.onerror = () => ok(null); r.onblocked = () => ok(null); } catch { ok(null); } });
+  return askDB;
+}
+async function askVecLoad() {
+  if (ASK.vec.size) return;
+  const db = await askDb(); if (!db) return;
+  await new Promise(ok => { try { const tx = db.transaction('vec'), st = tx.objectStore('vec'), rk = st.getAllKeys(), rv = st.getAll(); tx.oncomplete = () => { rk.result.forEach((k, i) => { if (rv.result[i] instanceof Float32Array) ASK.vec.set(k, rv.result[i]); }); ok(); }; tx.onerror = () => ok(); } catch { ok(); } });
+}
+async function askVecSave(keep) {
+  const db = await askDb(); if (!db) return;
+  try { const tx = db.transaction('vec', 'readwrite'), st = tx.objectStore('vec'); st.clear(); for (const k of keep) { const v = ASK.vec.get(k); if (v) st.put(v, k); } } catch {}
+}
+async function askIndex() {
+  const C = askCorpus(); await askVecLoad();
+  const need = C.list.filter(p => !ASK.vec.has(p.key));
+  if (!need.length) return;
+  const quiet = ASK.st === 'ready' && need.length < 40;
+  if (!quiet) { ASK.st = 'indexing'; ASK.total = C.list.length; ASK.done = C.list.length - need.length; askPaint(); }
+  for (let i = 0; i < need.length; i += 16) {
+    const part = need.slice(i, i + 16), r = await askCall({ t: 'embed', texts: part.map(p => p.etext) });
+    part.forEach((p, j) => ASK.vec.set(p.key, r.data.slice(j * r.dim, (j + 1) * r.dim)));
+    ASK.done += part.length; if (!quiet) askPaint();
+  }
+  const keys = new Set(C.list.map(p => p.key)); for (const k of [...ASK.vec.keys()]) if (!keys.has(k)) ASK.vec.delete(k);
+  await askVecSave(keys);
+}
+async function askEnable(user) {
+  if (!askSupported()) { ASK.st = 'nosupport'; askPaint(); return; }
+  if (['loading', 'indexing', 'ready'].includes(ASK.st)) return;
+  ASK.dl = !!user;
+  if (user) { let p = false; try { p = !!(await navigator.storage?.persist?.()); } catch {} store.set('fc.askPersist', p ? 1 : 0); }
+  ASK.st = 'loading'; ASK.files = {}; ASK.msg = ''; ASK.last = Date.now(); askPaint();
+  const watch = setInterval(() => { if (ASK.st === 'loading' && Date.now() - ASK.last > 120000) askKill(navigator.onLine === false ? 'offline' : 'The download stopped moving'); }, 5000);
+  try {
+    await askCall({ t: 'load' });
+    store.set('fc.askModel', 1);
+    await askIndex();
+    ASK.st = 'ready';
+  } catch (e) {
+    askKill('stopped'); ASK.st = 'error';
+    ASK.msg = navigator.onLine === false || /offline|fetch|network|load failed/i.test(e.message) ? 'offline' : String(e.message || '').slice(0, 140);
+  }
+  clearInterval(watch); askPaint();
+}
+async function askBoot() {
+  if (ASK.booted) { if (ASK.st === 'ready') { askC = null; askIndex().catch(() => {}); } return; }
+  ASK.booted = true;
+  if (!askSupported()) { ASK.st = 'nosupport'; askPaint(); return; }
+  if (!store.get('fc.askModel')) { ASK.st = 'off'; askPaint(); return; }
+  let cached = false; try { const c = await caches.open('transformers-cache'); cached = !!(await c.match(ASK_MODEL_URL)); } catch {}
+  if (!cached) { ASK.st = 'cleared'; askPaint(); return; }
+  askEnable(false);
+}
+async function askRemove() {
+  if (!confirm('Remove smart search from this phone? Keyword answers keep working, and you can download it again any time.')) return;
+  askKill('removed'); ASK.vec.clear(); ASK.st = 'off'; store.set('fc.askModel', 0);
+  try { const c = await caches.open('transformers-cache'); for (const r of await c.keys()) if (r.url.includes('/Xenova/all-MiniLM-L6-v2/')) await c.delete(r); } catch {}
+  try { (await askDb())?.close(); askDB = null; indexedDB.deleteDatabase('fc-ask'); } catch {}
+  askPaint(); toast('Smart search removed from this phone');
+}
+const askMB = b => (b / 1048576).toFixed(b < 10485760 ? 1 : 0);
+function askPaint() {
+  const box = $('askAi'); if (!box) return; box.textContent = '';
+  const row = el('div', 'askrow'), txt = el('p', 'small'); row.append(txt);
+  const btn = (label, fn, cls = 'b sm') => { const b = el('button', cls, label); b.type = 'button'; b.addEventListener('click', fn); row.append(b); return b; };
+  const st = ASK.st;
+  if (st === 'off') { txt.textContent = 'Answers use keyword search now. For smarter matching, download the search model once (up to 45 MB, Wi-Fi is best). It runs on this phone and then works offline.'; btn('Download', () => askEnable(true), 'b sm p'); }
+  else if (st === 'loading') {
+    const F = Object.values(ASK.files), l = F.reduce((a, f) => a + f.l, 0), t0 = F.reduce((a, f) => a + f.t, 0), t = t0 && Math.max(t0, 23 * 1048576); // the model file is about 23 MB, so the total doesn't jump as files start
+    txt.textContent = !ASK.dl ? 'Loading smart search from this phone…' : t ? `Downloading smart search: ${askMB(l)} of ${askMB(t)} MB. Keep this screen open.` : 'Starting the search engine…';
+    const bar = el('div', 'prog'), i = el('i'); i.style.width = (t ? Math.round(100 * l / t) : 4) + '%'; bar.append(i); bar.setAttribute('role', 'progressbar'); bar.setAttribute('aria-label', 'Download'); bar.setAttribute('aria-valuenow', t ? Math.round(100 * l / t) : 0); box.append(row, bar); return;
+  } else if (st === 'indexing') {
+    txt.textContent = `Getting answers ready: ${ASK.done} of ${ASK.total}. This happens once.`;
+    const bar = el('div', 'prog'), i = el('i'); i.style.width = Math.round(100 * ASK.done / Math.max(1, ASK.total)) + '%'; bar.append(i); bar.setAttribute('role', 'progressbar'); bar.setAttribute('aria-label', 'Preparing answers'); bar.setAttribute('aria-valuenow', Math.round(100 * ASK.done / Math.max(1, ASK.total))); box.append(row, bar); return;
+  } else if (st === 'ready') {
+    const kept = store.get('fc.askPersist');
+    txt.textContent = `Smart search is on and works offline. ${kept === 1 ? 'Your phone has agreed to keep it.' : kept === 0 ? 'Your phone may clear it if space runs low. If that happens, I switch to keyword search and you can download it again.' : ''}`.trim();
+    btn('Remove', askRemove, 'linkish');
+  } else if (st === 'cleared') { txt.textContent = 'Your phone cleared the smart search download, so I\'m using keyword search for now. Download it again to get smarter matching back.'; btn('Download again', () => askEnable(true), 'b sm p'); }
+  else if (st === 'error') { txt.textContent = ASK.msg === 'offline' ? 'Smart search needs the internet once to download, and this phone seems offline. Keyword answers still work.' : `Smart search could not start (${ASK.msg || 'unknown error'}). Keyword answers still work.`; btn('Try again', () => { ASK.st = 'off'; askEnable(true); }, 'b sm'); }
+  else if (st === 'nosupport') txt.textContent = 'This browser can\'t run smart search, so answers use keyword search.';
+  box.append(row);
+}
+
+async function askSearch(q) {
+  const C = askCorpus(), mine = /\b(i|my|me|mine)\b/i.test(q), howMuch = /\bhow (much|many|fast)\b|\bwhat is my\b/i.test(q);
+  let qt = [...new Set(askToks(q))];
+  // in "how much X should I eat" the verb adds nothing, so search on X alone
+  const hasMath = C.list.some(p => p.src === 'The math' && p.ans);
+  if (mine && howMuch && hasMath) { const k = qt.filter(t => !ASK_VERB.has(t)); if (k.length && C.list.some(p => p.src === 'The math' && k.some(t => p.tt.has(t)))) qt = k; }
+  const N = C.N, idf = t => { const d = C.df.get(t) || 0; return Math.log(1 + (N - d + 0.5) / (d + 0.5)); };
+  const totIdf = qt.reduce((a, t) => a + idf(t), 0) || 1;
+  let qv = null, smart = false;
+  if (ASK.st === 'ready' || (ASK.st === 'indexing' && ASK.vec.size)) { try { const r = await askCall({ t: 'embed', texts: [q] }); qv = r.data; smart = true; } catch {} }
+  const rows = C.list.map(p => {
+    let bm = 0, hit = 0;
+    for (const t of qt) { const f = p.tf.get(t); if (!f) continue; const w = idf(t); hit += w; bm += w * f * 2.2 / (f + 1.2 * (0.25 + 0.75 * p.len / C.avg)); }
+    let tit = 0; for (const t of qt) if (p.tt.has(t)) tit += idf(t);
+    let sem = 0; const v = qv && ASK.vec.get(p.key); if (v) { for (let i = 0; i < v.length; i++) sem += v[i] * qv[i]; }
+    return { p, bm, cov: hit / totIdf, tit: tit / totIdf, sem, has: !!v };
+  });
+  const what = /^\s*(what('?s| is| are| does)|define|meaning of|who is)\b/i.test(q);
+  const howTo = /\bhow (to|do i|do you|should i) (do|perform|use)\b|\bhow to\b|\b(form|technique|cues?|posture|steps)\b/i.test(q), yesNo = /^\s*(does|do|will|is|are|can|could|would|should)\b/i.test(q);
+  for (const r of rows) r.s = (what && r.p.part === 0 ? 0.15 : 0) + (r.p.src === 'How to do it' && !howTo ? -0.12 : 0) + (yesNo && r.p.src === 'Myth or proven' ? 0.06 : 0) + (mine && (r.p.src === 'The math' || r.p.src === 'Eat for your goal') ? (howMuch && r.tit > 0 ? 0.8 : r.cov >= 0.5 ? (howMuch ? 0.35 : 0.12) : 0) : 0) + (smart ? r.sem + 0.2 * r.cov + 0.08 * r.tit + 0.02 * Math.min(r.bm, 5) : r.cov + 0.3 * r.tit + 0.04 * Math.min(r.bm, 10));
+  rows.sort((a, b) => b.s - a.s);
+  // one result per card
+  const seen = new Set(), top = [];
+  for (const r of rows) { const k = r.p.src + '|' + r.p.title; if (seen.has(k)) continue; seen.add(k); top.push(r); if (top.length >= 6) break; }
+  const b = top[0];
+  let level = 'none';
+  if (b) {
+    if (smart) level = b.sem >= 0.55 || (b.sem >= 0.47 && b.cov >= 0.3) || (b.sem >= 0.4 && b.cov >= 0.5) || (b.tit >= 0.75 && b.cov >= 0.75) ? 'good' : b.sem >= 0.33 || b.cov >= 0.6 ? 'near' : 'none';
+    else level = b.cov >= 0.6 && b.bm > 1 ? 'good' : b.cov >= 0.5 && b.tit >= 0.25 ? 'near' : 'none';
+  }
+  const foods = askFoods(q);
+  // with food numbers on screen, a guide only leads the answer when it is about that food or question
+  if (foods.length && level === 'good' && b.tit < 0.2) level = 'near';
+  return { q, top, level, smart, qv, qt, idf, foods, needProfile: mine && howMuch && !hasMath };
+}
+const ASK_PREF = [
+  [/\b(good|work|works|effective|worth|safe|healthy|bad|better|best|should i|does it)\b/i, /^(What the research says|In a |In one |Studies|Trials|Proven|Myth)/],
+  [/\b(foods?|sources?|rich in|where (do|can) i get|contains?|high in)\b/i, /^(Vegetarian foods|Non-vegetarian foods|Foods in)/],
+  [/\b(low|lack|deficien\w*|short of|symptoms?|signs?)\b/i, /^(If you are low|Who runs low)/],
+  [/\b(too much|overdose|excess|high dose|toxic)\b/i, /^Too much/],
+  [/\b(doctor|test|blood test|check(ed)?)\b/i, /^(When to see a doctor|Check with a doctor)/],
+  [/\b(raise|boost|increase|improve|lower|reduce|fix|help)\b/i, /^(What helps|Try this|Do it like this)/],
+  [/\b(who|suit|suits|for me)\b/i, /^Who it suits/],
+  [/\b(risk|side effects?|downside|danger)\b/i, /^(Watch out|Too much)/]
+];
+async function askBest(R) {
+  const p = R.top[0].p;
+  if (p.ans && p.ans.includes(' · ')) {
+    // a worked line that covers several numbers: show only the part that was asked about
+    const [head, rest] = p.ans.split(': '), segs = (rest || '').split(' · '), qs = new Set(R.qt);
+    const hit = segs.filter(sg => askToks(sg).some(t => qs.has(t)));
+    if (hit.length && hit.length < segs.length) return `${head.replace(/\. How it's worked out$/, '')}: ${hit.join(' · ').replace(/\.?$/, '.')}`;
+  }
+  if (p.ans && !(p.ans.includes(' · ') && R.qt.length)) return p.ans;
+  const ss = askSentences(p.text); if (ss.length <= 1) return ss[0] || p.text;
+  // the kind of question decides which line of the card answers it best
+  const pref = ASK_PREF.filter(([qr]) => qr.test(R.q)).map(x => x[1]), what = /^\s*(what('?s| is| are| does)|define|meaning of|who is)\b/i.test(R.q);
+  let sc = ss.map((s, i) => { const st = new Set(askToks(s)); return R.qt.reduce((a, t) => a + (st.has(t) ? R.idf(t) : 0), 0) / Math.sqrt(4 + st.size) + (pref.some(r => r.test(s)) ? 1.5 : 0) + (what && i === 0 ? 1.2 : 0); });
+  if (R.smart && R.qv) { try { const r = await askCall({ t: 'embed', texts: ss.slice(0, 12) }); sc = sc.map((x, i) => { if (i >= 12) return x; let d = 0; for (let j = 0; j < r.dim; j++) d += r.data[i * r.dim + j] * R.qv[j]; return d + 0.05 * x; }); } catch {} }
+  let i = 0; sc.forEach((x, j) => { if (x > sc[i]) i = j; });
+  if (i > 0 && /^(Also|And|But|So|This|That|These|It|They|Then)\b/.test(ss[i])) i--;
+  let out = ss[i]; if (out.length < 90 && ss[i + 1] && out.length + ss[i + 1].length < 280) out += ' ' + ss[i + 1];
+  return out;
+}
+const askNum = x => (Math.round(x * 10) / 10).toString();
+function askSrcBtn(p, cls = 'asksrc') {
+  const b = el('button', cls); b.type = 'button';
+  b.append(el('span', 'askfrom', p.src), el('span', 'askt', p.title));
+  b.setAttribute('aria-label', `Open ${p.src}: ${p.title}`);
+  b.addEventListener('click', () => p.go()); return b;
+}
+async function askAnswer(q, personal) {
+  const chat = $('lcChat'), me = el('div', 'bub me', q), bot = el('div', 'bub bot askbub');
+  chat.append(me, bot); bot.append(el('p', 'small askwait', 'Looking through the app…'));
+  me.scrollIntoView({ block: 'start' }); scrollBy(0, -70);
+  let R; try { R = await askSearch(q); } catch { R = { top: [], level: 'none', foods: [] }; }
+  bot.textContent = '';
+  if (personal) for (const line of coachSay(personal)) bot.append(el('p', '', line));
+  if (R.foods.length) {
+    bot.append(el('p', 'askh', 'From the app\'s food table'));
+    for (const f of R.foods) {
+      const b = el('button', 'askfood'); b.type = 'button';
+      b.append(el('b', '', f.name), el('span', '', ` · ${f.serving}, about ${f.g} g: ${f.kcal} kcal, ${askNum(f.p)} g protein, ${askNum(f.c)} g carbs, ${askNum(f.f)} g fat, ${askNum(f.fib)} g fibre`));
+      b.setAttribute('aria-label', `Open ${f.name} in Food`);
+      b.addEventListener('click', () => { showTab('food'); chooseFood(f.id); }); bot.append(b);
+    }
+  }
+  const showGood = R.level === 'good' && (!personal || ((R.qt || []).length >= 3 && R.top[0].s >= 0.7));
+  if (showGood) {
+    const ans = await askBest(R), p = R.top[0].p, a = el('p', 'askans');
+    if (p.lead) a.append(el('b', '', p.lead + '. '));
+    a.append(document.createTextNode(p.lead && ans.startsWith(p.lead + '.') ? ans.slice(p.lead.length + 1).trim() : ans));
+    if (R.foods.length || personal) bot.append(el('p', 'askh', 'From the app\'s guides'));
+    bot.append(a, askSrcBtn(p));
+    const more = R.top.slice(1).filter(r => r.s >= R.top[0].s - 0.12 && (R.smart ? r.sem >= 0.36 : r.cov >= 0.5)).slice(0, 2);
+    if (more.length) { bot.append(el('p', 'askh', 'Also in the app')); for (const r of more) bot.append(askSrcBtn(r.p, 'asksrc sm')); }
+  } else if (R.level === 'near' && !personal) {
+    bot.append(el('p', '', R.foods.length ? 'Those are the numbers I have. For more, these guides are the closest match:' : 'I don\'t have a direct answer to that in the app. These are the closest guides I have:'));
+    for (const r of R.top.slice(0, 3)) bot.append(askSrcBtn(r.p, 'asksrc sm'));
+  } else if (!personal && !R.foods.length) {
+    bot.append(el('p', '', 'I don\'t have that in the app yet, so I won\'t guess.'));
+    bot.append(el('p', 'small', 'I answer only from the app\'s own guides: training and exercises, food and Indian meals, myths, diets, vitamins, hormones, cravings, and your own logs.'));
+  }
+  if (R.needProfile) bot.append(el('p', 'small', 'Add your age, height and weight in Profile and I can work out your own numbers too.'));
+  if (!R.smart && R.level !== 'good' && ASK.st === 'off' && !store.get('fc.askNudged')) { store.set('fc.askNudged', 1); bot.append(el('p', 'small', 'Tip: smart search, at the top of this page, matches questions worded in your own way better.')); }
+  me.scrollIntoView({ block: 'start' }); scrollBy(0, -70);
+}
+const LC_MINE = /\b(how am i|am i (doing|getting|on track|losing|eating)|my (weight|week|day|logs?|food|meals?|calories|protein|form|sets|lifts|progress|strength|scale|plan)|today|this week|last week|i'?m craving|craving)\b/i;
+const lcMine = v => LC_MINE.test(v) || /^\s*what (should|do|can) i (eat|train|do)( next| today| now)?\s*\??\s*$/i.test(v);
 
 // ---------- "How to do it": original stick-figure drawings, cues and a YouTube search ----------
 // A pose lists points: h head, n neck, p pelvis, k/a near knee and ankle, k2/a2 far leg, e/w near elbow and wrist, e2/w2 far arm.
@@ -7158,6 +7812,7 @@ function ltabFade() { const r = $('lChips'); if (!r) return; r.classList.toggle(
   row.addEventListener('scroll', ltabFade, { passive: true }); addEventListener('resize', ltabFade);
   learnGo(store.get('fc.learnP') || 'body', true);
   document.querySelector('nav.tabs button[data-tab=learn]').addEventListener('click', () => requestAnimationFrame(() => ltabShow(true)));
+  $('lAsk').addEventListener('click', () => { showTab('coach'); renderCoach(); setTimeout(() => $('lcText').focus(), 120); });
   window.__dietFit = () => { const d = dietActive(); return d ? { name: 'Fits ' + styleById(d.id).short, fits: styleById(d.id).fits } : null; };
   renderDietBanner(); buildFoodList();
   // numbers in the math and plates follow the profile and the log
