@@ -5181,6 +5181,7 @@ async function askIndex() {
 async function askEnable(user) {
   if (!askSupported()) { ASK.st = 'nosupport'; askPaint(); return; }
   if (['loading', 'indexing', 'ready'].includes(ASK.st)) return;
+  ASK.dl = !!user;
   if (user) { let p = false; try { p = !!(await navigator.storage?.persist?.()); } catch {} store.set('fc.askPersist', p ? 1 : 0); }
   ASK.st = 'loading'; ASK.files = {}; ASK.msg = ''; ASK.last = Date.now(); askPaint();
   const watch = setInterval(() => { if (ASK.st === 'loading' && Date.now() - ASK.last > 120000) askKill(navigator.onLine === false ? 'offline' : 'The download stopped moving'); }, 5000);
@@ -5220,7 +5221,7 @@ function askPaint() {
   if (st === 'off') { txt.textContent = 'Answers use keyword search now. For smarter matching, download the search model once (up to 45 MB, Wi-Fi is best). It runs on this phone and then works offline.'; btn('Download', () => askEnable(true), 'b sm p'); }
   else if (st === 'loading') {
     const F = Object.values(ASK.files), l = F.reduce((a, f) => a + f.l, 0), t = F.reduce((a, f) => a + f.t, 0);
-    txt.textContent = t ? `Downloading smart search: ${askMB(l)} of ${askMB(t)} MB. Keep this screen open.` : 'Starting the search engine…';
+    txt.textContent = !ASK.dl ? 'Loading smart search from this phone…' : t ? `Downloading smart search: ${askMB(l)} of ${askMB(t)} MB. Keep this screen open.` : 'Starting the search engine…';
     const bar = el('div', 'prog'), i = el('i'); i.style.width = (t ? Math.round(100 * l / t) : 4) + '%'; bar.append(i); bar.setAttribute('role', 'progressbar'); bar.setAttribute('aria-label', 'Download'); bar.setAttribute('aria-valuenow', t ? Math.round(100 * l / t) : 0); box.append(row, bar); return;
   } else if (st === 'indexing') {
     txt.textContent = `Getting answers ready: ${ASK.done} of ${ASK.total}. This happens once.`;
@@ -5262,7 +5263,7 @@ async function askSearch(q) {
   const b = top[0];
   let level = 'none';
   if (b) {
-    if (smart) level = b.sem >= 0.5 || (b.sem >= 0.4 && b.cov >= 0.5) ? 'good' : b.sem >= 0.33 || b.cov >= 0.6 ? 'near' : 'none';
+    if (smart) level = b.sem >= 0.55 || (b.sem >= 0.47 && b.cov >= 0.3) || (b.sem >= 0.4 && b.cov >= 0.5) || (b.tit >= 0.75 && b.cov >= 0.75) ? 'good' : b.sem >= 0.33 || b.cov >= 0.6 ? 'near' : 'none';
     else level = b.cov >= 0.6 && b.bm > 1 ? 'good' : b.cov >= 0.5 && b.tit >= 0.25 ? 'near' : 'none';
   }
   const foods = askFoods(q);
@@ -7536,6 +7537,7 @@ function ltabFade() { const r = $('lChips'); if (!r) return; r.classList.toggle(
 </script>
 <script type="module">const h=self.claude?.hot,$=i=>document.getElementById(i),v=e=>/checkbox|radio/.test(e.type)?e.checked:e.value,was={},t={},L=new Promise(r=>addEventListener('DOMContentLoaded',r)).then(()=>document.querySelectorAll('input,textarea,select').forEach(e=>{if(/^[cr]|-o/.test(e.type)||!/[^a-z](file|select-m.*|pass(wd|words?|code|phrase|port)?|pwd|[a-z]*(secret|token)|(api|private)[\W_]*keys?|cc(n.*)?|(credit|debit)?card(n.*)?|cv[vc]|security[\W_]*(code|num.*)|ssn|iban|pin(code)?|t?otp|(account|routing)[\W_]*n(um(ber)?|o)|one-time)[^a-z]/i.test(['',e.type,e.id,e.name,e.autocomplete,e.ariaLabel,e.placeholder,e.labels?.[0]?.textContent,''].join().replace(/[A-Z]+/g,c=>' '+c)))was[e.id]=v(e)}));let n=0;for(const x of['keydown','pointerdown'])addEventListener(x,e=>e.isTrusted&&(n=0),true);addEventListener('input',e=>{t[e.target.id]=1;h?.snapshot(()=>({_:Object.keys(t).filter(i=>i in was&&$(i)).map(i=>[i,was[i],v($(i))]),n:n+1}))},true);h?.ready(async d=>{await L;if((n=d.n|0)<9)d._?.forEach(([i,a,b])=>{const e=$(i),c=e&&v(e);if(e&&was[i]===a&&c!==b)if(b===!!b)e.click();else if(e.value=b,e.value!==b)e.value=c;else for(const x of['input','change'])e.dispatchEvent(new Event(x,{bubbles:true}))})})</script>
 <script>
+if (location.search.includes('clearcache')) caches.open('transformers-cache').then(c => c.keys().then(ks => Promise.all(ks.filter(r => r.url.includes('all-MiniLM')).map(r => c.delete(r))))).then(() => { document.title = 'CLEARED'; });
 if (location.search.includes('batch')) (async () => {
   const pre = document.createElement('pre'); pre.id = 'batchOut'; pre.style.cssText = 'white-space:pre-wrap;font-size:11px;padding:8px'; document.body.prepend(pre);
   const qp = new URLSearchParams(location.search).get('q');
