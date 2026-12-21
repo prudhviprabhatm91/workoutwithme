@@ -415,7 +415,7 @@ ul.plain{padding-left:18px;margin:6px 0}ul.plain li{margin:4px 0}
 .bmempty b{color:var(--ink);font-size:16px}
 .bmfut label{display:block;margin:12px 0 4px;font-weight:600}.bmfut label span{display:block;margin-bottom:4px}.bmfut input[type=range]{width:100%;min-height:44px;accent-color:var(--acc);-webkit-appearance:none;appearance:none;background:transparent;border:0;padding:0;box-shadow:none}.bmfut input[type=range]::-webkit-slider-runnable-track{height:6px;border-radius:3px;background:var(--line)}.bmfut input[type=range]::-moz-range-track{height:6px;border-radius:3px;background:var(--line)}.bmfut input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:26px;height:26px;margin-top:-10px;border-radius:50%;background:var(--acc);border:3px solid var(--bg)}.bmfut input[type=range]::-moz-range-thumb{width:22px;height:22px;border-radius:50%;background:var(--acc);border:3px solid var(--bg)}.bmfut input[type=range]:focus-visible{outline:2px solid var(--acc);outline-offset:4px}.bmfut .big{font-size:17px;font-weight:600;margin:8px 0}
 .bmcard .pills+.pills{margin-top:8px}
-#lChips{flex-wrap:wrap;overflow:visible;margin:0;padding:2px 0 10px}
+#lChips{position:sticky;top:0;z-index:20;display:flex;gap:0;flex-wrap:nowrap;overflow-x:auto;overscroll-behavior-x:contain;scroll-snap-type:x proximity;scrollbar-width:none;margin:0 -16px 14px;padding:0 16px;background:rgba(10,12,16,.94);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);border-bottom:1px solid var(--line)}#lChips.fr{-webkit-mask-image:linear-gradient(90deg,#000 calc(100% - 36px),transparent);mask-image:linear-gradient(90deg,#000 calc(100% - 36px),transparent)}#lChips.fl{-webkit-mask-image:linear-gradient(90deg,transparent,#000 36px);mask-image:linear-gradient(90deg,transparent,#000 36px)}#lChips.fl.fr{-webkit-mask-image:linear-gradient(90deg,transparent,#000 36px,#000 calc(100% - 36px),transparent);mask-image:linear-gradient(90deg,transparent,#000 36px,#000 calc(100% - 36px),transparent)}#lChips button{flex:0 0 auto;scroll-snap-align:start;background:none;border:0;border-radius:0;padding:12px 14px 11px;min-height:48px;color:var(--mute);font:600 14px Inter,sans-serif;box-shadow:inset 0 -3px 0 transparent;transition:color .15s,box-shadow .15s}#lChips button:hover{color:var(--ink)}#lChips button[aria-selected=true]{background:none;color:var(--ink);border:0;box-shadow:inset 0 -3px 0 var(--acc)}#lChips button:focus-visible{outline:2px solid var(--acc);outline-offset:-4px}#tab-learn div[data-lp]:focus{outline:none}
 .optlist.multi button{position:relative;padding-left:44px}
 .optlist.multi button::before{content:'';position:absolute;left:8px;top:50%;width:22px;height:22px;margin-top:-11px;border:2px solid var(--mute);border-radius:7px;box-sizing:border-box}
 .optlist.multi button[aria-pressed=true]{color:var(--acc);font-weight:700}
@@ -6687,12 +6687,24 @@ function learnGo(name, noScroll) {
   $('lChips').querySelectorAll('button').forEach(b => b.setAttribute('aria-selected', b.dataset.lp === name));
   if (name === 'math') renderMath(); else if (name === 'eat') renderEat(); else if (name === 'styles') renderStyles(); else if (name === 'journey') renderJourneyLearn(); else if (name === 'temple') renderTemple(); else if (name === 'mind') renderMind(); else if (name === 'myths') renderMyths(); else if (name === 'reps') renderReps(); else if (name === 'map') renderMap(); else if (name === 'body') renderBodyMore();
   if (!noScroll && curTab !== 'learn') showTab('learn');
-  if (!noScroll) { const top = $('lChips').getBoundingClientRect().top + scrollY - 70; if (scrollY > top) scrollTo(0, Math.max(0, top)); }
+  ltabShow(noScroll);
+  if (!noScroll) { const ph = $('tab-learn').querySelector('.pagehead'), top = ph ? ph.getBoundingClientRect().bottom + scrollY : 0; if (scrollY > top) scrollTo(0, Math.max(0, top)); }
 }
+function ltabShow(noAnim) {
+  const row = $('lChips'), cur = row.querySelector('[aria-selected="true"]');
+  row.querySelectorAll('button').forEach(x => (x.tabIndex = x === cur ? 0 : -1));
+  if (cur && row.clientWidth) { const l = cur.offsetLeft - row.offsetLeft, rw = row.clientWidth; if (l < row.scrollLeft + 16 || l + cur.offsetWidth > row.scrollLeft + rw - 36) row.scrollTo({ left: Math.max(0, l - (rw - cur.offsetWidth) / 2), behavior: noAnim || matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' }); }
+  ltabFade();
+}
+function ltabFade() { const r = $('lChips'); if (!r) return; r.classList.toggle('fl', r.scrollLeft > 4); r.classList.toggle('fr', r.scrollLeft + r.clientWidth < r.scrollWidth - 4); }
 (function initLearn() {
   const row = $('lChips'); row.textContent = '';
-  for (const [k, n] of LPANELS) { const b = el('button', '', n); b.type = 'button'; b.setAttribute('role', 'tab'); b.dataset.lp = k; b.addEventListener('click', () => learnGo(k)); row.append(b); }
+  for (const [k, n] of LPANELS) { const b = el('button', '', n); b.type = 'button'; b.setAttribute('role', 'tab'); b.id = 'lt-' + k; b.setAttribute('aria-controls', 'lp-' + k); b.dataset.lp = k; b.addEventListener('click', () => learnGo(k)); row.append(b); }
+  document.querySelectorAll('#tab-learn div[data-lp]').forEach(d => { d.id = 'lp-' + d.dataset.lp; d.setAttribute('role', 'tabpanel'); d.setAttribute('aria-labelledby', 'lt-' + d.dataset.lp); });
+  row.addEventListener('keydown', e => { const k = e.key, i = LPANELS.findIndex(x => x[0] === lpCur); let j = k === 'ArrowRight' ? i + 1 : k === 'ArrowLeft' ? i - 1 : k === 'Home' ? 0 : k === 'End' ? LPANELS.length - 1 : null; if (j == null) return; e.preventDefault(); j = (j + LPANELS.length) % LPANELS.length; learnGo(LPANELS[j][0]); $('lt-' + LPANELS[j][0]).focus({ preventScroll: true }); });
+  row.addEventListener('scroll', ltabFade, { passive: true }); addEventListener('resize', ltabFade);
   learnGo(store.get('fc.learnP') || 'body', true);
+  document.querySelector('nav.tabs button[data-tab=learn]').addEventListener('click', () => requestAnimationFrame(() => ltabShow(true)));
   window.__dietFit = () => { const d = dietActive(); return d ? { name: 'Fits ' + styleById(d.id).short, fits: styleById(d.id).fits } : null; };
   renderDietBanner(); buildFoodList();
   // numbers in the math and plates follow the profile and the log
