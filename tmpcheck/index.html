@@ -8939,7 +8939,8 @@ const bmCache = {};
 // older versions kept one photo under one key: move it to its own side
 (() => { try { const old = store.get(BMAP_KEY); if (old && old.jpeg) { const v = old.view === 'back' ? 'back' : 'front'; if (!store.get(bmKey(v))) store.set(bmKey(v), old); if (store.get(bmKey(v))) localStorage.removeItem(BMAP_KEY); } } catch {} })();
 const bmHas = v => !!((bmCache[v] && bmCache[v].data) || store.get(bmKey(v)));
-const bmOnView = (m, v) => v === 'left' || v === 'right' || m.v === 'fb' || (m.v === 'f') === (v === 'front');
+const BM_SIDE_SKIP = ['lowback', 'lats'];
+const bmOnView = (m, v) => (v === 'left' || v === 'right') ? !BM_SIDE_SKIP.includes(m.id) : m.v === 'fb' || (m.v === 'f') === (v === 'front');
 
 const V2 = { add: (a, b) => [a[0] + b[0], a[1] + b[1]], sub: (a, b) => [a[0] - b[0], a[1] - b[1]], mul: (a, k) => [a[0] * k, a[1] * k], len: a => Math.hypot(a[0], a[1]), lerp: (a, b, t) => [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t] };
 const unit = a => { const l = V2.len(a) || 1; return [a[0] / l, a[1] / l]; };
@@ -9089,10 +9090,8 @@ function sideShapes(P, W, H, M) {
   const limb = (a, b, t, def) => { const c = V2.lerp(a, b, t), n = nrm(a, b), sp = bmSpan(M, c, n, def * 1.6); if (!sp || sp[0] + sp[1] < def * 0.45 || sp[0] + sp[1] > def * 2) return { w: def, c }; return { w: sp[0] + sp[1], c: V2.add(c, V2.mul(n, (sp[0] - sp[1]) / 2)) }; };
   poly('traps', [Q(S, -0.03 * h, -0.22 * h), Q(S, -0.11 * h, -0.07 * h), Q(S, -0.09 * h, 0.03 * h), Q(S, 0.01 * h, -0.05 * h)]);
   poly('chest', [Q(S, 0.04 * h, 0.03 * h), Q(S, fr(0.1) - 0.02 * h, 0.08 * h), Q(S, fr(0.26) - 0.03 * h, 0.27 * h), Q(S, fr(0.3) * 0.45, 0.31 * h), Q(S, 0.05 * h, 0.17 * h)], f);
-  poly('lats', [Q(S, -0.03 * h, 0.12 * h), Q(S, -bk(0.25) + 0.02 * h, 0.2 * h), Q(S, -bk(0.5) + 0.03 * h, 0.5 * h), Q(S, -bk(0.62) * 0.45, 0.63 * h), Q(S, -0.04 * h, 0.34 * h)], unit(V2.sub(Q(S, -0.05 * h, 0.6 * h), S)));
   poly('abs', [Q(S, fr(0.36) - 0.01 * h, 0.35 * h), Q(S, fr(0.6) - 0.01 * h, 0.6 * h), Q(S, fr(0.9) - 0.02 * h, 0.93 * h), Q(S, fr(0.9) - 0.08 * h, 0.9 * h), Q(S, fr(0.6) - 0.08 * h, 0.6 * h), Q(S, fr(0.36) - 0.07 * h, 0.37 * h)], d);
   poly('obliques', [Q(S, fr(0.36) - 0.09 * h, 0.37 * h), Q(S, fr(0.6) - 0.1 * h, 0.6 * h), Q(S, fr(0.88) - 0.11 * h, 0.9 * h), Q(S, -bk(0.85) * 0.3, 0.96 * h), Q(S, -bk(0.6) * 0.45, 0.62 * h), Q(S, -bk(0.4) * 0.35, 0.4 * h)], unit(V2.sub(Q(S, 0.05 * h, 0.95 * h), Q(S, -0.1 * h, 0.4 * h))));
-  push('lowback', belly(Q(S, -bk(0.55) + 0.045 * h, 0.5 * h), Q(S, -bk(0.95) + 0.045 * h, 0.97 * h), 0.08 * h, 0.7, 0, f));
   if (v(near[1]) > 0.3) {
     const ua = limb(S, E, 0.5, 0.2 * h), sh = V2.sub(ua.c, V2.lerp(S, E, 0.5)), a0 = V2.add(V2.lerp(S, E, 0.22), sh), a1 = V2.add(V2.lerp(S, E, 0.92), sh), n = nrm(S, E);
     push('delts', belly(Q(S, 0, -0.06 * h), V2.lerp(S, E, 0.45), Math.min(0.26 * h, ua.w * 1.25), 0.33, 0, n));
@@ -9403,13 +9402,17 @@ function bmDraw() {
   x.drawImage(src, 0, 0);
   bmapPaths = bmapMode === 'map' ? muscleShapes(P, bmView, W, H, e.M) : [];
   if (bmapMode === 'map' && bmapPaths.length) {
-    const L = bmLayer(bmapPaths, W, H), F = document.createElement('canvas'); F.width = W; F.height = H; const f = F.getContext('2d');
-    f.filter = `blur(${Math.max(1, W / 340).toFixed(1)}px)`; f.drawImage(L, 0, 0); f.filter = 'none';
-    if (e.M) { f.globalCompositeOperation = 'destination-in'; f.filter = `blur(${Math.max(1, W / 420).toFixed(1)}px)`; f.drawImage(e.M.cv, 0, 0, W, H); f.filter = 'none'; f.globalCompositeOperation = 'source-over'; }
-    x.save(); x.globalCompositeOperation = 'multiply'; x.globalAlpha = bmapSel ? 0.62 : 0.55; x.drawImage(F, 0, 0);
-    x.globalCompositeOperation = 'soft-light'; x.globalAlpha = 0.6; x.drawImage(F, 0, 0);
-    x.globalCompositeOperation = 'source-over'; x.globalAlpha = 0.14; x.drawImage(F, 0, 0); x.restore();
-    if (bmapSel) { x.save(); x.shadowColor = 'rgba(255,110,80,0.95)'; x.shadowBlur = Math.max(6, W / 40); x.strokeStyle = 'rgba(255,214,196,0.95)'; x.lineWidth = Math.max(1.5, W / 330); for (const s of bmapPaths) if (s.id === bmapSel) x.stroke(s.path); x.restore(); }
+    // thin light outlines for every muscle, and only the chosen one filled, so the photo stays clear
+    const lw = Math.max(1.2, W / 420);
+    x.save(); x.lineJoin = 'round';
+    x.strokeStyle = 'rgba(0,0,0,0.35)'; x.lineWidth = lw * 2.2; for (const s of bmapPaths) x.stroke(s.path);
+    x.strokeStyle = bmapSel ? 'rgba(255,255,255,0.35)' : 'rgba(255,255,255,0.8)'; x.lineWidth = lw; for (const s of bmapPaths) x.stroke(s.path);
+    if (bmapSel) {
+      x.fillStyle = 'rgba(214,248,58,0.28)'; x.shadowColor = 'rgba(214,248,58,0.9)'; x.shadowBlur = Math.max(6, W / 50);
+      x.strokeStyle = 'rgba(214,248,58,1)'; x.lineWidth = lw * 2;
+      for (const s of bmapPaths) if (s.id === bmapSel) { x.fill(s.path); x.stroke(s.path); }
+    }
+    x.restore();
   }
   const sel = bmapMode === 'map' && bmapSel && MUSCLES.find(m => m.id === bmapSel);
   if (sel) bmLabelTag(x, W, H, sel.n);
