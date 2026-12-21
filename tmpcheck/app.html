@@ -7023,22 +7023,26 @@ function bmFuture() {
   const out = el('p', 'big'); out.setAttribute('aria-live', 'polite');
   const pre = el('div', 'pills bmpre'); pre.setAttribute('role', 'group'); pre.setAttribute('aria-label', 'Quick choices');
   const lab1 = el('label', '', ''), r1 = Object.assign(el('input'), { type: 'range', min: -1000, max: 1000, step: 50, value: bmDelta.kcal }); r1.setAttribute('aria-label', 'Calories a day over or under what you burn');
-  const lab2 = el('label', '', ''), r2 = Object.assign(el('input'), { type: 'range', min: 4, max: 52, step: 4, value: bmDelta.wk }); r2.setAttribute('aria-label', 'Number of weeks');
+  const lab2 = el('label', '', ''), r2 = Object.assign(el('input'), { type: 'range', min: 4, max: 52, step: 2, value: bmDelta.wk }); r2.setAttribute('aria-label', 'Number of weeks');
   const t1 = el('span'), t2 = el('span'), sub = el('p', 'small');
   const presets = [[-500, '500 less'], [300, '300 more'], [500, '500 more']];
+  const span = el('div', 'pills bmpre'); span.setAttribute('role', 'group'); span.setAttribute('aria-label', 'How long');
+  for (const [k, n] of [[12, '3 months'], [26, '6 months'], [52, '1 year']]) { const b = el('button', '', n); b.type = 'button'; b.dataset.w = k; b.addEventListener('click', () => { bmDelta.wk = k; r2.value = k; upd(); }); span.append(b); }
   const upd = (redraw = true) => {
     const k = bmDelta.kcal; t1.textContent = k === 0 ? 'Eating about what you burn' : `${Math.abs(k)} kcal a day ${k > 0 ? 'more' : 'less'} than you burn`;
-    t2.textContent = `For ${bmDelta.wk} weeks`;
+    t2.textContent = `For ${bmDelta.wk} weeks${bmDelta.wk >= 8 ? `, about ${Math.round(bmDelta.wk / 4.345)} months` : ''}`;
     pre.querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', +b.dataset.k === k));
+    span.querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', +b.dataset.w === bmDelta.wk));
     const ch = bmChange(), dW = ch.dW;
     out.textContent = Math.abs(dW) < 0.3 ? 'Roughly no change in weight.' : `Roughly ${dW > 0 ? '+' : '−'}${showKg(Math.abs(dW))} in ${bmDelta.wk} weeks`;
-    sub.textContent = Math.abs(dW) < 0.3 ? '' : `Waist about ${dW > 0 ? '+' : '−'}${Math.abs(Math.round(ch.dWc))} cm, mostly ${dW > 0 ? 'fat gained' : 'fat lost'} unless you are lifting and eating enough protein. The white line on the estimate is your outline today.`;
+    const nt = Math.round(Math.abs(ch.dWc) / 2.5);
+    sub.textContent = Math.abs(dW) < 0.3 ? '' : `Waist about ${dW > 0 ? '+' : '−'}${Math.abs(Math.round(ch.dWc))} cm${nt >= 1 ? `, about ${nt} belt notch${nt > 1 ? 'es' : ''} ${dW > 0 ? 'bigger' : 'smaller'}` : ''}, mostly ${dW > 0 ? 'fat gained' : 'fat lost'} unless you are lifting and eating enough protein. The white line on the estimate is your outline today.`;
     if (redraw) bmDraw();
   };
   for (const [k, n] of presets) { const b = el('button', '', n); b.type = 'button'; b.dataset.k = k; b.setAttribute('aria-label', `${n} kcal a day`); b.addEventListener('click', () => { bmDelta.kcal = k; r1.value = k; upd(); }); pre.append(b); }
   r1.addEventListener('input', () => { bmDelta.kcal = +r1.value; upd(); }); r2.addEventListener('input', () => { bmDelta.wk = +r2.value; upd(); });
   lab1.append(t1, r1); lab2.append(t2, r2);
-  w.append(cmp, out, sub, pre, lab1, lab2);
+  w.append(cmp, out, sub, pre, lab1, span, lab2);
   if (lg) { const b = el('button', 'linkish', `Use my food log (last ${lg.n} days: about ${lg.kcal} kcal a day)`); b.type = 'button'; b.addEventListener('click', () => { bmDelta.kcal = Math.max(-1000, Math.min(1000, Math.round((lg.kcal - N.tdee) / 50) * 50)); r1.value = bmDelta.kcal; upd(); }); w.append(b); }
   else w.append(el('p', 'small', 'Log your food for 3 or more days and this starts from your own average.'));
   w.append(el('p', 'note', `Your burn is estimated at about ${N.tdee} kcal a day from your profile. The weight uses the same model as The math, which slows as your body adapts. The photo is widened or narrowed in proportion to that weight, most at the belly and waist, less at the hips, chest, thighs, arms and face. Real bodies store and lose fat in their own pattern, and training, sleep and genes all play a part. It is not a prediction of how you will look.`));
