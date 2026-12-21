@@ -6575,7 +6575,7 @@ async function bmAddPhoto(file) {
   if (!file || bmapBusy) return; bmapBusy = true; const st = $('bmStatus'); st.hidden = false; st.textContent = 'Finding your shoulders, hips and knees on this phone. The first time, the pose model downloads, then it works offline.';
   try {
     const c = await loadImage(file); let res;
-    try { res = await detectStill(c); } catch (e) { console.warn('pose', e); st.textContent = 'The pose model could not run. Check your internet connection, then try again. Your photo was not saved.'; return; }
+    try { res = await detectStill(c); } catch (e) { console.warn('pose', e); st.dataset.err = String(e && e.message || e); st.textContent = 'The pose model could not run. Check your internet connection, then try again. Your photo was not saved.'; return; }
     const lms = res?.landmarks?.[0];
     if (!lms) { st.textContent = 'I could not find a whole body. Stand back so your head to knees are in the photo, arms a little away from your sides, then try again.'; return; }
     const pts = lms.map(p => [+p.x.toFixed(4), +p.y.toFixed(4), +(p.visibility ?? 1).toFixed(2)]);
