@@ -6553,17 +6553,17 @@ function muscleShapes(P, view, W, H, M) {
       // six-pack: four blocks a side, split by the tendon lines
       const rows = [0.34, 0.45, 0.56, 0.67, 1.0];
       for (let i = 0; i < 4; i++) {
-        const v0 = rows[i] * h + 0.012 * h, v1 = rows[i + 1] * h - 0.012 * h, vm = (v0 + v1) / 2, u0 = o * 0.014 * w, u1 = absOut(rows[i]), u2 = absOut(rows[i + 1]), um = (u1 + u2) / 2;
+        const v0 = rows[i] * h + 0.005 * h, v1 = rows[i + 1] * h - 0.005 * h, vm = (v0 + v1) / 2, u0 = o * 0.007 * w, u1 = absOut(rows[i]), u2 = absOut(rows[i + 1]), um = (u1 + u2) / 2;
         poly('abs', i < 3 ? [Q(mid, u0, v0), Q(mid, (u0 + u1) / 2, v0 - 0.006 * h), Q(mid, u1, v0 + 0.01 * h), Q(mid, um + o * 0.008 * w, vm), Q(mid, u2, v1 - 0.01 * h), Q(mid, (u0 + u2) / 2, v1 + 0.006 * h), Q(mid, u0, v1), Q(mid, u0 - o * 0.004 * w, vm)]
           : [Q(mid, u0, v0), Q(mid, u1, v0 + 0.01 * h), Q(mid, um + o * 0.006 * w, v0 + 0.15 * h), Q(mid, o * 0.06 * w, v1 - 0.03 * h), Q(mid, u0, v1)], d);
       }
       if (leg) {
         const IN = [-LO[0], -LO[1]];
-        push('quads', belly(T(0.12), T(0.9), tW * 0.42, 0.5, tW * 0.27, LO));
-        push('quads', belly(T(0.5), T(0.97), tW * 0.38, 0.72, -tW * 0.24, LO));
-        push('quads', belly(T(0.04), T(0.86), tW * 0.36, 0.45, 0, LO));
+        push('quads', belly(T(0.1), T(0.9), tW * 0.5, 0.5, tW * 0.24, LO));
+        push('quads', belly(T(0.42), T(0.97), tW * 0.46, 0.7, -tW * 0.2, LO));
+        push('quads', belly(T(0.04), T(0.88), tW * 0.42, 0.45, tW * 0.02, LO));
         poly('hips', [V2.add(V2.lerp(hip, s.Hp, 0.3), V2.mul(d, 0.03 * h)), V2.add(T(0.08), V2.mul(IN, tW * 0.12)), V2.add(T(0.3), V2.mul(IN, tW * 0.42)), V2.add(T(0.55), V2.mul(IN, tW * 0.4))], unit(V2.sub(T(0.55), s.Hp)));
-        if (s.ok(27)) { const sn = limb(s.K, s.An, 0.3, 0.26 * w), ss = V2.sub(sn.c, V2.lerp(s.K, s.An, 0.3)), C = t => V2.add(V2.lerp(s.K, s.An, t), ss), CO = outN(s.K, s.An, o); push('calves', belly(C(0.1), C(0.55), sn.w * 0.3, 0.35, -sn.w * 0.3, CO)); push('calves', belly(C(0.08), C(0.72), sn.w * 0.3, 0.3, sn.w * 0.12, CO)); }
+        if (s.ok(27)) { const sn = limb(s.K, s.An, 0.3, 0.26 * w), ss = V2.sub(sn.c, V2.lerp(s.K, s.An, 0.3)), C = t => V2.add(V2.lerp(s.K, s.An, t), ss), CO = outN(s.K, s.An, o); push('calves', belly(C(0.06), C(0.6), sn.w * 0.42, 0.35, -sn.w * 0.24, CO)); push('calves', belly(C(0.04), C(0.78), sn.w * 0.4, 0.3, sn.w * 0.16, CO)); }
       }
     }
   }
@@ -6575,17 +6575,17 @@ function bmLayer(shapes, W, H) {
   const lw = Math.max(1, W / 520), anySel = !!bmapSel, step = Math.max(3, W / 150);
   for (const s of shapes) {
     const on = s.id === bmapSel, dim = anySel && !on;
-    g.save(); g.globalAlpha = dim ? 0.32 : 1;
+    g.save(); g.globalAlpha = dim ? 0.28 : 1;
     const gr = g.createRadialGradient(s.c[0] - s.rad * 0.22, s.c[1] - s.rad * 0.28, s.rad * 0.04, s.c[0], s.c[1], s.rad * 1.08);
-    gr.addColorStop(0, on ? 'rgb(236,140,124)' : 'rgb(214,112,104)'); gr.addColorStop(0.55, on ? 'rgb(206,72,66)' : 'rgb(176,58,60)'); gr.addColorStop(1, 'rgb(104,24,34)');
+    gr.addColorStop(0, on ? 'rgb(240,150,128)' : 'rgb(206,124,110)'); gr.addColorStop(0.6, on ? 'rgb(214,86,70)' : 'rgb(172,76,70)'); gr.addColorStop(1, 'rgb(112,38,40)');
     g.fillStyle = gr; g.fill(s.path); g.clip(s.path);
     // fibres run along the muscle
     const ax = s.ax, n = [-ax[1], ax[0]], R = s.rad * 1.2; g.beginPath();
     for (let k = -Math.ceil(R / step); k <= Math.ceil(R / step); k++) { const o = [s.c[0] + n[0] * k * step, s.c[1] + n[1] * k * step]; g.moveTo(o[0] - ax[0] * R, o[1] - ax[1] * R); g.lineTo(o[0] + ax[0] * R, o[1] + ax[1] * R); }
-    g.strokeStyle = 'rgba(255,214,200,0.2)'; g.lineWidth = lw * 0.8; g.stroke();
-    g.strokeStyle = 'rgba(70,10,20,0.45)'; g.lineWidth = Math.max(2, s.rad * 0.16); g.stroke(s.path);
+    g.strokeStyle = 'rgba(255,220,206,0.14)'; g.lineWidth = lw * 0.7; g.stroke();
+    g.strokeStyle = 'rgba(70,14,22,0.38)'; g.lineWidth = Math.max(2, s.rad * 0.12); g.stroke(s.path);
     g.restore();
-    g.save(); g.globalAlpha = dim ? 0.3 : 0.85; g.strokeStyle = 'rgba(58,8,16,0.75)'; g.lineWidth = lw; g.stroke(s.path); g.restore();
+    g.save(); g.globalAlpha = dim ? 0.25 : 0.7; g.strokeStyle = 'rgba(58,10,18,0.6)'; g.lineWidth = lw; g.stroke(s.path); g.restore();
   }
   return L;
 }
@@ -6875,11 +6875,11 @@ function bmDraw() {
   bmapPaths = bmapMode === 'map' ? muscleShapes(P, bmView, W, H, e.M) : [];
   if (bmapMode === 'map' && bmapPaths.length) {
     const L = bmLayer(bmapPaths, W, H), F = document.createElement('canvas'); F.width = W; F.height = H; const f = F.getContext('2d');
-    f.filter = `blur(${Math.max(1, W / 650).toFixed(1)}px)`; f.drawImage(L, 0, 0); f.filter = 'none';
+    f.filter = `blur(${Math.max(1, W / 340).toFixed(1)}px)`; f.drawImage(L, 0, 0); f.filter = 'none';
     if (e.M) { f.globalCompositeOperation = 'destination-in'; f.filter = `blur(${Math.max(1, W / 420).toFixed(1)}px)`; f.drawImage(e.M.cv, 0, 0, W, H); f.filter = 'none'; f.globalCompositeOperation = 'source-over'; }
-    x.save(); x.globalCompositeOperation = 'multiply'; x.globalAlpha = 0.8; x.drawImage(F, 0, 0);
-    x.globalCompositeOperation = 'soft-light'; x.globalAlpha = 0.75; x.drawImage(F, 0, 0);
-    x.globalCompositeOperation = 'source-over'; x.globalAlpha = 0.3; x.drawImage(F, 0, 0); x.restore();
+    x.save(); x.globalCompositeOperation = 'multiply'; x.globalAlpha = bmapSel ? 0.62 : 0.55; x.drawImage(F, 0, 0);
+    x.globalCompositeOperation = 'soft-light'; x.globalAlpha = 0.6; x.drawImage(F, 0, 0);
+    x.globalCompositeOperation = 'source-over'; x.globalAlpha = 0.14; x.drawImage(F, 0, 0); x.restore();
     if (bmapSel) { x.save(); x.shadowColor = 'rgba(255,110,80,0.95)'; x.shadowBlur = Math.max(6, W / 40); x.strokeStyle = 'rgba(255,214,196,0.95)'; x.lineWidth = Math.max(1.5, W / 330); for (const s of bmapPaths) if (s.id === bmapSel) x.stroke(s.path); x.restore(); }
   }
   const sel = bmapMode === 'map' && bmapSel && MUSCLES.find(m => m.id === bmapSel);
