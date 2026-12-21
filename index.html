@@ -91,6 +91,7 @@ input[type=search]{padding-left:42px;background-image:url("data:image/svg+xml,%3
 .tile small{display:block;font:500 12px Inter,sans-serif;opacity:.7;margin-top:2px}
 .hero{background:linear-gradient(135deg,#1d2410,#13161d 70%);border-color:rgba(198,244,50,.35)}
 .hero h2{font-size:22px;margin-bottom:6px}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:10px}.row2 label{min-width:0}
 .mini{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:8px}
 .mini div{background:var(--s2);border-radius:14px;padding:10px 8px;text-align:center}
 .mini b{display:block;font:800 24px Outfit,sans-serif}
@@ -698,8 +699,9 @@ details.wlog{margin:10px 0 0}details.wlog summary{font-size:14px;color:var(--mut
     <button class="tile" data-go="plan" type="button"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h10"/></svg></span><span>Workouts<small>Free programs</small></span></button>
   </div>
   <div class="card">
-    <div class="cardhead"><h3>Today's training</h3><span class="small">estimates</span></div>
-    <div class="mini"><div><b id="hSets">0</b><span>sets done</span></div><div><b id="hBurn">0</b><span>kcal burned</span></div><div><b id="hLeft">–</b><span>kcal left to eat</span></div></div>
+    <div class="cardhead"><h3>Today's training</h3><button class="linkish actOpen" type="button">+ Log an activity</button></div>
+    <div class="mini"><div><b id="hSets">0</b><span>sets done</span></div><div><b id="hBurn">0</b><span>kcal burned (estimate)</span></div><div><b id="hLeft">–</b><span>kcal left to eat</span></div></div>
+    <p class="small" id="hActs" hidden></p>
   </div>
   <div class="card coachcard"><div class="cardhead"><h3>Coach</h3><button class="linkish" data-go="coach" type="button">Ask</button></div><p id="hCoachLine" class="small"></p></div>
   <div class="card">
@@ -735,8 +737,11 @@ details.wlog{margin:10px 0 0}details.wlog summary{font-size:14px;color:var(--mut
   <div class="chips" id="exCats" role="tablist" aria-label="Equipment"></div>
   <div class="chips" id="exParts" role="tablist" aria-label="Body part"></div>
   <input id="exFind" type="search" placeholder="Search exercises or muscles" autocomplete="off" aria-label="Search exercises">
+  <div class="alert info" id="exActHint" hidden><span>Walks, runs, rides and sports aren't camera exercises. Log them here instead.</span> <button class="b p actOpen" type="button" id="exActBtn">Log a walk or activity</button></div>
   <select id="exercise" aria-label="Exercise"></select>
   <button class="linkish" id="luPick" type="button">+ Pick several exercises for today's workout</button>
+  <button class="linkish actOpen" type="button">+ Log a walk, run, sport or other activity</button>
+  <button class="linkish" id="manOpen" type="button">+ Add sets without the camera</button>
 <button class="linkish" type="button" data-reps>Reps and sets for your goal</button>
   <div class="card lineup" id="lineup" hidden>
     <div class="cardhead"><h3>Today's workout</h3><span class="small" id="luCount" aria-live="polite"></span></div>
@@ -785,7 +790,7 @@ details.wlog{margin:10px 0 0}details.wlog summary{font-size:14px;color:var(--mut
     <p><b>Partial rep:</b> you moved more than halfway but turned back before the full position. These are shown separately and not added to your reps.</p>
     <p><b>Form score:</b> each rep starts at 100. A main form fault takes off 15 points and a minor one 8. The set score is the average of its reps. Range is compared with your best rep in the set.</p>
     <p><b>Tempo and time under tension:</b> the seconds spent lowering and lifting each rep, added up over the set.</p>
-    <p><b>Calories burned:</b> MET × your resting burn per minute × minutes. When your age, height and sex are filled in, 1 MET is your own resting burn (Mifflin-St Jeor ÷ 1440); otherwise it's 3.5 mL of oxygen per kg per minute. The lifting MET comes from the 2024 Adult Compendium of Physical Activities and goes up with effort: 3.5 for lighter sets (code 02054), 5.0 for squats, deadlifts and other big lifts (02052), 6.0 for heavy, vigorous sets (02050). Effort is the weight you type as a share of your best estimated one-rep max for that exercise; with no history it's judged from the reps and the exercise. Because those values are whole-session averages, the minutes include the rest before each set, up to 3 minutes. A small extra for lifting the weight itself (weight × 9.81 × about 0.35 to 0.5 m of travel × reps, at about 22% muscle efficiency) is added, never more than a quarter of the total, and a 5% after-burn is added at the end of each set. The planned number for today's workout assumes 3 sets of 10, 3 s a rep and 90 s rest, with your last weight for each. Weights follow your kg or lb setting. Treat every number as an estimate within roughly 20 to 30 percent.</p>
+    <p><b>Calories burned:</b> MET × 3.5 × your weight in kg ÷ 200, per minute (1 MET is 3.5 mL of oxygen per kg per minute, the standard in the 2024 Adult Compendium of Physical Activities). Activities you log by hand (walks, runs, sports) use the Compendium MET for what you picked, and a walk or run with a distance gets its pace from your speed. The lifting MET comes from the 2024 Adult Compendium of Physical Activities and goes up with effort: 3.5 for lighter sets (code 02054), 5.0 for squats, deadlifts and other big lifts (02052), 6.0 for heavy, vigorous sets (02050). Effort is the weight you type as a share of your best estimated one-rep max for that exercise; with no history it's judged from the reps and the exercise. Because those values are whole-session averages, the minutes include the rest before each set, up to 3 minutes. A small extra for lifting the weight itself (weight × 9.81 × about 0.35 to 0.5 m of travel × reps, at about 22% muscle efficiency) is added, never more than a quarter of the total, and a 5% after-burn is added at the end of each set. The planned number for today's workout assumes 3 sets of 10, 3 s a rep and 90 s rest, with your last weight for each. Weights follow your kg or lb setting. Treat every number as an estimate within roughly 20 to 30 percent.</p>
     <p><b>Limits:</b> everything comes from 2D joint positions the phone camera sees. It does not measure the weight lifted, heart rate or muscle effort. Frames where your joints aren't clearly visible are skipped, not guessed.</p>
   </details>
 </section>
@@ -898,7 +903,7 @@ details.wlog{margin:10px 0 0}details.wlog summary{font-size:14px;color:var(--mut
       </div>
     </div>
     <p class="small" id="fMacros"></p>
-    <p class="small">Burned in today's logged sets: <b id="fBurn">0</b> kcal (estimate).</p>
+    <p class="small">Burned today in sets and activities: <b id="fBurn">0</b> kcal (estimate).</p>
   </div>
 
   <div class="card" id="nuCard">
@@ -1245,6 +1250,34 @@ details.wlog{margin:10px 0 0}details.wlog summary{font-size:14px;color:var(--mut
   <label class="full">Weight used<span class="unitrow"><input id="setKg" type="number" inputmode="decimal" min="0" step="any" placeholder="None"><span class="seg useg" data-u="w" role="group" aria-label="Weight unit"><button type="button" data-v="kg">kg</button><button type="button" data-v="lb">lb</button></span></span></label>
   <p class="err" id="setErr" role="alert"></p>
   <button class="b p" id="setSave" type="button" style="width:100%;margin-top:12px">Save</button>
+</div></dialog>
+<dialog id="actDlg" class="sheetdlg" aria-labelledby="actDlgT"><div class="sheet"><div class="cardhead"><h2 id="actDlgT">Log an activity</h2><button class="iconx" id="actDlgX" type="button" aria-label="Close"><svg viewBox="0 0 24 24" fill="none" stroke-width="2.4" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+  <label class="full">What did you do?<select id="actType"></select></label>
+  <label class="full">How hard or how fast?<select id="actOpt"></select></label>
+  <label class="full">Minutes<input id="actMin" type="number" inputmode="numeric" min="1" max="600" step="1" placeholder="e.g. 30"></label>
+  <p class="err" id="actMinErr" role="alert"></p>
+  <label class="full">Distance (optional)<span class="unitrow"><input id="actKm" type="number" inputmode="decimal" min="0" step="any" placeholder="e.g. 2.5"><span class="small" id="actKmU">km</span></span></label>
+  <p class="err" id="actKmErr" role="alert"></p>
+  <label class="full">Steps (optional)<input id="actSteps" type="number" inputmode="numeric" min="0" max="100000" step="1" placeholder="from your phone or watch"></label>
+  <p class="err" id="actStepsErr" role="alert"></p>
+  <div class="row2"><label>Day<input id="actDate" type="date"></label><label>Time (optional)<input id="actTime" type="time"></label></div>
+  <p class="err" id="actDateErr" role="alert"></p>
+  <p class="small" id="actEst" aria-live="polite"></p>
+  <button class="b p" id="actSave" type="button" style="width:100%;margin-top:12px">Save activity</button>
+  <button class="b" id="actDel" type="button" style="width:100%;margin-top:8px" hidden>Delete this activity</button>
+</div></dialog>
+<dialog id="manDlg" class="sheetdlg" aria-labelledby="manDlgT"><div class="sheet"><div class="cardhead"><h2 id="manDlgT">Add sets without the camera</h2><button class="iconx" id="manDlgX" type="button" aria-label="Close"><svg viewBox="0 0 24 24" fill="none" stroke-width="2.4" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+  <label class="full">Find the exercise<input id="manFind" type="search" autocomplete="off" placeholder="e.g. bench press, lat pulldown"></label>
+  <label class="full">Exercise<select id="manEx"></select></label>
+  <p class="err" id="manExErr" role="alert"></p>
+  <div class="row2"><label>Sets<input id="manSets" type="number" inputmode="numeric" min="1" max="20" step="1" value="3"></label><label id="manRepsL">Reps each<input id="manReps" type="number" inputmode="numeric" min="1" max="100" step="1" placeholder="10"></label></div>
+  <p class="err" id="manRepsErr" role="alert"></p>
+  <label class="full">Weight used (optional)<span class="unitrow"><input id="manKg" type="number" inputmode="decimal" min="0" step="any" placeholder="None"><span class="seg useg" data-u="w" role="group" aria-label="Weight unit"><button type="button" data-v="kg">kg</button><button type="button" data-v="lb">lb</button></span></span></label>
+  <p class="err" id="manKgErr" role="alert"></p>
+  <div class="row2"><label>Day<input id="manDate" type="date"></label><label>Time (optional)<input id="manTime" type="time"></label></div>
+  <p class="err" id="manDateErr" role="alert"></p>
+  <p class="small" id="manEst" aria-live="polite"></p>
+  <button class="b p" id="manSave" type="button" style="width:100%;margin-top:12px">Save sets</button>
 </div></dialog>
 <div class="undobar" id="undoBar" hidden role="status"><span id="undoMsg"></span><button type="button" id="undoBtn">Undo</button></div>
 
@@ -2175,41 +2208,179 @@ function needProfile() { const p = profile(); $('setupNote').hidden = !!(+p.pWei
 document.querySelectorAll('#tab-me input,#tab-me select').forEach(e => e.addEventListener('input', needProfile));
 needProfile();
 document.querySelectorAll('[data-go]').forEach(b => b.addEventListener('click', () => showTab(b.dataset.go)));
-// calories burned. 1 MET is your own resting burn per minute (Mifflin-St Jeor ÷ 1440) when age, height and sex are filled in, else 3.5 mL/kg/min (× kg ÷ 200).
-// Lifting MET by effort, 2024 Adult Compendium: 02054 3.5 (8 to 15 reps, varied resistance), 02052 5.0 (squats, deadlifts), 02050 6.0 (vigorous, heavy).
-// Compendium lifting values are whole-session averages, so the MET runs over lifting time plus rest.
-function oneMetKcalMin() {
-  const p = profile(), kg = +p.pWeight, cm = +p.pHeight, age = +p.pAge;
-  if (!kg) return null;
-  if (cm && age) { const rmr = 10 * kg + 6.25 * cm - 5 * age + (p.pSex === 'Female' ? -161 : 5); if (rmr > 800 && rmr < 4000) return rmr / 1440; }
-  return 3.5 * kg / 200;
+// <core:burn>
+// Calories burned while lifting. Pure functions: no DOM, no browser APIs, no storage.
+// Shared by the web app (inlined into index.html by tools/inline-core.mjs) and, later, the React Native app.
+// Units in and out: kg, cm, seconds, kcal.
+
+// Epley estimated one-rep max; less reliable above 12 reps
+function e1rm(kg, reps) { return reps > 0 && kg > 0 ? kg * (1 + Math.min(reps, 12) / 30) : 0; }
+
+// 1 MET in kcal per minute: 3.5 mL O2 per kg per minute = kg × 3.5 ÷ 200 (the Compendium's standard).
+// The Compendium's "corrected METs" re-express intensity against your own resting rate, but the energy works out the same, so we use the standard.
+function oneMetKcal(person) { const kg = +person?.kg; return kg > 0 ? 3.5 * kg / 200 : null; }
+
+// typical travel of the weight in metres, from the exercise name
+function romOf(name) {
+  const t = String(name || '').toLowerCase();
+  if (/curl|extension|raise|fly|flye|kickback|pushdown|shrug|calf/.test(t)) return 0.35;
+  if (/squat|lunge|split|step.?up|deadlift|rdl|thrust|bridge|leg press|row|pulldown|pull.?up|chin/.test(t)) return 0.5;
+  if (/press|push|bench|dip/.test(t)) return 0.45;
+  return 0.4;
 }
-const romOf = ex => { const t = `${ex?.id || ''} ${ex?.name || ''}`.toLowerCase(); return /curl|extension|raise|fly|flye|kickback|pushdown|shrug|calf/.test(t) ? 0.35 : /squat|lunge|split|step.?up|deadlift|rdl|thrust|bridge|leg press|row|pulldown|pull.?up|chin/.test(t) ? 0.5 : /press|push|bench|dip/.test(t) ? 0.45 : 0.4; };
-const isCompound = ex => romOf(ex) >= 0.45;
-function bestE1rm(id) { let b = 0; try { for (const r of J.sets) if (r.ex === id && r.kg && r.reps) b = Math.max(b, e1rm(r.kg, r.reps)); } catch {} return b; }
-function lastLoad(id) { try { for (let i = J.sets.length - 1; i >= 0; i--) if (J.sets[i].ex === id && J.sets[i].kg) return J.sets[i].kg; } catch {} return 0; }
-function liftMet(ex, loadKg, reps) {
-  if (!ex || ex.timed || !(loadKg > 0)) return { met: metOf(ex || {}), why: 'exercise type' };
-  const best = bestE1rm(ex.id), rel = best ? loadKg / best : null;
+
+// Lifting MET by effort, 2024 Adult Compendium of Physical Activities:
+// 02054 3.5 (multiple exercises, 8 to 15 reps, varied resistance), 02052 5.0 (squats, deadlift), 02050 6.0 (vigorous)
+function liftMet({ baseMet = 5, timed = false, compound = true, loadKg = 0, reps = 0, best1rm = 0 } = {}) {
+  if (timed || !(loadKg > 0)) return { met: baseMet, why: 'exercise type' };
+  const rel = best1rm > 0 ? loadKg / best1rm : null;
   let met, why;
   if (rel != null) { met = rel >= 0.75 ? 6 : rel >= 0.5 ? 5 : 3.5; why = `${Math.round(rel * 100)}% of your best`; }
-  else { met = reps && reps <= 6 ? 6 : isCompound(ex) && (!reps || reps <= 12) ? 5 : 3.5; why = 'reps and exercise'; }
-  if (!isCompound(ex)) met = Math.min(met, 5);
+  else { met = reps && reps <= 6 ? 6 : compound && (!reps || reps <= 12) ? 5 : 3.5; why = 'reps and exercise'; }
+  if (!compound) met = Math.min(met, 5);
   return { met, why };
 }
-// One set or a plan: { kcal, lift, work, after, min, met } or null without body weight. Range ±25%.
+
+// Burn for one set or a plan. The MET runs over lifting time plus rest (Compendium lifting values are whole-session averages).
+// Load add-on: weight × 9.81 × travel × reps ÷ 0.22 muscle efficiency, never above a quarter of the MET part. After-burn: 5%.
+// Returns { kcal, lift, work, after, min } or null. Treat as ±25%.
+function setBurn({ oneMet, met, sets = 1, reps = 0, secPerRep = 3, workSec, restSec, loadKg = 0, rom = 0.4, timed = false } = {}) {
+  if (!(oneMet > 0) || !(met > 0)) return null;
+  sets = Math.max(1, Math.min(20, sets)); reps = Math.max(0, Math.min(100, reps)); loadKg = Math.max(0, Math.min(500, +loadKg || 0));
+  const work_s = workSec != null ? workSec : (timed ? 30 : reps * secPerRep) * sets;
+  const rest_s = Math.max(0, Math.min(600 * sets, restSec != null ? restSec : (sets - 1) * 90));
+  if (!(work_s > 0)) return null;
+  const lift = met * oneMet * (work_s + rest_s) / 60;
+  const work = loadKg && !timed ? Math.min(lift * 0.25, loadKg * 9.81 * rom * reps * sets / 0.22 / 4184) : 0;
+  const after = (lift + work) * 0.05;
+  return { kcal: lift + work + after, lift, work, after, min: (work_s + rest_s) / 60 };
+}
+// </core:burn>
+// <core:activity>
+// Activities logged by hand (a walk after lunch, a run, a game). Pure functions: no DOM, no storage.
+// MET values and codes from the 2024 Adult Compendium of Physical Activities.
+// Stored in SI units: minutes, km, steps; dates as ISO yyyy-mm-dd, time as HH:MM.
+
+const ACTIVITY_SCHEMA = 1;
+const ACTIVITIES = [
+  { id: 'walk', name: 'Walk', speeds: true, opts: [
+    { id: 'easy', name: 'Easy, about 4 km/h', code: '17170', met: 3.0 },
+    { id: 'moderate', name: 'Moderate, 4.5 to 5.5 km/h', code: '17190', met: 3.8 },
+    { id: 'brisk', name: 'Brisk, 5.6 to 6.3 km/h', code: '17200', met: 4.8 },
+    { id: 'verybrisk', name: 'Very brisk, 6.4 to 7.1 km/h', code: '17220', met: 5.5 },
+    { id: 'incline', name: 'Uphill or incline, 1 to 5%', code: '17034', met: 5.3 },
+    { id: 'steep', name: 'Steep uphill, 6 to 10%', code: '17035', met: 7.0 }] },
+  { id: 'run', name: 'Run or jog', speeds: true, opts: [
+    { id: 'jogwalk', name: 'Jog and walk mix', code: '12010', met: 6.0 },
+    { id: 'jog', name: 'Jog, your own pace', code: '12020', met: 7.5 },
+    { id: 'r8', name: 'Run, about 8 km/h', code: '12030', met: 8.5 },
+    { id: 'r10', name: 'Run, about 10 km/h', code: '12050', met: 9.3 }] },
+  { id: 'cycle', name: 'Cycle', opts: [
+    { id: 'easy', name: 'Easy, under 16 km/h', code: '01010', met: 4.0 },
+    { id: 'light', name: 'Leisure, 16 to 19 km/h', code: '01020', met: 6.8 },
+    { id: 'moderate', name: 'Moderate, 19 to 22 km/h', code: '01030', met: 8.0 },
+    { id: 'gym', name: 'Gym bike, general', code: '01200', met: 6.8 }] },
+  { id: 'swim', name: 'Swim', opts: [
+    { id: 'leisure', name: 'Leisure, not laps', code: '18310', met: 6.0 },
+    { id: 'laps', name: 'Laps, slow', code: '18240', met: 5.8 },
+    { id: 'fast', name: 'Laps, fast', code: '18230', met: 9.8 }] },
+  { id: 'sport', name: 'Sport', opts: [
+    { id: 'badminton', name: 'Badminton', code: '15030', met: 5.5 },
+    { id: 'cricket', name: 'Cricket', code: '15150', met: 4.8 },
+    { id: 'football', name: 'Football, casual', code: '15610', met: 7.0 },
+    { id: 'basketball', name: 'Basketball', code: '15055', met: 7.5 },
+    { id: 'tennis', name: 'Tennis', code: '15675', met: 6.8 },
+    { id: 'tt', name: 'Table tennis', code: '15660', met: 4.0 },
+    { id: 'volleyball', name: 'Volleyball', code: '15710', met: 4.0 }] },
+  { id: 'yoga', name: 'Yoga or stretching', opts: [
+    { id: 'hatha', name: 'Hatha or general yoga', code: '02150', met: 2.3 },
+    { id: 'power', name: 'Power yoga', code: '02160', met: 4.0 },
+    { id: 'stretch', name: 'Stretching', code: '02101', met: 2.3 }] },
+  { id: 'other', name: 'Other', opts: [
+    { id: 'elliptical', name: 'Cross trainer, moderate', code: '02048', met: 5.0 },
+    { id: 'rower', name: 'Rowing machine, moderate', code: '02071', met: 5.0 },
+    { id: 'light', name: 'Something light', code: '17250', met: 3.5 },
+    { id: 'hard', name: 'Something hard', code: '02040', met: 7.5 }] }
+];
+
+function activityOption(type, opt) {
+  const a = ACTIVITIES.find(x => x.id === type); if (!a) return null;
+  return { a, o: a.opts.find(x => x.id === opt) || a.opts[0] };
+}
+// pick the walking or running option from the speed, when distance and time are both known
+function optionFromSpeed(type, km, min) {
+  if (!(km > 0) || !(min > 0)) return null;
+  const v = km / (min / 60);
+  if (type === 'walk') return v < 4.5 ? 'easy' : v < 5.6 ? 'moderate' : v < 6.4 ? 'brisk' : 'verybrisk';
+  if (type === 'run') return v < 7 ? 'jog' : v < 9 ? 'r8' : 'r10';
+  return null;
+}
+// kcal for the activity: MET × 3.5 mL O2 per kg per minute (kg × MET × minutes × 3.5 ÷ 200), the Compendium's standard
+function activityKcal({ kg, met, min }) { return kg > 0 && met > 0 && min > 0 ? met * 3.5 * kg / 200 * min : null; }
+
+const clean = (v, n) => String(v ?? '').normalize('NFKC').replace(/[\u0000-\u001F\u007F-\u009F\u200B-\u200F\u202A-\u202E\u2060-\u2069\uFEFF]/g, '').replace(/https?:\/\/\S+|www\.\S+/gi, '').replace(/\s+/g, ' ').trim().slice(0, n);
+// Checks what was typed and builds the record to store. today is yyyy-mm-dd on the phone.
+function buildActivity(input, today, kg) {
+  const errs = {};
+  const hit = activityOption(input.type, input.opt); if (!hit) errs.type = 'Pick what you did.';
+  const min = +input.min, km = input.km === '' || input.km == null ? null : +input.km, steps = input.steps === '' || input.steps == null ? null : Math.round(+input.steps);
+  if (!(min >= 1 && min <= 600)) errs.min = 'Enter the minutes, from 1 to 600.';
+  if (km != null && !(km > 0 && km <= 200)) errs.km = 'Distance goes from 0.1 to 200 km, or leave it empty.';
+  if (steps != null && !(steps > 0 && steps <= 100000)) errs.steps = 'Steps go from 1 to 100,000, or leave them empty.';
+  const date = String(input.date || '');
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(date)) errs.date = 'Pick the day.';
+  else if (date > today) errs.date = "That day hasn't happened yet.";
+  else if (Date.parse(today) - Date.parse(date) > 366 * 864e5) errs.date = 'Pick a day in the last year.';
+  const time = /^\d{2}:\d{2}$/.test(input.time || '') ? input.time : null;
+  if (Object.keys(errs).length) return { errs };
+  let o = hit.o;
+  if (hit.a.speeds && km && o.id !== 'incline' && o.id !== 'steep' && o.id !== 'jogwalk') { const s = optionFromSpeed(hit.a.id, km, min); if (s) o = hit.a.opts.find(x => x.id === s); }
+  const kcal = activityKcal({ kg, met: o.met, min });
+  const name = `${hit.a.name}: ${o.name.split(',')[0].toLowerCase()}`;
+  return { rec: { v: ACTIVITY_SCHEMA, kind: 'activity', type: hit.a.id, opt: o.id, code: o.code, met: o.met, name, cat: 'Activity', date, time, min: Math.round(min), km: km != null ? Math.round(km * 100) / 100 : null, steps, kcal: kcal != null ? Math.round(kcal) : null, note: clean(input.note, 80) || null } };
+}
+// older or imported records to the current shape
+function migrateActivity(r) {
+  if (!r || r.kind !== 'activity') return r;
+  const out = { ...r }; if (!out.v) out.v = 1;
+  return out;
+}
+// kcal from activities on one day
+function activityKcalOn(records, date) { return (records || []).filter(r => r && r.kind === 'activity' && r.date === date).reduce((a, r) => a + (+r.kcal || 0), 0); }
+// </core:activity>
+// <core:manual>
+// Gym sets typed in by hand, without the camera. Pure: checks the input and builds one record per set.
+// Weights are stored in kg; lb is converted here. Dates are ISO yyyy-mm-dd, time HH:MM.
+const MANUAL_SCHEMA = 1;
+function buildManualSets(input, today) {
+  const errs = {}, ex = input.ex;
+  if (!ex || !ex.id || ex.id === 'auto') errs.ex = 'Pick the exercise.';
+  const sets = Math.round(+input.sets), reps = Math.round(+input.reps), timed = !!ex?.timed;
+  if (!(sets >= 1 && sets <= 20)) errs.reps = 'Sets go from 1 to 20.';
+  else if (!(reps >= 1 && reps <= (timed ? 3600 : 100))) errs.reps = timed ? 'Enter the seconds held, from 1 to 3600.' : 'Enter the reps, from 1 to 100.';
+  const raw = input.load === '' || input.load == null ? 0 : +input.load, kg = input.unit === 'lb' ? raw * 0.45359237 : raw;
+  if (!(Number.isFinite(kg) && kg >= 0 && kg <= 500)) errs.kg = `Enter a weight up to ${input.unit === 'lb' ? '1100 lb' : '500 kg'}, or leave it empty.`;
+  const date = String(input.date || '');
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(date)) errs.date = 'Pick the day.';
+  else if (date > today) errs.date = "That day hasn't happened yet.";
+  else if (Date.parse(today) - Date.parse(date) > 366 * 864e5) errs.date = 'Pick a day in the last year.';
+  if (Object.keys(errs).length) return { errs };
+  const time = /^\d{2}:\d{2}$/.test(input.time || '') ? input.time : null, kgR = kg ? Math.round(kg * 10) / 10 : null;
+  const recs = [];
+  for (let i = 0; i < sets; i++) recs.push({ v: MANUAL_SCHEMA, manual: true, date, time, ex: ex.id, name: ex.name, timed, reps: timed ? 0 : reps, seconds: timed ? reps : null, partial: 0, score: null, kg: timed ? null : kgR, cue: null, setNo: i + 1 });
+  return { recs, sets, reps, kg: kgR };
+}
+// </core:manual>
+// app side of the calorie maths: reads the profile, the log and the exercise list, then calls the pure core above
+function oneMetKcalMin() { const p = profile(); return oneMetKcal({ kg: +p.pWeight, cm: +p.pHeight, age: +p.pAge, sex: p.pSex }); }
+const exRom = ex => romOf(`${ex?.id || ''} ${ex?.name || ''}`);
+function bestE1rm(id) { let b = 0; try { for (const r of J.sets) if (r.ex === id && r.kg && r.reps) b = Math.max(b, e1rm(r.kg, r.reps)); } catch {} return b; }
+function lastLoad(id) { try { for (let i = J.sets.length - 1; i >= 0; i--) if (J.sets[i].ex === id && J.sets[i].kg) return J.sets[i].kg; } catch {} return 0; }
 function liftKcal(ex, o = {}) {
-  const k1 = oneMetKcalMin(); if (!k1 || !ex) return null;
-  const sets = Math.max(1, Math.min(20, o.sets || 1)), reps = Math.max(0, Math.min(100, o.reps || 0)), load = Math.max(0, Math.min(500, +o.loadKg || 0));
-  const workSec = o.workSec != null ? o.workSec : (ex.timed ? 30 : reps * (o.secPerRep || 3)) * sets;
-  const restSec = Math.max(0, Math.min(sets > 1 ? 600 * sets : 600, o.restSec != null ? o.restSec : (sets - 1) * 90));
-  if (!workSec) return null;
-  const { met, why } = liftMet(ex, load, reps);
-  const lift = met * k1 * (workSec + restSec) / 60;
-  // lifting the weight itself: load × 9.81 × range × reps ÷ 0.22 muscle efficiency, in kcal, never more than a quarter of the rest
-  const work = load && !ex.timed ? Math.min(lift * 0.25, load * 9.81 * romOf(ex) * reps * sets / 0.22 / 4184) : 0;
-  const after = (lift + work) * 0.05; // small after-burn (EPOC), labelled
-  return { kcal: lift + work + after, lift, work, after, min: (workSec + restSec) / 60, met, why };
+  if (!ex) return null;
+  const m = liftMet({ baseMet: metOf(ex), timed: !!ex.timed, compound: exRom(ex) >= 0.45, loadKg: +o.loadKg || 0, reps: o.reps || 0, best1rm: bestE1rm(ex.id) });
+  const r = setBurn({ oneMet: oneMetKcalMin(), met: m.met, sets: o.sets, reps: o.reps, secPerRep: o.secPerRep, workSec: o.workSec, restSec: o.restSec, loadKg: o.loadKg, rom: exRom(ex), timed: !!ex.timed });
+  return r && { ...r, met: m.met, why: m.why };
 }
 function kcalFor(ex, seconds) { if (!seconds) return null; const r = liftKcal(ex, { workSec: seconds, restSec: 0 }); return r && r.lift; }
 const loadKgNow = () => { const v = +($('setLoad')?.value || 0); return v > 0 ? (units.w === 'lb' ? v * 0.45359237 : v) : 0; };
@@ -2557,8 +2728,10 @@ function buildParts() {
     box.append(b);
   }
 }
+const ACT_WORDS = /\b(walk\w*|run\w*|jog\w*|cycl\w*|bike|biking|ride|riding|cardio|steps?|swim\w*|sports?|badminton|cricket|football|soccer|tennis|basketball|volleyball|yoga|hike|hiking|trek\w*|stroll|activity|activities)\b/;
 function buildList(pickFirst) {
   const q = $('exFind').value.trim().toLowerCase(), cur = exSel.value || store.get('fc.ex') || 'goblet';
+  const actQ = ACT_WORDS.test(q); $('exActHint').hidden = !actQ;
   const words = q.split(/\s+/).filter(Boolean);
   const match = e => e.id === 'auto' || ((exCat === 'All' || e.g === exCat) && (exPart === 'all' || (e.m || []).includes(exPart)) && words.every(w => exWords(e).includes(w)));
   exSel.textContent = '';
@@ -2581,6 +2754,7 @@ function buildList(pickFirst) {
     list.forEach(e => add(og, e)); exSel.append(og);
     first = first || list[0].id;
   }
+  if (actQ && !first) { add(exSel, EXERCISES.find(e => e.id === cur) || EXERCISES[0]); exSel.selectedIndex = exSel.options.length - 1; return; } // an activity word with no camera match: keep the exercise you had
   const keep = [...exSel.options].some(o => o.value === cur);
   // tapping a body part or a kind of equipment jumps to the best move for it; typing keeps what you had if it still fits
   const pick = pickFirst === 'jump' && (exCat !== 'All' || exPart !== 'all') && first ? first : keep && !(pickFirst && (q || exCat !== 'All' || exPart !== 'all') && !EXERCISES.find(e => e.id === cur && match(e) && e.id !== 'auto')) ? cur : (first || 'auto');
@@ -3276,7 +3450,7 @@ function foodTargets() {
 function renderFood() {
   const log = foodLog(), t = foodTargets(), sum = { kcal: 0, p: 0, c: 0, f: 0, fib: 0 };
   for (const it of log.items) { const fd = portion(it); if (!fd) continue; for (const k in sum) sum[k] += fd[k] * it.n; }
-  const burned = sessionGet().kcal;
+  const burned = sessionGet().kcal + actKcalToday();
   $('fKcal').textContent = Math.round(sum.kcal); $('fProt').textContent = Math.round(sum.p); $('fBurn').textContent = Math.round(burned);
   $('fKcalT').textContent = t ? `of ${t.kcal}` : 'no target yet';
   $('fProtT').textContent = t ? `of ${t.protein} g` : '';
@@ -5261,7 +5435,7 @@ function renderHome() {
   $('hKcal').textContent = Math.round(sum.kcal); $('hProt').textContent = Math.round(sum.p); $('hWater').textContent = (w.ml / 1000).toFixed(1);
   $('hKcalOf').textContent = t ? `of ${t.kcal}` : 'add profile'; $('hProtOf').textContent = t ? `of ${t.protein} g` : 'add profile'; $('hWaterOf').textContent = wt ? `of ${(wt / 1000).toFixed(1)} L` : 'add profile';
   ring('hKcalRing', sum.kcal, t?.kcal); ring('hProtRing', sum.p, t?.protein); ring('hWaterRing', w.ml, wt);
-  $('hSets').textContent = s.sets; $('hBurn').textContent = Math.round(s.kcal); $('hLeft').textContent = t ? Math.max(0, Math.round(t.kcal - sum.kcal)) : '–';
+  const actK = actKcalToday(); $('hSets').textContent = s.sets + manToday().n; $('hBurn').textContent = Math.round(s.kcal + actK); actHomeLine(); $('hLeft').textContent = t ? Math.max(0, Math.round(t.kcal - sum.kcal)) : '–';
   $('hSetup').hidden = !!(+p.pWeight && +p.pHeight && +p.pAge);
   const hr = new Date().getHours();
   $('hHi').textContent = hr < 12 ? 'Good morning' : hr < 17 ? 'Good afternoon' : 'Good evening';
@@ -5574,7 +5748,7 @@ async function jAddWorkout(p) {
 async function jLoad() {
   try {
     const [days, sets, workouts, photos] = await Promise.all(['days', 'sets', 'workouts', 'photos'].map(s => jdb.all(s)));
-    J.days = new Map(days.map(d => [d.date, d])); J.sets = sets.sort((a, b) => a.ts - b.ts); J.workouts = workouts.sort((a, b) => a.ts - b.ts); J.photos = photos.sort((a, b) => (a.date < b.date ? -1 : 1));
+    J.days = new Map(days.map(d => [d.date, d])); J.sets = sets.sort((a, b) => a.ts - b.ts); J.workouts = workouts.map(migrateActivity).sort((a, b) => a.ts - b.ts); J.photos = photos.sort((a, b) => (a.date < b.date ? -1 : 1));
   } catch {}
   J.ready = true; window.__jReady = true;
 }
@@ -5591,7 +5765,6 @@ function slopePerWeek(pts, lastDays = 28) {
   let num = 0, den = 0; for (let i = 0; i < n; i++) { num += (xs[i] - mx) * (ys[i] - my); den += (xs[i] - mx) ** 2; }
   return den ? (num / den) * 7 : null;
 }
-function e1rm(kg, reps) { return reps > 0 && kg > 0 ? kg * (1 + Math.min(reps, 12) / 30) : 0; } // Epley; less reliable above 12 reps
 function trainDays() { return new Set([...J.sets.map(s => s.date), ...J.workouts.map(w => w.date)]); }
 function journeyStats() {
   const today = dkey(), p = profile(), cm = +p.pHeight;
@@ -5998,9 +6171,10 @@ function renderSetList() {
   if (!items.length) { ul.append(el('li', 'small', 'Nothing yet. Sets you record in Train and programs you mark done show here.')); return; }
   for (const { r, kind } of items) {
     const li = el('li');
-    const txt = kind === 'set' ? `${fmtDay(r.date)}: ${r.name}, ${r.timed ? `${r.seconds || 0} s hold` : `${r.reps} reps`}${r.kg ? ' × ' + showKg(r.kg) : ''}${r.score != null ? `, form ${r.score}/100` : ''}` : `${fmtDay(r.date)}: ${r.name} (${r.min} min)`;
+    const txt = kind === 'set' ? `${fmtDay(r.date)}: ${r.name}, ${r.timed ? `${r.seconds || 0} s hold` : `${r.reps} reps`}${r.kg ? ' × ' + showKg(r.kg) : ''}${r.score != null ? `, form ${r.score}/100` : ''}${r.manual ? ', typed in' : ''}` : r.kind === 'activity' ? `${fmtDay(r.date)}${r.time ? ' ' + r.time : ''}: ${r.name}, ${r.min} min${r.km ? ', ' + actDist(r.km) : ''}${r.steps ? ', ' + r.steps.toLocaleString() + ' steps' : ''}${r.kcal != null ? `, about ${r.kcal} kcal` : ''}` : `${fmtDay(r.date)}: ${r.name} (${r.min} min)`;
     li.append(el('span', '', txt));
     const acts = el('span', 'acts');
+    if (r.kind === 'activity') { const ed = el('button', 'linkish', 'Edit'); ed.type = 'button'; ed.setAttribute('aria-label', `Edit ${r.name} on ${fmtDay(r.date)}`); ed.addEventListener('click', () => actOpen(r)); acts.append(ed); }
     if (kind === 'set') { const ed = el('button', 'linkish', 'Edit'); ed.type = 'button'; ed.setAttribute('aria-label', `Edit ${r.name} on ${fmtDay(r.date)}`); ed.addEventListener('click', () => openSetEdit(r)); acts.append(ed); }
     const del = el('button', 'linkish', 'Delete'); del.type = 'button'; del.setAttribute('aria-label', `Delete ${r.name} on ${fmtDay(r.date)}`);
     del.addEventListener('click', async () => {
@@ -6008,11 +6182,133 @@ function renderSetList() {
       const idx = arr.indexOf(r); if (idx >= 0) arr.splice(idx, 1);
       try { if (r.id != null) await jdb.del(store_, r.id); } catch {}
       renderJourney(); renderHome();
-      undoOffer(`${kind === 'set' ? 'Set' : 'Workout'} deleted`, async () => { delete keep.id; try { await jdb.put(store_, keep); } catch {} arr.push(keep); arr.sort((a, b) => a.ts - b.ts); renderJourney(); renderHome(); });
+      undoOffer(`${kind === 'set' ? 'Set' : r.kind === 'activity' ? 'Activity' : 'Workout'} deleted`, async () => { delete keep.id; try { await jdb.put(store_, keep); } catch {} arr.push(keep); arr.sort((a, b) => a.ts - b.ts); renderJourney(); renderHome(); });
     });
     acts.append(del); li.append(acts); ul.append(li);
   }
 }
+// activities logged by hand: a walk, run, ride, swim, sport or yoga. The maths and checks are in core/activity.mjs.
+let actEditing = null;
+const actMiles = () => units.l === 'in';
+const actDist = km => actMiles() ? `${Math.round(km / 1.609344 * 100) / 100} mi` : `${km} km`;
+function actKcalToday() { try { return activityKcalOn(J.workouts, dkey()) + manToday().k; } catch { return 0; } }
+function actHomeLine() {
+  const box = $('hActs'); if (!box) return; let L = [];
+  try { L = J.workouts.filter(r => r.kind === 'activity' && r.date === dkey()); } catch {}
+  box.hidden = !L.length; box.textContent = L.length ? 'Activities today: ' + L.map(r => `${r.name}, ${r.min} min${r.kcal != null ? `, about ${r.kcal} kcal` : ''}`).join('; ') + '.' : '';
+}
+function actFillOpts(sel) { const hit = activityOption($('actType').value); const o = $('actOpt'); o.textContent = ''; for (const x of hit.a.opts) o.append(new Option(x.name, x.id)); if (sel) o.value = sel; }
+function actInput() {
+  const km = $('actKm').value === '' ? '' : (+$('actKm').value) * (actMiles() ? 1.609344 : 1);
+  return { type: $('actType').value, opt: $('actOpt').value, min: $('actMin').value, km, steps: $('actSteps').value, date: $('actDate').value, time: $('actTime').value };
+}
+function actEstimate() {
+  const r = buildActivity(actInput(), dkey(), +profile().pWeight);
+  if (!+profile().pWeight) return ($('actEst').textContent = 'Add your weight in Profile to see the calories.');
+  if (r.errs) return ($('actEst').textContent = '');
+  $('actEst').textContent = `About ${r.rec.kcal} kcal (${Math.round(r.rec.kcal * 0.75)} to ${Math.round(r.rec.kcal * 1.25)}), an estimate${r.rec.opt !== $('actOpt').value ? `. Your speed says ${activityOption(r.rec.type, r.rec.opt).o.name.split(',')[0].toLowerCase()}, so I used that` : ''}.`;
+}
+function actOpen(rec) {
+  actEditing = rec && rec.kind === 'activity' ? rec : null;
+  const r = actEditing ? migrateActivity(actEditing) : null;
+  $('actDlgT').textContent = r ? 'Edit activity' : 'Log an activity'; $('actDel').hidden = !r;
+  const t = $('actType'); if (!t.options.length) for (const a of ACTIVITIES) t.append(new Option(a.name, a.id));
+  t.value = r?.type || store.get('fc.actLast') || 'walk'; actFillOpts(r?.opt);
+  $('actMin').value = r?.min || ''; $('actKm').value = r?.km ? (actMiles() ? Math.round(r.km / 1.609344 * 100) / 100 : r.km) : ''; $('actSteps').value = r?.steps || '';
+  $('actKmU').textContent = actMiles() ? 'miles' : 'km';
+  $('actDate').max = dkey(); $('actDate').value = r?.date || dkey(); $('actTime').value = r?.time || (r ? '' : new Date().toTimeString().slice(0, 5));
+  for (const k of ['actMinErr', 'actKmErr', 'actStepsErr', 'actDateErr']) $(k).textContent = '';
+  actEstimate();
+  const d = $('actDlg'); if (d.showModal) d.showModal(); else d.setAttribute('open', '');
+}
+function actClose() { const d = $('actDlg'); if (d.close) d.close(); else d.removeAttribute('open'); actEditing = null; }
+document.querySelectorAll('.actOpen').forEach(b => b.addEventListener('click', () => actOpen()));
+$('actDlgX').addEventListener('click', actClose);
+$('actDlg').addEventListener('click', e => { if (e.target === $('actDlg')) actClose(); });
+$('actType').addEventListener('change', () => { actFillOpts(); actEstimate(); });
+for (const id of ['actOpt', 'actMin', 'actKm', 'actSteps', 'actDate', 'actTime']) $(id).addEventListener('input', actEstimate);
+$('actOpt').addEventListener('change', actEstimate);
+$('actSave').addEventListener('click', async () => {
+  const r = buildActivity(actInput(), dkey(), +profile().pWeight), E_ = r.errs || {};
+  $('actMinErr').textContent = E_.min || E_.type || ''; $('actKmErr').textContent = E_.km || ''; $('actStepsErr').textContent = E_.steps || ''; $('actDateErr').textContent = E_.date || '';
+  if (r.errs) { $(E_.min ? 'actMin' : E_.km ? 'actKm' : E_.steps ? 'actSteps' : 'actDate').focus(); return; }
+  const b = $('actSave'); b.disabled = true;
+  try {
+    const rec = r.rec; rec.ts = Date.parse(`${rec.date}T${rec.time || '12:00'}:00`) || Date.now();
+    if (actEditing) { rec.id = actEditing.id; const i = J.workouts.indexOf(actEditing); if (i >= 0) J.workouts[i] = rec; else J.workouts.push(rec); }
+    else J.workouts.push(rec);
+    J.workouts.sort((a, b2) => a.ts - b2.ts); jPersist();
+    try { await jdb.put('workouts', rec); } catch {}
+    store.set('fc.actLast', rec.type);
+    const was = actEditing; actClose();
+    renderJourney(); renderHome(); if (typeof renderFood === 'function') renderFood();
+    toast(`${was ? 'Updated' : 'Saved'}: ${rec.name}, ${rec.min} min${rec.kcal != null ? `, about ${rec.kcal} kcal` : ''}`);
+  } finally { b.disabled = false; }
+});
+$('actDel').addEventListener('click', async () => {
+  const r = actEditing; if (!r) return; const keep = { ...r };
+  const i = J.workouts.indexOf(r); if (i >= 0) J.workouts.splice(i, 1);
+  try { if (r.id != null) await jdb.del('workouts', r.id); } catch {}
+  actClose(); renderJourney(); renderHome(); if (typeof renderFood === 'function') renderFood();
+  undoOffer('Activity deleted', async () => { delete keep.id; try { await jdb.put('workouts', keep); } catch {} J.workouts.push(keep); J.workouts.sort((a, b2) => a.ts - b2.ts); renderJourney(); renderHome(); if (typeof renderFood === 'function') renderFood(); });
+});
+// gym sets typed in by hand: same records as camera sets, marked manual, so Progress and calories include them
+function manExList() {
+  const q = $('manFind').value.trim().toLowerCase().split(/\s+/).filter(Boolean), sel = $('manEx'), was = sel.value;
+  sel.textContent = '';
+  const L = EXERCISES.filter(e => e.id !== 'auto' && e.g !== 'Stretching and mobility' && q.every(w => exWords(e).includes(w))).slice(0, 80);
+  for (const e of L) sel.append(new Option(e.name, e.id));
+  if (!L.length) sel.append(new Option('No match. Try another word.', ''));
+  if (L.some(e => e.id === was)) sel.value = was;
+  manUi();
+}
+function manUi() {
+  const ex = EXERCISES.find(e => e.id === $('manEx').value);
+  $('manRepsL').firstChild.textContent = ex?.timed ? 'Seconds each' : 'Reps each';
+  manEstimate();
+}
+function manInput() { return { ex: EXERCISES.find(e => e.id === $('manEx').value), sets: $('manSets').value, reps: $('manReps').value, load: $('manKg').value, unit: units.w, date: $('manDate').value, time: $('manTime').value }; }
+function manEstimate() {
+  const r = buildManualSets(manInput(), dkey());
+  if (r.errs) return ($('manEst').textContent = '');
+  const ex = manInput().ex, k = liftKcal(ex, ex.timed ? { sets: r.sets, workSec: r.reps * r.sets } : { sets: r.sets, reps: r.reps, loadKg: r.kg || 0 });
+  $('manEst').textContent = k ? `About ${Math.round(k.kcal)} kcal for these ${r.sets} sets, counting 90 s rest between them (an estimate).` : 'Add your weight in Profile to see the calories.';
+}
+function manOpen() {
+  $('manFind').value = ''; $('manSets').value = 3; $('manReps').value = ''; $('manKg').value = '';
+  $('manDate').max = dkey(); $('manDate').value = dkey(); $('manTime').value = new Date().toTimeString().slice(0, 5);
+  for (const k of ['manExErr', 'manRepsErr', 'manKgErr', 'manDateErr']) $(k).textContent = '';
+  manExList(); const cur = exSel.value; if (cur && cur !== 'auto' && [...$('manEx').options].some(o => o.value === cur)) $('manEx').value = cur; manUi();
+  const d = $('manDlg'); if (d.showModal) d.showModal(); else d.setAttribute('open', '');
+}
+function manClose() { const d = $('manDlg'); if (d.close) d.close(); else d.removeAttribute('open'); }
+$('manOpen').addEventListener('click', manOpen);
+$('manDlgX').addEventListener('click', manClose);
+$('manDlg').addEventListener('click', e => { if (e.target === $('manDlg')) manClose(); });
+$('manFind').addEventListener('input', manExList);
+$('manEx').addEventListener('change', manUi);
+for (const id of ['manSets', 'manReps', 'manKg', 'manDate']) $(id).addEventListener('input', manEstimate);
+$('manSave').addEventListener('click', async () => {
+  const inp = manInput(), r = buildManualSets(inp, dkey()), E_ = r.errs || {};
+  $('manExErr').textContent = E_.ex || ''; $('manRepsErr').textContent = E_.reps || ''; $('manKgErr').textContent = E_.kg || ''; $('manDateErr').textContent = E_.date || '';
+  if (r.errs) return;
+  const b = $('manSave'); b.disabled = true;
+  try {
+    const base = Date.parse(`${r.recs[0].date}T${r.recs[0].time || '12:00'}:00`) || Date.now(), ex = inp.ex;
+    for (const [i, rec] of r.recs.entries()) {
+      const k = liftKcal(ex, ex.timed ? { workSec: rec.seconds, restSec: i ? 90 : 0 } : { reps: rec.reps, loadKg: rec.kg || 0, restSec: i ? 90 : 0 });
+      rec.kcal = k ? Math.round(k.kcal * 10) / 10 : null; rec.ts = base + i * 1000;
+      J.sets.push(rec); try { await jdb.put('sets', rec); } catch {}
+    }
+    J.sets.sort((a, b2) => a.ts - b2.ts); jPersist();
+    if (r.recs[0].date === dkey()) luCountSet && r.recs.forEach(() => luCountSet(ex.id));
+    manClose(); renderJourney(); renderHome(); if (typeof renderFood === 'function') renderFood();
+    const tot = r.recs.reduce((a, x) => a + (x.kcal || 0), 0);
+    toast(`Saved ${r.sets} set${r.sets > 1 ? 's' : ''} of ${ex.name}${tot ? `, about ${Math.round(tot)} kcal` : ''}`);
+  } finally { b.disabled = false; }
+});
+// kcal and sets typed in by hand today (camera sets are already in the session total)
+function manToday() { let n = 0, k = 0; try { for (const r of J.sets) if (r.manual && r.date === dkey()) { n++; k += +r.kcal || 0; } } catch {} return { n, k }; }
 function openSetEdit(r) {
   setEditing = r; $('setDlgT').textContent = `Edit ${r.name}`; $('setErr').textContent = '';
   $('setRepsL').hidden = !!r.timed; $('setSecsL').hidden = !r.timed;

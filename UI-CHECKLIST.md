@@ -50,3 +50,9 @@ Check at 360, 390 and 412 px wide, in portrait and landscape, on the live site, 
 - [ ] Dates and times in the phone's own time zone and format.
 - [ ] No personal data in any public file. Grep for personal details before every push.
 - [ ] Every study or guideline link was checked before it was added.
+
+## Ready for the phone app (see PORTABILITY.md)
+- [ ] New maths, parsing, scoring or guardrail logic goes in `core/` as pure functions with tests, then `node tools/inline-core.mjs`.
+- [ ] Browser features (storage, camera, models, speech, files, notifications) are reached through an adapter, not called from UI code.
+- [ ] Stored data: SI units, ISO dates, ids not positions, a version and a migration when the shape changes.
+- [ ] Logic stays out of render code and HTML attributes. New text goes in a string table.
