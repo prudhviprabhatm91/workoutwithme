@@ -3969,7 +3969,7 @@ $('fToday').addEventListener('click', () => { fDay = null; foodEditEnd(); render
 const TFJS = 'https://cdn.jsdelivr.net/npm/@huggingface/transformers@3.8.1';
 const CLIP = 'Xenova/clip-vit-base-patch32';
 const SCAN_HINT = 'Take or upload a photo of your plate. The page guesses the dish on your phone, then you confirm it and pick the portion. Guesses can be wrong, so always check.';
-const SCAN_SURE = 0.2, SCAN_PART = 0.12; // below SCAN_SURE the page says it isn't sure (set from tests on 138 food photos)
+const SCAN_SURE = 0.35, SCAN_PART = 0.25; // from a run on the 138 food pictures: at 0.35 about 9 in 10 top picks were right; below it the page says it is not sure
 const RECOG_TPL = [n => `a photo of ${n}, a type of food.`, n => `a top-down photo of a bowl or plate of ${n}.`];
 let clipP = null, clipMsg = '', clipLoad = {};
 function clipProgress(p) {
