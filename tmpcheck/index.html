@@ -5916,7 +5916,7 @@ function renderVit() {
 }
 function renderVitSet() {
   const box = $('hVitSetBox'), plan = vitPlan(); box.textContent = '';
-  const om = document.createElement('label'); om.textContent = 'Also track omega-3';
+  const om = document.createElement('label'); om.className = 'switch'; om.textContent = 'Also track omega-3';
   const cb = document.createElement('input'); cb.type = 'checkbox'; cb.checked = plan.omega;
   cb.addEventListener('change', () => { store.set('fc.vitPlan', { ...vitPlan(), omega: cb.checked }); renderVit(); renderVitSet(); });
   om.append(cb); box.append(om);
