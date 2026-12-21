@@ -190,7 +190,6 @@ ol.plan li::before{content:counter(p);position:absolute;left:14px;top:14px;width
 .macros{display:flex;gap:8px;flex-wrap:wrap;margin-top:4px}
 #fMacros{margin:6px 0 0}
 .preview{max-width:100%;max-height:240px;border-radius:14px;margin:10px 0;display:block}
-#fCam{width:100%;border-radius:16px;margin:10px 0;background:#000}
 #fGuesses{gap:8px}
 #fGuesses .b{flex:0 0 auto;min-height:44px;padding:8px 14px;border-radius:999px;font-size:14px}
 #fGuesses .b:first-child{background:var(--acc);color:var(--accink);border-color:var(--acc)}
@@ -594,6 +593,60 @@ body.pglock{overflow:hidden}
 .pgbar{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;padding:10px 12px calc(12px + env(safe-area-inset-bottom))}
 .pgbar .b{min-height:48px}
 .pgbar [hidden]{display:none}
+.scanimg{position:relative;display:inline-block;max-width:100%}.scanimg .preview{margin:10px 0 4px}.scanx{position:absolute;top:16px;right:6px;background:rgba(10,12,16,.82)}
+.scanprog{height:6px;border-radius:9px;background:var(--s3);overflow:hidden;margin:4px 0 8px}.scanprog i{display:block;height:100%;width:3%;background:var(--acc);border-radius:9px;transition:width .3s}.scanprog.busy i{animation:sbusy 1.2s ease-in-out infinite alternate}
+@keyframes sbusy{from{margin-left:0}to{margin-left:65%}}
+.glist{display:flex;flex-direction:column;gap:8px;margin:6px 0 10px}
+.gchip{display:flex;align-items:center;gap:12px;width:100%;text-align:left;background:var(--s2);border:1px solid var(--line);border-radius:14px;padding:8px 12px;min-height:56px;color:var(--ink);font:inherit;cursor:pointer}
+.gchip .gt{display:flex;flex-direction:column;min-width:0}.gchip .gt b{font-size:15px}.gchip .gt small{color:var(--mute);font-size:13px}
+.gchip.added{border-color:var(--good)}.gchip.added .gt small{color:var(--good)}
+.fnew{width:100%;margin-top:12px}
+.gseg{display:grid;grid-template-columns:repeat(3,1fr);gap:4px;background:var(--s2);border:1px solid var(--line);border-radius:14px;padding:4px;margin:6px 0 8px}
+.gseg button{border:0;background:none;color:var(--mute);font:600 13.5px Inter,sans-serif;border-radius:10px;min-height:44px;padding:6px 4px;cursor:pointer;line-height:1.2}
+.gseg button[aria-selected=true]{background:var(--acc);color:var(--accink)}
+.gcard{background:var(--s1);border:1px solid var(--line);border-radius:18px;padding:14px;margin:10px 0}.gcard h4{margin:0;font:700 17px Outfit,Inter,sans-serif}.gcard>.small{margin:4px 0 8px}
+.gcard.warn{border-color:rgba(255,107,107,.45)}
+.gpicks{list-style:none;margin:0;padding:0;counter-reset:g}.gpicks li{counter-increment:g;border-top:1px solid var(--line)}.gpicks li:first-child{border-top:0}
+.gpicks button{display:flex;align-items:center;gap:10px;width:100%;background:none;border:0;color:var(--ink);font:inherit;text-align:left;padding:8px 0;min-height:56px;cursor:pointer}
+.gpicks button::before{content:counter(g);font:700 13px Inter,sans-serif;color:var(--mute);width:16px;flex:none}
+.gpicks .gt{display:flex;flex-direction:column;flex:1;min-width:0}.gpicks .gt b{font-size:15px;font-weight:600}.gpicks .gt small{color:var(--mute);font-size:12.5px}
+.gpicks .fic{width:36px;height:36px;font-size:19px;border-radius:11px}
+.gv{flex:none;background:rgba(198,244,50,.12);color:var(--acc);font:700 13px Inter,sans-serif;border-radius:999px;padding:5px 10px;white-space:nowrap}.gv.warn{background:rgba(255,107,107,.12);color:var(--warn)}
+.gsub{display:flex;align-items:center;gap:8px;margin:18px 0 4px;font:700 15px Outfit,Inter,sans-serif}
+.scard{background:var(--s1);border:1px solid var(--line);border-radius:16px;padding:12px 14px;margin:8px 0}.scard .stop{display:flex;align-items:center;justify-content:space-between;gap:10px}.scard .small{margin:6px 0 2px}
+.scard .slog{min-height:44px;padding:8px 16px;font-size:14px}
+.ssrc{font-size:12.5px;color:var(--mute);margin:4px 0 0}.ssrc a{color:var(--acc)}
+.sgrade span{display:inline-block;border-radius:999px;padding:4px 12px;font:700 13px Inter,sans-serif;background:var(--s3);color:var(--g,var(--ink));border:1px solid var(--g,var(--line))}
+.sfields{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:6px 0}.sfield{display:flex;flex-direction:column;gap:4px;font-size:13px;color:var(--mute)}.sfield.mine span::after{content:" · yours";color:var(--acc)}
+#fSuppUL:empty{display:none}
+.myrow{display:flex;gap:8px;align-items:stretch;margin-top:6px}.myrow input{flex:1}.myrow .b{min-height:48px;padding:8px 14px}
+.myings{list-style:none;margin:8px 0;padding:0}.myings li{display:flex;align-items:center;gap:8px;margin:6px 0}.myings select{flex:1;min-width:0}.myings input{width:76px;flex:none}
+.estbox{background:rgba(198,244,50,.07);border:1px solid rgba(198,244,50,.3);border-radius:14px;padding:10px 12px;font-size:14px;margin:10px 0}
+.mygrid{display:grid;grid-template-columns:1fr 1fr;gap:8px}.mygrid label{display:flex;flex-direction:column;gap:4px;font-size:13px;color:var(--mute)}
+details.wlog{margin:10px 0 0}details.wlog summary{font-size:14px;color:var(--mute)}.wlist{list-style:none;margin:0;padding:0}.wlist li{display:flex;justify-content:space-between;align-items:center;gap:8px;border-top:1px solid var(--line);font-size:14px}
+.fit .tipline { display: block; margin-top: 6px; padding: 8px 10px; border-radius: 10px; background: color-mix(in srgb, var(--acc) 12%, transparent); color: var(--ink); font-size: .92em; }
+.stage video.mirror,.stage canvas.mirror{transform:scaleX(-1)}
+.stagebtn{position:absolute;z-index:5;width:48px;height:48px;min-height:0;border-radius:50%;border:1px solid rgba(255,255,255,.35);background:rgba(10,12,16,.72);color:#fff;display:grid;place-items:center;padding:0;cursor:pointer;-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}
+.stagebtn svg{width:24px;height:24px;stroke:#fff}
+.stagebtn.sx{top:max(10px,env(safe-area-inset-top));right:10px}
+.stagebtn.sflip{top:max(10px,env(safe-area-inset-top));left:10px}
+.stage .hud{padding-top:64px}
+.pgstage .stagebtn.sx{top:10px;right:10px}
+.camrow{display:flex;align-items:center;gap:10px;margin:10px 0 0;font:600 14px Inter,sans-serif;color:var(--mute)}
+.cseg{display:flex;flex:1;background:var(--s2);border:1px solid var(--line);border-radius:12px;padding:3px;gap:2px}
+.cseg button{flex:1;border:0;background:none;color:var(--mute);font:600 13.5px Inter,sans-serif;border-radius:9px;min-height:44px;padding:4px 8px;cursor:pointer}
+.cseg button[aria-pressed=true]{background:var(--acc);color:var(--accink)}
+@media (orientation:landscape) and (max-height:500px){.stage{max-height:88vh}.stagebtn{width:44px;height:44px}}
+.avcard{display:flex;gap:14px;align-items:flex-start}
+.avwrap{flex:none;width:84px;height:84px;border-radius:50%;overflow:hidden;background:var(--s3);border:2px solid var(--acc);display:grid;place-items:center}
+.avwrap img{width:100%;height:100%;object-fit:cover}
+.avnone svg{width:44px;height:44px;stroke:var(--mute)}
+.avside{flex:1;min-width:0;display:flex;flex-direction:column;gap:4px}
+.avbtns{display:flex;gap:8px;flex-wrap:wrap;margin-top:6px}
+.avbtns .b.sm{min-height:44px;padding:8px 14px}
+.avcrop{position:relative;width:min(78vw,300px);aspect-ratio:1;margin:10px auto;overflow:hidden;border-radius:16px;background:#000;touch-action:none;cursor:grab}
+.avcrop img{position:absolute;max-width:none;user-select:none;-webkit-user-drag:none;pointer-events:none}
+.avring{position:absolute;inset:0;border-radius:50%;box-shadow:0 0 0 999px rgba(0,0,0,.55);border:2px solid rgba(255,255,255,.8);pointer-events:none}
 </style>
 </head>
 <body>
@@ -695,9 +748,12 @@ body.pglock{overflow:hidden}
     <label class="b"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4M17 8l-5-5-5 5M12 3v12"/></svg>Upload video<input type="file" id="pickVideo" accept="video/*"></label>
   </div>
     <p class="privnote"><span aria-hidden="true">🔒</span><span>Checked on this phone and never uploaded. <button type="button" data-priv>How privacy works</button></span></p>
+  <div class="camrow"><span>Camera</span><span class="cseg" data-cam="train" role="group" aria-label="Which camera"><button type="button" data-v="user">Front (see yourself)</button><button type="button" data-v="environment">Back</button></span></div>
   <p class="note" id="camNote">Prop your phone at hip height, 2 to 3 metres away, with your whole body in view. Film from the side for squats, deadlifts, hip thrusts, lunges, push-ups and rows, and from the front for carries and raises.</p>
   <div class="stage" id="stage">
     <div class="empty" id="stageEmpty">Your video plays here with your skeleton drawn on it.</div>
+    <button class="stagebtn sx" id="stageX" type="button" hidden aria-label="Close and stop"><svg viewBox="0 0 24 24" fill="none" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+    <button class="stagebtn sflip" id="stageFlip" type="button" hidden aria-label="Switch between front and back camera"><svg viewBox="0 0 24 24" fill="none" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 7h-3l-2-3H9L7 7H4a1 1 0 00-1 1v10a1 1 0 001 1h16a1 1 0 001-1V8a1 1 0 00-1-1z"/><path d="M9 13a3 3 0 015-2.2M15 13a3 3 0 01-5 2.2"/><path d="M14 9v2h-2M10 17v-2h2"/></svg></button>
     <video id="video" playsinline muted></video>
     <canvas id="overlay"></canvas>
     <div class="hud"><div class="count" id="count">0<small id="countLabel">reps</small></div><div class="score" id="lastScore" hidden></div></div>
@@ -709,7 +765,7 @@ body.pglock{overflow:hidden}
     <label class="switch"><input type="checkbox" id="speak" checked> Speak cues</label>
   </div>
   <h3 class="sec">This set</h3>
-  <label class="loadline">Weight used (optional, for your progress)<span class="unitrow"><input id="setLoad" type="number" inputmode="decimal" placeholder="e.g. 12.5"><span class="unitlbl uw">kg</span></span></label>
+  <label class="loadline">Weight used (optional, for your progress)<span class="unitrow"><input id="setLoad" type="number" inputmode="decimal" placeholder="e.g. 12.5"><span class="seg useg" data-u="w" role="group" aria-label="Weight unit"><button type="button" data-v="kg">kg</button><button type="button" data-v="lb">lb</button></span></span></label>
   <div class="stats first"><div><b id="sReps">0</b><span>full reps</span></div><div><b id="sAvg">–</b><span>form score /100</span></div><div><b id="sTempo">–</b><span>sec per rep</span></div></div>
   <div class="stats"><div><b id="sPartial">0</b><span>partial reps</span></div><div><b id="sTut">–</b><span>sec under tension</span></div><div><b id="sKcal">–</b><span>kcal (estimate)</span></div></div>
   <div id="setSummary"></div>
@@ -850,16 +906,19 @@ body.pglock{overflow:hidden}
     <div class="actions" style="margin:10px 0 4px">
       <button class="b p" id="fCamBtn" type="button"><svg viewBox="0 0 24 24" fill="none" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M23 19a2 2 0 01-2 2H3a2 2 0 01-2-2V8a2 2 0 012-2h4l2-3h6l2 3h4a2 2 0 012 2z"/><circle cx="12" cy="13" r="4"/></svg>Scan</button>
       <label class="b"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4M17 8l-5-5-5 5M12 3v12"/></svg>Photo or video<input type="file" id="fPhoto" accept="image/*,video/*"></label>
+      <input type="file" id="fShoot" accept="image/*" capture="environment" hidden>
     </div>
       <p class="privnote"><span aria-hidden="true">🔒</span><span>Checked on this phone and never uploaded. <button type="button" data-priv>How privacy works</button></span></p>
-    <video id="fCam" playsinline muted hidden></video>
-    <img id="fPreview" class="preview" alt="Your meal" hidden>
-    <p class="small" id="fStatus" aria-live="polite">The page guesses the dish on your phone, then you confirm it and pick the portion. Guesses can be wrong, so always check.</p>
-    <div class="row" id="fGuesses"></div>
+    <div class="scanimg" id="fScan" hidden><img id="fPreview" class="preview" alt="Your meal"><button class="iconx scanx" id="fScanX" type="button" aria-label="Remove this photo and its guesses"><svg viewBox="0 0 24 24" fill="none" stroke-width="2.4" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+    <p class="small" id="fStatus" aria-live="polite">Take or upload a photo of your plate. The page guesses the dish on your phone, then you confirm it and pick the portion. Guesses can be wrong, so always check.</p>
+    <div class="scanprog" id="fProg" hidden><i id="fProgBar"></i></div>
+    <div id="fGuesses"></div>
+    <div class="row" id="fScanBtns" hidden><button class="b" id="fRescan" type="button">Scan again</button><button class="b" id="fScanDone" type="button">Done</button></div>
     <input id="fFind" type="search" placeholder="Search foods, e.g. dosa" aria-label="Search foods" style="margin-bottom:10px">
     <div class="chips" id="fCats" role="tablist" aria-label="Food groups"></div>
     <div class="flist" id="fResults"></div>
     <button class="linkish" id="fMore" type="button" hidden></button>
+    <button class="b fnew" id="fNew" type="button"><svg viewBox="0 0 24 24" fill="none" stroke-width="2.4" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>Not in the list? Add your own food</button>
   </div>
 
   <div class="card">
@@ -876,15 +935,16 @@ body.pglock{overflow:hidden}
     <div class="water"><div class="ring" id="wRing"><span id="wDone">0 L</span></div>
       <div><p id="wText" style="margin-top:0"></p><div class="row wrow2"><button class="b wminus" id="wMinus" type="button" aria-label="Remove one glass">−</button><button class="b" id="w250" type="button">+ 250 ml</button><button class="b" id="w500" type="button">+ 500 ml</button></div></div></div>
     <div class="wlinks"><button class="linkish" id="wUndo" type="button" disabled>Undo last</button><button class="linkish" id="wEdit" type="button">Edit total</button><button class="linkish" id="wReset" type="button">Reset today</button><button class="linkish" id="wSet" type="button">Glass size and target</button><button class="linkish" id="wPast" type="button">Fix an earlier day</button></div>
+    <details class="wlog" id="wLogBox" hidden><summary id="wLogSum">Today's adds</summary><ul class="wlist" id="wLogList"></ul></details>
     <p class="small" id="wNote"></p>
   </div>
 
   <div class="card crave"><p class="eyebrow">Craving control</p><p><b id="cTip"></b> <span id="cWhy" class="small"></span></p><p class="pep" id="cPep"></p><button class="linkish" id="cNext" type="button">Another tip</button></div>
 
   <h3 class="sec">Food guide</h3>
-  <p class="small">Typical home portions. Tap a row to log it. Values are averages: your recipe, oil and portion change them.</p>
+  <div class="gseg" id="gBy" role="tablist" aria-label="Food guide view"><button type="button" role="tab" data-v="type">By food group</button><button type="button" role="tab" data-v="need">By what you need</button><button type="button" role="tab" data-v="supp">Supplements</button></div>
+  <p class="small" id="gIntro"></p>
   <input id="gFind" type="search" placeholder="Search, e.g. idli or paneer" aria-label="Search the food guide" style="margin-bottom:10px">
-  <select id="gBy" aria-label="Group by"><option value="type">By type of food</option><option value="need">By what it gives you</option></select>
   <div id="gList"></div>
   <div class="card eat"><h3><i class="dot" style="background:var(--good)"></i>Eat more</h3><ul>
     <li>Protein at every meal: dal, eggs, paneer, curd, chicken, fish, soya, sprouts.</li>
@@ -916,6 +976,19 @@ body.pglock{overflow:hidden}
 <section id="tab-me" hidden>
   <div class="wizbar"><p class="eyebrow">Set up</p><h1 id="wizTitle" style="margin-bottom:10px">About you</h1><div class="dots"><i id="wd0" class="on"></i><i id="wd1"></i><i id="wd2"></i></div></div>
   <div class="pagehead notwiz"><div><p class="eyebrow">Saved on this phone only</p><h1>Profile</h1></div></div>
+  <div class="card notwiz avcard">
+    <div class="avwrap"><img id="avImg" alt="Your profile photo" hidden><span id="avNone" class="avnone" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/></svg></span></div>
+    <div class="avside">
+      <b>Profile photo</b>
+      <span class="small">Kept on this phone only, never uploaded or shared.</span>
+      <div class="avbtns">
+        <label class="b sm">Take photo<input type="file" id="avShoot" accept="image/*" capture="user" hidden></label>
+        <label class="b sm">From gallery<input type="file" id="avPick" accept="image/*" hidden></label>
+      </div>
+      <div class="camrow"><span>Camera</span><span class="cseg" data-cam="avatar" role="group" aria-label="Which camera for Take photo"><button type="button" data-v="user">Front</button><button type="button" data-v="environment">Back</button></span></div>
+      <div class="avbtns" id="avHave" hidden><button class="linkish" id="avEdit" type="button">Move or zoom</button><button class="linkish" id="avDel" type="button">Remove</button></div>
+    </div>
+  </div>
   <div class="card pstep on" id="ps0">
     <h3><span class="n">1</span>About you</h3>
     <div class="fields">
@@ -1078,13 +1151,52 @@ body.pglock{overflow:hidden}
 <dialog id="fSheet" class="sheetdlg" aria-labelledby="fChosenName">
   <div class="sheet">
     <div class="cardhead"><div class="fhead"><span class="fic big" id="fChosenIc" aria-hidden="true"></span><div><h2 id="fChosenName"></h2><p class="small" id="fChosenServ" style="margin:2px 0 0"></p></div></div><button class="iconx" id="fSheetX" type="button" aria-label="Close"><svg viewBox="0 0 24 24" fill="none" stroke-width="2.4" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
-    <div class="servs"><span>How many servings?</span><button class="b" data-serv="0.5" type="button">½</button><button class="b" data-serv="1" type="button">1</button><button class="b" data-serv="1.5" type="button">1½</button><button class="b" data-serv="2" type="button">2</button><input id="fServ" type="number" step="0.5" min="0.5" value="1" inputmode="decimal" aria-label="Servings"></div>
+    <div class="servs"><span id="fServLbl">How many servings?</span><button class="b" data-serv="0.5" type="button">½</button><button class="b" data-serv="1" type="button">1</button><button class="b" data-serv="1.5" type="button">1½</button><button class="b" data-serv="2" type="button">2</button><input id="fServ" type="number" step="0.5" min="0.5" value="1" inputmode="decimal" aria-label="Servings"></div>
     <div id="fOilRow" hidden><p class="lbl">How much oil?</p><select id="fOil" aria-label="Oil"><option>Light</option><option selected>Normal</option><option>Oily</option></select></div>
     <div class="fnums" id="fChosenNums"></div>
     <p class="small" id="fChosenMore" style="margin-top:0"></p>
     <div id="fGoodWrap" hidden><p class="lbl" style="margin:0 0 6px">Good source of (per serving, share of your daily need)</p><div class="fgood" id="fGood"></div></div>
+    <div id="fSuppBox" hidden>
+      <p class="sgrade"><span id="fSuppGrade"></span></p>
+      <p class="small" id="fSuppNote" style="margin-top:4px"></p>
+      <details class="more" id="fSuppEdit"><summary>Match your label (amount per <span id="fSuppUnit"></span>)</summary><div class="sfields" id="fSuppFields"></div><p class="err" id="fSuppErr" role="alert"></p><div class="row"><button class="b" id="fSuppSave" type="button">Save my label</button><button class="b" id="fSuppReset" type="button">Back to typical</button></div></details>
+      <p class="alert" id="fSuppUL" style="font-size:14px"></p>
+      <p class="small">Follow the dose on your label. Check with a doctor first if you have a medical condition, are pregnant, or take medicines.</p>
+      <p class="ssrc" id="fSuppSrc"></p>
+    </div>
+    <div id="fMyBox" hidden><p class="small">Your own food. The numbers are your estimate.</p><div class="row"><button class="b" id="fMyEdit" type="button">Edit this food</button><button class="b" id="fMyDel" type="button">Delete this food</button></div></div>
     <button class="b p" id="fAdd" type="button" style="width:100%">Add to today</button>
     <button class="b" id="fDel" type="button" style="width:100%;margin-top:10px" hidden>Delete from the log</button>
+  </div>
+</dialog>
+<dialog id="avDlg" class="sheetdlg" aria-labelledby="avDlgT"><div class="sheet"><div class="cardhead"><h2 id="avDlgT">Place your photo</h2><button class="iconx" id="avX" type="button" aria-label="Close without saving"><svg viewBox="0 0 24 24" fill="none" stroke-width="2.4" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+  <p class="small">Drag to move your face into the circle. Use the slider to zoom.</p>
+  <div class="avcrop" id="avCrop"><img id="avCropImg" alt="" draggable="false"><div class="avring" aria-hidden="true"></div></div>
+  <label class="small">Zoom<input id="avZoom" type="range" min="1" max="4" step="0.01" value="1"></label>
+  <div class="row"><button class="b" id="avCancel" type="button">Cancel</button><button class="b p" id="avSave" type="button">Save photo</button></div>
+</div></dialog>
+<dialog id="myDlg" class="sheetdlg" aria-labelledby="myTitle">
+  <div class="sheet">
+    <div class="cardhead"><h2 id="myTitle">Add a food that isn't listed</h2><button class="iconx" id="myX" type="button" aria-label="Close"><svg viewBox="0 0 24 24" fill="none" stroke-width="2.4" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+    <label class="lbl" for="myName">Name or description</label>
+    <div class="myrow"><input id="myName" maxlength="60" placeholder="e.g. millet bowl with chicken and capsicum" autocomplete="off"><button class="b" id="myRead" type="button">Read it</button></div>
+    <p class="small">I pick out the ingredients from the name with usual amounts. Change the grams to match your plate.</p>
+    <ul class="myings" id="myIngs"></ul>
+    <p class="small" id="myNoIng">No ingredients yet.</p>
+    <button class="linkish" id="myAddIng" type="button">+ Add an ingredient</button>
+    <p class="estbox" id="myEst" aria-live="polite"></p>
+    <div class="mygrid">
+      <label>Serving<input id="myServ" maxlength="30" value="1 bowl"></label>
+      <label>Weight (g)<input id="myG" type="number" min="0" inputmode="decimal"></label>
+      <label>Calories (kcal)<input id="myKcal" type="number" min="0" inputmode="decimal"></label>
+      <label>Protein (g)<input id="myP" type="number" min="0" step="any" inputmode="decimal"></label>
+      <label>Carbs (g)<input id="myC" type="number" min="0" step="any" inputmode="decimal"></label>
+      <label>Fat (g)<input id="myF" type="number" min="0" step="any" inputmode="decimal"></label>
+      <label>Fibre (g)<input id="myFib" type="number" min="0" step="any" inputmode="decimal"></label>
+    </div>
+    <p class="small">These are estimates. Edit any number, for example from a packet label.</p>
+    <p class="err" id="myErr" role="alert"></p>
+    <button class="b p" id="mySave" type="button" style="width:100%">Save to My foods</button>
   </div>
 </dialog>
 <dialog id="howDlg" aria-labelledby="howName">
@@ -1119,7 +1231,7 @@ body.pglock{overflow:hidden}
 <dialog id="setDlg" class="sheetdlg" aria-labelledby="setDlgT"><div class="sheet"><div class="cardhead"><h2 id="setDlgT">Edit set</h2><button class="iconx" id="setDlgX" type="button" aria-label="Close"><svg viewBox="0 0 24 24" fill="none" stroke-width="2.4" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
   <label class="full" id="setRepsL">Reps<input id="setReps" type="number" inputmode="numeric" min="0" max="500" step="1"></label>
   <label class="full" id="setSecsL">Seconds held<input id="setSecs" type="number" inputmode="numeric" min="0" max="3600" step="1"></label>
-  <label class="full">Weight used<span class="unitin"><input id="setKg" type="number" inputmode="decimal" min="0" step="any" placeholder="None"><span class="u uw">kg</span></span></label>
+  <label class="full">Weight used<span class="unitrow"><input id="setKg" type="number" inputmode="decimal" min="0" step="any" placeholder="None"><span class="seg useg" data-u="w" role="group" aria-label="Weight unit"><button type="button" data-v="kg">kg</button><button type="button" data-v="lb">lb</button></span></span></label>
   <p class="err" id="setErr" role="alert"></p>
   <button class="b p" id="setSave" type="button" style="width:100%;margin-top:12px">Save</button>
 </div></dialog>
@@ -1898,6 +2010,8 @@ const tabScroll = {}; let curTab = 'home';
 function showTab(name, fromBack) {
   if (!document.getElementById('tab-' + name)) return;
   if (name === curTab && !document.getElementById('tab-' + name).hidden) return;
+  if (curTab === 'train' && name !== 'train' && self.__trainReady) { stopTrainCam('The camera stopped when you left Train.'); try { if (hasFile && !video.paused) { video.pause(); running = false; } } catch {} }
+  if (self.__pgClose) self.__pgClose();
   tabScroll[curTab] = scrollY;
   tabs.forEach(b => b.setAttribute('aria-selected', b.dataset.tab === name));
   document.querySelectorAll('main section').forEach(s => (s.hidden = s.id !== 'tab-' + name));
@@ -2019,7 +2133,7 @@ function showUnits() {
   if (cm) { const tin = cm / 2.54; let ft = Math.floor(tin / 12), inch = Math.round((tin - ft * 12) * 10) / 10; if (inch >= 12) { ft++; inch = 0; } $('uHcm').value = r1(cm); $('uHft').value = ft; $('uHin').value = inch; }
   else { $('uHcm').value = ''; $('uHft').value = ''; $('uHin').value = ''; }
   $('uWaist').value = wc ? (units.l === 'in' ? r1(wc / 2.54) : r1(wc)) : '';
-  document.querySelectorAll('#tab-me .seg').forEach(g => g.querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', units[g.dataset.u] === b.dataset.v)));
+  document.querySelectorAll('#tab-me .seg, .useg').forEach(g => g.querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', units[g.dataset.u] === b.dataset.v)));
   $('uWeight').placeholder = units.w === 'lb' ? '176' : '80';
   $('uWaist').placeholder = units.l === 'in' ? '36' : '90';
   if (window.__jReady) { jLabels(); jFillLog(); renderJourney(); }
@@ -2032,6 +2146,13 @@ const ftinIn = () => { const t = (+$('uHft').value || 0) * 12 + (+$('uHin').valu
 $('uHft').addEventListener('input', ftinIn); $('uHin').addEventListener('input', ftinIn);
 $('uWaist').addEventListener('input', () => { const v = +$('uWaist').value; putMetric('pWaist', units.l === 'in' ? v * 2.54 : v); });
 document.querySelectorAll('#tab-me .seg button').forEach(b => b.addEventListener('click', e => { e.preventDefault(); units[b.parentElement.dataset.u] = b.dataset.v; store.set('fc.units', units); showUnits(); }));
+// the kg and lb switch beside a weight you are typing in Train: one app-wide setting, and the number typed so far is converted
+document.querySelectorAll('.useg button').forEach(b => b.addEventListener('click', e => {
+  e.preventDefault(); const to = b.dataset.v; if (units.w === to) return;
+  const inp = b.closest('.unitrow').querySelector('input'), v = +inp.value;
+  if (inp.value !== '' && Number.isFinite(v)) inp.value = String(Math.round((to === 'lb' ? v / 0.45359237 : v * 0.45359237) * 2) / 2);
+  units.w = to; store.set('fc.units', units); showUnits(); toast(`Weights now shown in ${to}. Change it any time here or in your profile.`);
+}));
 showUnits();
 
 const savedCare = store.get('fc.care') || {};
@@ -2346,6 +2467,36 @@ const PARTS = [['all', 'Any body part'], ['chest', 'Chest'], ['back', 'Back'], [
 const PART_WORDS = { chest: 'chest pecs', back: 'back lats upper back traps posture', shoulders: 'shoulders delts', biceps: 'biceps arms', triceps: 'triceps arms', forearms: 'forearms grip wrists', core: 'abs core belly stomach tummy obliques waist six pack', lowback: 'lower back spine', glutes: 'glutes butt bum hips', quads: 'quads thighs legs knees', hams: 'hamstrings back of thigh legs', calves: 'calves shins ankles legs', hips: 'hips inner thighs adductors groin', neck: 'neck traps', full: 'full body', cardio: 'cardio heart lungs stamina fat burn' };
 const partName = k => (PARTS.find(p => p[0] === k) || [, k])[1];
 const exWords = e => (e.name + ' ' + e.g + ' ' + (e.m || []).map(k => PART_WORDS[k] || k).join(' ')).toLowerCase();
+// The moves that work each body part most directly, best first. A body-part filter lists these at the top
+// so the first pick is a main mover for that part, not a move where it only helps (leg press for glutes).
+const PART_LEAD = {
+  glutes: ['thrust', 'bridge', 'rdl', 'bulgarian', 'kickback', 'backext', 'hipthrustm', 'dbthrust', 'smithhipthrust', 'bbridge', 'bandbridge', 'brdl', 'glutekickm', 'cpullthru', 'stepup', 'abductor', 'cabduct', 'sofathrust', 'frogpump', 'bandkick'],
+  chest: ['bench', 'dbbench', 'dbincline', 'bincline', 'chestpress', 'pushup', 'dips', 'crossover', 'pecdeck', 'dbfly'],
+  back: ['pullup', 'pulldown', 'row', 'cablerow', 'brow', 'chestrow', 'tbar', 'invrow', 'straightarm', 'bandrow'],
+  shoulders: ['press', 'bohp', 'shpress', 'raise', 'craise', 'lateralm', 'facepull', 'reardelt', 'reardeltm', 'bandohp'],
+  biceps: ['curl', 'bcurl', 'inccurl', 'hammer', 'preacher', 'ccurl', 'curlm', 'bandcurl'],
+  triceps: ['pushdown', 'ohext', 'cohext', 'skull', 'bclose', 'dips', 'triextm', 'chairdip', 'bandpush'],
+  forearms: ['farmer', 'hammer', 'dbwrist', 'bwrist', 'deadhang', 'zottman'],
+  core: ['plank', 'deadbug', 'pallof', 'ccrunch', 'legraise', 'sideplank', 'birddog', 'woodchop', 'carry'],
+  lowback: ['backext', 'birddog', 'superman', 'brdl', 'dbdead', 'goodmorning', 'catcow'],
+  quads: ['backsquat', 'frontsquat', 'legpress', 'hack', 'goblet', 'legext', 'bulgarian', 'stepup', 'lunge', 'bwsquat'],
+  hams: ['rdl', 'brdl', 'legcurl', 'nordic', 'sldl', 'goodmorning', 'swing', 'slidecurl'],
+  calves: ['calfm', 'seatcalf', 'calf', 'slcalf', 'dbcalf', 'bcalf'],
+  hips: ['abductor', 'cadduct', 'cabduct', 'sidelunge', 'cossack', 'copenhagen', 'monster', 'clam'],
+  neck: ['neckiso', 'chintuck', 'shrug'],
+  full: ['deadlift', 'backsquat', 'thruster', 'swing', 'farmer', 'burpee', 'rower'],
+  cardio: ['brisk', 'inclinewalk', 'bike', 'rower', 'elliptical', 'stairmill', 'airbike', 'swing']
+};
+// a short note when a move is in a body-part list but needs a tweak to aim at that part
+const PART_TIP = {
+  'glutes:legpress': 'For more glutes on the leg press, put your feet high and wide on the platform and go as deep as you can while your lower back stays on the pad. The hip thrust and bridge at the top of the list work the glutes more directly.',
+  'glutes:hack': 'The hack squat is mostly quads. Feet higher on the plate shifts a little more to the glutes.',
+  'glutes:backext': 'For glutes, turn your feet out, round your upper back a little and squeeze your glutes to lift. Stop when your body is straight, without arching back.',
+  'glutes:bulgarian': 'Lean your chest slightly forward and take a longer step to bias the glutes.',
+  'glutes:stepup': 'Use a knee-high box and push through the heel of the top leg.',
+  'quads:bulgarian': 'Stay upright with a shorter step to bias the quads.',
+  'hams:swing': 'Snap your hips forward; the swing is a hip hinge, not a squat.'
+};
 let exCat = store.get('fc.cat') || 'All', exPart = store.get('fc.part') || 'all', pageReady = false;
 if (!GROUPS.includes(exCat) && exCat !== 'All') exCat = 'All';
 if (!PARTS.some(p => p[0] === exPart)) exPart = 'all';
@@ -2354,7 +2505,7 @@ function buildCats() {
   for (const g of ['All', ...GROUPS]) {
     const b = document.createElement('button'); b.type = 'button'; b.textContent = g; b.setAttribute('role', 'tab');
     b.setAttribute('aria-selected', g === exCat);
-    b.addEventListener('click', () => { exCat = g; store.set('fc.cat', g); buildCats(); buildList(true); });
+    b.addEventListener('click', () => { exCat = g; store.set('fc.cat', g); buildCats(); buildList('jump'); });
     box.append(b);
   }
 }
@@ -2362,7 +2513,7 @@ function buildParts() {
   const box = $('exParts'); box.textContent = '';
   for (const [k, n] of PARTS) {
     const b = el('button', '', n); b.type = 'button'; b.setAttribute('role', 'tab'); b.setAttribute('aria-selected', k === exPart);
-    b.addEventListener('click', () => { exPart = k; store.set('fc.part', k); buildParts(); buildList(true); });
+    b.addEventListener('click', () => { exPart = k; store.set('fc.part', k); buildParts(); buildList('jump'); });
     box.append(b);
   }
 }
@@ -2374,15 +2525,25 @@ function buildList(pickFirst) {
   const add = (parent, e) => { const o = document.createElement('option'); o.value = e.id; o.textContent = e.name; parent.append(o); };
   add(exSel, EXERCISES[0]);
   let first = null;
+  // with a body part picked, the moves that work it most come first, then the rest with that part as the main mover first
+  const lead = exPart !== 'all' ? (PART_LEAD[exPart] || []).map(id => EXERCISES.find(e => e.id === id)).filter(e => e && match(e)) : [];
+  // within one kind of equipment, moves where this part is the main mover go first
+  if (exCat !== 'All') lead.sort((a, b) => (a.m || []).indexOf(exPart) - (b.m || []).indexOf(exPart));
+  if (lead.length) {
+    const og = document.createElement('optgroup'); og.label = `Best for ${partName(exPart).toLowerCase()} (${lead.length})`;
+    lead.forEach(e => add(og, e)); exSel.append(og); first = lead[0].id;
+  }
+  const inLead = new Set(lead.map(e => e.id)), rank = e => exPart === 'all' ? 0 : (e.m || []).indexOf(exPart);
   for (const g of GROUPS) {
-    const list = EXERCISES.filter(e => e.g === g && match(e));
+    const list = EXERCISES.filter(e => e.g === g && match(e) && !inLead.has(e.id)).map((e, i) => [e, i]).sort((a, b) => rank(a[0]) - rank(b[0]) || a[1] - b[1]).map(x => x[0]);
     if (!list.length) continue;
     const og = document.createElement('optgroup'); og.label = `${g} (${list.length})`;
     list.forEach(e => add(og, e)); exSel.append(og);
     first = first || list[0].id;
   }
   const keep = [...exSel.options].some(o => o.value === cur);
-  const pick = keep && !(pickFirst && (q || exCat !== 'All' || exPart !== 'all') && !EXERCISES.find(e => e.id === cur && match(e) && e.id !== 'auto')) ? cur : (first || 'auto');
+  // tapping a body part or a kind of equipment jumps to the best move for it; typing keeps what you had if it still fits
+  const pick = pickFirst === 'jump' && (exCat !== 'All' || exPart !== 'all') && first ? first : keep && !(pickFirst && (q || exCat !== 'All' || exPart !== 'all') && !EXERCISES.find(e => e.id === cur && match(e) && e.id !== 'auto')) ? cur : (first || 'auto');
   exSel.selectedIndex = Math.max(0, [...exSel.options].findIndex(o => o.value === pick));
   if (exSel.value !== cur) { store.set('fc.ex', exSel.value); showFit(); if (pageReady) resetSet(); }
 }
@@ -2394,6 +2555,7 @@ function showFit() {
   const e = exercise(), box = $('fit'), c = care();
   box.textContent = (e.id !== 'auto' ? `${exLevel(e.id)} level. ` : '') + (e.view !== 'any' ? `Film from the ${e.view}. ` : '') + (isAuto(e) && e.id !== 'auto' ? 'Reps are counted from the joint that moves most. ' : '') + e.fit;
   for (const k of ['back', 'ham', 'knee', 'sh']) if (c[k] && e.care?.[k]) { const w = document.createElement('span'); w.className = 'warn'; w.textContent = e.care[k]; box.append(w); }
+  const tip = PART_TIP[exPart + ':' + e.id]; if (tip) { const t = document.createElement('span'); t.className = 'tipline'; t.textContent = tip; box.append(t); }
   $('autoName').hidden = !isAuto(e);
   $('countLabel').textContent = e.timed ? 'seconds' : 'reps';
   if (self.__luReady) renderLineup();
@@ -2583,7 +2745,7 @@ async function startVideoFile(file) {
   video.srcObject = null;
   video.src = URL.createObjectURL(file); hasFile = true;
   video.playbackRate = +$('speed').value;
-  $('stageEmpty').hidden = true;
+  $('stageEmpty').hidden = true; stageButtons();
   $('replayBtn').disabled = false;
   video.onended = finishSet;
   video.onerror = () => { running = false; stageMsg('Your phone could not play this video here. In the camera settings, record at 1080p instead of 4K or 8K, or turn off "High efficiency video", then try again.'); };
@@ -2601,17 +2763,77 @@ $('stage').addEventListener('click', async () => {
   else if (!video.paused) { video.pause(); running = false; }
 });
 
-let facing = 'environment';
-function stopCamera() { if (stream) { stream.getTracks().forEach(t => t.stop()); stream = null; running = false; $('liveBtn').textContent = 'Live camera'; } }
+// ---------- cameras: front or back, remembered for each screen ----------
+const CAM_DEF = { train: 'user', pg: 'user', body: 'environment', avatar: 'user' };
+const camPref = v => { const c = store.get('fc.camFace') || {}; return c[v] === 'user' || c[v] === 'environment' ? c[v] : CAM_DEF[v]; };
+const camSet = (v, f) => { const c = store.get('fc.camFace') || {}; c[v] = f; store.set('fc.camFace', c); document.querySelectorAll(`.cseg[data-cam="${v}"] button`).forEach(b => b.setAttribute('aria-pressed', b.dataset.v === f)); };
+// Opens the camera facing the way asked. Some phones ignore facingMode, so when the camera that opened is the wrong one,
+// look through the cameras by name (front, back, rear) and open the right one by its id. Returns the stream and the side it faces.
+async function openCam(want, size) {
+  const md = navigator.mediaDevices, base = { width: { ideal: size[0] }, height: size[1] ? { ideal: size[1] } : undefined };
+  let s = await md.getUserMedia({ video: { ...base, facingMode: { ideal: want } }, audio: false });
+  const tr = s.getVideoTracks()[0], st = tr && tr.getSettings ? tr.getSettings() : {};
+  if (st.facingMode === want) return { s, face: want };
+  try {
+    const cams = (await md.enumerateDevices()).filter(d => d.kind === 'videoinput');
+    if (cams.length > 1) {
+      const front = /front|user|face|selfie/i, back = /back|rear|environment|world/i;
+      let pick = cams.find(d => d.deviceId !== st.deviceId && (want === 'user' ? front : back).test(d.label));
+      if (!pick && !st.facingMode && !cams.some(d => d.label)) pick = null; // no names to go by: keep what opened
+      else if (!pick && st.facingMode && st.facingMode !== want) pick = cams.find(d => d.deviceId !== st.deviceId);
+      if (pick) { const s2 = await md.getUserMedia({ video: { ...base, deviceId: { exact: pick.deviceId } }, audio: false }); s.getTracks().forEach(t => t.stop()); s = s2; return { s, face: want }; }
+    }
+  } catch {}
+  return { s, face: st.facingMode || want };
+}
+let facing = camPref('train');
+function camMirror(on) { $('video').classList.toggle('mirror', on); $('overlay').classList.toggle('mirror', on); }
+function stageButtons() { const live = !!stream, file = hasFile; $('stageX').hidden = !(live || file); $('stageFlip').hidden = !live; }
+function stopCamera() { if (stream) { stream.getTracks().forEach(t => t.stop()); stream = null; running = false; $('liveBtn').textContent = 'Live camera'; } camMirror(false); stageButtons(); }
+$('recVideo').setAttribute('capture', facing);
+document.querySelectorAll('.cseg[data-cam="train"] button').forEach(b => {
+  b.setAttribute('aria-pressed', b.dataset.v === facing);
+  b.addEventListener('click', () => { if (b.dataset.v !== facing) flipTrain(b.dataset.v); });
+});
+// switching cameras during a live set keeps the count going; only the picture changes
+async function flipTrain(to) {
+  facing = to || (facing === 'user' ? 'environment' : 'user'); camSet('train', facing); $('recVideo').setAttribute('capture', facing);
+  if (!stream) return;
+  const old = stream;
+  try {
+    const { s, face } = await openCam(facing, [720]);
+    if (stream !== old) { s.getTracks().forEach(t => t.stop()); return; }
+    old.getTracks().forEach(t => t.stop()); stream = s; video.srcObject = s; camMirror(face === 'user');
+    try { await video.play(); } catch {}
+    toast(`${face === 'user' ? 'Front' : 'Back'} camera. Your count carries on.`);
+  } catch { toast('That camera could not open, so the other one stays on.'); }
+}
+$('stageFlip').addEventListener('click', () => flipTrain());
+// the cross: stop the camera or the video without scoring, and leave the screen as it was before
+function closeStage(msg) {
+  const had = !!stream || hasFile;
+  stopCamera(); running = false;
+  try { video.pause(); } catch {}
+  if (video.src?.startsWith('blob:')) URL.revokeObjectURL(video.src);
+  video.removeAttribute('src'); video.srcObject = null; video.load?.(); hasFile = false; video.controls = false;
+  resetSet(); $('stageEmpty').hidden = false; $('replayBtn').disabled = true; stageButtons();
+  if (had && msg) toast(msg);
+}
+$('stageX').addEventListener('click', () => closeStage('Stopped. Nothing from that set was saved.'));
+// leaving Train, or the phone locking, stops the camera so it never keeps running in the background
+function stopTrainCam(why) { if (!stream) return; const reps = set && set.reps && set.reps.length; stopCamera(); if (reps) finishSet(); else resetSet(); if (why) toast(why); }
+self.__trainReady = true;
+document.addEventListener('visibilitychange', () => { if (document.hidden) stopTrainCam('The camera stopped because the app went to the background.'); });
 $('liveBtn').addEventListener('click', async () => {
   if (stream) { stopCamera(); finishSet(); return; }
   if (!navigator.mediaDevices?.getUserMedia) { camBlocked(); return; }
   let s;
-  try { s = await navigator.mediaDevices.getUserMedia({ video: { facingMode: facing, width: { ideal: 720 } }, audio: false }); }
+  let face = facing;
+  try { ({ s, face } = await openCam(facing, [720])); }
   catch { camBlocked(); return; }
   try { await setMode('VIDEO'); } catch { s.getTracks().forEach(t => t.stop()); return; }
   stream = s; resetSet();
-  video.removeAttribute('src'); hasFile = false; video.srcObject = s; $('stageEmpty').hidden = true;
+  video.removeAttribute('src'); hasFile = false; video.srcObject = s; $('stageEmpty').hidden = true; camMirror(face === 'user'); stageButtons();
   $('liveBtn').textContent = 'Stop and score';
   running = true; loop();
   try { await video.play(); } catch {}
@@ -2922,11 +3144,60 @@ const FOODS = [
   ['oil', 'Cooking oil', '1 teaspoon', 5, 40, 0, 0, 4.5, 0, 'Extras', 0],
   ['sugar', 'Sugar', '1 teaspoon', 4, 16, 0, 4, 0, 0, 'Extras', 0],
   ['jaggery', 'Jaggery', '1 teaspoon', 7, 27, 0, 7, 0, 0, 'Extras', 0],
+  ['milletrice', 'Millet rice (foxtail, little, kodo or barnyard, cooked)', '1 cup', 175, 208, 6, 41, 1.7, 3, 'Rice dishes', 0],
+  ['quinoa', 'Quinoa (cooked)', '1 cup', 185, 222, 8, 39, 3.6, 5.2, 'Rice dishes', 0],
+  ['milletupma', 'Millet upma', '1 bowl', 200, 250, 6, 38, 8, 4, 'South Indian breakfast', 1],
+  ['milletpongal', 'Millet pongal', '1 bowl', 200, 260, 8, 38, 8, 4, 'South Indian breakfast', 1],
+  ['milletchickenbowl', 'Millet bowl with chicken and vegetables', '1 bowl', 350, 450, 32, 48, 13, 7, 'Soups, salads and bowls', 1],
+  ['milletvegbowl', 'Millet bowl with vegetables', '1 bowl', 300, 330, 10, 52, 9, 7, 'Soups, salads and bowls', 1],
+  ['ricechickenbowl', 'Rice bowl with chicken and vegetables', '1 bowl', 350, 480, 30, 58, 12, 4, 'Soups, salads and bowls', 1],
+  ['chickensalad', 'Chicken salad', '1 bowl', 250, 250, 28, 10, 11, 3, 'Soups, salads and bowls', 0],
+  ['tomatosoup', 'Tomato soup', '1 bowl', 250, 110, 2.5, 17, 3.5, 2.5, 'Soups, salads and bowls', 0],
+  ['vegsoup', 'Vegetable soup', '1 bowl', 250, 90, 3, 14, 2.5, 3, 'Soups, salads and bowls', 0],
+  ['cornsoup', 'Sweet corn soup', '1 bowl', 250, 140, 4, 24, 3, 2, 'Soups, salads and bowls', 0],
+  ['chickensoup', 'Chicken clear soup', '1 bowl', 250, 100, 12, 5, 3.5, 1, 'Soups, salads and bowls', 0],
+  ['chickenvegstirfry', 'Chicken and vegetable stir fry', '1 plate', 200, 260, 26, 10, 13, 3, 'Chicken, meat, fish', 1],
+  ['vegstirfry', 'Capsicum and vegetable stir fry', '1 bowl', 150, 110, 3, 11, 6, 3.5, 'Vegetables', 1],
+  ['raita', 'Raita (curd with cucumber or onion)', '1 small bowl', 100, 60, 3, 5, 3, 0.5, 'Dairy and protein', 0],
+  // supplements: per tablet, capsule or scoop. Typical label amounts; each one can be changed to match your own label.
+  ['multivit', 'Multivitamin tablet', '1 tablet', 1, 0, 0, 0, 0, 0, 'Supplements', 0],
+  ['vitb12', 'Vitamin B12 tablet', '1 tablet', 1, 0, 0, 0, 0, 0, 'Supplements', 0],
+  ['vitd3', 'Vitamin D3 capsule (1,000 IU)', '1 capsule', 1, 0, 0, 0, 0, 0, 'Supplements', 0],
+  ['vitd60k', 'Vitamin D3 60,000 IU (weekly sachet or capsule)', '1 dose', 1, 0, 0, 0, 0, 0, 'Supplements', 0],
+  ['omega3', 'Omega 3 fish oil capsule', '1 capsule (1 g)', 1, 9, 0, 0, 1, 0, 'Supplements', 0],
+  ['creatine', 'Creatine monohydrate', '1 scoop (5 g)', 5, 0, 0, 0, 0, 0, 'Supplements', 0],
+  ['casein', 'Casein protein', '1 scoop', 33, 120, 24, 3, 1, 0, 'Supplements', 0],
+  ['plantprotein', 'Plant protein (pea or soy)', '1 scoop', 33, 125, 22, 3, 2.5, 1, 'Supplements', 0],
+  ['massgainer', 'Mass gainer', '1 serving', 100, 380, 15, 75, 2.5, 1, 'Supplements', 0],
+  ['preworkout', 'Pre-workout or caffeine', '1 scoop', 10, 5, 0, 1, 0, 0, 'Supplements', 0],
+  ['betaalanine', 'Beta-alanine', '1 serving', 3, 0, 0, 0, 0, 0, 'Supplements', 0],
+  ['beetroot', 'Beetroot juice shot (nitrate)', '1 shot (70 ml)', 70, 70, 2.5, 14, 0, 0, 'Supplements', 0],
+  ['citrulline', 'Citrulline malate', '1 serving', 6, 0, 0, 0, 0, 0, 'Supplements', 0],
+  ['bcaa', 'BCAA', '1 scoop', 7, 0, 0, 0, 0, 0, 'Supplements', 0],
+  ['eaa', 'EAA (essential amino acids)', '1 scoop', 10, 40, 9, 0, 0, 0, 'Supplements', 0],
+  ['glutamine', 'Glutamine', '1 scoop (5 g)', 5, 20, 0, 0, 0, 0, 'Supplements', 0],
+  ['hmb', 'HMB', '1 serving', 3, 0, 0, 0, 0, 0, 'Supplements', 0],
+  ['electrolyte', 'Electrolyte drink (sugar-free sachet)', '1 sachet', 5, 10, 0, 2, 0, 0, 'Supplements', 0],
+  ['ors', 'ORS (oral rehydration salts, 1 litre made up)', '1 litre', 1000, 54, 0, 13.5, 0, 0, 'Supplements', 0],
+  ['iron', 'Iron tablet (with folic acid)', '1 tablet', 1, 0, 0, 0, 0, 0, 'Supplements', 0],
+  ['calcium', 'Calcium + vitamin D3 tablet', '1 tablet', 1, 0, 0, 0, 0, 0, 'Supplements', 0],
+  ['magnesium', 'Magnesium tablet', '1 tablet', 1, 0, 0, 0, 0, 0, 'Supplements', 0],
+  ['zinc', 'Zinc tablet', '1 tablet', 1, 0, 0, 0, 0, 0, 'Supplements', 0],
+  ['vitc', 'Vitamin C tablet', '1 tablet', 1, 0, 0, 0, 0, 0, 'Supplements', 0],
+  ['psyllium', 'Psyllium husk (isabgol)', '1 tablespoon', 5, 15, 0, 4, 0, 4, 'Supplements', 0],
+  ['probiotic', 'Probiotic capsule', '1 capsule', 1, 0, 0, 0, 0, 0, 'Supplements', 0],
+  ['collagen', 'Collagen peptides', '1 scoop (10 g)', 10, 36, 9, 0, 0, 0, 'Supplements', 0],
+  ['ashwagandha', 'Ashwagandha capsule', '1 capsule', 1, 0, 0, 0, 0, 0, 'Supplements', 0],
+  ['glucosamine', 'Glucosamine (with or without chondroitin)', '1 tablet', 1, 0, 0, 0, 0, 0, 'Supplements', 0],
+  ['carnitine', 'L-carnitine', '1 serving', 1, 0, 0, 0, 0, 0, 'Supplements', 0],
+  ['ala', 'Alpha-lipoic acid (ALA)', '1 capsule', 1, 0, 0, 0, 0, 0, 'Supplements', 0],
+  ['testbooster', 'Testosterone booster (tribulus and similar)', '1 capsule', 1, 0, 0, 0, 0, 0, 'Supplements', 0],
   ['honey', 'Honey', '1 tablespoon', 21, 64, 0, 17, 0, 0, 'Extras', 0],
   ['pickle', 'Pickle', '1 teaspoon', 10, 30, 0.2, 1, 3, 0.3, 'Extras', 0],
   ['papad', 'Papad (roasted)', '1 piece', 12, 40, 2.5, 7, 0.3, 1, 'Extras', 0]
 ].map(([id, name, serving, g, kcal, p, c, f, fib, grp, oil]) => ({ id, name, serving, g, kcal, p, c, f, fib, grp, oil: !!oil }));
-const FOOD_GROUPS = [...new Set(FOODS.map(f => f.grp))];
+let FOOD_GROUPS = [...new Set(FOODS.map(f => f.grp))];
+const RECOG = FOODS.filter(f => f.grp !== 'Supplements'); // the foods the photo recogniser chooses from
 const food = id => FOODS.find(f => f.id === id);
 const todayKey = () => new Date().toDateString();
 // today's food is in fc.food; earlier days move to fc.foodHist (last 35 days) so they can still be fixed
@@ -3180,6 +3451,93 @@ function microTargets(p) {
 const NU_SRC_OF = k => /^(e|vk|fib)$/.test(k) ? 'US DRI (NIH)' : k === 'na' ? 'ICMR-NIN and WHO upper limit' : 'ICMR-NIN 2020';
 // one food's vitamins and minerals per serving; null means not known for that food
 function microOf(id) { const v = MICRO[id], f = food(id); if (!v) return null; const o = {}; MK.forEach((k, i) => { o[k] = v[i]; }); o.fib = f ? f.fib : null; return o; }
+// new foods (per serving, USDA FoodData Central averages)
+Object.assign(MICRO, {
+  milletrice: [1.1, 5, 77, 108, 1.6, 5, 0, 0, 0, 0.04, 0.5, 0.18, 0.14, 2.3, 0.19, 33, 0],
+  quinoa: [2.8, 31, 118, 318, 2, 13, 1.9, 0, 0, 1.2, 0, 0.2, 0.2, 0.8, 0.23, 78, 0],
+  tomatosoup: [1.8, 30, 18, 450, 0.3, 700, 60, 15, 0, 2, 6, 0.1, 0.1, 1.7, 0.15, 30, 0],
+  raita: [0.1, 110, 11, 170, 0.5, 200, 25, 2, 0, 0.05, 3, 0.03, 0.13, 0.1, 0.05, 8, 0.35],
+  chickensoup: [0.7, 15, 10, 200, 0.6, 800, 10, 1, 0.1, 0.1, 1, 0.03, 0.08, 3, 0.1, 5, 0.2]
+});
+// ---------- supplements ----------
+// What the research says, in one line each. Grades: strong, some, weak, avoid. Checked against the NIH Office of Dietary
+// Supplements fact sheets, the Australian Institute of Sport (AIS) supplement framework, NIH NCCIH and Harvard Health.
+const SREF = {
+  odsx: ['NIH ODS: supplements for exercise', 'https://ods.od.nih.gov/factsheets/ExerciseAndAthleticPerformance-HealthProfessional/'],
+  ais: ['AIS supplement framework (groups A to D)', 'https://www.ais.gov.au/__data/assets/pdf_file/0006/1082517/AIS-Supplement-Framework-ABCD-System_v5.pdf'],
+  mvm: ['NIH ODS: multivitamins', 'https://ods.od.nih.gov/factsheets/MVMS-HealthProfessional/'],
+  b12: ['NIH ODS: vitamin B12', 'https://ods.od.nih.gov/factsheets/VitaminB12-HealthProfessional/'],
+  vd: ['NIH ODS: vitamin D', 'https://ods.od.nih.gov/factsheets/VitaminD-HealthProfessional/'],
+  mg: ['NIH ODS: magnesium', 'https://ods.od.nih.gov/factsheets/Magnesium-HealthProfessional/'],
+  zn: ['NIH ODS: zinc', 'https://ods.od.nih.gov/factsheets/Zinc-HealthProfessional/'],
+  ca: ['NIH ODS: calcium', 'https://ods.od.nih.gov/factsheets/Calcium-HealthProfessional/'],
+  pro: ['NIH ODS: probiotics', 'https://ods.od.nih.gov/factsheets/Probiotics-HealthProfessional/'],
+  ash: ['NIH ODS: ashwagandha', 'https://ods.od.nih.gov/factsheets/Ashwagandha-HealthProfessional/'],
+  glu: ['NIH NCCIH: glucosamine and chondroitin', 'https://www.nccih.nih.gov/health/chondroitin'],
+  psy: ['Harvard Health: psyllium', 'https://www.health.harvard.edu/heart-health/psyllium-fiber-regularity-and-healthier-lipid-levels']
+};
+const GRADE = { strong: ['Strong evidence', 'var(--good)'], low: ['Helps if you are low', 'var(--water)'], some: ['Some evidence', 'var(--kcal)'], weak: ['Weak evidence', 'var(--mute)'], avoid: ['Not recommended', 'var(--warn)'] };
+// [grade, what it does, sources, nutrients shown for editing]
+const SUPP = {
+  whey: ['strong', 'A quick way to reach your daily protein, which helps build and keep muscle when you train. It is food, not magic: dal, eggs or chicken do the same job.', ['odsx', 'ais'], []],
+  casein: ['strong', 'Slow-digesting milk protein. Counts toward your daily protein just like whey.', ['odsx', 'ais'], ['ca']],
+  plantprotein: ['strong', 'Pea or soy protein. Counts toward your daily protein; useful if you skip dairy.', ['odsx', 'ais'], ['fe', 'na']],
+  massgainer: ['some', 'Mostly carbs with some protein. Only useful if you struggle to eat enough; it works against fat loss.', ['ais'], []],
+  creatine: ['strong', 'The best-studied supplement for strength and power in short hard efforts. A small rise in body weight from water in the muscle is common and is not fat.', ['odsx', 'ais'], []],
+  preworkout: ['strong', 'Caffeine helps endurance and stop-start effort. NIH says up to 400 mg a day is reasonably safe for most adults, counting coffee and tea. Pure caffeine powder is dangerous.', ['odsx', 'ais'], []],
+  betaalanine: ['some', 'May help hard efforts lasting about 1 to 10 minutes. A harmless tingling of the skin is common.', ['odsx', 'ais'], []],
+  beetroot: ['some', 'The nitrate in beetroot may slightly help endurance, mainly in recreational exercisers. It can turn urine pink.', ['odsx', 'ais'], []],
+  citrulline: ['weak', 'Little research support for better performance.', ['odsx'], []],
+  bcaa: ['weak', 'Little extra benefit when you already eat enough protein, which contains these amino acids. AIS puts BCAAs in group C.', ['odsx', 'ais'], []],
+  eaa: ['weak', 'The building blocks found in all protein foods. Eating enough protein covers them.', ['odsx'], []],
+  glutamine: ['weak', 'Little support for performance; it may ease soreness a little.', ['odsx'], []],
+  hmb: ['weak', 'May speed recovery from muscle damage, but experts don\'t agree. AIS puts it in group C.', ['odsx', 'ais'], []],
+  electrolyte: ['strong', 'Replaces salt lost in long, hot or very sweaty sessions. AIS lists electrolyte drinks as a group A sports food.', ['ais'], ['na', 'k', 'mg']],
+  ors: ['strong', 'For fluid lost through diarrhoea, vomiting or heavy sweating. Make it up with clean water exactly as the pack says.', [], ['na', 'k']],
+  multivit: ['weak', 'Doesn\'t prevent disease in healthy adults. It may help if your diet is limited, vegetarian or very low in calories.', ['mvm', 'ais'], MK.slice()],
+  vitb12: ['low', 'Useful for vegetarians, people over 50 and people taking metformin, who more often run low. No upper limit has been set.', ['b12'], ['b12']],
+  vitd3: ['low', 'Helps when your blood level is low, which is common in India. The adult upper limit is 100 µg (4,000 IU) a day from all sources.', ['vd', 'ais'], ['d']],
+  vitd60k: ['low', 'Usually taken once a week or month as a doctor advises. On that day your total will show far above the daily target; that is expected for a weekly dose.', ['vd'], ['d']],
+  omega3: ['some', 'AIS puts fish oils in group B: promising, still being studied. Each capsule adds about 1 g of fat.', ['ais'], []],
+  iron: ['low', 'Helps when a blood test shows low iron. Men should avoid iron supplements unless a doctor finds a need. Above 45 mg a day often upsets the stomach.', ['odsx', 'mvm', 'ais'], ['fe', 'b9']],
+  calcium: ['low', 'Helps if you eat little dairy. Upper limit 2,500 mg a day from all sources (2,000 mg after 50).', ['ca', 'ais'], ['ca', 'd']],
+  magnesium: ['weak', 'No performance boost unless you are low (AIS group C). Upper limit from supplements is 350 mg a day.', ['mg', 'ais'], ['mg']],
+  zinc: ['low', 'Helps only if you are low. The adult upper limit is 40 mg a day.', ['zn', 'ais'], ['zn']],
+  vitc: ['weak', 'High doses may blunt training gains, and more than 2,000 mg a day can upset the stomach.', ['odsx', 'ais'], ['c']],
+  psyllium: ['strong', 'Soluble fibre that helps regularity and can lower LDL cholesterol. Mix it with plenty of water.', ['psy'], []],
+  probiotic: ['weak', 'Benefits depend on the exact strain and problem; the best evidence is for diarrhoea from antibiotics. No proven fitness benefit.', ['pro'], []],
+  collagen: ['some', 'AIS group B: being studied for tendons and joints. Counts toward calories, but it is an incomplete protein for building muscle.', ['ais'], []],
+  ashwagandha: ['some', 'Small, short trials show less stress and better sleep. Rare liver injury has been reported; avoid in pregnancy, and it can interact with thyroid, diabetes and blood pressure medicines.', ['ash'], []],
+  glucosamine: ['weak', 'Mixed results for knee pain and guidelines disagree. It may raise blood sugar, and people on warfarin should ask a doctor first.', ['glu'], []],
+  carnitine: ['weak', 'AIS group B: still being studied; not shown to burn belly fat on its own.', ['ais'], []],
+  ala: ['weak', 'AIS group C: evidence doesn\'t support a benefit for exercise.', ['ais'], []],
+  testbooster: ['avoid', 'No effect on strength, muscle or hormones in studies, and AIS group D lists these as high risk of banned or hidden ingredients.', ['odsx', 'ais'], []]
+};
+// typical label amounts per unit, in the MICRO order (iron … B12)
+const SUPP_MICRO = {
+  multivit: [8, 160, 100, 0, 11, 0, 900, 90, 15, 15, 30, 1.2, 1.3, 16, 1.7, 400, 6],
+  vitb12: { b12: 500 }, vitd3: { d: 25 }, vitd60k: { d: 1500 }, iron: { fe: 60, b9: 500 }, calcium: { ca: 500, d: 6.25 },
+  magnesium: { mg: 250 }, zinc: { zn: 25 }, vitc: { c: 500 }, casein: { ca: 400, na: 100, k: 150 }, plantprotein: { fe: 5, na: 300, ca: 50 },
+  massgainer: { ca: 200, na: 200, k: 400 }, electrolyte: { na: 500, k: 200, mg: 50 }, ors: { na: 1725, k: 782 }, beetroot: { k: 300, na: 60 }
+};
+const SUPP_IDS = Object.keys(SUPP);
+const isSupp = f => !!f && (f.grp === 'Supplements' || !!SUPP[f.id]);
+// adult upper limits (NIH ODS) for nutrients that supplements can push too high
+const SUPP_UL = { d: [100, 'vitamin D'], fe: [45, 'iron'], zn: [40, 'zinc'], ca: [2500, 'calcium'], c: [2000, 'vitamin C'] };
+const SUPP_DEF = {};
+function suppApply() {
+  const mine = store.get('fc.suppDose') || {};
+  for (const id of SUPP_IDS) {
+    const f = food(id); if (!f) continue;
+    if (!SUPP_DEF[id]) SUPP_DEF[id] = { kcal: f.kcal, p: f.p, micro: MICRO[id] ? MICRO[id].slice() : null };
+    const d = SUPP_DEF[id], m = mine[id] || {};
+    if (!d.micro && f.grp === 'Supplements') { const v = SUPP_MICRO[id]; d.micro = Array.isArray(v) ? v.slice() : MK.map(k => (v && v[k]) || 0); }
+    f.kcal = Number.isFinite(m.kcal) ? m.kcal : d.kcal; f.p = Number.isFinite(m.p) ? m.p : d.p;
+    if (d.micro) MICRO[id] = d.micro.map((x, i) => Number.isFinite(m[MK[i]]) ? m[MK[i]] : x);
+  }
+}
+suppApply();
+function suppUL(D) { const out = []; const ca = +profile().pAge > 50 ? 2000 : 2500; for (const [k, [u, n]] of Object.entries(SUPP_UL)) { const lim = k === 'ca' ? ca : u; if (D.sum[k] > lim) out.push(`${n} ${nuFmt(D.sum[k], NU.find(x => x.k === k)?.u || 'mg')} (upper limit ${nuFmt(lim, NU.find(x => x.k === k)?.u || 'mg')})`); } return out; }
 function microDay(log = foodLog()) {
   const sum = {}, unk = {}; for (const n of NU) { sum[n.k] = 0; unk[n.k] = 0; }
   for (const it of log.items) {
@@ -3506,13 +3864,14 @@ let foodPick = null, foodPhoto = null;
 function chooseFood(id) {
   foodPick = food(id); if (!foodPick) return;
   setFoodIc($('fChosenIc'), foodPick); renderGood(foodPick); $('fChosenName').textContent = foodPick.name; $('fChosenServ').textContent = `1 serving is ${foodPick.serving}, about ${foodPick.g} g`;
-  $('fServ').value = 1; $('fOilRow').hidden = !foodPick.oil; $('fOil').value = 'Normal'; updateChosen();
+  $('fServ').value = 1; $('fOilRow').hidden = !foodPick.oil; $('fOil').value = 'Normal'; $('fMyBox').hidden = !foodPick.mine; suppSheet(foodPick); updateChosen();
   const d = $('fSheet'); if (!d.open) { if (d.showModal) d.showModal(); else d.setAttribute('open', ''); }
 }
 function updateChosen() {
   if (!foodPick) return; document.querySelectorAll('[data-serv]').forEach(b => b.classList.toggle('p', +b.dataset.serv === +$('fServ').value)); const n = +$('fServ').value || 0, fd = portion({ id: foodPick.id, oil: $('fOil').value });
   $('fChosenNums').innerHTML = [[Math.round(fd.kcal * n), 'kcal'], [+(fd.p * n).toFixed(1), 'g protein'], [Math.round(fd.c * n), 'g carbs'], [Math.round(fd.f * n), 'g fat']].map(([v, l]) => `<div><b>${v}</b><span>${l}</span></div>`).join('');
-  $('fChosenMore').textContent = `${(fd.fib * n).toFixed(1)} g fibre.${foodPick.oil ? ' Oil changes the calories and fat.' : ''}`;
+  $('fChosenMore').textContent = `${(fd.fib * n).toFixed(1)} g fibre.${foodPick.oil ? ' Oil changes the calories and fat.' : ''}${foodPick.mine ? ' Your own estimate.' : ''}`;
+  if (SUPP[foodPick.id]) suppULNote(foodPick);
 }
 $('fServ').addEventListener('input', updateChosen); $('fOil').addEventListener('change', updateChosen);
 document.querySelectorAll('[data-serv]').forEach(b => b.addEventListener('click', () => { $('fServ').value = b.dataset.serv; updateChosen(); }));
@@ -3531,10 +3890,13 @@ $('fAdd').addEventListener('click', () => {
   // keep photos small and only the last few, so the browser's storage doesn't fill up
   const withPhoto = l.items.filter(x => x.photo); if (withPhoto.length > 6) { withPhoto[0].photo = null; store.set('fc.food', l); }
   const rec = recents().filter(x => x !== foodPick.id); store.set('fc.foodRecent', [foodPick.id, ...rec].slice(0, 12));
-  closeSheet(); $('fGuesses').textContent = ''; foodPick = null; toast('Added to today'); buildFoodList(); foodPhoto = null; $('fPreview').hidden = true;
-  renderFood(); $('fStatus').textContent = 'Added to today.';
+  const added = foodPick; closeSheet(); foodPick = null; buildFoodList(); renderFood();
+  undoOffer(`Added ${added.name}`, () => { const m = foodLog(), k = m.items.lastIndexOf(m.items.filter(x => x.id === added.id).pop()); if (k >= 0) { m.items.splice(k, 1); store.set('fc.food', m); } renderFood(); });
+  if (!$('fScan').hidden && $('fGuesses').children.length) { scanAdded.add(added.id); document.querySelectorAll(`#fGuesses .gchip[data-id="${added.id}"]`).forEach(scanMark); $('fStatus').textContent = 'Added. Add another part of this meal, or tap Done.'; }
+  else { foodPhoto = null; $('fStatus').textContent = `Added ${added.name} to today.`; }
 });
 const GROUP_ICON = { 'South Indian breakfast': '🥞', 'North Indian breakfast': '🫓', 'Breakfast and cereals': '🥣', 'Rice dishes': '🍚', 'Breads': '🍞', 'Dals and curries': '🍛', 'Chicken, meat, fish': '🍗', 'Eggs': '🥚', 'Dairy and protein': '🥛', 'Vegetables': '🥦', 'Fruit': '🍎', 'Nuts and seeds': '🥜', 'Snacks': '🥨', 'Sweets': '🍮', 'Drinks': '🥤', 'Extras': '🧂' };
+Object.assign(GROUP_ICON, { 'Soups, salads and bowls': '🥣', Supplements: '💊', 'My foods': '⭐' });
 const ICON_WORDS = [[/chutney|pickle/i, '🫙'], [/fish|prawn|shrimp/i, '🐟'], [/mutton|lamb|keema/i, '🍖'], [/chicken/i, '🍗'], [/egg|omelette|bhurji/i, '🥚'], [/paneer|cheese|tofu/i, '🧀'], [/banana/i, '🍌'], [/apple/i, '🍎'], [/mango/i, '🥭'], [/orange|mosambi/i, '🍊'], [/grape/i, '🍇'], [/watermelon/i, '🍉'], [/pineapple/i, '🍍'], [/guava|pear/i, '🍐'], [/coconut/i, '🥥'], [/coffee/i, '☕'], [/\btea\b|chai/i, '🍵'], [/juice/i, '🧃'], [/beer|wine|whisky|alcohol/i, '🍺'], [/curd|yogurt|lassi|buttermilk|raita/i, '🥛'], [/milk|whey|shake/i, '🥛'], [/biryani|rice|pulao|khichdi/i, '🍚'], [/roti|chapati|phulka|paratha|naan|puri|bhatura/i, '🫓'], [/bread|toast|sandwich/i, '🍞'], [/oats|muesli|cornflakes|poha/i, '🥣'], [/salad/i, '🥗'], [/soup|rasam|sambar/i, '🍲'], [/almond|peanut|cashew|walnut|nut/i, '🥜'], [/chocolate/i, '🍫'], [/cake|pastry/i, '🍰'], [/ice cream|kulfi/i, '🍨'], [/pizza/i, '🍕'], [/burger/i, '🍔'], [/fries|chips/i, '🍟'], [/samosa|momo|dumpling/i, '🥟'], [/biscuit|cookie/i, '🍪'], [/dosa|uttapam|pesarattu|appam|chilla/i, '🥞'], [/idli|mudde|puttu|idiyappam|dhokla/i, '🍙'], [/vada|bonda|kachori|pakora/i, '🧆'], [/upma|pongal|khichdi|halwa|kheer|payasam/i, '🥣'], [/chutney|pickle/i, '🫙']];
 const foodIcon = f => (ICON_WORDS.find(([r]) => r.test(f.name)) || [0, GROUP_ICON[f.grp] || '🍽️'])[1];
 const favs = () => (store.get('fc.foodFav') || []).filter(food), recents = () => (store.get('fc.foodRecent') || []).filter(food);
@@ -3565,9 +3927,9 @@ function buildFoodList() {
     cats.append(c);
   }
   const list = q.length ? FOODS.filter(f => q.every(w => (f.name + ' ' + f.grp).toLowerCase().includes(w)))
-    : fCat === 'Recent' ? rec.map(food) : fCat === 'Favourites' ? fav.map(food) : fit && fCat === fit.name ? FOODS.filter(fit.fits) : FOODS.filter(f => f.grp === fCat);
+    : fCat === 'Recent' ? rec.map(food) : fCat === 'Favourites' ? fav.map(food) : fit && fCat === fit.name ? FOODS.filter(fit.fits) : fCat === 'Supplements' ? SUPP_IDS.map(food).filter(Boolean) : FOODS.filter(f => f.grp === fCat);
   box.textContent = '';
-  if (!list.length) { const p = document.createElement('p'); p.className = 'small'; p.textContent = 'No food matches that. Try a shorter word, like dosa or dal, or tap a group above.'; box.append(p); }
+  if (!list.length) { const p = document.createElement('p'); p.className = 'small'; p.textContent = 'No food matches that. Try a shorter word, like dosa or dal, or add it as your own food below.'; box.append(p); }
   const lim = fShowAll ? list.length : q.length ? 25 : 8;
   for (const f of list.slice(0, lim)) box.append(foodRow(f));
   $('fMore').hidden = list.length <= lim; $('fMore').textContent = q.length ? `Show all ${list.length} matches` : `Show all ${list.length} in ${fCat}`;
@@ -3602,83 +3964,144 @@ $('fPrev').addEventListener('click', () => { const k = shiftDay(fDay, -1); if (k
 $('fNext').addEventListener('click', () => { if (!fDay) return; const k = shiftDay(fDay, 1); fDay = k >= todayDk() ? null : k; foodEditEnd(); renderFood(); });
 $('fToday').addEventListener('click', () => { fDay = null; foodEditEnd(); renderFood(); });
 
-// food photo recognition, on this phone: CLIP (an open image-and-text model) compares the photo with every food name above
+// food photo recognition, on this phone: CLIP (an open image-and-text model) compares the photo with every food name above.
+// The whole photo and five parts of it are checked, so a mixed bowl can show its parts.
 const TFJS = 'https://cdn.jsdelivr.net/npm/@huggingface/transformers@3.8.1';
 const CLIP = 'Xenova/clip-vit-base-patch32';
-let clipP = null;
+const SCAN_HINT = 'Take or upload a photo of your plate. The page guesses the dish on your phone, then you confirm it and pick the portion. Guesses can be wrong, so always check.';
+const SCAN_SURE = 0.2, SCAN_PART = 0.12; // below SCAN_SURE the page says it isn't sure (set from tests on 138 food photos)
+const RECOG_TPL = [n => `a photo of ${n}, a type of food.`, n => `a top-down photo of a bowl or plate of ${n}.`];
+let clipP = null, clipMsg = '', clipLoad = {};
+function clipProgress(p) {
+  if (!p || !p.file) return;
+  if (p.status === 'progress' || p.status === 'done') clipLoad[p.file] = { l: p.status === 'done' ? (clipLoad[p.file]?.t || p.total || 0) : p.loaded || 0, t: p.total || clipLoad[p.file]?.t || 0 };
+  const v = Object.values(clipLoad), t = v.reduce((a, x) => a + x.t, 0), l = v.reduce((a, x) => a + Math.min(x.l, x.t), 0);
+  if (t > 5e6) { clipMsg = `Getting the food recogniser ready: ${Math.round(l / 1e6)} of ${Math.round(t / 1e6)} MB. The first time needs Wi-Fi; after that it is saved on this phone.`; scanProg(l / t); }
+}
 function clipModel() {
   if (clipP) return clipP;
+  clipLoad = {}; clipMsg = 'Getting the food recogniser ready…';
   clipP = (async () => {
-    $('fStatus').textContent = 'Loading the food recogniser. The first time downloads about 150 MB, so Wi-Fi is best. After that it is saved on this phone.';
     const T = await withTime(import(TFJS), 60, 'the food recogniser');
     T.env.allowLocalModels = false;
-    const proc = await T.AutoProcessor.from_pretrained(CLIP);
-    const vis = await T.CLIPVisionModelWithProjection.from_pretrained(CLIP, { dtype: 'q8' });
-    const key = 'fc.foodvec.' + FOODS.length;
+    const opt = { progress_callback: clipProgress };
+    const proc = await T.AutoProcessor.from_pretrained(CLIP, opt);
+    const vis = await T.CLIPVisionModelWithProjection.from_pretrained(CLIP, { dtype: 'q8', ...opt });
+    const key = 'fc.foodvec2.' + RECOG.length + '.' + RECOG.reduce((a, f) => (a * 31 + f.name.length + f.id.charCodeAt(0)) % 1e9, 7);
     let txt = store.get(key);
-    if (!txt) {
-      const tok = await T.AutoTokenizer.from_pretrained(CLIP);
-      const tm = await T.CLIPTextModelWithProjection.from_pretrained(CLIP, { dtype: 'q8' });
-      const prompts = FOODS.map(f => `a photo of ${f.name.split(' (')[0].replace(' / ', ' or ')}, a type of food.`);
-      const { text_embeds } = await tm(tok(prompts, { padding: true, truncation: true }));
-      const d = text_embeds.dims[1], data = text_embeds.data; txt = [];
-      for (let i = 0; i < FOODS.length; i++) { const v = Array.from(data.slice(i * d, (i + 1) * d)); const n = Math.hypot(...v); txt.push(v.map(x => +(x / n).toFixed(4))); }
-      store.set(key, txt);
+    if (!Array.isArray(txt) || txt.length !== RECOG.length) {
+      for (let i = localStorage.length - 1; i >= 0; i--) { const k = localStorage.key(i); if (k && k.startsWith('fc.foodvec') && k !== key) localStorage.removeItem(k); }
+      const tok = await T.AutoTokenizer.from_pretrained(CLIP, opt);
+      const tm = await T.CLIPTextModelWithProjection.from_pretrained(CLIP, { dtype: 'q8', ...opt });
+      const names = RECOG.map(f => f.name.split(' (')[0].replace(' / ', ' or ').toLowerCase());
+      const acc = names.map(() => null);
+      for (const tpl of RECOG_TPL) for (let s = 0; s < names.length; s += 32) {
+        clipMsg = `Preparing the food list, one time only: ${Math.round(100 * ((RECOG_TPL.indexOf(tpl) * names.length + s) / (names.length * RECOG_TPL.length)))}%`; scanProg(null);
+        const { text_embeds } = await tm(tok(names.slice(s, s + 32).map(tpl), { padding: true, truncation: true }));
+        const d = text_embeds.dims[1], data = text_embeds.data;
+        for (let j = 0; j < Math.min(32, names.length - s); j++) { const v = Array.from(data.slice(j * d, (j + 1) * d)), n = Math.hypot(...v); acc[s + j] = acc[s + j] ? acc[s + j].map((x, q) => x + v[q] / n) : v.map(x => x / n); }
+      }
+      txt = acc.map(v => { const n = Math.hypot(...v); return v.map(x => +(x / n).toFixed(4)); });
+      try { store.set(key, txt); } catch { /* storage full: keep it for this visit only */ }
     }
+    clipMsg = '';
     return { T, proc, vis, txt };
   })();
   clipP.catch(() => { clipP = null; });
   return clipP;
 }
+function scanProg(frac) { const b = $('fProg'); if (!b) return; if (frac == null && !clipMsg) { b.hidden = true; return; } b.hidden = false; $('fProgBar').style.width = frac == null ? '35%' : Math.round(100 * Math.max(0.03, Math.min(1, frac))) + '%'; b.classList.toggle('busy', frac == null); }
+let scanRun = 0, scanAdded = new Set();
+function scanReset(msg) {
+  scanRun++; foodPhoto = null; scanAdded = new Set();
+  $('fScan').hidden = true; $('fPreview').removeAttribute('src'); $('fGuesses').textContent = ''; $('fScanBtns').hidden = true;
+  $('fProg').hidden = true; $('fStatus').textContent = msg || SCAN_HINT;
+}
+function scanCrops(c) {
+  const w = c.width, h = c.height, out = [c], cut = (x, y, cw, ch) => { const k = document.createElement('canvas'); k.width = Math.round(cw); k.height = Math.round(ch); k.getContext('2d').drawImage(c, x, y, cw, ch, 0, 0, k.width, k.height); return k; };
+  out.push(cut(w * 0.2, h * 0.2, w * 0.6, h * 0.6));
+  for (const [x, y] of [[0, 0], [0.4, 0], [0, 0.4], [0.4, 0.4]]) out.push(cut(w * x, h * y, w * 0.6, h * 0.6));
+  return out;
+}
+function scanChip(id, label, sub) {
+  const f = food(id), b = document.createElement('button'); b.type = 'button'; b.className = 'gchip'; b.dataset.id = id;
+  const ic = document.createElement('span'); ic.className = 'fic'; ic.setAttribute('aria-hidden', 'true'); setFoodIc(ic, f);
+  const t = document.createElement('span'); t.className = 'gt'; const nb = document.createElement('b'); nb.textContent = label || f.name; t.append(nb);
+  if (sub) { const s = document.createElement('small'); s.textContent = sub; t.append(s); }
+  b.append(ic, t); b.addEventListener('click', () => chooseFood(id)); if (scanAdded.has(id)) scanMark(b);
+  return b;
+}
+function scanMark(b) { b.classList.add('added'); const s = b.querySelector('small') || b.querySelector('.gt').appendChild(document.createElement('small')); s.textContent = 'Added ✓ · tap to add more'; }
 async function recognise(canvases) {
   if (!Array.isArray(canvases)) canvases = [canvases];
-  $('fGuesses').textContent = ''; closeSheet();
+  const run = ++scanRun, t0 = Date.now(); scanAdded = new Set();
+  $('fGuesses').textContent = ''; closeSheet(); $('fScanBtns').hidden = false; $('fRescan').textContent = 'Scan again';
+  const tick = setInterval(() => {
+    if (run !== scanRun) { clearInterval(tick); return; }
+    const s = Math.round((Date.now() - t0) / 1000);
+    $('fStatus').textContent = `${clipMsg || 'Looking at the photo…'} (${s} s)` + (s > 150 ? ' This is taking long. Check your internet, or tap Scan again. You can also search below.' : '');
+  }, 1000);
   try {
     const m = await clipModel();
-    $('fStatus').textContent = 'Looking at the photo…';
-    // a video is sampled at a few points and the results averaged, so the whole plate counts
-    let v = null;
-    for (const canvas of canvases) {
-      const blob = await new Promise(r => canvas.toBlob(r, 'image/jpeg', 0.9));
-      const { image_embeds } = await m.vis(await m.proc(await m.T.RawImage.fromBlob(blob)));
-      const e = Array.from(image_embeds.data), en = Math.hypot(...e);
-      v = v ? v.map((x, i) => x + e[i] / en) : e.map(x => x / en);
+    if (run !== scanRun) return;
+    clipMsg = ''; scanProg(null); $('fProg').hidden = true;
+    // a video is sampled at a few points and averaged; one photo is also cut into five parts
+    const mid = canvases[Math.floor(canvases.length / 2)], parts = scanCrops(mid).slice(1), embs = [];
+    const embed = async canvas => { const blob = await new Promise(r => canvas.toBlob(r, 'image/jpeg', 0.9)); const { image_embeds } = await m.vis(await m.proc(await m.T.RawImage.fromBlob(blob))); const e = Array.from(image_embeds.data), n = Math.hypot(...e); return e.map(x => x / n); };
+    let whole = null;
+    for (const c of canvases) { const e = await embed(c); whole = whole ? whole.map((x, i) => x + e[i]) : e; if (run !== scanRun) return; }
+    for (const c of parts) { embs.push(await embed(c)); if (run !== scanRun) return; }
+    const probs = v => { const n = Math.hypot(...v), s = m.txt.map(t => t.reduce((a, x, j) => a + x * v[j] / n, 0) * 100), mx = Math.max(...s), z = s.reduce((a, x) => a + Math.exp(x - mx), 0); return s.map(x => Math.exp(x - mx) / z); };
+    const pw = probs(whole), top = pw.map((p, i) => [i, p]).sort((a, b) => b[1] - a[1]).slice(0, 3);
+    const seen = new Set(top.map(([i]) => i)), partList = [];
+    for (const e of embs) { const pp = probs(e); let bi = 0; for (let i = 1; i < pp.length; i++) if (pp[i] > pp[bi]) bi = i; if (pp[bi] >= SCAN_PART && !partList.some(x => x[0] === bi)) partList.push([bi, pp[bi]]); }
+    clearInterval(tick); if (run !== scanRun) return;
+    const box = $('fGuesses'), sure = top[0][1] >= SCAN_SURE;
+    window.__lastScan = { top: top.map(([i, p]) => [RECOG[i].id, +p.toFixed(3)]), parts: partList.map(([i, p]) => [RECOG[i].id, +p.toFixed(3)]) };
+    $('fStatus').textContent = sure ? 'Best guesses. Tap the right one to log it, or search below if none is right.' : 'I\'m not sure what this is. Search below for each part of your meal, or tap one of these if it\'s close.';
+    const h1 = document.createElement('p'); h1.className = 'lbl'; h1.textContent = sure ? 'Best guesses' : 'Closest matches (low confidence)'; box.append(h1);
+    const g1 = document.createElement('div'); g1.className = 'glist';
+    for (const [i, p] of (sure ? top.filter(([, q], k) => k === 0 || q >= 0.05) : top)) g1.append(scanChip(RECOG[i].id, null, sure ? `${Math.round(p * 100)}% match · ${RECOG[i].kcal} kcal` : `${RECOG[i].kcal} kcal per ${RECOG[i].serving}`));
+    box.append(g1);
+    const extra = partList.filter(([i]) => !seen.has(i));
+    if (extra.length) {
+      const h2 = document.createElement('p'); h2.className = 'lbl'; h2.textContent = 'Parts I can see in the photo. Add each one that is right:'; box.append(h2);
+      const g2 = document.createElement('div'); g2.className = 'glist';
+      for (const [i] of extra.slice(0, 4)) g2.append(scanChip(RECOG[i].id, null, `${RECOG[i].kcal} kcal per ${RECOG[i].serving}`));
+      box.append(g2);
     }
-    const n = Math.hypot(...v);
-    const sims = m.txt.map((t, i) => [i, t.reduce((a, x, j) => a + x * v[j] / n, 0) * 100]);
-    const mx = Math.max(...sims.map(s => s[1])), z = sims.reduce((a, s) => a + Math.exp(s[1] - mx), 0);
-    const top = sims.map(([i, s]) => [i, Math.exp(s - mx) / z]).sort((a, b) => b[1] - a[1]).slice(0, 5);
-    $('fStatus').textContent = 'Best guesses. Tap the right one, or search below if none of them is right.';
-    for (const [i, p] of top) {
-      const b = document.createElement('button'); b.className = 'b'; b.type = 'button';
-      b.textContent = `${FOODS[i].name} · ${Math.round(p * 100)}%`;
-      b.addEventListener('click', () => chooseFood(FOODS[i].id));
-      $('fGuesses').append(b);
-    }
+    const tip = document.createElement('p'); tip.className = 'small'; tip.textContent = 'A mixed bowl? Add each part separately (for example millet rice, chicken, vegetables, soup), or make it once as your own food with "Not in the list?" below.'; box.append(tip);
+    $('fRescan').textContent = 'Scan again';
   } catch (e) {
-    console.warn(e);
-    $('fStatus').textContent = 'The food recogniser could not run on this phone just now. Pick the food from the list below instead.';
+    clearInterval(tick); console.warn(e); if (run !== scanRun) return;
+    $('fProg').hidden = true;
+    $('fStatus').textContent = `The food recogniser couldn't run just now (${String(e && e.message || e).slice(0, 80)}). Check your internet and tap Try again, or search below.`;
+    $('fRescan').textContent = 'Try again';
   }
 }
 function photoToCanvas(src, w, h) {
+  if (!w || !h) throw new Error('the picture is empty');
   const k = Math.min(1, 512 / Math.max(w, h)), c = document.createElement('canvas');
   c.width = Math.round(w * k); c.height = Math.round(h * k); c.getContext('2d').drawImage(src, 0, 0, c.width, c.height);
   const t = document.createElement('canvas'), tk = 160 / Math.max(c.width, c.height); t.width = Math.round(c.width * tk); t.height = Math.round(c.height * tk);
   t.getContext('2d').drawImage(c, 0, 0, t.width, t.height); foodPhoto = t.toDataURL('image/jpeg', 0.6);
-  $('fPreview').src = foodPhoto; $('fPreview').hidden = false;
+  $('fPreview').src = c.toDataURL('image/jpeg', 0.8); $('fScan').hidden = false;
   return c;
 }
-$('fPhoto').addEventListener('change', async e => {
-  const file = e.target.files[0]; if (!file) return; e.target.value = '';
+async function scanFile(file) {
+  if (!file) return;
   if (file.type.startsWith('video/')) return foodVideo(file);
-  try { const bmp = await createImageBitmap(file); recognise(photoToCanvas(bmp, bmp.width, bmp.height)); }
-  catch { $('fStatus').textContent = 'That photo could not be opened. Try a JPEG or take a new photo.'; }
-});
+  scanReset('Opening the photo…');
+  try { const bmp = await createImageBitmap(file); const c = photoToCanvas(bmp, bmp.width, bmp.height); $('fScan').scrollIntoView({ block: 'nearest', behavior: 'smooth' }); recognise(c); }
+  catch { $('fStatus').textContent = 'That photo could not be opened. Try a JPEG or take a new photo.'; $('fScanBtns').hidden = false; }
+}
+$('fPhoto').addEventListener('change', e => { const f = e.target.files[0]; e.target.value = ''; scanFile(f); });
+$('fShoot').addEventListener('change', e => { const f = e.target.files[0]; e.target.value = ''; scanFile(f); });
 async function foodVideo(file) {
+  scanReset('Reading the video…');
   const v = document.createElement('video'); v.muted = true; v.playsInline = true; v.preload = 'auto';
   v.src = URL.createObjectURL(file);
   try {
-    $('fStatus').textContent = 'Reading the video…';
     await new Promise((ok, bad) => { v.onloadeddata = ok; v.onerror = bad; setTimeout(bad, 20000); });
     const shots = [];
     for (const at of [0.2, 0.5, 0.8]) {
@@ -3686,44 +4109,260 @@ async function foodVideo(file) {
       shots.push(photoToCanvas(v, v.videoWidth, v.videoHeight));
     }
     recognise(shots);
-  } catch { $('fStatus').textContent = 'That video could not be opened. Try a short clip or a photo instead.'; }
+  } catch { $('fStatus').textContent = 'That video could not be opened. Try a short clip or a photo instead.'; $('fScanBtns').hidden = false; }
   finally { setTimeout(() => URL.revokeObjectURL(v.src), 30000); }
 }
-let foodStream = null;
-$('fCamBtn').addEventListener('click', async () => {
-  const v = $('fCam');
-  if (foodStream) { // take the picture
-    const c = photoToCanvas(v, v.videoWidth, v.videoHeight);
-    foodStream.getTracks().forEach(t => t.stop()); foodStream = null; v.hidden = true; $('fCamBtn').textContent = 'Scan with camera';
-    recognise(c); return;
+// Scan opens the phone's own camera app (sharper, with focus), then uses the same steps as an uploaded photo
+$('fCamBtn').addEventListener('click', () => { clipModel().catch(() => {}); $('fShoot').click(); });
+$('fScanX').addEventListener('click', () => scanReset());
+$('fRescan').addEventListener('click', () => { scanReset(); clipModel().catch(() => {}); $('fShoot').click(); });
+$('fScanDone').addEventListener('click', () => scanReset(scanAdded.size ? `Done. ${scanAdded.size} item${scanAdded.size === 1 ? '' : 's'} added to today.` : undefined));
+// ---------- supplement details in the food sheet ----------
+const SUPP_UNIT = id => (food(id)?.serving || '1 unit').replace(/^1 /, '').replace(/ \(.*\)$/, '');
+function suppSheet(f) {
+  const on = isSupp(f) && SUPP[f.id]; $('fSuppBox').hidden = !on; $('fServLbl').textContent = on && f.grp === 'Supplements' ? `How many ${SUPP_UNIT(f.id)}s?`.replace(/ss\?$/, 's?').replace('(5 g)', '') : 'How many servings?';
+  if (!on) return;
+  const [g, line, src, keys] = SUPP[f.id];
+  $('fSuppGrade').textContent = GRADE[g][0]; $('fSuppGrade').style.setProperty('--g', GRADE[g][1]);
+  $('fSuppNote').textContent = line;
+  const s = $('fSuppSrc'); s.textContent = ''; if (src.length) { s.append('Source: '); src.forEach((k, i) => { const a = document.createElement('a'); a.href = SREF[k][1]; a.target = '_blank'; a.rel = 'noopener noreferrer'; a.textContent = SREF[k][0]; if (i) s.append(' · '); s.append(a); }); }
+  const box = $('fSuppFields'); box.textContent = '';
+  const mine = (store.get('fc.suppDose') || {})[f.id] || {}, d = SUPP_DEF[f.id] || {};
+  $('fSuppUnit').textContent = SUPP_UNIT(f.id); $('fSuppEdit').hidden = f.grp !== 'Supplements' && !keys.length;
+  const fields = [];
+  if (f.grp === 'Supplements' && (d.kcal || d.p || /protein|gainer|collagen|eaa/i.test(f.name))) fields.push(['kcal', 'Calories', 'kcal', f.kcal], ['p', 'Protein', 'g', f.p]);
+  for (const k of keys) { const nu = NU.find(x => x.k === k); const i = MK.indexOf(k); if (nu && i >= 0) fields.push([k, nu.n.replace(/ \(.*\)/, ''), nu.u, MICRO[f.id] ? MICRO[f.id][i] : 0]); }
+  for (const [k, n, u, v] of fields) {
+    const l = document.createElement('label'); l.className = 'sfield'; const sp = document.createElement('span'); sp.textContent = `${n} (${u})`;
+    const inp = document.createElement('input'); inp.type = 'number'; inp.min = '0'; inp.step = 'any'; inp.inputMode = 'decimal'; inp.value = +(+v).toFixed(2); inp.dataset.k = k; if (Number.isFinite(mine[k])) l.classList.add('mine');
+    l.append(sp, inp); box.append(l);
   }
-  try {
-    foodStream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'environment' }, audio: false });
-    v.srcObject = foodStream; v.hidden = false; await v.play(); $('fCamBtn').textContent = 'Take the picture';
-    $('fStatus').textContent = 'Point the camera at your plate from above, then tap Take the picture.';
-    clipModel().catch(() => {});
-  } catch { $('fStatus').textContent = 'The camera is blocked. In Chrome, tap the icon left of the address, then Permissions, and allow the camera. You can also upload a photo.'; }
+  if (!fields.length) { const p = document.createElement('p'); p.className = 'small'; p.textContent = 'Nothing to count toward your daily targets for this one; it is logged so you can keep track.'; box.append(p); }
+  $('fSuppSave').hidden = $('fSuppReset').hidden = !fields.length; $('fSuppErr').textContent = '';
+  suppULNote(f);
+}
+function suppULNote(f) {
+  const n = +$('fServ').value || 0, D = microDay(), m = microOf(f.id), add = {};
+  if (m) for (const k of Object.keys(SUPP_UL)) add[k] = (D.sum[k] || 0) + (m[k] || 0) * n;
+  const over = m ? suppUL({ sum: add }) : [];
+  $('fSuppUL').textContent = over.length ? `With this, today's total from food and supplements is above the adult upper limit for ${over.join(', ')}. Check the dose on your label, or ask a doctor if it was prescribed.` : '';
+}
+$('fSuppSave').addEventListener('click', () => {
+  if (!foodPick) return; const all = store.get('fc.suppDose') || {}, m = {}; let bad = false;
+  $('fSuppFields').querySelectorAll('input').forEach(i => { const v = Number(i.value); if (i.value.trim() === '' || !Number.isFinite(v) || v < 0 || v > 100000) bad = true; else m[i.dataset.k] = v; });
+  if (bad) { $('fSuppErr').textContent = 'Enter a number from 0 upward in each box.'; return; }
+  const before = all[foodPick.id]; all[foodPick.id] = m; store.set('fc.suppDose', all); suppApply();
+  const id = foodPick.id; foodPick = food(id); updateChosen(); suppSheet(foodPick); renderFood(); buildFoodList();
+  undoOffer('Saved your label amounts', () => { const a = store.get('fc.suppDose') || {}; if (before) a[id] = before; else delete a[id]; store.set('fc.suppDose', a); suppApply(); if (foodPick && foodPick.id === id) { foodPick = food(id); updateChosen(); suppSheet(foodPick); } renderFood(); buildFoodList(); });
 });
+$('fSuppReset').addEventListener('click', () => { if (!foodPick) return; const all = store.get('fc.suppDose') || {}; delete all[foodPick.id]; store.set('fc.suppDose', all); suppApply(); foodPick = food(foodPick.id); updateChosen(); suppSheet(foodPick); renderFood(); toast('Back to typical label amounts'); });
+
+// ---------- your own foods ("Not in the list?") ----------
+// Ingredients per 100 g, cooked unless it says otherwise (USDA FoodData Central and ICMR-NIN averages), with a usual amount.
+const ING = [
+  ['brownrice', 'Brown rice, cooked', 112, 2.3, 23.5, 0.8, 1.8, 150, /brown rice/],
+  ['millet', 'Millet (foxtail, little, kodo, barnyard), cooked', 119, 3.5, 23.7, 1, 1.3, 150, /millet|siri ?dhanya|foxtail|kodo|little|barnyard|korra|samai|saamai|varagu|navane|arka|udalu|kutki|sama\b/],
+  ['quinoa', 'Quinoa, cooked', 120, 4.4, 21.3, 1.9, 2.8, 150, /quinoa/],
+  ['rice', 'White rice, cooked', 130, 2.7, 28, 0.3, 0.4, 150, /rice|annam|chawal/],
+  ['oats', 'Oats, dry', 379, 13.2, 67.7, 6.5, 10.1, 40, /oat/],
+  ['roti', 'Roti or phulka (1 = 40 g)', 264, 9.4, 50, 2.5, 6, 40, /roti|chapati|phulka|chapathi/, true],
+  ['bread', 'Whole wheat bread (1 slice = 30 g)', 252, 12.4, 43, 3.5, 6, 30, /bread|toast/, true],
+  ['noodles', 'Noodles or pasta, cooked', 138, 4.5, 25, 2, 1.2, 150, /noodle|pasta|spaghetti|macaroni/],
+  ['potato', 'Potato, boiled', 87, 1.9, 20, 0.1, 1.8, 100, /potato|aloo/],
+  ['sweetpotato', 'Sweet potato, boiled', 76, 1.4, 17.7, 0.1, 2.5, 100, /sweet potato|shakarkandi|genasu/],
+  ['chicken', 'Chicken breast, cooked', 165, 31, 0, 3.6, 0, 120, /chicken|kodi/],
+  ['egg', 'Egg, whole (1 = 50 g)', 143, 12.6, 0.7, 9.5, 0, 50, /eggs?\b|omelette|anda|guddu/, true],
+  ['eggwhite', 'Egg white (1 = 33 g)', 52, 10.9, 0.7, 0.2, 0, 33, /egg white/, true],
+  ['fish', 'Fish, cooked', 128, 26, 0, 2.7, 0, 120, /fish|chepa|machli|salmon|tuna/],
+  ['prawn', 'Prawns, cooked', 99, 24, 0.2, 0.3, 0, 100, /prawn|shrimp|royyalu/],
+  ['mutton', 'Mutton or goat, lean, cooked', 143, 27, 0, 3, 0, 100, /mutton|goat|lamb|gosht/],
+  ['paneer', 'Paneer', 265, 18.3, 1.2, 20.8, 0, 80, /paneer/],
+  ['tofu', 'Tofu, firm', 144, 15.8, 2.8, 8.7, 2.3, 100, /tofu/],
+  ['soya', 'Soya chunks, dry', 345, 52, 33, 0.5, 13, 30, /soya|soy chunk|meal maker/],
+  ['dal', 'Dal or lentils, cooked', 116, 9, 20, 0.4, 8, 150, /dal|dhal|lentil|moong|masoor|toor|pappu|sambar/],
+  ['chana', 'Chickpeas, cooked', 164, 8.9, 27.4, 2.6, 7.6, 150, /chana|chickpea|chole|senagalu/],
+  ['rajma', 'Rajma (kidney beans), cooked', 127, 8.7, 22.8, 0.5, 6.4, 150, /rajma|kidney bean/],
+  ['sprouts', 'Moong sprouts', 30, 3, 6, 0.2, 1.8, 100, /sprout/],
+  ['greekyog', 'Greek yogurt, plain', 59, 10.2, 3.6, 0.4, 0, 150, /greek/],
+  ['curd', 'Curd or yogurt', 61, 3.5, 4.7, 3.3, 0, 100, /curd|yogh?urt|dahi|perugu|raita/],
+  ['milk', 'Milk (toned)', 61, 3.2, 4.8, 3.3, 0, 200, /milk|paalu|doodh/],
+  ['cheese', 'Cheese', 403, 24.9, 1.3, 33, 0, 20, /cheese/],
+  ['whey', 'Whey protein powder', 400, 80, 10, 5, 0, 30, /whey|protein powder/],
+  ['capsicum', 'Capsicum (bell pepper)', 26, 1, 6, 0.3, 2, 50, /capsicum|bell pepper|peppers?\b/],
+  ['onion', 'Onion', 40, 1.1, 9.3, 0.1, 1.7, 40, /onion|pyaz|ullipaya/],
+  ['tomato', 'Tomato', 18, 0.9, 3.9, 0.2, 1.2, 60, /tomato|tamatar/],
+  ['broccoli', 'Broccoli', 34, 2.8, 6.6, 0.4, 2.6, 80, /broccoli/],
+  ['carrot', 'Carrot', 41, 0.9, 9.6, 0.2, 2.8, 50, /carrot|gajar/],
+  ['beans', 'Green beans', 31, 1.8, 7, 0.2, 2.7, 50, /beans/],
+  ['cabbage', 'Cabbage', 25, 1.3, 5.8, 0.1, 2.5, 50, /cabbage|cauliflower|gobi/],
+  ['spinach', 'Spinach or leafy greens', 23, 2.9, 3.6, 0.4, 2.2, 80, /spinach|palak|greens|methi|leafy|kura|saag/],
+  ['cucumber', 'Cucumber', 15, 0.7, 3.6, 0.1, 0.5, 50, /cucumber|kheera/],
+  ['mushroom', 'Mushroom', 22, 3.1, 3.3, 0.3, 1, 60, /mushroom/],
+  ['peas', 'Green peas', 81, 5.4, 14.5, 0.4, 5.1, 50, /peas|matar/],
+  ['corn', 'Sweet corn', 86, 3.3, 19, 1.4, 2, 50, /corn/],
+  ['lettuce', 'Lettuce or salad leaves', 15, 1.4, 2.9, 0.2, 1.3, 50, /lettuce|salad/],
+  ['veg', 'Mixed vegetables', 50, 2, 9, 0.3, 3, 100, /veg|vegetable|sabzi|kura/],
+  ['soup', 'Tomato or vegetable soup', 44, 1, 7, 1.4, 1, 250, /soup|rasam|shorba/],
+  ['ketchup', 'Ketchup or sauce', 101, 1, 27, 0.1, 0.3, 15, /ketchup|sauce/],
+  ['banana', 'Banana (1 = 100 g)', 89, 1.1, 23, 0.3, 2.6, 100, /banana/],
+  ['apple', 'Apple', 52, 0.3, 14, 0.2, 2.4, 150, /apple/],
+  ['fruit', 'Other fruit', 55, 0.8, 14, 0.2, 2, 100, /fruit|papaya|mango|orange|guava|grapes|watermelon/],
+  ['peanuts', 'Peanuts', 567, 25.8, 16, 49, 8.5, 20, /peanut|groundnut|palli/],
+  ['nuts', 'Almonds or other nuts', 579, 21, 22, 50, 12.5, 15, /almond|cashew|walnut|nuts/],
+  ['seeds', 'Seeds (chia, flax, pumpkin)', 520, 20, 30, 40, 20, 10, /seed|chia|flax/],
+  ['coconut', 'Coconut, fresh', 354, 3.3, 15, 33, 9, 20, /coconut|kobbari|nariyal/],
+  ['oil', 'Oil or ghee (1 tsp = 5 g)', 884, 0, 0, 100, 0, 5, /oil|ghee|butter|fried|fry|tadka|tempering|curry|masala|roast/],
+  ['sugar', 'Sugar or jaggery (1 tsp = 5 g)', 387, 0, 100, 0, 0, 5, /sugar|jaggery|bellam|gud/],
+  ['honey', 'Honey', 304, 0.3, 82, 0, 0, 10, /honey/]
+].map(([id, name, kcal, p, c, f, fib, g, re, each]) => ({ id, name, kcal, p, c, f, fib, g, re, each: !!each }));
+const ing = id => ING.find(x => x.id === id);
+// read a description like "millet bowl with 150 g chicken, capsicum and 2 eggs" into ingredients and amounts
+function myParse(text) {
+  let s = ' ' + String(text || '').toLowerCase().replace(/[,+&/]/g, ' , ') + ' ';
+  const out = [];
+  for (const x of ING) {
+    const m = s.match(x.re); if (!m) continue;
+    if (x.id === 'oil' && out.some(o => o.id === 'oil')) continue;
+    const before = s.slice(Math.max(0, m.index - 14), m.index), q = before.match(/(\d+(?:\.\d+)?)\s*(g|gm|grams?|ml)?\s*(?:of\s+)?$/);
+    const g = q ? (q[2] ? +q[1] : x.each || x.id === 'oil' ? +q[1] * x.g : +q[1] * x.g) : x.g;
+    out.push({ id: x.id, g: Math.max(1, Math.min(2000, Math.round(g))) });
+    if (x.id !== 'oil') s = s.slice(0, m.index) + ' '.repeat(m[0].length) + s.slice(m.index + m[0].length);
+  }
+  return out;
+}
+function myTotals(rows) { const t = { g: 0, kcal: 0, p: 0, c: 0, f: 0, fib: 0 }; for (const r of rows) { const x = ing(r.id); if (!x || !(r.g > 0)) continue; t.g += r.g; for (const k of ['kcal', 'p', 'c', 'f', 'fib']) t[k] += x[k] * r.g / 100; } return t; }
+let myRows = [], myEditId = null, myOwn = false;
+function myFoodsLoad() {
+  for (let i = FOODS.length - 1; i >= 0; i--) if (FOODS[i].grp === 'My foods') FOODS.splice(i, 1);
+  const mine = (store.get('fc.myFoods') || []).filter(x => x && x.id && x.name);
+  FOODS.unshift(...mine.map(x => ({ id: x.id, name: x.name, serving: x.serving || '1 serving', g: +x.g || 0, kcal: +x.kcal || 0, p: +x.p || 0, c: +x.c || 0, f: +x.f || 0, fib: +x.fib || 0, grp: 'My foods', oil: false, mine: true, ing: x.ing || [] })));
+  FOOD_GROUPS = [...new Set(FOODS.map(f => f.grp))];
+}
+myFoodsLoad();
+function myRender() {
+  const ul = $('myIngs'); ul.textContent = '';
+  myRows.forEach((r, i) => {
+    const li = document.createElement('li'), sel = document.createElement('select'); sel.setAttribute('aria-label', 'Ingredient');
+    for (const x of ING) { const o = document.createElement('option'); o.value = x.id; o.textContent = x.name; sel.append(o); } sel.value = r.id;
+    sel.addEventListener('change', () => { r.id = sel.value; r.g = ing(r.id).g; myRender(); });
+    const g = document.createElement('input'); g.type = 'number'; g.min = '1'; g.max = '2000'; g.inputMode = 'decimal'; g.value = r.g; g.setAttribute('aria-label', `Grams of ${ing(r.id).name}`);
+    g.addEventListener('input', () => { r.g = +g.value; myCalc(); });
+    const u = document.createElement('span'); u.className = 'small'; u.textContent = 'g';
+    const x = document.createElement('button'); x.type = 'button'; x.className = 'iconx'; x.setAttribute('aria-label', `Remove ${ing(r.id).name}`); x.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke-width="2.4" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>';
+    x.addEventListener('click', () => { myRows.splice(i, 1); myRender(); });
+    li.append(sel, g, u, x); ul.append(li);
+  });
+  $('myNoIng').hidden = myRows.length > 0; myCalc();
+}
+function myCalc() {
+  if (myOwn) return;
+  const t = myTotals(myRows);
+  $('myKcal').value = Math.round(t.kcal); $('myP').value = r1(t.p); $('myC').value = r1(t.c); $('myF').value = r1(t.f); $('myFib').value = r1(t.fib); $('myG').value = Math.round(t.g) || '';
+  $('myEst').textContent = myRows.length ? `Estimate from ${myRows.length} ingredient${myRows.length === 1 ? '' : 's'}: ${Math.round(t.kcal)} kcal, ${r1(t.p)} g protein, ${r1(t.c)} g carbs, ${r1(t.f)} g fat, ${r1(t.fib)} g fibre for ${Math.round(t.g)} g.` : 'Add what is in it, or type the numbers from a label below.';
+}
+function myOpen(name, editId) {
+  myEditId = editId || null; myOwn = false; $('myErr').textContent = '';
+  const f = editId ? food(editId) : null;
+  $('myTitle').textContent = f ? 'Edit your food' : 'Add a food that isn\'t listed';
+  $('myName').value = f ? f.name : (name || ''); $('myServ').value = f ? f.serving : '1 bowl';
+  myRows = f ? (f.ing || []).map(r => ({ ...r })) : myParse(name);
+  myRender();
+  if (f && !(f.ing || []).length) { myOwn = true; $('myKcal').value = f.kcal; $('myP').value = f.p; $('myC').value = f.c; $('myF').value = f.f; $('myFib').value = f.fib; $('myG').value = f.g || ''; $('myEst').textContent = 'Your own numbers.'; }
+  const d = $('myDlg'); closeSheet(); if (d.showModal) d.showModal(); else d.setAttribute('open', '');
+}
+function myClose() { const d = $('myDlg'); if (d.close) d.close(); else d.removeAttribute('open'); }
+$('myName').addEventListener('change', () => { if (!myRows.length && !myOwn) { myRows = myParse($('myName').value); myRender(); } });
+$('myRead').addEventListener('click', () => { myOwn = false; myRows = myParse($('myName').value); myRender(); if (!myRows.length) $('myEst').textContent = 'I couldn\'t pick out any ingredients from that name. Add them below.'; });
+$('myAddIng').addEventListener('click', () => { myOwn = false; myRows.push({ id: 'veg', g: 100 }); myRender(); $('myIngs').lastElementChild?.querySelector('select')?.focus(); });
+['myKcal', 'myP', 'myC', 'myF', 'myFib', 'myG'].forEach(id => $(id).addEventListener('input', () => { myOwn = true; $('myEst').textContent = 'Your own numbers. Change an ingredient to go back to the estimate.'; }));
+$('myX').addEventListener('click', myClose);
+$('myDlg').addEventListener('click', e => { if (e.target === $('myDlg')) myClose(); });
+$('mySave').addEventListener('click', () => {
+  const err = m => { $('myErr').textContent = m; }, name = $('myName').value.trim().slice(0, 60), serv = $('myServ').value.trim().slice(0, 30) || '1 serving';
+  if (!name) return err('Give the food a name.');
+  const num = id => { const v = Number($(id).value); return $(id).value.trim() === '' ? 0 : Number.isFinite(v) && v >= 0 ? v : NaN; };
+  const o = { kcal: num('myKcal'), p: num('myP'), c: num('myC'), f: num('myF'), fib: num('myFib'), g: num('myG') };
+  if (Object.values(o).some(Number.isNaN)) return err('Use numbers from 0 upward.');
+  if (!(o.kcal > 0) || o.kcal > 5000) return err('Calories for one serving go from 1 to 5,000.');
+  if (o.p * 4 + o.c * 4 + o.f * 9 > o.kcal * 1.6 + 40) return err('The protein, carbs and fat add up to far more calories than you entered. Check the numbers.');
+  const list = store.get('fc.myFoods') || [], before = list.map(x => ({ ...x }));
+  const id = myEditId || ('my' + Date.now().toString(36));
+  const rec = { id, name, serving: serv, g: Math.round(o.g), kcal: Math.round(o.kcal), p: r1(o.p), c: r1(o.c), f: r1(o.f), fib: r1(o.fib), ing: myOwn ? [] : myRows.filter(r => ing(r.id) && r.g > 0) };
+  const i = list.findIndex(x => x.id === id); if (i >= 0) list[i] = rec; else list.unshift(rec);
+  if (list.length > 200) return err('You have 200 of your own foods. Delete one you no longer use first.');
+  store.set('fc.myFoods', list); myFoodsLoad(); myClose(); fCat = 'My foods'; $('fFind').value = ''; buildFoodList(); renderGuide(); renderFood();
+  toast(myEditId ? 'Food updated' : 'Saved to My foods'); if (!myEditId) chooseFood(id);
+  if (myEditId) undoOffer('Food updated', () => { store.set('fc.myFoods', before); myFoodsLoad(); buildFoodList(); renderGuide(); renderFood(); });
+});
+$('fMyEdit').addEventListener('click', () => { if (foodPick) myOpen('', foodPick.id); });
+$('fMyDel').addEventListener('click', () => {
+  if (!foodPick || !foodPick.mine) return; const id = foodPick.id, name = foodPick.name;
+  const used = [foodLog(), ...Object.values(store.get('fc.foodHist') || {})].some(l => (l.items || []).some(it => it.id === id));
+  if (!confirm(used ? `Delete "${name}" from My foods? It is in your log, so those entries will no longer count.` : `Delete "${name}" from My foods?`)) return;
+  const list = store.get('fc.myFoods') || [], before = list.map(x => ({ ...x }));
+  store.set('fc.myFoods', list.filter(x => x.id !== id)); myFoodsLoad(); closeSheet(); foodPick = null; buildFoodList(); renderGuide(); renderFood();
+  undoOffer(`Deleted ${name}`, () => { store.set('fc.myFoods', before); myFoodsLoad(); buildFoodList(); renderGuide(); renderFood(); });
+});
+$('fNew').addEventListener('click', () => myOpen($('fFind').value.trim()));
 buildFoodList();
 document.querySelectorAll('#tab-me input,#tab-me select').forEach(e => e.addEventListener('input', renderFood));
 
 // ---------- food guide ----------
-const GUIDE = [
-  ['Protein, vegetarian', f => f.p >= 7 && f.p * 4 / Math.max(1, f.kcal) >= 0.2 && !/Chicken, meat, fish|Eggs/.test(f.grp)],
-  ['Protein, eggs, chicken, meat and fish', f => /Chicken, meat, fish|Eggs/.test(f.grp) && f.p >= 6],
-  ['High in fibre', f => f.fib >= 4],
-  ['Slow carbs (whole grains, millets, pulses)', f => /brown|ragi|jowar|bajra|oats|dal|rajma|chole|khichdi|sweet potato|sprouts|chana|phulka|muesli|pesarattu|corn|chilla|idli/i.test(f.name) && f.c >= 15],
-  ['Fast carbs (refined flour, sugar, white rice) — keep smaller', f => /white|naan|kulcha|pav|puri|bhature|bread|biscuit|cookies|cake|cola|juice|sugar|jalebi|rasgulla|gulab|maggi|noodles|cornflakes|sabudana|sugarcane/i.test(f.name)],
-  ['Healthy fats (small portions)', f => /almond|walnut|cashew|peanut|seeds|salmon|ghee|oil/i.test(f.name)]
+// Two different views: "By food group" lists every food in tables; "By what you need" ranks the best picks for each goal.
+const NOT_GUIDE = f => isSupp(f) && f.id !== 'whey' || f.grp === 'My foods';
+const fastCarb = f => /white|naan|kulcha|pav|puri|bhature|bread|biscuit|cookies|cake|cola|juice|sugar|jalebi|rasgulla|gulab|maggi|noodles|cornflakes|sabudana|sugarcane/i.test(f.name) && !/brown/i.test(f.name);
+const NEEDS = [
+  { t: 'High protein', ic: '💪', why: 'Builds and keeps muscle. Ranked by protein for every 100 kcal, so lean picks come first.', ok: f => f.p >= 6 && f.kcal > 0, score: f => f.p / f.kcal, val: f => `${f.p} g protein`, sub: f => `${Math.round(100 * f.p / f.kcal)} g per 100 kcal · ${f.kcal} kcal` },
+  { t: 'High fibre', ic: '🌾', why: 'Keeps you full and your gut regular. Aim for 25 to 38 g a day.', ok: f => f.fib >= 3, score: f => f.fib, val: f => `${f.fib} g fibre`, sub: f => `${f.kcal} kcal` },
+  { t: 'Filling for few calories', ic: '🥗', why: 'Big, satisfying portions under 150 kcal. Handy when you are cutting fat.', ok: f => f.kcal >= 20 && f.kcal <= 150 && f.p + f.fib >= 4, score: f => (f.p + 1.5 * f.fib) / f.kcal, val: f => `${f.kcal} kcal`, sub: f => `${f.p} g protein · ${f.fib} g fibre` },
+  { t: 'Slow carbs for steady energy', ic: '🍠', why: 'Whole grains, millets and pulses digest slowly, so energy lasts and cravings stay down.', ok: f => /brown|ragi|jowar|bajra|millet|quinoa|oats|dal|rajma|chole|khichdi|sweet potato|sprouts|chana|phulka|muesli|pesarattu|corn|chilla|idli/i.test(f.name) && f.c >= 15, score: f => f.fib / f.c, val: f => `${f.c} g carbs`, sub: f => `${f.fib} g fibre · ${f.kcal} kcal` },
+  { t: 'Healthy fats, small portions', ic: '🥜', why: 'Nuts, seeds and fish give good fats. They are calorie-dense, so a small handful is enough.', ok: f => /almond|walnut|cashew|peanut|seeds|salmon|fish|ghee/i.test(f.name) && f.f >= 3, score: f => f.f / Math.max(1, f.kcal) + (/fish|salmon|walnut|flax|chia/i.test(f.name) ? 1 : 0), val: f => `${f.f} g fat`, sub: f => `${f.kcal} kcal` },
+  ...[['fe', 'Iron', '🩸', 'Carries oxygen in your blood; low iron makes you tired.'], ['ca', 'Calcium', '🦴', 'Keeps bones strong and helps muscles contract.'], ['b12', 'Vitamin B12', '🧠', 'For nerves and blood. Plant foods have almost none, so vegetarians often run low.'], ['c', 'Vitamin C', '🍊', 'Helps healing and helps you absorb iron from plant foods.'], ['k', 'Potassium', '🍌', 'Balances salt and helps blood pressure and muscle cramps.'], ['mg', 'Magnesium', '⚡', 'For muscles, nerves and sleep.'], ['zn', 'Zinc', '🛡️', 'For immunity, healing and testosterone.']].map(([k, n, ic, why]) => ({ t: n, ic, why, mk: k,
+    ok: f => { const m = microOf(f.id); return !!m && m[k] > 0; }, score: f => microOf(f.id)[k], val: f => { const nu = NU.find(x => x.k === k); return nuFmt(microOf(f.id)[k], nu ? nu.u : 'mg'); }, sub: f => { const t = microTargets(profile())[k]; return t ? `${Math.round(100 * microOf(f.id)[k] / t)}% of your daily need · ${f.kcal} kcal` : `${f.kcal} kcal`; } })),
+  { t: 'Keep these small', ic: '⚠️', warn: true, why: 'Refined flour, sugar and white rice digest fast and leave you hungry sooner. Not banned, just smaller portions.', ok: fastCarb, score: f => f.c, val: f => `${f.c} g carbs`, sub: f => `${f.kcal} kcal` }
 ];
+let gView = 'type';
+const gOpen = {};
+function guideRows(list, n, need) {
+  const ol = document.createElement('ol'); ol.className = 'gpicks';
+  for (const f of list.slice(0, n)) {
+    const li = document.createElement('li'), b = document.createElement('button'); b.type = 'button';
+    const ic = document.createElement('span'); ic.className = 'fic'; ic.setAttribute('aria-hidden', 'true'); setFoodIc(ic, f);
+    const t = document.createElement('span'); t.className = 'gt'; const nb = document.createElement('b'); nb.textContent = f.name; const sm = document.createElement('small'); sm.textContent = `${f.serving} · ${need.sub(f)}`; t.append(nb, sm);
+    const v = document.createElement('span'); v.className = 'gv' + (need.warn ? ' warn' : ''); v.textContent = need.val(f);
+    b.append(ic, t, v); b.addEventListener('click', () => chooseFood(f.id)); li.append(b); ol.append(li);
+  }
+  return ol;
+}
 function renderGuide() {
   const q = $('gFind').value.trim().toLowerCase().split(/\s+/).filter(Boolean), box = $('gList'); box.textContent = '';
-  const groups = $('gBy').value === 'need' ? GUIDE.map(([t, fn]) => [t, FOODS.filter(fn)]) : FOOD_GROUPS.map(g => [g, FOODS.filter(f => f.grp === g)]);
-  for (const [title, list0] of groups) {
-    const list = list0.filter(f => q.every(w => (f.name + ' ' + f.grp).toLowerCase().includes(w)));
+  document.querySelectorAll('#gBy button').forEach(b => b.setAttribute('aria-selected', b.dataset.v === gView));
+  const match = f => q.every(w => (f.name + ' ' + f.grp).toLowerCase().includes(w));
+  $('gIntro').textContent = { type: 'Every food by group, with the numbers for one typical home portion. Tap a row to log it.', need: 'The best picks for each goal, ranked. The highlighted number is why it made the list. Tap one to log it.', supp: 'What the research says about common supplements, graded by strength of evidence. Food comes first; supplements fill gaps.' }[gView];
+  if (gView === 'supp') return renderSuppGuide(box, match);
+  if (gView === 'need') {
+    const pref = profile().pFoodPref;
+    for (const need of NEEDS) {
+      let list = FOODS.filter(f => !NOT_GUIDE(f) && need.ok(f) && match(f));
+      if (pref === 'Veg') list = list.filter(f => !/Chicken, meat, fish|Eggs/.test(f.grp) && !/chicken|fish|egg|mutton|prawn|keema|salmon|tuna|omelette/i.test(f.name));
+      if (!list.length) continue;
+      list.sort((a, b) => need.score(b) - need.score(a));
+      const c = document.createElement('div'); c.className = 'gcard' + (need.warn ? ' warn' : '');
+      const h = document.createElement('h4'); h.textContent = `${need.ic} ${need.t}`; const w = document.createElement('p'); w.className = 'small'; w.textContent = need.why;
+      c.append(h, w);
+      const n = gOpen[need.t] || q.length ? list.length : 6;
+      c.append(guideRows(list, n, need));
+      if (list.length > 6 && !q.length) { const m = document.createElement('button'); m.type = 'button'; m.className = 'linkish'; m.textContent = gOpen[need.t] ? 'Show fewer' : `Show all ${list.length}`; m.addEventListener('click', () => { gOpen[need.t] = !gOpen[need.t]; renderGuide(); }); c.append(m); }
+      box.append(c);
+    }
+    if (!box.children.length) box.textContent = 'No food matches that search.';
+    return;
+  }
+  for (const g of FOOD_GROUPS.filter(g => g !== 'Supplements')) {
+    const list = FOODS.filter(f => f.grp === g && match(f));
     if (!list.length) continue;
-    const d = document.createElement('details'); d.open = !!q.length || title === 'South Indian breakfast' || box.children.length === 0;
-    const sm = document.createElement('summary'); sm.textContent = `${title} (${list.length})`; d.append(sm);
+    const d = document.createElement('details'); d.open = !!q.length || box.children.length === 0;
+    const sm = document.createElement('summary'); sm.textContent = `${GROUP_ICON[g] || '🍽️'} ${g} (${list.length})`; d.append(sm);
     const tb = document.createElement('table'); tb.className = 'guide';
     tb.innerHTML = '<thead><tr><th>Food and portion</th><th>kcal</th><th>Protein</th><th>Carbs</th><th>Fat</th><th>Fibre</th></tr></thead>';
     const body = document.createElement('tbody');
@@ -3735,8 +4374,27 @@ function renderGuide() {
     }
     tb.append(body); d.append(tb); box.append(d);
   }
+  if (!box.children.length) box.textContent = 'No food matches that search.';
 }
-$('gFind').addEventListener('input', renderGuide); $('gBy').addEventListener('change', renderGuide);
+function renderSuppGuide(box, match) {
+  const note = document.createElement('p'); note.className = 'alert info'; note.textContent = 'Follow the dose on your own label. Check with a doctor first if you have a medical condition, are pregnant, or take medicines. Grades are for healthy adults who train.'; box.append(note);
+  for (const g of ['strong', 'low', 'some', 'weak', 'avoid']) {
+    const ids = SUPP_IDS.filter(id => SUPP[id][0] === g && food(id) && match(food(id))); if (!ids.length) continue;
+    const h = document.createElement('h4'); h.className = 'gsub'; h.innerHTML = `<i class="dot" style="background:${GRADE[g][1]}"></i>`; h.append(GRADE[g][0]); box.append(h);
+    for (const id of ids) {
+      const f = food(id), [, line, src] = SUPP[id], c = document.createElement('div'); c.className = 'scard';
+      const top = document.createElement('div'); top.className = 'stop';
+      const nm = document.createElement('b'); nm.textContent = f.name; const lg = document.createElement('button'); lg.type = 'button'; lg.className = 'b slog'; lg.textContent = 'Log'; lg.setAttribute('aria-label', `Log ${f.name}`); lg.addEventListener('click', () => chooseFood(id));
+      top.append(nm, lg);
+      const p = document.createElement('p'); p.className = 'small'; p.textContent = line;
+      c.append(top, p);
+      if (src.length) { const s = document.createElement('p'); s.className = 'ssrc'; s.append('Source: '); src.forEach((k, i) => { const a = document.createElement('a'); a.href = SREF[k][1]; a.target = '_blank'; a.rel = 'noopener noreferrer'; a.textContent = SREF[k][0]; if (i) s.append(' · '); s.append(a); }); c.append(s); }
+      box.append(c);
+    }
+  }
+}
+document.querySelectorAll('#gBy button').forEach(b => b.addEventListener('click', () => { gView = b.dataset.v; renderGuide(); }));
+$('gFind').addEventListener('input', renderGuide);
 renderGuide();
 
 // ---------- protein gap, water and craving tips ----------
@@ -3776,19 +4434,33 @@ function renderWater() {
   $('wRing').style.setProperty('--p', pct);
   $('wDone').textContent = p.unit === 'oz' ? wFmt(w.ml) : (w.ml / 1000).toFixed(2).replace(/0$/, '') + ' L';
   $('wText').textContent = t ? (w.ml >= t ? `Target of ${wFmt(t)} reached.` : `${wFmt(t - w.ml)} to go of ${p.target ? 'your' : 'about'} ${wFmt(t)} today.`) : 'Add your weight in Profile for a daily water target.';
-  $('w250').textContent = `+ ${wFmt(p.size, true)}`; $('w500').textContent = `+ ${wFmt(p.size * 2, true)}`;
+  $('w250').textContent = `+ 1 glass (${wFmt(p.size, true)})`; $('w500').textContent = `+ 2 (${wFmt(p.size * 2, true)})`; $('wSet').textContent = `Glass size (${wFmt(p.size, true)}) and target`; renderWaterLog(w);
   $('wMinus').setAttribute('aria-label', `Remove ${wFmt(p.size, true)}`); $('wMinus').disabled = w.ml <= 0;
   const last = w.log.length ? w.log[w.log.length - 1] : null;
   $('wUndo').disabled = !last; $('wUndo').textContent = last ? `Undo ${last.d > 0 ? '+' : '−'}${wFmt(Math.abs(last.d), true)}` : 'Undo last';
   $('wReset').disabled = w.ml <= 0;
-  const hs = document.querySelector('#hWaterBtn > span:last-child'); if (hs && hs.firstChild) hs.firstChild.textContent = `+ ${wFmt(p.size, true)} water`;
+  const hs = document.querySelector('#hWaterBtn > span:last-child'); if (hs && hs.firstChild) hs.firstChild.textContent = `+ 1 glass water`; if ($('hWaterSmall')) $('hWaterSmall').textContent = `${wFmt(p.size, true)} a glass · undo after a tap`;
   jWater(w.ml, t); renderHome();
   $('wNote').textContent = p.target ? 'This is the target you set. Clear it in Glass size and target to go back to the automatic one. If a doctor has limited your fluids, follow that.' : t ? `About 35 ml per kg of body weight${sessionGet().sets > 0 ? ', plus 500 ml because you trained today' : ''}${{ Moderate: ', plus a little for an active day', Very: ', plus more for a physical job' }[profile().pAct] || ''}. Drink more in hot weather. Tea, milk and buttermilk count too. If a doctor has limited your fluids, follow that instead.` : '';
 }
-function waterAdd(d) { const w = waterLog(); const before = w.ml; w.ml = Math.max(0, w.ml + d); const real = w.ml - before; if (!real) return; w.log.push({ d: real, at: Date.now() }); waterSave(w); }
-$('w250').addEventListener('click', () => waterAdd(wPrefs().size));
-$('w500').addEventListener('click', () => waterAdd(wPrefs().size * 2));
-$('wMinus').addEventListener('click', () => waterAdd(-wPrefs().size));
+function waterAdd(d, src = 'water') { const w = waterLog(); const before = w.ml; w.ml = Math.max(0, w.ml + d); const real = w.ml - before; if (!real) return null; const e = { d: real, at: Date.now(), src }; w.log.push(e); waterSave(w); return e; }
+// take one add back out of today's total, by its time stamp
+function waterRemove(at) { const w = waterLog(), i = w.log.findIndex(x => x.at === at); if (i < 0) return; const [e] = w.log.splice(i, 1); w.ml -= e.d; waterSave(w); return e; }
+const W_SRC = { water: 'Water card', home: 'Home screen tile', minus: 'Minus button', edit: 'Edit total' };
+function renderWaterLog(w) {
+  const ul = $('wLogList'); if (!ul) return; ul.textContent = '';
+  $('wLogBox').hidden = !w.log.length; $('wLogSum').textContent = `Today's adds (${w.log.length}): see where each one came from`;
+  for (const e of [...w.log].reverse()) {
+    const li = document.createElement('li'), t = document.createElement('span');
+    t.textContent = `${new Date(e.at).toTimeString().slice(0, 5)} · ${e.d > 0 ? '+' : '−'}${wFmt(Math.abs(e.d), true)} · ${W_SRC[e.src] || 'added earlier'}`;
+    const b = document.createElement('button'); b.type = 'button'; b.className = 'linkish'; b.textContent = 'Remove'; b.setAttribute('aria-label', `Remove ${wFmt(Math.abs(e.d), true)} added at ${new Date(e.at).toTimeString().slice(0, 5)}`);
+    b.addEventListener('click', () => { const x = waterRemove(e.at); if (x) undoOffer(`Removed ${wFmt(Math.abs(x.d), true)}`, () => { const m = waterLog(); m.ml += x.d; m.log.push(x); m.log.sort((a, c) => a.at - c.at); waterSave(m); }); });
+    li.append(t, b); ul.append(li);
+  }
+}
+$('w250').addEventListener('click', () => waterAdd(wPrefs().size, 'water'));
+$('w500').addEventListener('click', () => waterAdd(wPrefs().size * 2, 'water'));
+$('wMinus').addEventListener('click', () => waterAdd(-wPrefs().size, 'minus'));
 $('wUndo').addEventListener('click', () => { const w = waterLog(), last = w.log.pop(); if (!last) return; w.ml -= last.d; waterSave(w); });
 $('wReset').addEventListener('click', () => {
   const w = waterLog(); if (!w.ml) return;
@@ -3829,7 +4501,7 @@ $('wDlgSave').addEventListener('click', () => {
   const num = (el, max) => { const raw = el.value.trim(); if (raw === '') return ''; const v = Number(raw); if (!Number.isFinite(v) || v < 0) return NaN; return wFromUnit(v) > max ? NaN : wFromUnit(v); };
   if (wMode === 'edit') {
     const v = num($('wEditVal'), 15000); if (v === '' || Number.isNaN(v)) return err(`Enter an amount between 0 and ${wFmt(15000)}.`);
-    const w = waterLog(); const d = v - w.ml; if (d) { w.ml = v; w.log.push({ d, at: Date.now() }); waterSave(w); }
+    const w = waterLog(); const d = v - w.ml; if (d) { w.ml = v; w.log.push({ d, at: Date.now(), src: 'edit' }); waterSave(w); }
     wClose(); toast('Water updated');
   } else if (wMode === 'past') {
     const k = $('wPastDay').value; if (!k || k >= dkey()) return err('Pick a day before today. Change today\'s total with Edit total.');
@@ -3851,6 +4523,62 @@ $('wDlgSave').addEventListener('click', () => {
 });
 // a short "Undo" bar after deleting or resetting something
 let undoT = null, undoFn = null;
+// ---------- profile photo: picked or taken, placed in a circle, kept as a small picture on this phone only ----------
+const AV_KEY = 'fc.avatar', AV_PX = 256;
+let avSrc = null, avState = { z: 1, x: 0, y: 0 }, avIW = 0, avIH = 0;
+function avShow() {
+  const a = store.get(AV_KEY), img = $('avImg');
+  if (a && a.jpeg) { img.src = a.jpeg; img.hidden = false; $('avNone').hidden = true; $('avHave').hidden = false; }
+  else { img.removeAttribute('src'); img.hidden = true; $('avNone').hidden = false; $('avHave').hidden = true; }
+}
+function avLayout() {
+  const box = $('avCrop'), W = box.clientWidth || 280, img = $('avCropImg'), base = Math.max(W / avIW, W / avIH), sc = base * avState.z;
+  const w = avIW * sc, h = avIH * sc, mx = Math.max(0, (w - W) / 2), my = Math.max(0, (h - W) / 2);
+  avState.x = Math.max(-mx, Math.min(mx, avState.x)); avState.y = Math.max(-my, Math.min(my, avState.y));
+  img.style.width = w + 'px'; img.style.height = h + 'px'; img.style.left = (W - w) / 2 + avState.x + 'px'; img.style.top = (W - h) / 2 + avState.y + 'px';
+  return { W, sc };
+}
+async function avOpen(file, keep) {
+  if (file) {
+    if (!/^image\//.test(file.type || 'image/')) { toast('That file is not a photo.'); return; }
+    try {
+      const bmp = await createImageBitmap(file), k = Math.min(1, 1400 / Math.max(bmp.width, bmp.height)), c = document.createElement('canvas');
+      c.width = Math.round(bmp.width * k); c.height = Math.round(bmp.height * k); c.getContext('2d').drawImage(bmp, 0, 0, c.width, c.height);
+      avSrc = c.toDataURL('image/jpeg', 0.9); avIW = c.width; avIH = c.height; avState = { z: 1, x: 0, y: 0 };
+    } catch { toast('That photo could not be opened. Try a JPEG.'); return; }
+  } else if (keep) {
+    const a = store.get(AV_KEY); if (!a) return;
+    avSrc = a.src || a.jpeg; avIW = a.w || AV_PX; avIH = a.h || AV_PX; avState = a.st ? { ...a.st } : { z: 1, x: 0, y: 0 };
+  }
+  if (!avSrc || !avIW || !avIH) { toast('That photo is empty.'); return; }
+  $('avCropImg').src = avSrc; $('avZoom').value = avState.z; $('avDlg').showModal(); requestAnimationFrame(avLayout);
+}
+for (const id of ['avShoot', 'avPick']) $(id).addEventListener('change', e => { const f = e.target.files[0]; e.target.value = ''; if (f) avOpen(f); });
+$('avZoom').addEventListener('input', () => { avState.z = +$('avZoom').value; avLayout(); });
+{ let drag = null; const box = $('avCrop');
+  box.addEventListener('pointerdown', e => { drag = { x: e.clientX, y: e.clientY, ox: avState.x, oy: avState.y }; box.setPointerCapture?.(e.pointerId); });
+  box.addEventListener('pointermove', e => { if (!drag) return; avState.x = drag.ox + e.clientX - drag.x; avState.y = drag.oy + e.clientY - drag.y; avLayout(); });
+  for (const t of ['pointerup', 'pointercancel']) box.addEventListener(t, () => (drag = null));
+}
+const avClose = () => $('avDlg').close();
+$('avX').addEventListener('click', avClose); $('avCancel').addEventListener('click', avClose);
+$('avSave').addEventListener('click', () => {
+  const { W, sc } = avLayout(), img = $('avCropImg'), c = document.createElement('canvas'); c.width = c.height = AV_PX;
+  const r = AV_PX / W, left = parseFloat(img.style.left) || 0, top = parseFloat(img.style.top) || 0;
+  try { c.getContext('2d').drawImage(img, left * r, top * r, avIW * sc * r, avIH * sc * r); } catch {}
+  const prev = store.get(AV_KEY);
+  // keep a smaller copy of the original too, so Move or zoom can be done again later
+  const keepSrc = avSrc.length > 600000 ? null : avSrc;
+  try { store.set(AV_KEY, { jpeg: c.toDataURL('image/jpeg', 0.85), src: keepSrc, w: avIW, h: avIH, st: { ...avState }, at: Date.now() }); }
+  catch { store.set(AV_KEY, { jpeg: c.toDataURL('image/jpeg', 0.8), at: Date.now() }); }
+  avClose(); avShow();
+  undoOffer(prev ? 'Profile photo replaced' : 'Profile photo saved', () => { if (prev) store.set(AV_KEY, prev); else localStorage.removeItem(AV_KEY); avShow(); });
+});
+$('avEdit').addEventListener('click', () => avOpen(null, true));
+$('avDel').addEventListener('click', () => { const prev = store.get(AV_KEY); if (!prev) return; localStorage.removeItem(AV_KEY); avShow(); undoOffer('Profile photo removed', () => { store.set(AV_KEY, prev); avShow(); }); });
+{ const f = camPref('avatar'); $('avShoot').setAttribute('capture', f);
+  document.querySelectorAll('.cseg[data-cam="avatar"] button').forEach(b => { b.setAttribute('aria-pressed', b.dataset.v === f); b.addEventListener('click', () => { camSet('avatar', b.dataset.v); $('avShoot').setAttribute('capture', b.dataset.v); }); }); }
+avShow();
 function undoOffer(msg, fn) {
   undoFn = fn; $('undoMsg').textContent = msg; $('undoBar').hidden = false; clearTimeout(undoT);
   undoT = setTimeout(() => { $('undoBar').hidden = true; undoFn = null; }, 6000);
@@ -4332,7 +5060,7 @@ function renderHome() {
   }
   $('hTip').textContent = $('cTip').textContent; $('hPep').textContent = $('cPep').textContent;
 }
-$('hWaterBtn').addEventListener('click', () => waterAdd(wPrefs().size));
+$('hWaterBtn').addEventListener('click', () => { const e = waterAdd(wPrefs().size, 'home'); if (e) undoOffer(`Added ${wFmt(e.d, true)} water (${wFmt(waterLog().ml)} today)`, () => waterRemove(e.at)); });
 $('hSetupBtn').addEventListener('click', () => startWizard());
 
 // food summary ring
@@ -5008,24 +5736,26 @@ async function pgOpenCam() {
   if (prev) ghost.src = pgUrl(prev); else ghost.hidden = true;
   guide.innerHTML = `<span class="pgmark h">Head here</span><span class="pgmark f">Feet here</span>${prev ? '' : `<svg viewBox="0 0 100 200" preserveAspectRatio="xMidYMid meet" aria-hidden="true"><path d="${view === 'front' ? 'M50 8a11 13 0 1 0 .1 0M38 36h24l12 6 8 44-8 2-7-32-2 44 4 86h-12l-6-70-6 70h-12l4-86-2-44-7 32-8-2 8-44z' : 'M52 8a11 13 0 1 0 .1 0M44 36h14l6 10 2 40-6 4-1 6 3 86h-11l-5-70-3 70h-9l3-86-2-46 2-30z'}" fill="none" stroke="#fff" stroke-width="1.2" stroke-dasharray="3 3" opacity=".75"/></svg>`}`;
   const tip = el('p', 'pgtip', `${PG_TIP[view]} ${prev ? 'Line yourself up with the faint photo from last time.' : 'Fit your body inside the outline.'}`);
+  const bX = el('button', 'stagebtn sx'); bX.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>'; bX.setAttribute('aria-label', 'Close the camera'); stage.append(bX);
   const bar = el('div', 'pgbar'), bClose = el('button', 'b sm', 'Cancel'), bFlip = el('button', 'b sm', 'Switch camera'), bGo = el('button', 'b p', 'Take in 10 s'), bNow = el('button', 'b sm', 'Take now');
   const bUse = el('button', 'b p', 'Use photo'), bRe = el('button', 'b sm', 'Retake'); bUse.hidden = bRe.hidden = true;
-  for (const b of [bClose, bFlip, bGo, bNow, bUse, bRe]) b.type = 'button';
+  for (const b of [bX, bClose, bFlip, bGo, bNow, bUse, bRe]) b.type = 'button';
   bar.append(bClose, bFlip, bNow, bGo, bRe, bUse); stage.append(vid, ghost, guide, shot, cnt); ov.append(tip, stage, bar); document.body.append(ov); document.body.classList.add('pglock');
-  let stream = null, facing = 'user', timer = null, taken = null, actx = null;
+  let stream = null, facing = camPref('pg'), shown = facing, timer = null, taken = null, actx = null;
   const stop = () => { if (stream) stream.getTracks().forEach(t => t.stop()); stream = null; };
-  const close = () => { clearInterval(timer); stop(); try { actx && actx.close(); } catch {} ov.remove(); document.body.classList.remove('pglock'); document.removeEventListener('keydown', key); pgCamOpen = null; if (back && back.focus) back.focus(); };
+  let closed = false;
+  const close = () => { closed = true; clearInterval(timer); stop(); try { actx && actx.close(); } catch {} ov.remove(); document.body.classList.remove('pglock'); document.removeEventListener('keydown', key); pgCamOpen = null; self.__pgClose = null; if (back && back.focus) back.focus(); };
   const key = e => { if (e.key === 'Escape') close(); };
   document.addEventListener('keydown', key);
   const start = async () => {
-    stop(); vid.classList.toggle('mirror', facing === 'user'); ghost.classList.toggle('mirror', facing === 'user');
-    try { stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: facing, width: { ideal: 1080 }, height: { ideal: 1920 } }, audio: false }); vid.srcObject = stream; await vid.play().catch(() => {}); bGo.disabled = bNow.disabled = false; tip.textContent = `${PG_TIP[view]} ${prev ? 'Line yourself up with the faint photo from last time.' : 'Fit your body inside the outline.'}`; }
+    stop();
+    try { const r = await openCam(facing, [1080, 1920]); if (closed) { r.s.getTracks().forEach(t => t.stop()); return; } stream = r.s; shown = r.face; vid.classList.toggle('mirror', shown === 'user'); ghost.classList.toggle('mirror', shown === 'user'); vid.srcObject = stream; await vid.play().catch(() => {}); bGo.disabled = bNow.disabled = false; tip.textContent = `${PG_TIP[view]} ${prev ? 'Line yourself up with the faint photo from last time.' : 'Fit your body inside the outline.'}`; }
     catch (e) { tip.textContent = e && e.name === 'NotAllowedError' ? 'The camera is blocked. Allow it in your browser settings, or use Pick a photo instead.' : 'The camera could not start. Use Pick a photo instead.'; bGo.disabled = bNow.disabled = true; }
   };
   const snap = () => {
     clearInterval(timer); timer = null; cnt.textContent = '';
     if (!vid.videoWidth) { tip.textContent = 'The camera isn\'t ready yet. Try again in a moment.'; bGo.disabled = false; return; }
-    taken = pgSmall(vid); shot.src = taken.toDataURL('image/jpeg', 0.85); shot.hidden = false; shot.classList.toggle('mirror', facing === 'user'); ghost.hidden = true; vid.hidden = true; guide.hidden = true;
+    taken = pgSmall(vid); shot.src = taken.toDataURL('image/jpeg', 0.85); shot.hidden = false; shot.classList.toggle('mirror', shown === 'user'); ghost.hidden = true; vid.hidden = true; guide.hidden = true;
     bGo.hidden = bNow.hidden = bFlip.hidden = true; bUse.hidden = bRe.hidden = false; bUse.focus(); stop();
   };
   bGo.addEventListener('click', () => {
@@ -5034,11 +5764,11 @@ async function pgOpenCam() {
     timer = setInterval(() => { n--; if (n > 0) { cnt.textContent = n; if (actx && n <= 3) pgBeep(actx, 880, 90); } else { if (actx) pgBeep(actx, 1320, 200); snap(); bGo.disabled = false; } }, 1000);
   });
   bNow.addEventListener('click', snap);
-  bFlip.addEventListener('click', () => { facing = facing === 'user' ? 'environment' : 'user'; start(); });
+  bFlip.addEventListener('click', () => { facing = facing === 'user' ? 'environment' : 'user'; camSet('pg', facing); start(); });
   bRe.addEventListener('click', () => { taken = null; shot.hidden = true; vid.hidden = false; guide.hidden = false; ghost.hidden = !prev; bGo.hidden = bNow.hidden = bFlip.hidden = false; bUse.hidden = bRe.hidden = true; bGo.disabled = bNow.disabled = false; start(); });
   bUse.addEventListener('click', async () => { const c = taken; close(); if (c) await pgSave(c, dkey(), view); });
-  bClose.addEventListener('click', close);
-  pgCamOpen = { close }; bGo.focus(); await start();
+  bClose.addEventListener('click', close); bX.addEventListener('click', close);
+  pgCamOpen = { close }; self.__pgClose = close; bGo.focus(); await start();
 }
 $('pgCam').addEventListener('click', pgOpenCam);
 
@@ -5356,7 +6086,8 @@ function askCorpus() {
   for (const [t, w] of CRAVE) add('Mind and cravings', t, `${t} ${w}`, () => { learnGo('mind'); askFocus('#lMind .card, #lMind li', t); });
   for (const t of TIPS) { const s0 = askSentences(t.t)[0] || t.t; add('Tip', s0.length > 70 ? s0.slice(0, 67).replace(/\s+\S*$/, '') + '…' : s0.replace(/\.$/, ''), t.t, () => learnGo(t.lp || 'body')); }
   for (const n of NU) add('Vitamins and minerals', n.n, [n.good, n.fit, n.low && `If you are low: ${n.low}`, n.risk && `Who runs low: ${n.risk}.`, n.veg && `Vegetarian foods: ${n.veg.replace(/[.\s]+$/, '')}.`, n.nonveg && `Non-vegetarian foods: ${n.nonveg.replace(/[.\s]+$/, '')}.`, n.much && `Too much: ${n.much}`].filter(Boolean).join(' '), () => openNutrient(n.k));
-  for (const [t, fn] of GUIDE) { const fs = FOODS.filter(fn); if (fs.length) add('Food guide', t, `Foods in the app's food table that fit "${t}": ${fs.slice(0, 14).map(f => f.name).join(', ')}${fs.length > 14 ? `, and ${fs.length - 14} more` : ''}.`, () => { showTab('food'); $('gFind').value = ''; $('gBy').value = 'need'; renderGuide(); askFocus('#gList details', t); }); }
+  for (const nd of NEEDS) { const fs = FOODS.filter(f => !NOT_GUIDE(f) && nd.ok(f)).sort((a, b) => nd.score(b) - nd.score(a)); if (fs.length) add('Food guide', nd.t, `${nd.why} Best picks in the app's food table for "${nd.t}": ${fs.slice(0, 12).map(f => f.name).join(', ')}${fs.length > 12 ? `, and ${fs.length - 12} more` : ''}.`, () => { showTab('food'); $('gFind').value = ''; gView = 'need'; renderGuide(); askFocus('#gList .gcard', nd.t); }); }
+  for (const id of SUPP_IDS) { const f = food(id); if (f) add('Supplements', f.name, `${f.name}: ${GRADE[SUPP[id][0]][0].toLowerCase()}. ${SUPP[id][1]} Follow the dose on your label, and check with a doctor if you have a medical condition or take medicines.`, () => { showTab('food'); $('gFind').value = ''; gView = 'supp'; renderGuide(); askFocus('#gList .scard', f.name); }); }
   for (const e of EXERCISES) {
     if (e.id === 'auto') continue;
     let H; try { H = howTo(e.id); } catch { continue; }
@@ -5991,7 +6722,7 @@ $('luClear').addEventListener('click', () => {
 });
 self.__luReady = true; renderLineup();
 pillSelect($('speed'), { '1': 'Normal speed', '0.5': 'Half speed' });
-for (const id of ['todayTime', 'todayFeel', 'gBy', 'fOil', 'pSex', 'pAct', 'pFoodPref', 'pWhere', 'pExp']) pillSelect($(id));
+for (const id of ['todayTime', 'todayFeel', 'fOil', 'pSex', 'pAct', 'pFoodPref', 'pWhere', 'pExp']) pillSelect($(id));
 sheetSelect($('pDiet'), 'Main goal'); sheetSelect($('pGoal2'), 'Second goal');
 for (const id of ['pDiet', 'pGoal2']) $(id).addEventListener('input', goalHint);
 goalHint();
