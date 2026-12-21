@@ -5013,7 +5013,9 @@ function askStem(w) {
   else if (w.length > 5 && w.endsWith('ed')) w = w.slice(0, -2);
   return ASK_SYN[w] || w;
 }
-function askToks(s) { return (String(s).toLowerCase().replace(/\bvit(?:amin)?s?\.?\s*([abcdek])\s*(\d{0,2})\b/g, ' vitamin vitamin$1$2 $1$2 ').normalize('NFKD').replace(/[\u0300-\u036f]/g, '').replace(/['’]/g, '').match(/[a-z0-9]+/g) || []).filter(w => w.length > 1 && !ASK_STOP.has(w)).map(askStem).filter(w => !ASK_STOP.has(w)); }
+const ASK_VERB = new Set(['eat', 'drink', 'need', 'take', 'have', 'get', 'consume', 'intake', 'aim', 'day', 'daily']);
+const ASK_PHRASE = [[/\bhow (much|many kilos?|many kg|fast) (weight |fat )?(can|should|will) i (lose|drop)\b/g, ' calories for each goal safe pace loss '], [/\b(bmr|basal metabolic rate|resting metabolism|metabolic rate)\b/g, ' resting burn '], [/\b(tdee|maintenance calories?|total daily energy)\b/g, ' daily burn '], [/\bcalories? (should i|do i|to) (eat|need|have)\b|\bcalorie target\b/g, ' calories for each goal '], [/\bhow (fast|quickly|much) (can|will|could) (i|you) (build|gain|grow|add|put on) muscle\b/g, ' muscle you can add ']];
+function askToks(s) { let t = String(s).toLowerCase(); for (const [re, to] of ASK_PHRASE) t = t.replace(re, to); return (t.replace(/\bvit(?:amin)?s?\.?\s*([abcdek])\s*(\d{0,2})\b/g, ' vitamin vitamin$1$2 $1$2 ').normalize('NFKD').replace(/[\u0300-\u036f]/g, '').replace(/['’]/g, '').match(/[a-z0-9]+/g) || []).filter(w => w.length > 1 && !ASK_STOP.has(w)).map(askStem).filter(w => !ASK_STOP.has(w)); }
 function askHash(s) { let h = 0x811c9dc5; for (let i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 0x01000193); } return (h >>> 0).toString(36) + s.length.toString(36); }
 // split text into sentences without breaking numbers like 0.5 (no look-behind, so older iPhones can run it)
 function askSentences(text) {
@@ -5075,9 +5077,14 @@ function askCorpus() {
   // cards whose words are written straight into the page or worked out from the profile
   const harvest = (src, root, go) => {
     for (const c of root) {
-      const k = c.cloneNode(true); k.querySelectorAll('button,input,select,label,.chips,ol.credits,.refs,svg,table,figure').forEach(x => x.remove());
+      const k = c.cloneNode(true); k.querySelectorAll('button,input,select,label,.chips,ol.credits,.refs,svg,table,figure,details.proof,.eyebrow').forEach(x => x.remove());
       const head = k.querySelector('h2,h3,h4,summary'), title = head ? head.textContent : src; if (head) head.remove();
-      add(src, title, k.textContent, () => go(title));
+      // keep words from separate lines apart, so "kcal" and "This" don't run together
+      k.querySelectorAll('p,li,div,h4,h5').forEach(x => { const t = x.textContent.trim(); if (t && !/[.!?:]$/.test(t) && !x.querySelector('p,li,div')) x.append('.'); x.append(' '); });
+      const f = src === 'The math' && k.querySelector('.formula'), mine = src === 'The math' && c.querySelector('tr.mine');
+      const first = src === 'The math' && askSentences(askClean(k.textContent))[0];
+      const ans = mine ? `For your goal (${askClean(mine.cells[0].textContent).replace(/ \(you\)$/, '')}): about ${askClean(mine.cells[1].textContent)} kcal a day, ${askClean(mine.cells[2].textContent)} a week.` : f ? `${askClean(title)}. How it's worked out: ${askClean(f.textContent).replace(/\.$/, '')}.` : first && /\d/.test(title) ? `${askClean(title)}. ${first}` : undefined;
+      add(src, title, k.textContent, () => go(title), '', ans);
     }
   };
   try {
@@ -5087,7 +5094,7 @@ function askCorpus() {
     harvest('Reps and sets', document.querySelectorAll('#lReps .recard'), t => { learnGo('reps'); askFocus('#lReps .card', t); });
     harvest('Mind and cravings', [...document.querySelectorAll('#lMind .card, #lMind details')].filter(x => !x.classList.contains('sos')), t => { learnGo('mind'); askFocus('#lMind .card, #lMind details', t); });
     harvest('Hormones', document.querySelectorAll('#tab-learn .hshort'), t => { learnGo('body'); askFocus('#tab-learn .hshort'); });
-    harvest('Food guide', document.querySelectorAll('#tab-food .card.eat'), () => { showTab('food'); askFocus('#tab-food .card.eat'); });
+    harvest('Food guide', [...document.querySelectorAll('#tab-food .card.eat')].flatMap(c => { const hs = c.querySelectorAll(':scope > h3'); if (hs.length < 2) return [c]; return [...hs].map(h => { const d = document.createElement('div'); let n = h; do { d.append(n.cloneNode(true)); n = n.nextElementSibling; } while (n && n.tagName !== 'H3'); return d; }); }), () => { showTab('food'); askFocus('#tab-food .card.eat'); });
     if (lpCur && curTab === 'learn') learnGo(lpCur, true);
   } catch {}
   // keyword index
@@ -5229,7 +5236,11 @@ function askPaint() {
 }
 
 async function askSearch(q) {
-  const C = askCorpus(), qt = [...new Set(askToks(q))];
+  const C = askCorpus(), mine = /\b(i|my|me|mine)\b/i.test(q), howMuch = /\bhow (much|many|fast)\b|\bwhat is my\b/i.test(q);
+  let qt = [...new Set(askToks(q))];
+  // in "how much X should I eat" the verb adds nothing, so search on X alone
+  const hasMath = C.list.some(p => p.src === 'The math' && p.ans);
+  if (mine && howMuch && hasMath) { const k = qt.filter(t => !ASK_VERB.has(t)); if (k.length && C.list.some(p => p.src === 'The math' && k.some(t => p.tt.has(t)))) qt = k; }
   const N = C.N, idf = t => { const d = C.df.get(t) || 0; return Math.log(1 + (N - d + 0.5) / (d + 0.5)); };
   const totIdf = qt.reduce((a, t) => a + idf(t), 0) || 1;
   let qv = null, smart = false;
@@ -5242,7 +5253,7 @@ async function askSearch(q) {
     return { p, bm, cov: hit / totIdf, tit: tit / totIdf, sem, has: !!v };
   });
   const what = /^\s*(what('?s| is| are| does)|define|meaning of|who is)\b/i.test(q);
-  for (const r of rows) r.s = (what && r.p.part === 0 ? 0.15 : 0) + (smart ? r.sem + 0.2 * r.cov + 0.08 * r.tit + 0.02 * Math.min(r.bm, 5) : r.cov + 0.3 * r.tit + 0.04 * Math.min(r.bm, 10));
+  for (const r of rows) r.s = (what && r.p.part === 0 ? 0.15 : 0) + (mine && (r.p.src === 'The math' || r.p.src === 'Eat for your goal') ? (howMuch && r.tit > 0 ? 0.8 : r.cov >= 0.5 ? (howMuch ? 0.35 : 0.12) : 0) : 0) + (smart ? r.sem + 0.2 * r.cov + 0.08 * r.tit + 0.02 * Math.min(r.bm, 5) : r.cov + 0.3 * r.tit + 0.04 * Math.min(r.bm, 10));
   rows.sort((a, b) => b.s - a.s);
   // one result per card
   const seen = new Set(), top = [];
@@ -5256,7 +5267,7 @@ async function askSearch(q) {
   const foods = askFoods(q);
   // with food numbers on screen, a guide only leads the answer when it is about that food or question
   if (foods.length && level === 'good' && b.tit < 0.2) level = 'near';
-  return { q, top, level, smart, qv, qt, idf, foods };
+  return { q, top, level, smart, qv, qt, idf, foods, needProfile: mine && howMuch && !hasMath };
 }
 const ASK_PREF = [
   [/\b(good|work|works|effective|worth|safe|healthy|bad|better|best|should i|does it)\b/i, /^(What the research says|In a |In one |Studies|Trials|Proven|Myth)/],
@@ -5269,7 +5280,14 @@ const ASK_PREF = [
   [/\b(risk|side effects?|downside|danger)\b/i, /^(Watch out|Too much)/]
 ];
 async function askBest(R) {
-  const p = R.top[0].p; if (p.ans) return p.ans;
+  const p = R.top[0].p;
+  if (p.ans && p.ans.includes(' · ')) {
+    // a worked line that covers several numbers: show only the part that was asked about
+    const [head, rest] = p.ans.split(': '), segs = (rest || '').split(' · '), qs = new Set(R.qt);
+    const hit = segs.filter(sg => askToks(sg).some(t => qs.has(t)));
+    if (hit.length && hit.length < segs.length) return `${head.replace(/\. How it's worked out$/, '')}: ${hit.join(' · ').replace(/\.?$/, '.')}`;
+  }
+  if (p.ans && !(p.ans.includes(' · ') && R.qt.length)) return p.ans;
   const ss = askSentences(p.text); if (ss.length <= 1) return ss[0] || p.text;
   // the kind of question decides which line of the card answers it best
   const pref = ASK_PREF.filter(([qr]) => qr.test(R.q)).map(x => x[1]), what = /^\s*(what('?s| is| are| does)|define|meaning of|who is)\b/i.test(R.q);
@@ -5319,6 +5337,7 @@ async function askAnswer(q, personal) {
     bot.append(el('p', '', 'I don\'t have that in the app yet, so I won\'t guess.'));
     bot.append(el('p', 'small', 'I answer only from the app\'s own guides: training and exercises, food and Indian meals, myths, diets, vitamins, hormones, cravings, and your own logs.'));
   }
+  if (R.needProfile) bot.append(el('p', 'small', 'Add your age, height and weight in Profile and I can work out your own numbers too.'));
   if (!R.smart && R.level !== 'good' && ASK.st === 'off' && !store.get('fc.askNudged')) { store.set('fc.askNudged', 1); bot.append(el('p', 'small', 'Tip: smart search, at the top of this page, matches questions worded in your own way better.')); }
   me.scrollIntoView({ block: 'start' }); scrollBy(0, -70);
 }
