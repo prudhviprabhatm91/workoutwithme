@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { projectWeight, weightOutlook, healthyFloorKg, settleKg, waistChange, photoScale, spanWords, bmrAt } from './weight.mjs';
+import { milestones, bodyFatPct, projectWeight, weightOutlook, healthyFloorKg, settleKg, waistChange, photoScale, spanWords, bmrAt } from './weight.mjs';
 
 const N = { kg: 120, cm: 170, age: 35, fem: false, act: 1.375 };
 const tdee = bmrAt(N, N.kg) * N.act;
@@ -57,4 +57,14 @@ test('plain words for spans', () => {
 test('short spans match the old model (The math, 24 weeks)', () => {
   const p = projectWeight(N, tdee * 0.8, 24);
   assert.equal(p.length, 25); assert.ok(p[24].w < 112 && p[24].w > 105, `w ${p[24].w}`);
+});
+
+test('following the plan keeps a steady gap and reaches visible abs; a fixed 500 less levels off first', () => {
+  const plan = weightOutlook(N, tdee, { plan: 0.8, min: 1500 }, 260), fixed = weightOutlook(N, tdee, -500, 260);
+  const mp = milestones(N, plan.pts, 0, 12, 'Six-pack'), mf = milestones(N, fixed.pts, 0, 12, 'Six-pack');
+  const lastP = mp.list[mp.list.length - 1], lastF = mf.list[mf.list.length - 1];
+  assert.ok(lastP.last && lastP.week > 52 && lastP.week < 156, `plan week ${lastP.week}`);
+  assert.equal(lastF.week, null);
+  assert.ok(Math.abs(bodyFatPct(N, 0) - 41.7) < 0.2);
+  assert.ok(Math.abs(bodyFatPct(N, 118) - 35.2) < 0.2);
 });
