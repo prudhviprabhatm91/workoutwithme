@@ -410,8 +410,8 @@ ul.plain{padding-left:18px;margin:6px 0}ul.plain li{margin:4px 0}
 .recard h3{margin-bottom:4px}.recard .big{font-size:17px;font-weight:600;margin:6px 0 10px}
 .mgroup{margin:18px 0 8px;font-size:15px;color:var(--mute);text-transform:none}
 .mmore{margin-top:12px}#mythSent{height:1px}
-.bmcv{display:block;width:100%;height:auto;max-height:78vh;object-fit:contain;border-radius:14px;margin:10px 0 6px;background:#000;touch-action:manipulation;cursor:pointer}
-.bmempty{display:flex;flex-direction:column;gap:6px;max-width:none;margin:10px 0;border:1px dashed var(--line);border-radius:14px;aspect-ratio:4/3;justify-content:center}
+.bmwrap{position:relative;overflow:hidden;border-radius:14px;margin:12px 0 6px;background:#000}.bmcv{display:block;width:100%;height:auto;margin:0 auto;touch-action:pan-y;cursor:pointer;transition:transform .18s ease,opacity .18s ease;-webkit-user-select:none;user-select:none}.bmwrap.goL .bmcv{transform:translateX(-14%);opacity:0}.bmwrap.goR .bmcv{transform:translateX(14%);opacity:0}@media (prefers-reduced-motion:reduce){.bmcv{transition:none}}.mdtry{margin:12px 0 4px;padding:10px 12px;border-left:3px solid var(--acc);background:var(--s2);border-radius:0 10px 10px 0}.mdtry b{display:block;color:var(--ink);margin-bottom:2px}.mdtry p{margin:0}.bmviews{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin:2px 0 10px}.bmviews button{min-height:48px;display:flex;align-items:center;justify-content:center;gap:6px;padding:8px 4px;border:1px solid var(--line);border-radius:12px;background:var(--s1);color:var(--mute);font:600 14px/1.1 inherit;cursor:pointer;transition:border-color .15s,background .15s,color .15s}.bmviews button[aria-pressed=true]{border-color:var(--acc);background:var(--s2);color:var(--ink)}.bmviews button:focus-visible{outline:2px solid var(--acc);outline-offset:2px}.bmdot{width:8px;height:8px;border-radius:50%;border:1.5px solid currentColor;flex:none;opacity:.8}.bmviews .has .bmdot{background:var(--acc);border-color:var(--acc);opacity:1}.bmhint{margin:0 0 4px;text-align:center}.bmstatus:not([hidden]){background:var(--s2);border-radius:10px;padding:10px 12px;margin:10px 0}.bmacts{margin-top:10px;display:flex;gap:8px;align-items:center}.bmacts>*{flex:1 1 0;min-width:0;justify-content:center;text-align:center}.bmturn{display:flex;flex-direction:column;gap:6px;margin-top:16px;padding-top:14px;border-top:1px solid var(--line)}.bmturn b{color:var(--ink)}.bmsil{display:block;width:30px;height:60px;margin:0 auto 6px;background:var(--mute);opacity:.55;-webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 48'%3E%3Ccircle cx='12' cy='5' r='4'/%3E%3Cpath d='M7 11h10l2 15h-3l-1-9v29h-3.5V30h-1v16H7V17l-1 9H3z'/%3E%3C/svg%3E") center/contain no-repeat;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 48'%3E%3Ccircle cx='12' cy='5' r='4'/%3E%3Cpath d='M7 11h10l2 15h-3l-1-9v29h-3.5V30h-1v16H7V17l-1 9H3z'/%3E%3C/svg%3E") center/contain no-repeat}.bmsil-left,.bmsil-right{-webkit-mask-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 48'%3E%3Ccircle cx='12' cy='5' r='4'/%3E%3Cpath d='M9 11h6l1 16h-2v19h-4V27H8z'/%3E%3C/svg%3E");mask-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 48'%3E%3Ccircle cx='12' cy='5' r='4'/%3E%3Cpath d='M9 11h6l1 16h-2v19h-4V27H8z'/%3E%3C/svg%3E")}.bmsil-left{transform:scaleX(-1)}.bmempty{text-align:center;align-items:center;padding:16px}.bmcmp{display:block;margin:4px 0 0}.bmpre{margin:10px 0 2px}.bmfut .big{margin:10px 0 2px}.bmcard .row>.b{white-space:nowrap;padding-left:12px;padding-right:12px;font-size:15px}.bmmodes{display:grid;grid-template-columns:repeat(3,1fr);gap:4px}.bmmodes button{white-space:nowrap;min-height:44px;padding:0 4px;font-size:14px;overflow:hidden;text-overflow:ellipsis}
+.bmempty{display:flex;flex-direction:column;gap:6px;max-width:none;margin:10px 0;border:1px dashed var(--line);border-radius:14px;min-height:240px;justify-content:center}
 .bmempty b{color:var(--ink);font-size:16px}
 .bmfut label{display:block;margin:12px 0 4px;font-weight:600}.bmfut label span{display:block;margin-bottom:4px}.bmfut input[type=range]{width:100%;min-height:44px;accent-color:var(--acc);-webkit-appearance:none;appearance:none;background:transparent;border:0;padding:0;box-shadow:none}.bmfut input[type=range]::-webkit-slider-runnable-track{height:6px;border-radius:3px;background:var(--line)}.bmfut input[type=range]::-moz-range-track{height:6px;border-radius:3px;background:var(--line)}.bmfut input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:26px;height:26px;margin-top:-10px;border-radius:50%;background:var(--acc);border:3px solid var(--bg)}.bmfut input[type=range]::-moz-range-thumb{width:22px;height:22px;border-radius:50%;background:var(--acc);border:3px solid var(--bg)}.bmfut input[type=range]:focus-visible{outline:2px solid var(--acc);outline-offset:4px}.bmfut .big{font-size:17px;font-weight:600;margin:8px 0}
 .bmcard .pills+.pills{margin-top:8px}
@@ -1006,6 +1006,7 @@ details.dstyle h4{margin:14px 0 8px;font:700 13px Inter,sans-serif;color:var(--a
   <div data-lp="mind" hidden><div id="lMind"></div></div>
   <div data-lp="myths" hidden><div id="lMyths"></div></div>
   <div data-lp="reps" hidden><div id="lReps"></div></div>
+  <div data-lp="modern" hidden><div id="lModern"></div></div>
   <div data-lp="map" hidden><div id="lMap"></div></div>
 </section>
 </main>
@@ -6449,19 +6450,44 @@ const MUSCLES = [
   { id: 'hams', n: 'Hamstrings', full: 'Hamstrings (back of thighs)', part: 'hams', v: 'b', where: 'The back of your thigh, from your sit bone to just below the knee.', does: 'Bend your knee and straighten your hip.', daily: 'Running, bending down to pick something up.', issue: 'They strain in sprints, and feel tight after long sitting.', tip: 'Romanian deadlifts, leg curls and slow Nordic curls, built up gradually.' },
   { id: 'calves', n: 'Calves', full: 'Calves and shins', part: 'calves', v: 'fb', where: 'The calf at the back of your lower leg and the shin muscle at the front.', does: 'Point your foot down and lift it up.', daily: 'Walking, climbing stairs, standing on tiptoe.', issue: 'Shins can hurt when you add running too fast.', tip: 'Standing and seated calf raises, and toe raises for the shins.' }
 ];
-const BMAP_KEY = 'fc.bodyPhoto';
-let bmap = null, bmapSel = null, bmapMode = 'map', bmapPaths = [], bmapImg = null, bmapMem = null, bmapBusy = false;
-const bmDelta = { kcal: 300, wk: 24 };
+const BMAP_KEY = 'fc.bodyPhoto', bmKey = v => BMAP_KEY + '.' + v;
+const BMV = [['front', 'Front', 'front'], ['left', 'Left', 'left side'], ['back', 'Back', 'back'], ['right', 'Right', 'right side']];
+const bmDelta = { kcal: 500, wk: 12 };
+let bmap = null, bmapSel = null, bmapMode = 'map', bmapPaths = [], bmapImg = null, bmapBusy = false, bmMask = null, bmSplit = 0.5;
+let bmView = BMV.some(v => v[0] === store.get('fc.bodyView')) ? store.get('fc.bodyView') : 'front';
+const bmCache = {};
+// older versions kept one photo under one key: move it to its own side
+(() => { try { const old = store.get(BMAP_KEY); if (old && old.jpeg) { const v = old.view === 'back' ? 'back' : 'front'; if (!store.get(bmKey(v))) store.set(bmKey(v), old); if (store.get(bmKey(v))) localStorage.removeItem(BMAP_KEY); } } catch {} })();
+const bmHas = v => !!((bmCache[v] && bmCache[v].data) || store.get(bmKey(v)));
+const bmOnView = (m, v) => v === 'left' || v === 'right' || m.v === 'fb' || (m.v === 'f') === (v === 'front');
+
 const V2 = { add: (a, b) => [a[0] + b[0], a[1] + b[1]], sub: (a, b) => [a[0] - b[0], a[1] - b[1]], mul: (a, k) => [a[0] * k, a[1] * k], len: a => Math.hypot(a[0], a[1]), lerp: (a, b, t) => [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t] };
 const unit = a => { const l = V2.len(a) || 1; return [a[0] / l, a[1] / l]; };
 function smoothPath(pts) { const p = new Path2D(); const n = pts.length; const mid = (a, b) => [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2]; let m = mid(pts[n - 1], pts[0]); p.moveTo(m[0], m[1]); for (let i = 0; i < n; i++) { const c = pts[i], nm = mid(pts[i], pts[(i + 1) % n]); p.quadraticCurveTo(c[0], c[1], nm[0], nm[1]); } p.closePath(); return p; }
-function capsule(a, b, wid, t0 = 0, t1 = 1) {
-  const A = V2.lerp(a, b, t0), B = V2.lerp(a, b, t1), d = unit(V2.sub(B, A)), nrm = [-d[1], d[0]], L = [], R = [], N = 10;
-  for (let i = 0; i <= N; i++) { const s = i / N, c = V2.lerp(A, B, s), h = wid / 2 * Math.pow(Math.sin(Math.PI * Math.min(0.97, Math.max(0.03, s))), 0.6); L.push(V2.add(c, V2.mul(nrm, h))); R.push(V2.sub(c, V2.mul(nrm, h))); }
-  return { path: smoothPath([...L, ...R.reverse()]), ax: d, c: V2.lerp(A, B, 0.5), rad: Math.max(V2.len(V2.sub(B, A)) / 2, wid / 2) };
+let bmCenter = [0, 0];
+// A muscle belly along a bone: wid is its widest point, peak (0 to 1) is where that sits, off moves it sideways along nrm.
+function belly(a, b, wid, peak = 0.5, off = 0, nrm = null) {
+  const d = unit(V2.sub(b, a)), n = nrm || [-d[1], d[0]], L = [], R = [], N = 14;
+  const sh = V2.mul(n, off), A = V2.add(a, sh), B = V2.add(b, sh);
+  for (let i = 0; i <= N; i++) {
+    const s = i / N, u = s < peak ? s / peak * 0.5 : 0.5 + (s - peak) / (1 - peak) * 0.5;
+    const hw = wid / 2 * Math.pow(Math.sin(Math.PI * Math.min(0.985, Math.max(0.015, u))), 0.62), c = V2.lerp(A, B, s);
+    L.push(V2.add(c, V2.mul(n, hw))); R.push(V2.sub(c, V2.mul(n, hw)));
+  }
+  const c = V2.lerp(A, B, peak);
+  return { path: smoothPath([...L, ...R.reverse()]), ax: d, c, rad: Math.max(V2.len(V2.sub(B, A)) / 2, wid / 2) };
 }
-// Builds the muscle shapes from the 33 pose points (pixel coordinates). Front or back view.
-function muscleShapes(P, view, W, H) {
+// Reads the body outline (if the phone gave one) to measure how wide a limb or the waist really is.
+function bmSpan(M, c, n, maxR) {
+  if (!M || M.at(c[0], c[1]) < 0.5) return null;
+  const st = Math.max(1, maxR / 48); let p = 0, q = 0;
+  while (p < maxR && M.at(c[0] + n[0] * p, c[1] + n[1] * p) >= 0.5) p += st;
+  while (q < maxR && M.at(c[0] - n[0] * q, c[1] - n[1] * q) >= 0.5) q += st;
+  return [p, q];
+}
+// Builds the muscle shapes from the 33 pose points (pixel coordinates). Front or back view. M is the body outline, or null.
+function muscleShapes(P, view, W, H, M) {
+  if (view === 'left' || view === 'right') return sideShapes(P, W, H, M);
   const px = i => [P[i][0] * W, P[i][1] * H], vis = i => (P[i][2] ?? 1) > 0.3;
   const s1 = px(11), s2 = px(12), A = s1[0] < s2[0] ? s1 : s2, B = s1[0] < s2[0] ? s2 : s1, flipS = s1[0] >= s2[0];
   const side = (l, r) => (flipS ? [px(r), px(l)] : [px(l), px(r)]);
@@ -6470,75 +6496,142 @@ function muscleShapes(P, view, W, H) {
   const mid = V2.lerp(A, B, 0.5), hip = V2.lerp(hA, hB, 0.5), w = V2.len(V2.sub(B, A)), r = unit(V2.sub(B, A)), d = unit(V2.sub(hip, mid)), h = V2.len(V2.sub(hip, mid));
   const Q = (base, u, v) => V2.add(V2.add(base, V2.mul(r, u)), V2.mul(d, v));
   const out = [];
-  const push = (id, sh) => out.push({ id, path: sh.path, ax: sh.ax, c: sh.c, rad: sh.rad });
+  const push = (id, sh) => out.push({ id, ...sh });
   const poly = (id, pts, ax) => { const c = pts.reduce((a, b) => V2.add(a, b), [0, 0]).map(v => v / pts.length); out.push({ id, path: smoothPath(pts), ax: ax || d, c, rad: Math.max(...pts.map(q => V2.len(V2.sub(q, c)))) }); };
   if (w < 20 || h < 20) return out;
+  const hipW = V2.len(V2.sub(hB, hA));
+  // half-width of the torso at a height f (0 shoulders, 1 hips) on side o, from the outline when it looks sensible
+  const half = (o, f) => {
+    const def = f < 0.35 ? 0.47 * w : f < 0.8 ? Math.max(0.36 * w, 0.78 * hipW) : Math.max(0.4 * w, 0.95 * hipW);
+    const c = V2.lerp(mid, hip, f), sp = bmSpan(M, c, r, w * 1.3); if (!sp) return def;
+    const v = o > 0 ? sp[0] : sp[1]; return v > def * 0.6 && v < def * 1.3 ? v : def;
+  };
+  // width and centre of a limb at t along a to b
+  const limb = (a, b, t, def) => {
+    const c = V2.lerp(a, b, t), dd = unit(V2.sub(b, a)), n = [-dd[1], dd[0]], sp = bmSpan(M, c, n, def * 1.6);
+    if (!sp || sp[0] + sp[1] < def * 0.45 || sp[0] + sp[1] > def * 1.9) return { w: def, c };
+    return { w: sp[0] + sp[1], c: V2.add(c, V2.mul(n, (sp[0] - sp[1]) / 2)) };
+  };
+  const outN = (a, b, o) => { const dd = unit(V2.sub(b, a)); let n = [-dd[1], dd[0]]; if ((n[0] * r[0] + n[1] * r[1]) * o < 0) n = [-n[0], -n[1]]; return n; };
   const sides = [{ S: A, E: eA, Wr: wA, Hp: hA, K: kA, An: aA, o: -1, ok: visA }, { S: B, E: eB, Wr: wB, Hp: hB, K: kB, An: aB, o: 1, ok: visB }];
-  if (view === 'back') poly('traps', [Q(mid, 0, -0.24 * w), Q(mid, -0.4 * w, 0.02 * w), Q(mid, -0.1 * w, 0.3 * h), Q(mid, 0, 0.62 * h), Q(mid, 0.1 * w, 0.3 * h), Q(mid, 0.4 * w, 0.02 * w)]);
-  else poly('traps', [Q(mid, -0.12 * w, -0.22 * w), Q(mid, -0.4 * w, 0), Q(mid, 0, 0.03 * w), Q(mid, 0.4 * w, 0), Q(mid, 0.12 * w, -0.22 * w)], r);
+  const back = view === 'back';
+  // trapezius
+  if (back) poly('traps', [Q(mid, 0, -0.2 * w), Q(mid, -0.1 * w, -0.1 * w), Q(mid, -0.42 * w, 0.01 * h), Q(mid, -0.14 * w, 0.2 * h), Q(mid, -0.03 * w, 0.58 * h), Q(mid, 0.03 * w, 0.58 * h), Q(mid, 0.14 * w, 0.2 * h), Q(mid, 0.42 * w, 0.01 * h), Q(mid, 0.1 * w, -0.1 * w)]);
+  else for (const o of [-1, 1]) poly('traps', [Q(mid, o * 0.07 * w, -0.2 * w), Q(mid, o * 0.16 * w, -0.1 * w), Q(mid, o * 0.4 * w, -0.02 * w), Q(mid, o * 0.12 * w, -0.03 * w)], r);
   for (const s of sides) {
-    const o = s.o, arm = s.ok(13);
-    push('delts', capsule(V2.add(Q(s.S, o * 0.03 * w, -0.09 * w), [0, 0]), arm ? V2.lerp(s.S, s.E, 0.42) : Q(s.S, o * 0.05 * w, 0.3 * w), 0.24 * w));
+    const o = s.o, arm = s.ok(13), O = outN(s.S, s.E, o);
+    // shoulder cap
+    const ua = arm ? limb(s.S, s.E, 0.3, 0.3 * w) : { w: 0.3 * w };
+    push('delts', belly(Q(s.S, o * 0.015 * w, -0.07 * w), arm ? V2.lerp(s.S, s.E, 0.45) : Q(s.S, o * 0.06 * w, 0.3 * w), Math.min(0.36 * w, ua.w * 1.2), 0.32, o * 0.02 * w, O));
     if (arm) {
-      push(view === 'back' ? 'triceps' : 'biceps', capsule(V2.lerp(s.S, s.E, 0.3), V2.lerp(s.S, s.E, 0.95), 0.16 * w));
-      if (s.ok(15)) push('forearms', capsule(V2.lerp(s.E, s.Wr, 0.03), V2.lerp(s.E, s.Wr, 0.8), 0.14 * w));
+      const u = limb(s.S, s.E, 0.55, 0.28 * w), aw = u.w, sh = V2.sub(u.c, V2.lerp(s.S, s.E, 0.55));
+      const a0 = V2.add(V2.lerp(s.S, s.E, 0.25), sh), a1 = V2.add(V2.lerp(s.S, s.E, 0.92), sh);
+      if (back) { push('triceps', belly(a0, a1, aw * 0.5, 0.45, aw * 0.17, O)); push('triceps', belly(V2.lerp(a0, a1, 0.08), V2.lerp(a0, a1, 0.85), aw * 0.46, 0.5, -aw * 0.17, O)); }
+      else push('biceps', belly(V2.lerp(a0, a1, 0.05), a1, aw * 0.66, 0.58, 0, O));
+      if (s.ok(15)) { const f = limb(s.E, s.Wr, 0.25, 0.24 * w), fs = V2.sub(f.c, V2.lerp(s.E, s.Wr, 0.25)); push('forearms', belly(V2.add(V2.lerp(s.E, s.Wr, -0.04), fs), V2.add(V2.lerp(s.E, s.Wr, 0.8), fs), f.w * 0.82, 0.26, 0, outN(s.E, s.Wr, o))); }
     }
-    if (view === 'back') {
-      poly('lats', [Q(s.S, -o * 0.06 * w, 0.17 * w), Q(s.S, o * 0.02 * w, 0.36 * w), Q(s.Hp, o * 0.06 * w, -0.28 * h), Q(mid, o * 0.06 * w, 0.82 * h), Q(mid, o * 0.09 * w, 0.42 * h)], unit(V2.sub(Q(mid, o * 0.06 * w, 0.82 * h), s.S)));
-      push('lowback', capsule(Q(mid, o * 0.055 * w, 0.55 * h), Q(hip, o * 0.055 * w, -0.02 * h), 0.1 * w));
-      if (s.ok(25)) { const L = V2.len(V2.sub(s.K, s.Hp)); push('glutes', capsule(Q(V2.lerp(hip, s.Hp, 0.55), 0, -0.1 * L), Q(V2.lerp(hip, s.Hp, 0.62), 0, 0.3 * L), 0.36 * w)); push('hams', capsule(V2.lerp(s.Hp, s.K, 0.28), V2.lerp(s.Hp, s.K, 0.95), 0.27 * w)); if (s.ok(27)) push('calves', capsule(V2.lerp(s.K, s.An, 0.05), V2.lerp(s.K, s.An, 0.72), 0.18 * w)); }
+    const leg = s.ok(25), LO = outN(s.Hp, s.K, o);
+    const th = leg ? limb(s.Hp, s.K, 0.35, 0.44 * w) : null, tW = th ? th.w : 0, tS = th ? V2.sub(th.c, V2.lerp(s.Hp, s.K, 0.35)) : [0, 0];
+    const T = t => V2.add(V2.lerp(s.Hp, s.K, t), tS);
+    if (back) {
+      const e3 = half(o, 0.3), e5 = half(o, 0.55);
+      poly('lats', [Q(s.S, -o * 0.04 * w, 0.12 * h), Q(mid, o * (e3 - 0.02 * w), 0.3 * h), Q(mid, o * (e5 - 0.03 * w), 0.52 * h), Q(mid, o * 0.12 * w, 0.82 * h), Q(mid, o * 0.06 * w, 0.6 * h), Q(mid, o * 0.13 * w, 0.24 * h)], unit(V2.sub(Q(mid, o * 0.1 * w, 0.8 * h), s.S)));
+      push('lowback', belly(Q(mid, o * 0.06 * w, 0.42 * h), Q(hip, o * 0.06 * w, 0.04 * h), 0.11 * w, 0.72));
+      if (leg) {
+        const hh = half(o, 1);
+        push('glutes', belly(Q(V2.lerp(hip, s.Hp, 0.45), 0, -0.1 * h), V2.add(T(0.26), V2.mul(LO, 0.04 * w)), Math.max(hh * 0.95, tW * 0.95), 0.42));
+        push('hams', belly(T(0.22), T(0.96), tW * 0.44, 0.45, tW * 0.2, LO));
+        push('hams', belly(T(0.24), T(0.92), tW * 0.46, 0.4, -tW * 0.18, LO));
+        if (s.ok(27)) { const sn = limb(s.K, s.An, 0.3, 0.26 * w), ss = V2.sub(sn.c, V2.lerp(s.K, s.An, 0.3)), C = t => V2.add(V2.lerp(s.K, s.An, t), ss), CO = outN(s.K, s.An, o); push('calves', belly(C(0.04), C(0.56), sn.w * 0.46, 0.35, sn.w * 0.17, CO)); push('calves', belly(C(0.04), C(0.62), sn.w * 0.5, 0.4, -sn.w * 0.18, CO)); }
+      }
     } else {
-      poly('chest', [Q(mid, o * 0.03 * w, 0.06 * w), Q(s.S, -o * 0.07 * w, 0.08 * w), Q(s.S, -o * 0.03 * w, 0.27 * w), Q(s.S, -o * 0.1 * w, 0.42 * w), Q(mid, o * 0.03 * w, 0.46 * w)], r);
-      const top = Math.max(0.5 * w, 0.5 * h), bot = 0.95 * h;
-      poly('obliques', [Q(mid, o * 0.19 * w, top), Q(s.S, -o * 0.05 * w, top + 0.04 * h), Q(s.Hp, o * 0.07 * w, -0.2 * h), Q(s.Hp, o * 0.02 * w, -0.02 * h), Q(mid, o * 0.19 * w, bot)], unit(V2.sub(Q(mid, o * 0.19 * w, bot), Q(s.S, -o * 0.04 * w, 0.48 * w))));
-      if (s.ok(25)) {
-        push('quads', capsule(Q(V2.lerp(s.Hp, s.K, 0.07), o * 0.03 * w, 0), V2.lerp(s.Hp, s.K, 0.93), 0.32 * w));
-        push('hips', capsule(Q(V2.lerp(hip, s.Hp, 0.4), 0, 0.06 * h), Q(V2.lerp(s.Hp, s.K, 0.55), -o * 0.11 * w, 0), 0.12 * w));
-        if (s.ok(27)) push('calves', capsule(Q(V2.lerp(s.K, s.An, 0.08), o * 0.01 * w, 0), V2.lerp(s.K, s.An, 0.8), 0.13 * w));
+      // chest: a fan from the breastbone and collarbone to the arm
+      poly('chest', [Q(mid, o * 0.015 * w, 0.04 * h), Q(mid, o * 0.2 * w, 0.02 * h), Q(s.S, -o * 0.1 * w, 0.04 * h), Q(s.S, -o * 0.04 * w, 0.12 * h), Q(s.S, -o * 0.1 * w, 0.22 * h), Q(mid, o * 0.27 * w, 0.31 * h), Q(mid, o * 0.13 * w, 0.33 * h), Q(mid, o * 0.015 * w, 0.29 * h)], r);
+      // obliques: from the side of the ribs down to the hip bone
+      const absOut = v => o * (0.15 - 0.04 * (v - 0.34) / 0.64) * w;
+      poly('obliques', [Q(mid, absOut(0.38) + o * 0.015 * w, 0.37 * h), Q(mid, o * (half(o, 0.36) - 0.04 * w), 0.35 * h), Q(mid, o * (half(o, 0.55) - 0.03 * w), 0.55 * h), Q(mid, o * (half(o, 0.78) - 0.03 * w), 0.77 * h), Q(s.Hp, o * 0.0 * w, -0.04 * h), Q(mid, absOut(0.97) + o * 0.04 * w, 0.99 * h), Q(mid, absOut(0.7) + o * 0.015 * w, 0.72 * h)], unit(V2.sub(Q(mid, absOut(0.97), 0.99 * h), Q(mid, o * half(o, 0.4), 0.4 * h))));
+      // six-pack: four blocks a side, split by the tendon lines
+      const rows = [0.34, 0.45, 0.56, 0.67, 1.0];
+      for (let i = 0; i < 4; i++) {
+        const v0 = rows[i] * h + 0.005 * h, v1 = rows[i + 1] * h - 0.005 * h, vm = (v0 + v1) / 2, u0 = o * 0.007 * w, u1 = absOut(rows[i]), u2 = absOut(rows[i + 1]), um = (u1 + u2) / 2;
+        poly('abs', i < 3 ? [Q(mid, u0, v0), Q(mid, (u0 + u1) / 2, v0 - 0.006 * h), Q(mid, u1, v0 + 0.01 * h), Q(mid, um + o * 0.008 * w, vm), Q(mid, u2, v1 - 0.01 * h), Q(mid, (u0 + u2) / 2, v1 + 0.006 * h), Q(mid, u0, v1), Q(mid, u0 - o * 0.004 * w, vm)]
+          : [Q(mid, u0, v0), Q(mid, u1, v0 + 0.01 * h), Q(mid, um + o * 0.006 * w, v0 + 0.15 * h), Q(mid, o * 0.06 * w, v1 - 0.03 * h), Q(mid, u0, v1)], d);
+      }
+      if (leg) {
+        const IN = [-LO[0], -LO[1]];
+        push('quads', belly(T(0.1), T(0.9), tW * 0.5, 0.5, tW * 0.24, LO));
+        push('quads', belly(T(0.42), T(0.97), tW * 0.46, 0.7, -tW * 0.2, LO));
+        push('quads', belly(T(0.04), T(0.88), tW * 0.42, 0.45, tW * 0.02, LO));
+        poly('hips', [V2.add(V2.lerp(hip, s.Hp, 0.3), V2.mul(d, 0.03 * h)), V2.add(T(0.08), V2.mul(IN, tW * 0.12)), V2.add(T(0.3), V2.mul(IN, tW * 0.42)), V2.add(T(0.55), V2.mul(IN, tW * 0.4))], unit(V2.sub(T(0.55), s.Hp)));
+        if (s.ok(27)) { const sn = limb(s.K, s.An, 0.3, 0.26 * w), ss = V2.sub(sn.c, V2.lerp(s.K, s.An, 0.3)), C = t => V2.add(V2.lerp(s.K, s.An, t), ss), CO = outN(s.K, s.An, o); push('calves', belly(C(0.06), C(0.6), sn.w * 0.42, 0.35, -sn.w * 0.24, CO)); push('calves', belly(C(0.04), C(0.78), sn.w * 0.4, 0.3, sn.w * 0.16, CO)); }
       }
     }
   }
-  if (view !== 'back') { const top = 0.5 * w, bot = 0.93 * h, rows = 4, rh = (bot - top) / rows; for (let i = 0; i < rows; i++) for (const o of [-1, 1]) { const v0 = top + i * rh + rh * 0.08, v1 = top + (i + 1) * rh - rh * 0.08, u0 = o * 0.02 * w, u1 = o * 0.17 * w; poly('abs', [Q(mid, u0, v0), Q(mid, u1, v0), Q(mid, u1, v1), Q(mid, u0, v1)], d); } }
   return out;
 }
-function drawMuscles(ctx, shapes, W) {
-  const lw = Math.max(1, W / 500);
+// Paints the muscles in anatomical colours on a layer of their own, so they can be blended into the photo.
+function bmLayer(shapes, W, H) {
+  const L = document.createElement('canvas'); L.width = W; L.height = H; const g = L.getContext('2d');
+  const lw = Math.max(1, W / 520), anySel = !!bmapSel, step = Math.max(3, W / 150);
   for (const s of shapes) {
-    const on = s.id === bmapSel;
-    ctx.save(); let fs = on ? 'rgba(255,96,64,0.62)' : 'rgba(214,52,44,0.36)';
-    if (s.c && s.rad > 2) { const g = ctx.createRadialGradient(s.c[0] - s.rad * 0.25, s.c[1] - s.rad * 0.3, s.rad * 0.05, s.c[0], s.c[1], s.rad * 1.05); if (on) { g.addColorStop(0, 'rgba(255,150,120,0.7)'); g.addColorStop(1, 'rgba(225,60,40,0.62)'); } else { g.addColorStop(0, 'rgba(240,110,95,0.30)'); g.addColorStop(0.65, 'rgba(205,45,40,0.38)'); g.addColorStop(1, 'rgba(140,20,25,0.5)'); } fs = g; }
-    ctx.fillStyle = fs; ctx.fill(s.path);
-    ctx.clip(s.path); ctx.strokeStyle = on ? 'rgba(255,235,225,0.45)' : 'rgba(255,215,205,0.22)'; ctx.lineWidth = lw;
-    const ax = s.ax, n = [-ax[1], ax[0]], step = Math.max(4, W / 90);
-    ctx.beginPath(); for (let k = -60; k <= 60; k++) { const o = [n[0] * k * step, n[1] * k * step]; ctx.moveTo(o[0] - ax[0] * W + bmCenter[0], o[1] - ax[1] * W + bmCenter[1]); ctx.lineTo(o[0] + ax[0] * W + bmCenter[0], o[1] + ax[1] * W + bmCenter[1]); } ctx.stroke();
-    ctx.restore(); ctx.save(); ctx.strokeStyle = on ? '#fff' : 'rgba(255,190,180,0.55)'; ctx.lineWidth = on ? lw * 2.5 : lw; ctx.stroke(s.path); ctx.restore();
+    const on = s.id === bmapSel, dim = anySel && !on;
+    g.save(); g.globalAlpha = dim ? 0.28 : 1;
+    const gr = g.createRadialGradient(s.c[0] - s.rad * 0.22, s.c[1] - s.rad * 0.28, s.rad * 0.04, s.c[0], s.c[1], s.rad * 1.08);
+    gr.addColorStop(0, on ? 'rgb(240,150,128)' : 'rgb(206,124,110)'); gr.addColorStop(0.6, on ? 'rgb(214,86,70)' : 'rgb(172,76,70)'); gr.addColorStop(1, 'rgb(112,38,40)');
+    g.fillStyle = gr; g.fill(s.path); g.clip(s.path);
+    // fibres run along the muscle
+    const ax = s.ax, n = [-ax[1], ax[0]], R = s.rad * 1.2; g.beginPath();
+    for (let k = -Math.ceil(R / step); k <= Math.ceil(R / step); k++) { const o = [s.c[0] + n[0] * k * step, s.c[1] + n[1] * k * step]; g.moveTo(o[0] - ax[0] * R, o[1] - ax[1] * R); g.lineTo(o[0] + ax[0] * R, o[1] + ax[1] * R); }
+    g.strokeStyle = 'rgba(255,220,206,0.14)'; g.lineWidth = lw * 0.7; g.stroke();
+    g.strokeStyle = 'rgba(70,14,22,0.38)'; g.lineWidth = Math.max(2, s.rad * 0.12); g.stroke(s.path);
+    g.restore();
+    g.save(); g.globalAlpha = dim ? 0.25 : 0.7; g.strokeStyle = 'rgba(58,10,18,0.6)'; g.lineWidth = lw; g.stroke(s.path); g.restore();
   }
+  return L;
 }
-let bmCenter = [0, 0];
-// Gently widens or narrows the waist area of the photo. Used only for the rough preview, never saved.
-function warpWaist(src, P, F) {
-  const W = src.width, H = src.height, c = document.createElement('canvas'); c.width = W; c.height = H; const x = c.getContext('2d'); x.drawImage(src, 0, 0);
-  if (Math.abs(F - 1) < 0.004) return c;
-  const pt = i => [P[i][0] * W, P[i][1] * H], mid = V2.lerp(pt(11), pt(12), 0.5), hip = V2.lerp(pt(23), pt(24), 0.5), w = V2.len(V2.sub(pt(12), pt(11))), h = hip[1] - mid[1];
-  if (w < 20 || h < 20) return c;
-  const knee = (P[25][2] ?? 1) > 0.3 ? V2.lerp(pt(25), pt(26), 0.5)[1] : hip[1] + h;
-  const yTop = Math.max(0, Math.round(mid[1] + 0.2 * h)), yPk = hip[1] - 0.22 * h, yBot = Math.min(H - 1, Math.round(hip[1] + 0.4 * (knee - hip[1])));
-  const R = 1.0 * w, x0 = Math.max(0, Math.floor(Math.min(mid[0], hip[0]) - R - 2)), x1 = Math.min(W, Math.ceil(Math.max(mid[0], hip[0]) + R + 2));
-  if (yBot <= yTop || x1 <= x0) return c;
-  const sm = t => { t = Math.max(0, Math.min(1, t)); return t * t * (3 - 2 * t); };
-  const img = x.getImageData(x0, yTop, x1 - x0, yBot - yTop + 1), o = x.createImageData(img.width, img.height), sd = img.data, od = o.data, IW = img.width;
-  for (let y = 0; y < img.height; y++) {
-    const yy = yTop + y, b = yy < yPk ? sm((yy - yTop) / (yPk - yTop)) : sm((yBot - yy) / (yBot - yPk)), Fy = 1 + (F - 1) * b;
-    const cx = mid[0] + (hip[0] - mid[0]) * Math.max(0, Math.min(1, (yy - mid[1]) / h)) - x0;
-    for (let xx = 0; xx < IW; xx++) {
-      const u = (xx - cx) / R, au = Math.abs(u); let us = u;
-      if (au < 1) { const s = 1 + (Fy - 1) * (1 - sm((au - 0.55) / 0.45)); us = u / s; }
-      const sx = Math.max(0, Math.min(IW - 1.001, cx + us * R)), ix = Math.floor(sx), f = sx - ix, a = (y * IW + ix) * 4, bb = a + 4, q = (y * IW + xx) * 4;
-      for (let k = 0; k < 4; k++) od[q + k] = sd[a + k] * (1 - f) + sd[bb + k] * f;
-    }
+// Side view: the near arm, both legs (they overlap) and the depth of the torso from front to back.
+function sideShapes(P, W, H, M) {
+  const px = i => [P[i][0] * W, P[i][1] * H], v = i => P[i][2] ?? 1, out = [];
+  const Lh = [11, 13, 15, 23, 25, 27], Rh = [12, 14, 16, 24, 26, 28];
+  const near = Lh.reduce((a, i) => a + v(i), 0) >= Rh.reduce((a, i) => a + v(i), 0) ? Lh : Rh, far = near === Lh ? Rh : Lh;
+  const J = k => px(near[k]), both = k => V2.lerp(px(near[k]), px(far[k]), v(far[k]) > 0.3 ? 0.5 : 0);
+  const S = J(0), E = J(1), Wr = J(2), Hp = both(3), K = both(4), An = both(5);
+  const h = V2.len(V2.sub(Hp, S)); if (h < 20) return out;
+  const d = unit(V2.sub(Hp, S)); let f = [-d[1], d[0]]; const nose = px(0);
+  if ((nose[0] - S[0]) * f[0] + (nose[1] - S[1]) * f[1] < 0) f = [-f[0], -f[1]];
+  const Q = (b, u, w) => V2.add(V2.add(b, V2.mul(f, u)), V2.mul(d, w));
+  const push = (id, sh) => out.push({ id, ...sh });
+  const poly = (id, pts, ax) => { const c = pts.reduce((a, b) => V2.add(a, b), [0, 0]).map(q => q / pts.length); out.push({ id, path: smoothPath(pts), ax: ax || d, c, rad: Math.max(...pts.map(q => V2.len(V2.sub(q, c)))) }); };
+  // front and back depth of the torso at t (0 shoulder, 1 hip), measured from the outline when it looks sensible
+  const dep = (t, side) => { const def = side > 0 ? (t < 0.4 ? 0.17 : 0.2) * h : (t < 0.5 ? 0.15 : 0.12) * h; const sp = bmSpan(M, V2.lerp(S, Hp, t), f, 0.7 * h); if (!sp) return def; const x = side > 0 ? sp[0] : sp[1]; return x > def * 0.5 && x < def * 2.4 ? x : def; };
+  const fr = t => dep(t, 1), bk = t => dep(t, -1);
+  const nrm = (a, b) => { const dd = unit(V2.sub(b, a)); let n = [-dd[1], dd[0]]; if (n[0] * f[0] + n[1] * f[1] < 0) n = [-n[0], -n[1]]; return n; };
+  const limb = (a, b, t, def) => { const c = V2.lerp(a, b, t), n = nrm(a, b), sp = bmSpan(M, c, n, def * 1.6); if (!sp || sp[0] + sp[1] < def * 0.45 || sp[0] + sp[1] > def * 2) return { w: def, c }; return { w: sp[0] + sp[1], c: V2.add(c, V2.mul(n, (sp[0] - sp[1]) / 2)) }; };
+  poly('traps', [Q(S, -0.03 * h, -0.22 * h), Q(S, -0.11 * h, -0.07 * h), Q(S, -0.09 * h, 0.03 * h), Q(S, 0.01 * h, -0.05 * h)]);
+  poly('chest', [Q(S, 0.04 * h, 0.03 * h), Q(S, fr(0.1) - 0.02 * h, 0.08 * h), Q(S, fr(0.26) - 0.03 * h, 0.27 * h), Q(S, fr(0.3) * 0.45, 0.31 * h), Q(S, 0.05 * h, 0.17 * h)], f);
+  poly('lats', [Q(S, -0.03 * h, 0.12 * h), Q(S, -bk(0.25) + 0.02 * h, 0.2 * h), Q(S, -bk(0.5) + 0.03 * h, 0.5 * h), Q(S, -bk(0.62) * 0.45, 0.63 * h), Q(S, -0.04 * h, 0.34 * h)], unit(V2.sub(Q(S, -0.05 * h, 0.6 * h), S)));
+  poly('abs', [Q(S, fr(0.36) - 0.01 * h, 0.35 * h), Q(S, fr(0.6) - 0.01 * h, 0.6 * h), Q(S, fr(0.9) - 0.02 * h, 0.93 * h), Q(S, fr(0.9) - 0.08 * h, 0.9 * h), Q(S, fr(0.6) - 0.08 * h, 0.6 * h), Q(S, fr(0.36) - 0.07 * h, 0.37 * h)], d);
+  poly('obliques', [Q(S, fr(0.36) - 0.09 * h, 0.37 * h), Q(S, fr(0.6) - 0.1 * h, 0.6 * h), Q(S, fr(0.88) - 0.11 * h, 0.9 * h), Q(S, -bk(0.85) * 0.3, 0.96 * h), Q(S, -bk(0.6) * 0.45, 0.62 * h), Q(S, -bk(0.4) * 0.35, 0.4 * h)], unit(V2.sub(Q(S, 0.05 * h, 0.95 * h), Q(S, -0.1 * h, 0.4 * h))));
+  push('lowback', belly(Q(S, -bk(0.55) + 0.045 * h, 0.5 * h), Q(S, -bk(0.95) + 0.045 * h, 0.97 * h), 0.08 * h, 0.7, 0, f));
+  if (v(near[1]) > 0.3) {
+    const ua = limb(S, E, 0.5, 0.2 * h), sh = V2.sub(ua.c, V2.lerp(S, E, 0.5)), a0 = V2.add(V2.lerp(S, E, 0.22), sh), a1 = V2.add(V2.lerp(S, E, 0.92), sh), n = nrm(S, E);
+    push('delts', belly(Q(S, 0, -0.06 * h), V2.lerp(S, E, 0.45), Math.min(0.26 * h, ua.w * 1.25), 0.33, 0, n));
+    push('triceps', belly(a0, a1, ua.w * 0.55, 0.45, -ua.w * 0.2, n));
+    push('biceps', belly(V2.lerp(a0, a1, 0.08), a1, ua.w * 0.5, 0.58, ua.w * 0.2, n));
+    if (v(near[2]) > 0.3) { const fa = limb(E, Wr, 0.25, 0.17 * h), fs = V2.sub(fa.c, V2.lerp(E, Wr, 0.25)); push('forearms', belly(V2.add(V2.lerp(E, Wr, -0.04), fs), V2.add(V2.lerp(E, Wr, 0.8), fs), fa.w * 0.85, 0.26, 0, nrm(E, Wr))); }
   }
-  x.putImageData(o, x0, yTop); return c;
+  if (v(near[4]) > 0.3) {
+    const th = limb(Hp, K, 0.35, 0.3 * h), ts = V2.sub(th.c, V2.lerp(Hp, K, 0.35)), T = t => V2.add(V2.lerp(Hp, K, t), ts), n = nrm(Hp, K), tw = th.w;
+    const bh = bmSpan(M, Hp, f, 0.6 * h), bkH = bh && bh[1] > 0.08 * h && bh[1] < 0.5 * h ? bh[1] : 0.2 * h;
+    push('glutes', belly(Q(Hp, -bkH * 0.45, -0.12 * h), V2.add(T(0.25), V2.mul(n, -tw * 0.25)), Math.max(0.17 * h, bkH * 1.05), 0.45, 0, f));
+    push('hips', belly(Q(Hp, 0.1 * h, -0.04 * h), V2.add(T(0.3), V2.mul(n, tw * 0.25)), 0.08 * h, 0.4, 0, n));
+    push('hams', belly(T(0.2), T(0.95), tw * 0.5, 0.45, -tw * 0.2, n));
+    push('quads', belly(T(0.05), T(0.92), tw * 0.56, 0.5, tw * 0.18, n));
+    if (v(near[5]) > 0.3) { const sn = limb(K, An, 0.3, 0.17 * h), ss = V2.sub(sn.c, V2.lerp(K, An, 0.3)), C = t => V2.add(V2.lerp(K, An, t), ss), cn = nrm(K, An); push('calves', belly(C(0.04), C(0.62), sn.w * 0.62, 0.35, -sn.w * 0.2, cn)); push('calves', belly(C(0.1), C(0.72), sn.w * 0.28, 0.3, sn.w * 0.26, cn)); }
+  }
+  return out;
 }
+
 function bmNums() {
   const p = profile(), kg = +p.pWeight, cm = +p.pHeight, age = +p.pAge, t = foodTargets();
   if (!kg || !cm || !age || !t) return null;
@@ -6550,46 +6643,260 @@ function bmLogAvg() {
   for (const k of Object.keys(h).sort().reverse().slice(0, 14)) { const s = daySums(h[k]); if (s.kcal > 400) days.push(s.kcal); }
   return days.length >= 3 ? { n: days.length, kcal: Math.round(days.reduce((a, b) => a + b, 0) / days.length) } : null;
 }
-function bmChange() { const N = bmNums(); if (!N) return null; const pr = projectWeight(N, N.tdee + bmDelta.kcal, bmDelta.wk); const dW = pr[pr.length - 1].w - N.kg; const F = Math.max(0.85, Math.min(1.15, Math.sqrt(Math.max(0.2, 1 + 1.6 * dW / N.kg)))); return { dW, F, N }; }
+// ---- reading a photo: joints and, where the phone gives it, the body outline ----
+// Turns a mask (canvas or float values) into a small PNG of the body outline, so it can be saved with the photo.
+function bmMaskPng(src, mw, mh) {
+  const s = Math.min(1, 220 / Math.max(mw, mh)), w = Math.max(1, Math.round(mw * s)), h = Math.max(1, Math.round(mh * s));
+  const big = document.createElement('canvas'); big.width = mw; big.height = mh; const b = big.getContext('2d');
+  if (src instanceof Float32Array) { const im = b.createImageData(mw, mh); for (let i = 0; i < src.length; i++) { const q = i * 4; im.data[q] = im.data[q + 1] = im.data[q + 2] = 255; im.data[q + 3] = Math.round(Math.max(0, Math.min(1, src[i])) * 255); } b.putImageData(im, 0, 0); }
+  else b.drawImage(src, 0, 0, mw, mh);
+  const c = document.createElement('canvas'); c.width = w; c.height = h; c.getContext('2d').drawImage(big, 0, 0, w, h);
+  return c.toDataURL('image/png');
+}
+// Finds the 33 joints in a still picture, and the body outline when asked. Everything runs on the phone.
+async function detectBody(c, wantMask = true) {
+  if (self.__fcTestPose) { const r = await self.__fcTestPose(c, wantMask); if (!r || !r.pts) return null; return { pts: r.pts, mask: wantMask && r.mask ? bmMaskPng(r.mask, r.mask.width, r.mask.height) : null }; }
+  let lm = await setMode('IMAGE'), mk = false, res;
+  if (wantMask) { try { await lm.setOptions({ outputSegmentationMasks: true }); mk = true; } catch {} }
+  try { res = await detectStill(c); }
+  finally { if (mk) { try { (await getLandmarker()).setOptions({ outputSegmentationMasks: false }); } catch {} } }
+  const lms = res?.landmarks?.[0]; let mask = null;
+  try { const m = res?.segmentationMasks?.[0]; if (lms && m) mask = bmMaskPng(m.getAsFloat32Array(), m.width, m.height); } catch (e) { console.warn('outline', e); }
+  try { (res?.segmentationMasks || []).forEach(m => m.close && m.close()); } catch {}
+  if (!lms) return null;
+  return { pts: lms.map(p => [+p.x.toFixed(4), +p.y.toFixed(4), +(p.visibility ?? 1).toFixed(2)]), mask };
+}
+// Which way the person faces in a picture, from the joints alone. conf is 0 to 1.
+function bmFacing(P, W, H) {
+  const px = i => [P[i][0] * W, P[i][1] * H], v = i => P[i][2] ?? 1;
+  const sm = V2.lerp(px(11), px(12), 0.5), hm = V2.lerp(px(23), px(24), 0.5), tl = V2.len(V2.sub(hm, sm)); if (tl < 10) return { view: null, conf: 0 };
+  const sw = Math.abs(px(11)[0] - px(12)[0]) / tl, nose = px(0), nx = (nose[0] - sm[0]) / tl;
+  const full = Math.min(v(27), v(28)) > 0.5 ? 1 : Math.max(v(27), v(28)) > 0.5 ? 0.85 : 0.6;
+  const key = [0, 11, 12, 23, 24, 25, 26].reduce((a, i) => a + Math.min(1, v(i)), 0) / 7;
+  if (sw > 0.42) {
+    const front = P[11][0] > P[12][0] && v(0) > 0.45;
+    return { view: front ? 'front' : 'back', conf: Math.min(1, sw / 0.62) * full * key * (front ? Math.min(1, v(0) + 0.2) : 1), sw };
+  }
+  const near = [11, 13, 23, 25].reduce((a, i) => a + v(i), 0) - [12, 14, 24, 26].reduce((a, i) => a + v(i), 0);
+  const dir = Math.abs(nx) > 0.08 ? Math.sign(nx) : near > 0.4 ? -1 : near < -0.4 ? 1 : 0;
+  if (!dir) return { view: null, conf: 0, sw };
+  return { view: dir < 0 ? 'left' : 'right', conf: Math.max(0, 1 - sw / 0.42) * full * key, sw };
+}
+// Reads a saved outline back so shapes can follow the real edge of the body.
+function bmMaskLoad(png, W, H) {
+  if (!png) return Promise.resolve(null);
+  return new Promise(res => {
+    const im = new Image();
+    im.onload = () => {
+      const w = im.naturalWidth, h = im.naturalHeight, c = document.createElement('canvas'); c.width = w; c.height = h; const g = c.getContext('2d'); g.drawImage(im, 0, 0);
+      const a = g.getImageData(0, 0, w, h).data, sx = w / W, sy = h / H;
+      res({ cv: c, at: (x, y) => { const ix = Math.floor(x * sx), iy = Math.floor(y * sy); return ix < 0 || iy < 0 || ix >= w || iy >= h ? 0 : a[(iy * w + ix) * 4 + 3] / 255; } });
+    };
+    im.onerror = () => res(null); im.src = png;
+  });
+}
+function bmImgLoad(src) { return new Promise(res => { const im = new Image(); im.onload = () => { const c = document.createElement('canvas'); c.width = im.naturalWidth; c.height = im.naturalHeight; c.getContext('2d').drawImage(im, 0, 0); res(c); }; im.onerror = () => res(null); setTimeout(() => res(null), 8000); im.src = src; }); }
+// Loads one side's photo, outline and joints into memory.
+async function bmLoad(v) {
+  const e = bmCache[v]; if (e && e.img) return e;
+  const s = (e && e.data) || store.get(bmKey(v)); if (!s || !s.jpeg || !Array.isArray(s.pts)) return null;
+  const img = await bmImgLoad(s.jpeg); if (!img) return null;
+  const M = await bmMaskLoad(s.mask, img.width, img.height);
+  return (bmCache[v] = { data: s, img, M, saved: e ? e.saved : true });
+}
+// Saves one side. Returns false when the phone's storage for the app is full (the photo then stays until the app closes).
+function bmSave(v, data) {
+  if (!data) { try { localStorage.removeItem(bmKey(v)); } catch {} return true; }
+  try { store.set(bmKey(v), data); return store.get(bmKey(v))?.t === data.t; } catch { return false; }
+}
+async function bmPut(v, data) {
+  const ok = bmSave(v, data); delete bmCache[v];
+  if (data) { bmCache[v] = { data, saved: ok }; await bmLoad(v); }
+  return ok;
+}
+const bmLabel = v => BMV.find(x => x[0] === v)[2];
+const bmTip = {
+  front: 'Face the camera in fitted clothes, arms a little away from your sides, head to knees in the frame.',
+  left: 'Turn so your left side faces the camera. Arms relaxed by your sides, look straight ahead.',
+  back: 'Turn your back to the camera, arms a little away from your sides. A timer or a friend helps.',
+  right: 'Turn so your right side faces the camera. Arms relaxed by your sides, look straight ahead.'
+};
+async function bmAddPhoto(file, view = bmView) {
+  if (!file || bmapBusy) return; bmapBusy = true; const st = $('bmStatus');
+  const say = t => { if (st) { st.hidden = false; st.textContent = t; } };
+  say(`Reading your ${bmLabel(view)} photo on this phone. The first time, the pose model downloads, then it works offline.`);
+  try {
+    const c = await loadImage(file); let r;
+    try { r = await detectBody(c, true); } catch (e) { console.warn('pose', e); if (st) st.dataset.err = String(e && e.message || e); say('The pose model could not run. Check your internet connection, then try again. Your photo was not saved.'); return; }
+    if (!r) { say('I could not find a whole body. Stand back so your head to knees are in the photo, then try again.'); return; }
+    const prev = store.get(bmKey(view)) || (bmCache[view] && bmCache[view].data) || null;
+    const data = { jpeg: c.toDataURL('image/jpeg', 0.8), pts: r.pts, mask: r.mask, view, t: Date.now() };
+    const ok = await bmPut(view, data);
+    bmView = view; store.set('fc.bodyView', view); bmapSel = null; bmapMode = 'map';
+    await renderMap();
+    const g = bmFacing(r.pts, c.width, c.height), s2 = $('bmStatus');
+    if (!ok) { s2.hidden = false; s2.textContent = 'This phone\'s storage for the app is full, so this photo is kept only until you close the app.'; }
+    else if (g.view && g.view !== view && g.conf > 0.35) {
+      s2.hidden = false; s2.textContent = `This looks like a ${bmLabel(g.view)} photo. `;
+      const mv = el('button', 'linkish', `Move it to ${BMV.find(x => x[0] === g.view)[1]}`); mv.type = 'button';
+      mv.addEventListener('click', async () => { const dst = store.get(bmKey(g.view)); await bmPut(g.view, { ...data, view: g.view }); await bmPut(view, prev); bmView = g.view; store.set('fc.bodyView', g.view); await renderMap(); if (dst) undoOffer(`${BMV.find(x => x[0] === g.view)[1]} photo replaced`, async () => { await bmPut(g.view, dst); renderMap(); }); });
+      s2.append(mv);
+    }
+    if (prev) undoOffer(`${BMV.find(x => x[0] === view)[1]} photo replaced`, async () => { await bmPut(view, prev); renderMap(); });
+  } catch (e) { console.warn('muscle map photo', e); if (st) st.dataset.err = String(e && e.message || e); say('That photo could not be read. Try a JPG or PNG photo.'); }
+  finally { bmapBusy = false; }
+}
+// One hidden picker for every side, so tapping an empty side opens the camera or gallery straight away.
+let bmPickerView = 'front';
+function bmPicker() {
+  let i = $('bmPick');
+  if (!i) { i = Object.assign(el('input'), { type: 'file', accept: 'image/*', id: 'bmPick' }); i.hidden = true; i.tabIndex = -1; i.setAttribute('aria-hidden', 'true'); i.addEventListener('change', e => { const f = e.target.files[0]; e.target.value = ''; bmAddPhoto(f, bmPickerView); }); document.body.append(i); }
+  return i;
+}
+// ---- a short turning video: pick the best front, side and back frames ----
+let bmTurnStop = false;
+async function bmTurn(file) {
+  if (!file || bmapBusy) return; bmapBusy = true; bmTurnStop = false;
+  const st = $('bmStatus'), say = t => { if (st) { st.hidden = false; st.textContent = t; } };
+  const url = URL.createObjectURL(file), vid = document.createElement('video');
+  vid.muted = true; vid.playsInline = true; vid.preload = 'auto'; vid.setAttribute('playsinline', ''); vid.src = url;
+  const stop = $('bmTurnStop'); if (stop) stop.hidden = false;
+  try {
+    say('Opening the video on this phone…');
+    await new Promise((res, rej) => { vid.onloadedmetadata = res; vid.onerror = () => rej(new Error('open')); setTimeout(() => rej(new Error('open')), 20000); });
+    let dur = vid.duration;
+    if (!isFinite(dur)) { await new Promise(res => { vid.ontimeupdate = () => { vid.ontimeupdate = null; res(); }; vid.currentTime = 1e7; setTimeout(res, 4000); }); dur = vid.duration; }
+    if (!isFinite(dur) || dur <= 0 || !vid.videoWidth) throw new Error('open');
+    const T = Math.min(dur, 30), n = Math.max(6, Math.min(90, Math.round(T * 3)));
+    const s = Math.min(1, 1024 / Math.max(vid.videoWidth, vid.videoHeight)), W = Math.round(vid.videoWidth * s), H = Math.round(vid.videoHeight * s);
+    const fr = document.createElement('canvas'); fr.width = W; fr.height = H; const fx = fr.getContext('2d');
+    const seek = t => new Promise(res => { let done = false; const ok = () => { if (!done) { done = true; res(); } }; vid.onseeked = ok; setTimeout(ok, 3000); vid.currentTime = t; });
+    const best = {}; let seen = 0;
+    for (let i = 0; i < n && !bmTurnStop; i++) {
+      say(`Looking for your front, sides and back: frame ${i + 1} of ${n}.`);
+      await seek(Math.min(T - 0.05, (i + 0.5) * T / n)); fx.drawImage(vid, 0, 0, W, H);
+      let r = null; try { r = await detectBody(fr, false); } catch (e) { if (!seen && i > 2) throw e; }
+      if (!r) continue; seen++;
+      const g = bmFacing(r.pts, W, H);
+      if (g.view && g.conf > 0.25 && (!best[g.view] || g.conf > best[g.view].conf)) { const k = document.createElement('canvas'); k.width = W; k.height = H; k.getContext('2d').drawImage(fr, 0, 0); best[g.view] = { conf: g.conf, c: k }; }
+      await new Promise(r2 => setTimeout(r2, 0));
+    }
+    if (bmTurnStop) { say('Stopped. Nothing was changed.'); return; }
+    const got = BMV.map(v => v[0]).filter(v => best[v]);
+    if (!got.length) { say(seen ? 'I could see you, but not clearly enough from any side. Film in good light with your whole body in the frame, turning slowly.' : 'I could not find a person in that video. Stand back so your whole body is in the frame, then turn slowly.'); return; }
+    const prevs = {}, filled = [];
+    for (const v of got) {
+      say(`Saving your ${bmLabel(v)} photo…`);
+      let r = null; try { r = await detectBody(best[v].c, true); } catch {} if (!r) continue;
+      prevs[v] = store.get(bmKey(v)) || (bmCache[v] && bmCache[v].data) || null;
+      await bmPut(v, { jpeg: best[v].c.toDataURL('image/jpeg', 0.8), pts: r.pts, mask: r.mask, view: v, t: Date.now() + filled.length });
+      filled.push(v);
+    }
+    bmView = filled[0] || bmView; store.set('fc.bodyView', bmView); bmapSel = null; bmapMode = 'map';
+    await renderMap();
+    const miss = BMV.filter(v => !filled.includes(v[0])).map(v => v[2]), s2 = $('bmStatus');
+    s2.hidden = false; s2.textContent = `Added your ${filled.map(bmLabel).join(', ')} from the video. Swipe the photo or use the buttons above to check each one.` + (miss.length ? ` I could not find a clear ${miss.join(' or ')} view, so add ${miss.length > 1 ? 'those' : 'that'} by hand if you want.` : '') + (dur > 30.5 ? ' Only the first 30 seconds were read.' : '');
+    if (Object.values(prevs).some(Boolean)) undoOffer('Photos from the video added', async () => { for (const v of filled) await bmPut(v, prevs[v]); renderMap(); });
+  } catch (e) {
+    console.warn('turn video', e); if (st) st.dataset.err = String(e && e.message || e);
+    say(e && e.message === 'open' ? 'This browser could not open that video. Try recording again with the button, or pick an MP4 video.' : 'The pose model could not run on that video. Check your internet connection the first time, then try again.');
+  } finally { URL.revokeObjectURL(url); vid.removeAttribute('src'); try { vid.load(); } catch {} bmapBusy = false; const sp = $('bmTurnStop'); if (sp) sp.hidden = true; }
+}
+// ---- drawing ----
+// Gently widens or narrows the whole body by region (belly most, then hips, chest, thighs, arms and face), never saved.
+function warpBody(src, P, S, M) {
+  const W = src.width, H = src.height, c = document.createElement('canvas'); c.width = W; c.height = H; const x = c.getContext('2d'); x.drawImage(src, 0, 0);
+  if (Math.abs(S - 1) < 0.003) return c;
+  const px = i => [P[i][0] * W, P[i][1] * H], v = i => P[i][2] ?? 1, mid = (a, b) => V2.lerp(px(a), px(b), 0.5);
+  const sh = mid(11, 12), hp = mid(23, 24), t = V2.len(V2.sub(hp, sh)); if (t < 20) return c;
+  const kn = v(25) > 0.3 || v(26) > 0.3 ? mid(25, 26) : V2.add(hp, V2.mul(V2.sub(hp, sh), 0.95));
+  const an = v(27) > 0.3 || v(28) > 0.3 ? mid(27, 28) : V2.add(kn, V2.sub(kn, hp));
+  const no = px(0), sw = Math.max(Math.abs(px(11)[0] - px(12)[0]), 0.5 * t);
+  // how strongly each height changes, and where the middle of the body is at that height
+  const K = [[no[1] - 0.45 * t, 0, no[0]], [no[1], 0.28, no[0]], [sh[1] - 0.1 * t, 0.32, (no[0] + sh[0]) / 2], [sh[1], 0.42, sh[0]], [sh[1] + 0.3 * t, 0.58, V2.lerp(sh, hp, 0.3)[0]], [sh[1] + 0.72 * t, 1, V2.lerp(sh, hp, 0.72)[0]], [hp[1], 0.88, hp[0]], [V2.lerp(hp, kn, 0.4)[1], 0.62, V2.lerp(hp, kn, 0.4)[0]], [kn[1], 0.24, kn[0]], [V2.lerp(kn, an, 0.5)[1], 0.12, V2.lerp(kn, an, 0.5)[0]], [an[1], 0.04, an[0]]].sort((a, b) => a[0] - b[0]);
+  const at = y => { if (y <= K[0][0]) return [0, K[0][2]]; for (let i = 1; i < K.length; i++) if (y <= K[i][0]) { const f = (y - K[i - 1][0]) / Math.max(1, K[i][0] - K[i - 1][0]); return [K[i - 1][1] + (K[i][1] - K[i - 1][1]) * f, K[i - 1][2] + (K[i][2] - K[i - 1][2]) * f]; } return [0, K[K.length - 1][2]]; };
+  const y0 = Math.max(0, Math.floor(K[0][0])), y1 = Math.min(H - 1, Math.ceil(an[1] + 0.05 * t)); if (y1 <= y0) return c;
+  const sm = q => { q = Math.max(0, Math.min(1, q)); return q * q * (3 - 2 * q); };
+  const img = x.getImageData(0, y0, W, y1 - y0 + 1), o = x.createImageData(W, img.height), sd = img.data, od = o.data;
+  od.set(sd);
+  for (let y = 0; y < img.height; y++) {
+    const yy = y0 + y, [wt, cx] = at(yy); if (wt <= 0.001) continue;
+    const s = 1 + (S - 1) * wt;
+    // half-width of the body at this height: from the outline when there is one
+    let R0 = (yy < sh[1] - 0.05 * t ? 0.32 : yy > kn[1] ? 0.32 : 0.62) * sw;
+    if (M) { const sp = bmSpan(M, [cx, yy], [1, 0], 1.4 * sw); if (sp) { const m = Math.max(sp[0], sp[1]); if (m > 0.15 * sw && m < 1.3 * sw) R0 = m * 1.02; } }
+    const R1 = R0 * 1.75, xa = Math.max(0, Math.floor(cx - R1 * 1.2)), xb = Math.min(W - 1, Math.ceil(cx + R1 * 1.2));
+    for (let xx = xa; xx <= xb; xx++) {
+      const d = xx - cx, ad = Math.abs(d); if (ad >= R1 * 1.2) continue;
+      const g = ad <= R0 ? 1 : 1 - sm((ad - R0) / (R1 * 1.2 - R0)), sx = Math.max(0, Math.min(W - 1.001, cx + d / (1 + (s - 1) * g)));
+      const ix = Math.floor(sx), f = sx - ix, a = (y * W + ix) * 4, b = a + 4, q = (y * W + xx) * 4;
+      for (let k = 0; k < 4; k++) od[q + k] = sd[a + k] * (1 - f) + sd[b + k] * f;
+    }
+  }
+  x.putImageData(o, 0, y0); return c;
+}
+// A thin line around the body as it is now, drawn over the estimate so the change is easy to see.
+function bmOutline(Mcv, W, H) {
+  const c = document.createElement('canvas'); c.width = W; c.height = H; const g = c.getContext('2d'), r = Math.max(1.5, W / 360);
+  for (let a = 0; a < 8; a++) g.drawImage(Mcv, Math.cos(a * Math.PI / 4) * r, Math.sin(a * Math.PI / 4) * r, W, H);
+  g.globalCompositeOperation = 'destination-out'; g.drawImage(Mcv, 0, 0, W, H);
+  g.globalCompositeOperation = 'source-in'; g.fillStyle = 'rgba(255,255,255,0.85)'; g.fillRect(0, 0, W, H);
+  return c;
+}
+function bmWaistCm(N) { const p = profile(); if (+p.pWaist > 40) return +p.pWaist; const bmi = N.kg / Math.pow(N.cm / 100, 2); return Math.max(60, (N.fem ? 28 : 36) + 2.2 * bmi); }
+function bmChange() {
+  const N = bmNums(); if (!N) return null; const pr = projectWeight(N, N.tdee + bmDelta.kcal, bmDelta.wk);
+  const dW = pr[pr.length - 1].w - N.kg, wc = bmWaistCm(N), dWc = dW * 1.0, S = Math.max(0.75, Math.min(1.35, 1 + dWc / wc));
+  return { dW, dWc, S, N };
+}
+function bmLabelTag(x, W, H, tag) { const fs = Math.max(14, Math.round(W / 26)); x.font = `600 ${fs}px Inter, sans-serif`; const tw = x.measureText(tag).width + fs; x.fillStyle = 'rgba(0,0,0,0.62)'; x.fillRect((W - tw) / 2, H - fs * 2.2, tw, fs * 1.7); x.fillStyle = '#fff'; x.textAlign = 'center'; x.fillText(tag, W / 2, H - fs * 0.95); x.textAlign = 'start'; }
 function bmDraw() {
-  const cv = $('bmCv'); if (!cv || !bmapImg || !bmap) return;
-  const W = bmapImg.width, H = bmapImg.height; cv.width = W; cv.height = H; const x = cv.getContext('2d');
-  const ch = bmapMode === 'future' ? bmChange() : null;
-  x.drawImage(ch ? warpWaist(bmapImg, bmap.pts, ch.F) : bmapImg, 0, 0);
-  bmCenter = [W / 2, H / 2];
-  bmapPaths = bmapMode === 'map' ? muscleShapes(bmap.pts, bmap.view, W, H) : [];
-  if (bmapMode === 'map') drawMuscles(x, bmapPaths, W);
+  const cv = $('bmCv'), e = bmCache[bmView]; if (!cv || !e || !e.img) return;
+  const src = e.img, W = src.width, H = src.height; if (cv.width !== W) cv.width = W; if (cv.height !== H) cv.height = H;
+  const x = cv.getContext('2d'); x.clearRect(0, 0, W, H); bmCenter = [W / 2, H / 2];
+  const P = e.data.pts;
+  if (bmapMode === 'future') {
+    bmapPaths = []; const ch = bmChange();
+    if (!ch) { x.drawImage(src, 0, 0); return; }
+    x.drawImage(warpBody(src, P, ch.S, e.M), 0, 0);
+    if (e.M && Math.abs(ch.S - 1) > 0.004) x.drawImage(bmOutline(e.M.cv, W, H), 0, 0);
+    const sx = Math.round(bmSplit * W);
+    x.save(); x.beginPath(); x.rect(0, 0, sx, H); x.clip(); x.drawImage(src, 0, 0); x.restore();
+    const lw = Math.max(2, W / 260), fs = Math.max(13, Math.round(W / 30));
+    x.fillStyle = '#fff'; x.fillRect(sx - lw / 2, 0, lw, H);
+    const hy = H * 0.42, hr = Math.max(16, W / 22); x.beginPath(); x.arc(sx, hy, hr, 0, 2 * Math.PI); x.fillStyle = '#fff'; x.fill();
+    x.fillStyle = '#111'; x.beginPath(); x.moveTo(sx - hr * 0.62, hy); x.lineTo(sx - hr * 0.18, hy - hr * 0.36); x.lineTo(sx - hr * 0.18, hy + hr * 0.36); x.fill(); x.beginPath(); x.moveTo(sx + hr * 0.62, hy); x.lineTo(sx + hr * 0.18, hy - hr * 0.36); x.lineTo(sx + hr * 0.18, hy + hr * 0.36); x.fill();
+    x.font = `600 ${fs}px Inter, sans-serif`; const pill = (t, X, al) => { const tw = x.measureText(t).width + fs; const x0 = al === 'l' ? X : X - tw; x.fillStyle = 'rgba(0,0,0,0.62)'; x.fillRect(x0, fs * 0.6, tw, fs * 1.6); x.fillStyle = '#fff'; x.fillText(t, x0 + fs / 2, fs * 1.85); };
+    if (sx > fs * 4) pill('Now', fs * 0.5, 'l'); if (W - sx > fs * 6) pill('Estimate', W - fs * 0.5, 'r');
+    bmLabelTag(x, W, H, 'Rough visual estimate, not a prediction');
+    return;
+  }
+  x.drawImage(src, 0, 0);
+  bmapPaths = bmapMode === 'map' ? muscleShapes(P, bmView, W, H, e.M) : [];
+  if (bmapMode === 'map' && bmapPaths.length) {
+    const L = bmLayer(bmapPaths, W, H), F = document.createElement('canvas'); F.width = W; F.height = H; const f = F.getContext('2d');
+    f.filter = `blur(${Math.max(1, W / 340).toFixed(1)}px)`; f.drawImage(L, 0, 0); f.filter = 'none';
+    if (e.M) { f.globalCompositeOperation = 'destination-in'; f.filter = `blur(${Math.max(1, W / 420).toFixed(1)}px)`; f.drawImage(e.M.cv, 0, 0, W, H); f.filter = 'none'; f.globalCompositeOperation = 'source-over'; }
+    x.save(); x.globalCompositeOperation = 'multiply'; x.globalAlpha = bmapSel ? 0.62 : 0.55; x.drawImage(F, 0, 0);
+    x.globalCompositeOperation = 'soft-light'; x.globalAlpha = 0.6; x.drawImage(F, 0, 0);
+    x.globalCompositeOperation = 'source-over'; x.globalAlpha = 0.14; x.drawImage(F, 0, 0); x.restore();
+    if (bmapSel) { x.save(); x.shadowColor = 'rgba(255,110,80,0.95)'; x.shadowBlur = Math.max(6, W / 40); x.strokeStyle = 'rgba(255,214,196,0.95)'; x.lineWidth = Math.max(1.5, W / 330); for (const s of bmapPaths) if (s.id === bmapSel) x.stroke(s.path); x.restore(); }
+  }
   const sel = bmapMode === 'map' && bmapSel && MUSCLES.find(m => m.id === bmapSel);
-  const tag = ch ? 'Rough visual estimate, not a prediction' : sel ? sel.n : '';
-  if (tag) { const fs = Math.max(14, Math.round(W / 26)); x.font = `600 ${fs}px Inter, sans-serif`; const tw = x.measureText(tag).width + fs; x.fillStyle = 'rgba(0,0,0,0.6)'; x.fillRect((W - tw) / 2, H - fs * 2.2, tw, fs * 1.7); x.fillStyle = '#fff'; x.textAlign = 'center'; x.fillText(tag, W / 2, H - fs * 0.95); x.textAlign = 'start'; }
+  if (sel) bmLabelTag(x, W, H, sel.n);
 }
 function bmPick(id, fromTap) {
   bmapSel = bmapSel === id && fromTap ? null : id; bmDraw();
   const d = document.querySelector(`#bmList details[data-m="${id}"]`); if (d && bmapSel) { d.open = true; if (fromTap) { const r = d.getBoundingClientRect(); if (r.top > innerHeight - 60 || r.top < 0) d.scrollIntoView({ block: 'nearest', behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' }); } }
-  const cap = $('bmCap'); if (cap) cap.textContent = bmapSel ? `${MUSCLES.find(m => m.id === bmapSel).full}. Its details are open below.` : 'Tap a muscle on your photo to see what it does.';
+  const cap = $('bmCap'); if (cap) cap.textContent = bmapSel ? `${MUSCLES.find(m => m.id === bmapSel).full}. Its details are open below.` : 'Tap a muscle on your photo to see what it does. Swipe the photo to go round your body.';
 }
-function bmLoadSaved() {
-  if (bmapMem) return Promise.resolve(bmapMem);
-  const s = store.get(BMAP_KEY); if (!s || !s.jpeg || !Array.isArray(s.pts)) return Promise.resolve(null);
-  return new Promise(res => { const im = new Image(); im.onload = () => { const c = document.createElement('canvas'); c.width = im.naturalWidth; c.height = im.naturalHeight; c.getContext('2d').drawImage(im, 0, 0); bmapImg = c; bmap = s; bmapMem = s; res(s); }; im.onerror = () => res(null); setTimeout(() => res(bmap), 5000); im.src = s.jpeg; });
+async function bmGo(v, pick) {
+  if (!BMV.some(x => x[0] === v)) return; bmView = v; store.set('fc.bodyView', v);
+  if (bmapSel && !bmOnView(MUSCLES.find(m => m.id === bmapSel) || {}, v)) bmapSel = null;
+  await renderMap();
+  if (!bmHas(v) && pick) { bmPickerView = v; }
 }
-async function bmAddPhoto(file) {
-  if (!file || bmapBusy) return; bmapBusy = true; const st = $('bmStatus'); st.hidden = false; st.textContent = 'Finding your shoulders, hips and knees on this phone. The first time, the pose model downloads, then it works offline.';
-  try {
-    const c = await loadImage(file); let res;
-    try { res = await detectStill(c); } catch (e) { console.warn('pose', e); st.dataset.err = String(e && e.message || e); st.textContent = 'The pose model could not run. Check your internet connection, then try again. Your photo was not saved.'; return; }
-    const lms = res?.landmarks?.[0];
-    if (!lms) { st.textContent = 'I could not find a whole body. Stand back so your head to knees are in the photo, arms a little away from your sides, then try again.'; return; }
-    const pts = lms.map(p => [+p.x.toFixed(4), +p.y.toFixed(4), +(p.visibility ?? 1).toFixed(2)]);
-    const view = $('bmView').querySelector('[aria-pressed="true"]')?.dataset.v || 'front';
-    const prev = store.get(BMAP_KEY);
-    bmap = { jpeg: c.toDataURL('image/jpeg', 0.82), pts, view, t: Date.now() }; bmapImg = c; bmapMem = bmap; bmapSel = null; bmapMode = 'map';
-    try { store.set(BMAP_KEY, bmap); if (store.get(BMAP_KEY)?.t !== bmap.t) throw 0; st.hidden = true; } catch { st.textContent = 'This phone\'s storage for the app is full, so the photo is kept only until you close the app.'; }
-    if (prev) undoOffer('Photo replaced', () => { store.set(BMAP_KEY, prev); bmapMem = null; bmap = null; bmapImg = null; renderMap(); });
-    renderMap();
-  } catch (e) { console.warn('muscle map photo', e); st.dataset.err = String(e && e.message || e); st.textContent = 'That photo could not be read. Try a JPG or PNG photo.'; }
-  finally { bmapBusy = false; }
-}
+
 function exForPart(part, lv, n = 4) {
   const all = EXERCISES.filter(e => e.id !== 'auto' && (e.m || []).includes(part));
   const L = e => LEVELS.indexOf(exLevel(e.id));
@@ -6597,95 +6904,241 @@ function exForPart(part, lv, n = 4) {
   return { list: (fit.length ? fit : all).slice(0, n), total: all.length };
 }
 async function renderMap() {
-  const box = $('lMap'); if (!box) return; box.textContent = '';
-  await bmLoadSaved();
-  box.append(el('h2', 'sec', 'Muscle map'));
-  box.append(el('p', '', 'Add a photo of yourself and see where each muscle sits on your own body. Tap a muscle to learn what it does and how to train it.'));
-  const pn = el('p', 'privnote'); pn.innerHTML = '<span aria-hidden="true">🔒</span><span>Your photo is read on this phone and saved only in this browser. It is never uploaded. <button type="button" data-priv>How privacy works</button></span>'; box.append(pn);
+  const box = $('lMap'); if (!box) return;
+  const keepY = box.childElementCount ? scrollY : null;
+  for (const v of BMV) if (bmHas(v[0])) await bmLoad(v[0]);
+  const e = bmCache[bmView] && bmCache[bmView].img ? bmCache[bmView] : null; bmap = e ? e.data : null;
+  const any = BMV.some(v => bmCache[v[0]] && bmCache[v[0]].img);
+  const frag = document.createDocumentFragment();
+  frag.append(el('h2', 'sec', 'Muscle map'));
+  frag.append(el('p', '', 'Add photos of yourself from the front, both sides and the back, and see where each muscle sits on your own body. Tap a muscle to learn what it does and how to train it.'));
+  const pn = el('p', 'privnote'); pn.innerHTML = '<span aria-hidden="true">🔒</span><span>Your photos and videos are read on this phone and saved only in this browser. They are never uploaded. <button type="button" data-priv>How privacy works</button></span>'; frag.append(pn);
   const card = el('div', 'card bmcard');
-  const vrow = el('div', 'pills'); vrow.id = 'bmView'; vrow.setAttribute('role', 'group'); vrow.setAttribute('aria-label', 'Which side the photo shows');
-  for (const [k, n] of [['front', 'Front photo'], ['back', 'Back photo']]) { const b = el('button', '', n); b.type = 'button'; b.dataset.v = k; b.setAttribute('aria-pressed', (bmap ? bmap.view : 'front') === k); b.addEventListener('click', () => { vrow.querySelectorAll('button').forEach(x => x.setAttribute('aria-pressed', x === b)); if (bmap) { bmap.view = k; bmapSel = null; try { store.set(BMAP_KEY, bmap); } catch {} renderMap(); } }); vrow.append(b); }
+  // the four sides of the body
+  const vrow = el('div', 'bmviews'); vrow.setAttribute('role', 'group'); vrow.setAttribute('aria-label', 'Which side of your body');
+  for (const [k, n, long] of BMV) {
+    const has = !!(bmCache[k] && bmCache[k].img), b = el('button', has ? 'has' : ''); b.type = 'button'; b.dataset.v = k;
+    b.append(el('span', 'bmdot'), el('span', '', n)); b.setAttribute('aria-pressed', bmView === k); b.setAttribute('aria-label', `${n} photo${has ? '' : ', none yet'}`);
+    b.addEventListener('click', () => {
+      if (bmapBusy) return;
+      if (!has) { bmPickerView = k; bmPicker().click(); }
+      if (bmView !== k) bmGo(k);
+    });
+    vrow.append(b);
+  }
   card.append(vrow);
-  const st = el('p', 'small'); st.id = 'bmStatus'; st.setAttribute('aria-live', 'polite'); st.hidden = true;
-  if (bmap) {
-    const tabs = el('div', 'pills'); tabs.setAttribute('role', 'group'); tabs.setAttribute('aria-label', 'Show');
-    for (const [k, n] of [['map', 'Muscles'], ['photo', 'Photo only'], ['future', 'If I keep eating this']]) { const b = el('button', '', n); b.type = 'button'; b.setAttribute('aria-pressed', bmapMode === k); b.addEventListener('click', () => { bmapMode = k; renderMap(); }); tabs.append(b); }
+  const st = el('p', 'small bmstatus'); st.id = 'bmStatus'; st.setAttribute('aria-live', 'polite'); st.hidden = true;
+  if (e) {
+    const tabs = el('div', 'pills bmmodes'); tabs.setAttribute('role', 'group'); tabs.setAttribute('aria-label', 'Show');
+    for (const [k, n] of [['map', 'Muscles'], ['photo', 'Photo'], ['future', 'If I eat this']]) { const b = el('button', '', n); b.type = 'button'; b.setAttribute('aria-pressed', bmapMode === k); b.addEventListener('click', () => { if (bmapMode !== k) { bmapMode = k; renderMap(); } }); tabs.append(b); }
     card.append(tabs);
-    const cv = el('canvas', 'bmcv'); cv.id = 'bmCv'; cv.setAttribute('role', 'img'); cv.setAttribute('aria-label', bmapMode === 'future' ? 'Your photo with the waist gently changed as a rough estimate' : 'Your photo with muscles drawn on it');
-    cv.addEventListener('click', e => {
-      if (bmapMode !== 'map') return; const r = cv.getBoundingClientRect(), x = (e.clientX - r.left) * cv.width / r.width, y = (e.clientY - r.top) * cv.height / r.height, ctx = cv.getContext('2d');
+    const wrap = el('div', 'bmwrap');
+    const cv = el('canvas', 'bmcv'); cv.id = 'bmCv'; cv.width = e.img.width; cv.height = e.img.height; cv.style.aspectRatio = `${e.img.width} / ${e.img.height}`; cv.style.maxWidth = `calc(74vh * ${(e.img.width / e.img.height).toFixed(4)})`;
+    cv.setAttribute('role', 'img'); cv.setAttribute('aria-label', bmapMode === 'future' ? `Your ${bmLabel(bmView)} photo, now on the left and a rough estimate on the right` : `Your ${bmLabel(bmView)} photo${bmapMode === 'map' ? ' with muscles drawn on it' : ''}`);
+    // tap picks a muscle, a sideways swipe goes round the body, and in the estimate a drag moves the divider
+    let p0 = null, swiped = false;
+    const setSplit = ev => { const r = cv.getBoundingClientRect(); bmSplit = Math.max(0, Math.min(1, (ev.clientX - r.left) / r.width)); const rg = $('bmSplitR'); if (rg) rg.value = Math.round(bmSplit * 100); bmDraw(); };
+    cv.addEventListener('pointerdown', ev => { p0 = { x: ev.clientX, y: ev.clientY, id: ev.pointerId }; swiped = false; if (bmapMode === 'future') { try { cv.setPointerCapture(ev.pointerId); } catch {} setSplit(ev); } });
+    cv.addEventListener('pointermove', ev => { if (p0 && bmapMode === 'future' && ev.pointerId === p0.id) setSplit(ev); });
+    cv.addEventListener('pointerup', ev => {
+      if (!p0) return; const dx = ev.clientX - p0.x, dy = ev.clientY - p0.y; p0 = null;
+      if (bmapMode !== 'future' && Math.abs(dx) > 50 && Math.abs(dx) > Math.abs(dy) * 1.5) {
+        swiped = true; const i = BMV.findIndex(v => v[0] === bmView), nx = BMV[(i + (dx < 0 ? 1 : -1) + BMV.length) % BMV.length][0];
+        wrap.classList.add(dx < 0 ? 'goL' : 'goR'); setTimeout(() => bmGo(nx), 120);
+      }
+    });
+    cv.addEventListener('pointercancel', () => { p0 = null; });
+    cv.addEventListener('click', ev => {
+      if (swiped) { swiped = false; return; }
+      if (bmapMode !== 'map') return; const r = cv.getBoundingClientRect(), x = (ev.clientX - r.left) * cv.width / r.width, y = (ev.clientY - r.top) * cv.height / r.height, ctx = cv.getContext('2d');
       const hit = [...bmapPaths].reverse().find(s => ctx.isPointInPath(s.path, x, y)); if (hit) bmPick(hit.id, true);
     });
-    card.append(cv);
-    if (bmapMode === 'map') { const cap = el('p', 'small'); cap.id = 'bmCap'; cap.setAttribute('aria-live', 'polite'); card.append(cap); const miss = []; const P = bmap.pts; if ((P[25]?.[2] ?? 1) < 0.3) miss.push('legs'); if ((P[13]?.[2] ?? 1) < 0.3) miss.push('arms'); if (miss.length) card.append(el('p', 'note', `Your ${miss.join(' and ')} are not clear in this photo, so those muscles are not drawn.`)); }
+    wrap.append(cv); card.append(wrap);
+    const dots = el('p', 'bmhint small'); dots.textContent = `${BMV.find(v => v[0] === bmView)[1]} · ${BMV.filter(v => bmCache[v[0]] && bmCache[v[0]].img).length} of 4 sides added. Swipe the photo to go round.`; if (bmapMode !== 'future') card.append(dots);
+    if (bmapMode === 'map') { const cap = el('p', 'small'); cap.id = 'bmCap'; cap.setAttribute('aria-live', 'polite'); card.append(cap); const miss = [], P = e.data.pts; if ((P[25]?.[2] ?? 1) < 0.3 && (P[26]?.[2] ?? 1) < 0.3) miss.push('legs'); if ((P[13]?.[2] ?? 1) < 0.3 && (P[14]?.[2] ?? 1) < 0.3) miss.push('arms'); if (miss.length) card.append(el('p', 'note', `Your ${miss.join(' and ')} are not clear in this photo, so those muscles are not drawn.`)); }
     if (bmapMode === 'future') card.append(bmFuture());
-    const acts = el('div', 'row');
-    const re = el('label', 'b'); re.append(document.createTextNode('New photo'), Object.assign(el('input'), { type: 'file', accept: 'image/*' })); re.querySelector('input').addEventListener('change', e => { bmAddPhoto(e.target.files[0]); e.target.value = ''; });
-    const del = el('button', 'linkish', 'Delete photo'); del.type = 'button';
-    del.addEventListener('click', () => { const prev = store.get(BMAP_KEY) || bmap; store.set(BMAP_KEY, null); try { localStorage.removeItem(BMAP_KEY); } catch {} bmap = null; bmapImg = null; bmapMem = null; bmapSel = null; renderMap(); undoOffer('Photo deleted from this phone', () => { if (prev) { try { store.set(BMAP_KEY, prev); } catch {} } renderMap(); }); });
-    acts.append(re, del); card.append(st, acts);
+    card.append(st);
+    const acts = el('div', 'row bmacts');
+    const re = el('label', 'b'); const ri = Object.assign(el('input'), { type: 'file', accept: 'image/*' }); re.append(document.createTextNode('Replace photo'), ri); ri.setAttribute('aria-label', `Replace ${BMV.find(v => v[0] === bmView)[2]} photo`); ri.addEventListener('change', ev => { const f = ev.target.files[0]; ev.target.value = ''; bmAddPhoto(f, bmView); });
+    const del = el('button', 'linkish', 'Delete photo'); del.type = 'button'; del.setAttribute('aria-label', `Delete ${BMV.find(v => v[0] === bmView)[2]} photo`);
+    del.addEventListener('click', async () => { const v = bmView, prev = store.get(bmKey(v)) || e.data; await bmPut(v, null); bmapSel = null; await renderMap(); undoOffer(`${BMV.find(x => x[0] === v)[1]} photo deleted from this phone`, async () => { await bmPut(v, prev); renderMap(); }); });
+    acts.append(re, del); card.append(acts);
   } else {
-    const em = el('div', 'empty bmempty'); em.append(el('b', '', 'No photo yet'), el('span', '', 'Stand straight in fitted clothes, arms a little away from your sides, head to knees in the frame. A timer or a friend helps.'));
+    const n = BMV.find(v => v[0] === bmView)[1];
+    const em = el('div', 'empty bmempty'); em.append(el('span', 'bmsil bmsil-' + bmView), el('b', '', `No ${n.toLowerCase()} photo yet`), el('span', '', bmTip[bmView]));
     card.append(em, st);
-    const acts = el('div', 'row');
-    for (const [txt, cls, cap] of [['Take photo', 'b p', true], ['Choose photo', 'b', false]]) { const l = el('label', cls); const i = Object.assign(el('input'), { type: 'file', accept: 'image/*' }); if (cap) i.setAttribute('capture', 'environment'); i.addEventListener('change', e => { bmAddPhoto(e.target.files[0]); e.target.value = ''; }); l.append(document.createTextNode(txt), i); acts.append(l); }
+    const acts = el('div', 'row bmacts');
+    for (const [txt, cls, cap] of [['Take photo', 'b p', true], ['Choose photo', 'b', false]]) { const l = el('label', cls); const i = Object.assign(el('input'), { type: 'file', accept: 'image/*' }); if (cap) i.setAttribute('capture', 'environment'); i.setAttribute('aria-label', `${txt} for ${n.toLowerCase()}`); i.addEventListener('change', ev => { const f = ev.target.files[0]; ev.target.value = ''; bmAddPhoto(f, bmView); }); l.append(document.createTextNode(txt), i); acts.append(l); }
     card.append(acts);
   }
-  box.append(card);
-  box.append(el('h3', 'mgroup', 'Every muscle group, in detail'));
+  // a short turning video fills all four sides at once
+  const tv = el('div', 'bmturn');
+  tv.append(el('b', '', 'Or record a turn'), el('span', 'small', 'Film yourself turning slowly in a full circle, about 10 to 20 seconds, whole body in the frame. I pick the clearest front, side and back frames on this phone.'));
+  const tr = el('div', 'row');
+  for (const [txt, cls, cap] of [['Record a turn', 'b', true], ['Choose a video', 'b', false]]) { const l = el('label', cls); const i = Object.assign(el('input'), { type: 'file', accept: 'video/*' }); if (cap) i.setAttribute('capture', 'environment'); i.addEventListener('change', ev => { const f = ev.target.files[0]; ev.target.value = ''; bmTurn(f); }); l.append(document.createTextNode(txt), i); tr.append(l); }
+  const sp = el('button', 'linkish', 'Stop'); sp.type = 'button'; sp.id = 'bmTurnStop'; sp.hidden = true; sp.addEventListener('click', () => { bmTurnStop = true; }); tr.append(sp);
+  tv.append(tr); card.append(tv);
+  frag.append(card);
+  frag.append(el('h3', 'mgroup', 'Every muscle group, in detail'));
   const lv = lvlOf(), list = el('div'); list.id = 'bmList';
   const weekly = ['6 to 10 hard sets a week', '10 to 15 hard sets a week', '10 to 20 hard sets a week', '10 to 20 hard sets a week, planned in blocks'][lv];
   for (const m of MUSCLES) {
-    const d = el('details', 'nucard hcard'); d.dataset.m = m.id; const sm = el('summary'); const tw = el('span', 'htw'); tw.append(el('span', '', m.full), el('span', 'nick', m.v === 'f' ? 'Front' : m.v === 'b' ? 'Back' : 'Front and back')); sm.append(tw); d.append(sm);
+    const d = el('details', 'nucard hcard'); d.dataset.m = m.id; const sm = el('summary'); const tw = el('span', 'htw'); tw.append(el('span', '', m.full), el('span', 'nick', m.v === 'f' ? 'Front and sides' : m.v === 'b' ? 'Back and sides' : 'Every side')); sm.append(tw); d.append(sm);
     for (const [k, v] of [['Where it is: ', m.where], ['What it does: ', m.does], ['In daily life: ', m.daily], ['Common problem: ', m.issue], ['Tip: ', m.tip], [`For you as ${/^[aeiou]/i.test(LEVELS[lv]) ? 'an' : 'a'} ${LEVELS[lv].toLowerCase()}: `, `about ${weekly}, spread over 2 or 3 days.`]]) { const p = el('p'); p.append(el('b', '', k), document.createTextNode(v)); d.append(p); }
     const ex = exForPart(m.part, lv);
     if (ex.list.length) {
       const w = el('div', 'wlinks'); w.append(el('span', 'small', 'Try:'));
-      for (const e of ex.list) { const b = el('button', 'linkish', e.name); b.type = 'button'; b.addEventListener('click', () => goExercise(e.id)); w.append(b); }
+      for (const x of ex.list) { const b = el('button', 'linkish', x.name); b.type = 'button'; b.addEventListener('click', () => goExercise(x.id)); w.append(b); }
       const all = el('button', 'linkish', `See all ${ex.total} in Train`); all.type = 'button'; all.addEventListener('click', () => { exCat = 'All'; exPart = m.part; store.set('fc.cat', 'All'); store.set('fc.part', m.part); $('exFind').value = ''; buildCats(); buildParts(); buildList(true); showTab('train'); scrollTo(0, 0); }); w.append(all);
       d.append(w);
     }
-    if (bmap) { const sh = el('button', 'linkish', 'Show it on my photo'); sh.type = 'button'; sh.addEventListener('click', () => { const on = m.v === 'fb' || (m.v === 'f') === (bmap.view !== 'back'); if (!on) { toast(`${m.n} show on a ${m.v === 'f' ? 'front' : 'back'} photo.`); return; } bmapMode = 'map'; renderMap().then(() => { bmPick(m.id); $('bmCv')?.scrollIntoView({ block: 'center' }); }); }); d.append(sh); }
-    d.addEventListener('toggle', () => { if (d.open && bmap && bmapMode === 'map' && bmapSel !== m.id && (m.v === 'fb' || (m.v === 'f') === (bmap.view !== 'back'))) { bmapSel = m.id; bmDraw(); const cap = $('bmCap'); if (cap) cap.textContent = `${m.full} is lit up on your photo.`; } });
+    if (any) {
+      const sh = el('button', 'linkish', 'Show it on my photo'); sh.type = 'button';
+      sh.addEventListener('click', async () => {
+        const order = [bmView, ...BMV.map(v => v[0]).filter(v => v !== bmView)], v = order.find(k => bmCache[k] && bmCache[k].img && bmOnView(m, k));
+        if (!v) { toast(`Add a ${m.v === 'f' ? 'front or side' : 'back or side'} photo to see your ${m.n.toLowerCase()}.`); return; }
+        bmView = v; store.set('fc.bodyView', v); bmapMode = 'map'; bmapSel = m.id; await renderMap(); bmPick(m.id); $('bmCv')?.scrollIntoView({ block: 'center' });
+      });
+      d.append(sh);
+    }
+    d.addEventListener('toggle', () => { if (d.open && bmap && bmapMode === 'map' && bmapSel !== m.id && bmOnView(m, bmView)) { bmapSel = m.id; bmDraw(); const cap = $('bmCap'); if (cap) cap.textContent = `${m.full} is lit up on your photo.`; } });
     list.append(d);
   }
-  box.append(list);
-  box.append(el('p', 'note', 'Muscle shapes are placed from your joint positions, so they show roughly where each muscle sits, not its exact size.'));
+  frag.append(list);
+  frag.append(el('p', 'note', 'Muscle shapes are placed from your joints and the outline of your body, so they show roughly where each muscle sits, not its exact size.'));
+  const openM = [...box.querySelectorAll('#bmList details[open]')].map(d => d.dataset.m);
+  box.textContent = ''; box.append(frag);
+  for (const id of openM) { const d = box.querySelector(`#bmList details[data-m="${id}"]`); if (d) d.open = true; }
+  if (keepY != null && Math.abs(scrollY - keepY) > 2) scrollTo(0, keepY);
   if (bmap) { bmDraw(); if (bmapMode === 'map') bmPick(bmapSel, false); }
 }
+let bmDeltaSet = false;
 function bmFuture() {
   const w = el('div', 'bmfut');
   const N = bmNums();
   if (!N) { w.append(el('p', 'note', 'Add your height, weight and age in your profile to see this estimate.')); return w; }
   const lg = bmLogAvg();
+  if (!bmDeltaSet) { bmDeltaSet = true; if (lg) { bmDelta.kcal = Math.max(-1000, Math.min(1000, Math.round((lg.kcal - N.tdee) / 50) * 50)); bmDelta.wk = 12; } else { bmDelta.kcal = 500; bmDelta.wk = 12; } }
+  const cmp = el('label', 'bmcmp'); const rs = Object.assign(el('input'), { type: 'range', min: 0, max: 100, step: 1, value: Math.round(bmSplit * 100), id: 'bmSplitR' }); rs.setAttribute('aria-label', 'Compare now and the estimate'); cmp.append(el('span', 'small', 'Drag on the photo, or here, to compare'), rs); rs.addEventListener('input', () => { bmSplit = rs.value / 100; bmDraw(); });
   const out = el('p', 'big'); out.setAttribute('aria-live', 'polite');
+  const pre = el('div', 'pills bmpre'); pre.setAttribute('role', 'group'); pre.setAttribute('aria-label', 'Quick choices');
   const lab1 = el('label', '', ''), r1 = Object.assign(el('input'), { type: 'range', min: -1000, max: 1000, step: 50, value: bmDelta.kcal }); r1.setAttribute('aria-label', 'Calories a day over or under what you burn');
-  const lab2 = el('label', '', ''), r2 = Object.assign(el('input'), { type: 'range', min: 4, max: 52, step: 4, value: bmDelta.wk }); r2.setAttribute('aria-label', 'Number of weeks');
-  const t1 = el('span'), t2 = el('span');
+  const lab2 = el('label', '', ''), r2 = Object.assign(el('input'), { type: 'range', min: 4, max: 52, step: 2, value: bmDelta.wk }); r2.setAttribute('aria-label', 'Number of weeks');
+  const t1 = el('span'), t2 = el('span'), sub = el('p', 'small');
+  const presets = [[-500, '500 less'], [300, '300 more'], [500, '500 more']];
+  const span = el('div', 'pills bmpre'); span.setAttribute('role', 'group'); span.setAttribute('aria-label', 'How long');
+  for (const [k, n] of [[12, '3 months'], [26, '6 months'], [52, '1 year']]) { const b = el('button', '', n); b.type = 'button'; b.dataset.w = k; b.addEventListener('click', () => { bmDelta.wk = k; r2.value = k; upd(); }); span.append(b); }
   const upd = (redraw = true) => {
     const k = bmDelta.kcal; t1.textContent = k === 0 ? 'Eating about what you burn' : `${Math.abs(k)} kcal a day ${k > 0 ? 'more' : 'less'} than you burn`;
-    t2.textContent = `For ${bmDelta.wk} weeks`;
-    const ch = bmChange(); const dW = ch.dW;
-    out.textContent = Math.abs(dW) < 0.3 ? 'Roughly no change in weight.' : `Roughly ${dW > 0 ? '+' : '−'}${showKg(Math.abs(dW))} in ${bmDelta.wk} weeks, mostly ${dW > 0 ? 'fat gained' : 'fat lost'} unless you are lifting and eating enough protein.`;
+    t2.textContent = `For ${bmDelta.wk} weeks${bmDelta.wk >= 8 ? `, about ${Math.round(bmDelta.wk / 4.345)} months` : ''}`;
+    pre.querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', +b.dataset.k === k));
+    span.querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', +b.dataset.w === bmDelta.wk));
+    const ch = bmChange(), dW = ch.dW;
+    out.textContent = Math.abs(dW) < 0.3 ? 'Roughly no change in weight.' : `Roughly ${dW > 0 ? '+' : '−'}${showKg(Math.abs(dW))} in ${bmDelta.wk} weeks`;
+    const nt = Math.round(Math.abs(ch.dWc) / 2.5);
+    sub.textContent = Math.abs(dW) < 0.3 ? '' : `Waist about ${dW > 0 ? '+' : '−'}${Math.abs(Math.round(ch.dWc))} cm${nt >= 1 ? `, about ${nt} belt notch${nt > 1 ? 'es' : ''} ${dW > 0 ? 'bigger' : 'smaller'}` : ''}, mostly ${dW > 0 ? 'fat gained' : 'fat lost'} unless you are lifting and eating enough protein. The white line on the estimate is your outline today.`;
     if (redraw) bmDraw();
   };
+  for (const [k, n] of presets) { const b = el('button', '', n); b.type = 'button'; b.dataset.k = k; b.setAttribute('aria-label', `${n} kcal a day`); b.addEventListener('click', () => { bmDelta.kcal = k; r1.value = k; upd(); }); pre.append(b); }
   r1.addEventListener('input', () => { bmDelta.kcal = +r1.value; upd(); }); r2.addEventListener('input', () => { bmDelta.wk = +r2.value; upd(); });
-  lab1.append(t1, r1); lab2.append(t2, r2); w.append(lab1, lab2, out);
+  lab1.append(t1, r1); lab2.append(t2, r2);
+  w.append(cmp, out, sub, pre, lab1, span, lab2);
   if (lg) { const b = el('button', 'linkish', `Use my food log (last ${lg.n} days: about ${lg.kcal} kcal a day)`); b.type = 'button'; b.addEventListener('click', () => { bmDelta.kcal = Math.max(-1000, Math.min(1000, Math.round((lg.kcal - N.tdee) / 50) * 50)); r1.value = bmDelta.kcal; upd(); }); w.append(b); }
-  else w.append(el('p', 'small', 'Log your food for 3 or more days and you can use your own average here.'));
-  w.append(el('p', 'note', `Your burn is estimated at about ${N.tdee} kcal a day from your profile. The weight uses the same model as The math, which slows as your body adapts. The photo is only bent gently around the waist to show the direction of change. Real bodies store and lose fat in their own pattern, and training, sleep and genes all play a part. It is not a prediction of how you will look.`));
+  else w.append(el('p', 'small', 'Log your food for 3 or more days and this starts from your own average.'));
+  w.append(el('p', 'note', `Your burn is estimated at about ${N.tdee} kcal a day from your profile. The weight uses the same model as The math, which slows as your body adapts. The photo is widened or narrowed in proportion to that weight, most at the belly and waist, less at the hips, chest, thighs, arms and face. Real bodies store and lose fat in their own pattern, and training, sleep and genes all play a part. It is not a prediction of how you will look.`));
   upd(false);
   return w;
 }
 
-const LPANELS = [['body', 'Your body'], ['map', 'Muscle map'], ['journey', 'Your journey'], ['temple', 'Body comic'], ['mind', 'Mind and cravings'], ['myths', 'Myth or proven'], ['reps', 'Reps and sets'], ['math', 'The math'], ['eat', 'Eat for your goal'], ['styles', 'Diet styles']];
+// ---- modern ways to reach a goal: short, honest, with one thing to try this week ----
+Object.assign(REF, {
+  iint: ['Gollwitzer and Sheeran, 2006: if-then plans help people follow through on goals (review of many studies)', 'https://www.socmot.uni-konstanz.de/publications/implementation-intentions-and-goal-achievement-meta-analysis-effects-and-processes'],
+  lally: ['Lally and others, 2010: a new habit took about 66 days on average, and a missed day did not undo it (UCL summary)', 'https://www.ucl.ac.uk/news/2009/aug/how-long-does-it-take-form-habit'],
+  rir: ['Helms and others, 2016: rating a set by the reps you had left', 'https://openrepository.aut.ac.nz/items/92cefeac-7c32-44f1-bfbc-f48f4a5dd8cf/full'],
+  refalo: ['Refalo and others, 2022: going all the way to failure is not clearly better for muscle growth', 'https://pmc.ncbi.nlm.nih.gov/articles/PMC9935748/'],
+  steps: ['Paluch and others, 2022: more daily steps, lower risk of early death, levelling off around 8,000 to 10,000 under age 60', 'https://pubmed.ncbi.nlm.nih.gov/35247352/'],
+  weigh: ['Steinberg and others, 2013: weighing daily with a smart scale helped weight loss over 6 months (Duke summary)', 'https://globalhealth.duke.edu/news/daily-self-weighing-helps-study-participants-lose-weight']
+});
+const MODERN = [
+  { id: 'ifthen', n: 'If-then plans', ev: ['Strong evidence', 'ev-strong'], r: ['iint'],
+    what: 'Instead of "I will train more", you decide when, where and what: "If it is 7 pm on Monday, then I put my shoes on and go."',
+    why: 'Across many studies, people who wrote plans like this followed through noticeably more often than people who only set the goal. The decision is already made when the moment comes.',
+    t: c => `Write three for this week, one per training day: "If it is [day and time], then I go to ${c.where === 'Home' ? 'my workout spot at home' : 'the gym'} and start with ${c.first}." Add one for your hardest moment: "If I want a snack after 9 pm, then I drink a glass of water and brush my teeth."` },
+  { id: 'stack', n: 'Habit stacking', ev: ['Moderate evidence', 'ev-moderate'], r: ['lally'],
+    what: 'You tie a new habit to one you already do every day, so the old habit becomes the reminder.',
+    why: 'Habits form by repeating the same action in the same situation. In one study a new habit took about 66 days on average, with a wide spread, and missing a single day did not undo it.',
+    t: c => 'Pick one stack and keep it for the week: "After I brush my teeth in the morning, I weigh myself and note it in Journal." Missing a day is fine. Just do the next one.' },
+  { id: 'overload', n: 'Progressive overload you can see', ev: ['Strong evidence', 'ev-strong'], r: ['volume', 'load'],
+    what: 'Muscles grow when the work slowly gets harder: a rep more, a little more weight, or another hard set, over weeks.',
+    why: 'Reviews link more weekly hard sets to more growth, and light or heavy weights both work when the sets are hard. Writing it down is how you know you are actually adding.',
+    t: c => `Log every set in Train this week. When you reach the top of your rep range on all sets (for example ${c.range}), add the smallest weight step next time.` },
+  { id: 'rir', n: 'Reps in reserve', ev: ['Moderate evidence', 'ev-moderate'], r: ['rir', 'refalo'],
+    what: 'After each set you ask: how many more clean reps could I have done? That number is your reps in reserve.',
+    why: 'It lets you match effort to how you feel that day. A review found no clear extra muscle from going all the way to failure, while stopping 1 to 3 reps short keeps form and joints safer.',
+    t: c => c.aches ? 'You noted aches or old injuries in your profile. Stop 2 to 3 reps short on squats, deadlifts and rows this week, and save 1 rep short for machines and arm work.' : 'Aim to stop 1 to 3 reps short on every working set this week. On the last set of an exercise, 1 short is fine.' },
+  { id: 'deload', n: 'Planned easy weeks', ev: ['Common practice', 'ev-tradition'], r: [],
+    what: 'Every 4 to 8 weeks, a week with about half your usual sets, at a weight you can lift with ease.',
+    why: 'Coaches use easy weeks to let joints and energy recover before the next block. There is little direct research on the best timing, so treat it as a sensible habit, not a rule.',
+    t: c => 'Put a reminder on your calendar for 6 weeks from now titled "Easy week". If aches or sleep get worse before then, take it early.' },
+  { id: 'trend', n: 'Watch the trend, not the day', ev: ['Moderate evidence', 'ev-moderate'], r: ['weigh', 'garthe'],
+    what: 'Daily weight jumps up and down with water, salt and food in your gut. The weekly average shows what is really happening.',
+    why: 'People who weighed daily and looked at the trend lost more weight in a trial. Losing slowly, about 0.5 to 1% of your weight a week, kept more muscle and strength in athletes.',
+    t: c => c.kg ? `Weigh every morning after the toilet, before food, and look only at the 7-day average in Journal. For you, a steady pace is about ${showKg(c.kg * 0.005)} to ${showKg(c.kg * 0.01)} a week.` : 'Weigh every morning after the toilet, before food, and look only at the 7-day average in Journal. Add your weight in your profile to see your own steady pace.' },
+  { id: 'waist', n: 'Measure your waist, not just the scale', ev: ['Moderate evidence', 'ev-moderate'], r: ['rfm', 'spot'],
+    what: 'Belly fat shows best as a smaller waist. The scale can stall while you lose fat and gain muscle.',
+    why: 'Waist size relates to body fat better than weight alone. And ab exercises alone did not shrink belly fat in a trial: the calorie gap and overall training do that.',
+    t: c => 'Measure your waist at your belly button every two weeks, breathing out gently, and note it in Journal.' },
+  { id: 'protein', n: 'Protein at every meal', ev: ['Strong evidence', 'ev-strong'], r: ['morton', 'timing'],
+    what: 'Getting enough protein in a day matters most. Spreading it over your meals makes the total easier to reach.',
+    why: 'A review of 49 trials found protein helped muscle gains from lifting. The daily total mattered more than exact timing.',
+    t: c => c.pro ? `Your target is about ${c.pro} g a day, so aim for about ${Math.round(c.pro / 4 / 5) * 5} g at each of 4 meals, for example eggs, paneer, dal with curd, chicken or fish.` : 'Add your height, weight and age in your profile to see your own protein target.' },
+  { id: 'neat', n: 'Steps and everyday movement', ev: ['Strong evidence', 'ev-strong'], r: ['steps', 'levine'],
+    what: 'Walking, standing and moving around burn far more over a week than most workouts, and they are easy on the body.',
+    why: 'Everyday movement varies a lot from person to person. Large studies link more daily steps to a lower risk of early death, levelling off around 8,000 to 10,000 for adults under 60.',
+    t: c => 'Check your phone or watch for last week\'s average steps. Add about 1,000 a day this week, for example a 10-minute walk after lunch and dinner.' },
+  { id: 'sleep', n: 'Sleep as part of training', ev: ['Moderate evidence', 'ev-moderate'], r: ['sleep'],
+    what: 'Seven or more hours gives your muscles time to repair and keeps hunger steadier.',
+    why: 'In one trial, people on the same diet lost less fat and more muscle when they slept 5.5 hours instead of 8.5.',
+    t: c => 'Keep the same wake-up time every day this week, weekends too, and put your phone away 30 minutes before bed.' },
+  { id: 'watch', n: 'Use your watch for trends', ev: ['Moderate evidence', 'ev-moderate'], r: ['watch'],
+    what: 'Watches count steps and heart rate well. Their calorie numbers can be far off.',
+    why: 'A study of wrist trackers found heart rate fairly accurate, but no device measured calories burned closely.',
+    t: c => 'Use your watch for steps, sleep and resting heart rate this week. Don\'t eat back the calories it says you burned.' },
+  { id: 'identity', n: 'Goals about who you are', ev: ['Idea, little research', 'ev-weak'], r: [],
+    what: 'Next to an outcome goal like a weight, you add a "who": "I am someone who trains three times a week."',
+    why: 'This idea comes from coaching and habit books more than trials. It helps some people keep going when the scale is slow, so it is worth trying and easy to drop.',
+    t: c => `Finish this sentence and put it on your lock screen: "I am someone who ${c.view === 'fat' ? 'trains, walks every day and eats protein at every meal' : 'trains hard, logs every set and sleeps 7 hours'}."` }
+];
+let mdOpen = null;
+function renderModern() {
+  const box = $('lModern'); if (!box) return; box.textContent = '';
+  const p = profile(), g = goalOf(p), t = foodTargets(), lv = lvlOf(p), G = GOALS[g] || {};
+  const c = { kg: +p.pWeight || 0, pro: t ? t.protein : 0, where: p.pWhere, aches: !!(p.pNotes || '').trim(), view: G.view, range: g === 'Strength' ? '3 sets of 5' : '3 sets of 10 to 12', first: /Home/.test(p.pWhere) ? 'squats' : 'the warm-up walk and squats' };
+  box.append(el('h2', 'sec', 'Modern methods'));
+  box.append(el('p', '', 'Proven ways people reach fitness goals today. Each one has what it is, what the research says, and one small thing to try this week.'));
+  const pc = el('p', 'small', `Tailored to your profile: ${g.toLowerCase()}, ${LEVELS[lv].toLowerCase()}.`); box.append(pc);
+  const list = el('div', 'mdlist');
+  for (const m of MODERN) {
+    const d = el('details', 'nucard hcard mcard'); d.dataset.md = m.id; const sm = el('summary'), tw = el('span', 'htw'); tw.append(el('span', '', m.n)); sm.append(tw, el('span', 'evb ' + m.ev[1], m.ev[0])); d.append(sm);
+    for (const [k, v] of [['What it is: ', m.what], ['Why it works: ', m.why]]) { const pp = el('p'); pp.append(el('b', '', k), document.createTextNode(v)); d.append(pp); }
+    const tr = el('div', 'mdtry'); tr.append(el('b', '', 'Try this week'), el('p', '', m.t(c))); d.append(tr);
+    if (m.r.length) d.append(refList(m.r));
+    d.addEventListener('toggle', () => { if (d.open) mdOpen = m.id; else if (mdOpen === m.id) mdOpen = null; });
+    if (mdOpen === m.id) d.open = true;
+    list.append(d);
+  }
+  box.append(list);
+  box.append(el('p', 'note', 'Pick one or two at a time. Small changes you keep beat a big plan you drop.'));
+}
+
+const LPANELS = [['body', 'Your body'], ['map', 'Muscle map'], ['journey', 'Your journey'], ['temple', 'Body comic'], ['mind', 'Mind and cravings'], ['myths', 'Myth or proven'], ['reps', 'Reps and sets'], ['modern', 'Modern methods'], ['math', 'The math'], ['eat', 'Eat for your goal'], ['styles', 'Diet styles']];
 let lpCur = null;
 function learnGo(name, noScroll) {
   if (!LPANELS.some(x => x[0] === name)) name = 'body';
   lpCur = name; store.set('fc.learnP', name);
   document.querySelectorAll('#tab-learn div[data-lp]').forEach(d => (d.hidden = d.dataset.lp !== name));
   $('lChips').querySelectorAll('button').forEach(b => b.setAttribute('aria-selected', b.dataset.lp === name));
-  if (name === 'math') renderMath(); else if (name === 'eat') renderEat(); else if (name === 'styles') renderStyles(); else if (name === 'journey') renderJourneyLearn(); else if (name === 'temple') renderTemple(); else if (name === 'mind') renderMind(); else if (name === 'myths') renderMyths(); else if (name === 'reps') renderReps(); else if (name === 'map') renderMap(); else if (name === 'body') renderBodyMore();
+  if (name === 'math') renderMath(); else if (name === 'eat') renderEat(); else if (name === 'styles') renderStyles(); else if (name === 'journey') renderJourneyLearn(); else if (name === 'temple') renderTemple(); else if (name === 'mind') renderMind(); else if (name === 'myths') renderMyths(); else if (name === 'reps') renderReps(); else if (name === 'modern') renderModern(); else if (name === 'map') renderMap(); else if (name === 'body') renderBodyMore();
   if (!noScroll && curTab !== 'learn') showTab('learn');
   ltabShow(noScroll);
   if (!noScroll) { const ph = $('tab-learn').querySelector('.pagehead'), top = ph ? ph.getBoundingClientRect().bottom + scrollY : 0; if (scrollY > top) scrollTo(0, Math.max(0, top)); }
