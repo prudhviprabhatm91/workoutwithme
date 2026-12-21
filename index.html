@@ -6578,7 +6578,7 @@ async function bmAddPhoto(file) {
     try { store.set(BMAP_KEY, bmap); st.hidden = true; } catch { st.textContent = 'This phone\'s storage for the app is full, so the photo is kept only until you close the app.'; }
     if (prev) undoOffer('Photo replaced', () => { store.set(BMAP_KEY, prev); bmapMem = null; bmap = null; bmapImg = null; renderMap(); });
     renderMap();
-  } catch (e) { st.textContent = 'That photo could not be read. Try a JPG or PNG photo.'; }
+  } catch (e) { console.warn('muscle map photo', e); st.dataset.err = String(e && e.message || e); st.textContent = 'That photo could not be read. Try a JPG or PNG photo.'; }
   finally { bmapBusy = false; }
 }
 function exForPart(part, lv, n = 4) {

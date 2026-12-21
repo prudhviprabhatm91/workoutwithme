@@ -14,7 +14,7 @@ const sleep=ms=>new Promise(r=>setTimeout(r,ms));
   [...d.querySelectorAll('#lChips button')].find(b=>b.dataset.lp==='map').click(); await sleep(400);
   if(sp.get('view')==='back') [...d.querySelectorAll('#bmView button')][1].click();
   const inp=[...d.querySelectorAll('#lMap input[type=file]')].pop(); const dt=new w.DataTransfer(); dt.items.add(new w.File([blob],'p.jpg',{type:blob.type})); inp.files=dt.files; inp.dispatchEvent(new w.Event('change',{bubbles:true}));
-  for(let i=0;i<60;i++){ await sleep(1000); const st=d.getElementById('bmStatus'); if(d.getElementById('bmCv')) {S(document.getElementById('s').textContent+' | drawn'); break;} if(st&&!st.hidden) S('status: '+st.textContent.slice(0,90)); }
+  for(let i=0;i<60;i++){ await sleep(1000); const st=d.getElementById('bmStatus'); if(d.getElementById('bmCv')) {S(document.getElementById('s').textContent+' | drawn'); break;} if(st&&!st.hidden) S('status: '+st.textContent.slice(0,90)+' '+(st.dataset.err||'')); }
   const sel=sp.get('sel'); if(sel){ const det=d.querySelector(`#bmList details[data-m="${sel}"]`); det.open=true; }
   const mode=sp.get('mode'); if(mode){ [...d.querySelectorAll('.bmcard .pills')][1].querySelectorAll('button')[mode==='future'?2:1].click(); }
   d.getElementById('lMap').scrollIntoView();
