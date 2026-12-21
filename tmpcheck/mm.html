@@ -74,7 +74,7 @@ async function run(){
   if(sp.get('pre')){[...d.querySelectorAll('.bmpre button')].find(b=>b.dataset.k===sp.get('pre')).click();await sleep(900);}
   if(sp.get('split')){const r=d.getElementById('bmSplitR');r.value=sp.get('split');r.dispatchEvent(new Event('input',{bubbles:true}));await sleep(600);}
   const cv=d.getElementById('bmCv');A('shot ready '+views().join(' ')+' canvas '+(cv?cv.width+'x'+cv.height:'none')+' out '+(d.querySelector('.bmfut .big')?.textContent||'')+' | '+(d.querySelector('.bmfut .big+p')?.textContent||'').slice(0,90));
-  const y=(sp.get('y')? +sp.get('y') : (cv||d.querySelector('.bmcard')).getBoundingClientRect().top+w.scrollY-60);window.scrollTo(0,y+document.getElementById('f').offsetTop);
+  const y=(sp.get('y')? +sp.get('y') : (cv||d.querySelector('.bmcard')).getBoundingClientRect().top+w.scrollY-60);if(sp.get('inner')){w.scrollTo(0,y);window.scrollTo(0,document.getElementById('f').offsetTop);}else window.scrollTo(0,y+document.getElementById('f').offsetTop);
  }
  A('errors '+JSON.stringify(errs));
 }
