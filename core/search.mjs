@@ -63,7 +63,8 @@ const wordsOf = s => norm(s).split(' ').filter(Boolean);
 export function prepare(fields) {
   return fields.filter(f => f && f[0]).map(([text, w]) => {
     const words = wordsOf(text), stems = words.map(stem);
-    return { w: w == null ? 1 : w, full: words.join(' '), joined: words.join(''), words, stems, keys: stems.map(phon) };
+    // core: words outside brackets, so 'Chapati / roti (no oil)' counts as two words like 'Jowar roti'
+    return { w: w == null ? 1 : w, full: words.join(' '), joined: words.join(''), words, stems, keys: stems.map(phon), core: wordsOf(String(text).replace(/\([^)]*\)/g, ' ')).length || words.length };
   });
 }
 
@@ -121,7 +122,7 @@ export function search(items, q, fieldsOf, opts = {}) {
     let p = typeof it === 'object' ? cache.get(it) : null;
     if (!p) { p = prepare(fieldsOf(it)); if (typeof it === 'object') cache.set(it, p); }
     const s = scoreItem(qw, p, !!opts.relax);
-    if (s >= (opts.min || 1)) out.push({ it, s, i, n: p[0] ? p[0].words.length : 99 });
+    if (s >= (opts.min || 1)) out.push({ it, s, i, n: p[0] ? p[0].core : 99 });
   });
   // equal scores: the shorter name is the closer match (Paneer before Paneer paratha)
   out.sort((a, b) => b.s - a.s || a.n - b.n || a.i - b.i);
@@ -147,4 +148,21 @@ export function closestWord(vocab, w) {
     if (d < bd) { bd = d; best = v; if (d === 0) break; }
   }
   return best;
+}
+
+// "6 almonds", "2x idli", "100 g paneer", "almonds 6": the amount is split off so the food name still matches
+const NUMW = { a: 1, an: 1, one: 1, two: 2, three: 3, four: 4, five: 5, six: 6, seven: 7, eight: 8, nine: 9, ten: 10, twelve: 12, half: 0.5 };
+const FRAC = { '½': 0.5, '¼': 0.25, '¾': 0.75 };
+const UNIT = { x: null, pc: 'pieces', pcs: 'pieces', piece: 'pieces', pieces: 'pieces', no: 'pieces', nos: 'pieces', g: 'grams', gm: 'grams', gms: 'grams', gram: 'grams', grams: 'grams', gr: 'grams', serving: 'servings', servings: 'servings', scoop: 'servings', scoops: 'servings' };
+export function amountOf(q) {
+  const toks = String(q == null ? '' : q).toLowerCase().replace(/(\d)([a-z½¼¾])/g, '$1 $2').split(/\s+/).filter(Boolean);
+  let qty = null, unit = null; const rest = [];
+  const num = t => FRAC[t] ?? (/^\d+(\.\d+)?$/.test(t) ? +t : /^\d+\/\d+$/.test(t) ? +t.split('/')[0] / +t.split('/')[1] : null);
+  for (let i = 0; i < toks.length; i++) {
+    const t = toks[i], v = num(t) ?? (i === 0 && toks.length > 1 ? NUMW[t] ?? null : null);
+    if (v != null && qty == null && v > 0) { qty = v; if (toks[i + 1] in UNIT) { unit = UNIT[toks[i + 1]]; i++; } continue; }
+    if (t === 'x' && qty != null) continue;
+    rest.push(t);
+  }
+  return { q: rest.join(' '), qty, unit };
 }

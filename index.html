@@ -1186,7 +1186,7 @@ details.wlog{margin:10px 0 0}details.wlog summary{font-size:14px;color:var(--mut
       <p class="sgrade"><span id="fSuppGrade"></span></p>
       <p class="small" id="fSuppNote" style="margin-top:4px"></p>
       <div class="sgoal" id="fSuppGoal" hidden><p id="fSuppGoalTxt"></p><p class="sstreak" id="fSuppStreak" hidden></p></div>
-      <details class="more" id="fSuppEdit"><summary>Match your label (amount per <span id="fSuppUnit"></span>)</summary><div class="sfields" id="fSuppFields"></div><p class="err" id="fSuppErr" role="alert"></p><div class="row"><button class="b" id="fSuppSave" type="button">Save my label</button><button class="b" id="fSuppReset" type="button">Back to typical</button></div></details>
+      <details class="more" id="fSuppEdit"><summary id="fSuppSum">Match your label</summary><div class="sfields" id="fSuppFields"></div><p class="err" id="fSuppErr" role="alert"></p><div class="row"><button class="b" id="fSuppSave" type="button">Save my label</button><button class="b" id="fSuppReset" type="button">Back to typical</button></div></details>
       <p class="alert" id="fSuppUL" style="font-size:14px"></p>
       <p class="small">Follow the dose on your label. Check with a doctor first if you have a medical condition, are pregnant, or take medicines: for example blood thinners (vitamin K, omega 3, high-dose vitamin E), thyroid tablets (take iron and calcium 4 hours apart), diabetes or blood pressure medicines. Keep iron tablets away from children.</p>
       <p class="ssrc" id="fSuppSrc"></p>
@@ -2069,11 +2069,14 @@ function showTab(name, fromBack) {
   if (curTab === 'train' && name !== 'train' && self.__trainReady) { stopTrainCam('The camera stopped when you left Train.'); try { if (hasFile && !video.paused) { video.pause(); running = false; } } catch {} }
   if (self.__pgClose) self.__pgClose();
   tabScroll[curTab] = scrollY;
-  tabs.forEach(b => b.setAttribute('aria-selected', b.dataset.tab === name));
+  // pages without their own tab light up the tab they belong to
+  const tabFor = { coach: 'learn', scan: 'home', me: 'home' }[name] || name;
+  tabs.forEach(b => b.setAttribute('aria-selected', b.dataset.tab === tabFor));
   document.querySelectorAll('main section').forEach(s => (s.hidden = s.id !== 'tab-' + name));
   curTab = name;
   scrollTo(0, tabScroll[name] || 0);
   if (!fromBack) { try { history.pushState({ tab: name }, '', '#' + name); } catch {} }
+  if (name === 'coach' && self.__coachReady) renderCoach();
 }
 tabs.forEach(b => b.addEventListener('click', () => showTab(b.dataset.tab)));
 const fromHash = location.hash.slice(1);
@@ -2755,7 +2758,8 @@ const wordsOf = s => norm(s).split(' ').filter(Boolean);
 function prepare(fields) {
   return fields.filter(f => f && f[0]).map(([text, w]) => {
     const words = wordsOf(text), stems = words.map(stem);
-    return { w: w == null ? 1 : w, full: words.join(' '), joined: words.join(''), words, stems, keys: stems.map(phon) };
+    // core: words outside brackets, so 'Chapati / roti (no oil)' counts as two words like 'Jowar roti'
+    return { w: w == null ? 1 : w, full: words.join(' '), joined: words.join(''), words, stems, keys: stems.map(phon), core: wordsOf(String(text).replace(/\([^)]*\)/g, ' ')).length || words.length };
   });
 }
 
@@ -2813,7 +2817,7 @@ function search(items, q, fieldsOf, opts = {}) {
     let p = typeof it === 'object' ? cache.get(it) : null;
     if (!p) { p = prepare(fieldsOf(it)); if (typeof it === 'object') cache.set(it, p); }
     const s = scoreItem(qw, p, !!opts.relax);
-    if (s >= (opts.min || 1)) out.push({ it, s, i, n: p[0] ? p[0].words.length : 99 });
+    if (s >= (opts.min || 1)) out.push({ it, s, i, n: p[0] ? p[0].core : 99 });
   });
   // equal scores: the shorter name is the closer match (Paneer before Paneer paratha)
   out.sort((a, b) => b.s - a.s || a.n - b.n || a.i - b.i);
@@ -2839,6 +2843,23 @@ function closestWord(vocab, w) {
     if (d < bd) { bd = d; best = v; if (d === 0) break; }
   }
   return best;
+}
+
+// "6 almonds", "2x idli", "100 g paneer", "almonds 6": the amount is split off so the food name still matches
+const NUMW = { a: 1, an: 1, one: 1, two: 2, three: 3, four: 4, five: 5, six: 6, seven: 7, eight: 8, nine: 9, ten: 10, twelve: 12, half: 0.5 };
+const FRAC = { '½': 0.5, '¼': 0.25, '¾': 0.75 };
+const UNIT = { x: null, pc: 'pieces', pcs: 'pieces', piece: 'pieces', pieces: 'pieces', no: 'pieces', nos: 'pieces', g: 'grams', gm: 'grams', gms: 'grams', gram: 'grams', grams: 'grams', gr: 'grams', serving: 'servings', servings: 'servings', scoop: 'servings', scoops: 'servings' };
+function amountOf(q) {
+  const toks = String(q == null ? '' : q).toLowerCase().replace(/(\d)([a-z½¼¾])/g, '$1 $2').split(/\s+/).filter(Boolean);
+  let qty = null, unit = null; const rest = [];
+  const num = t => FRAC[t] ?? (/^\d+(\.\d+)?$/.test(t) ? +t : /^\d+\/\d+$/.test(t) ? +t.split('/')[0] / +t.split('/')[1] : null);
+  for (let i = 0; i < toks.length; i++) {
+    const t = toks[i], v = num(t) ?? (i === 0 && toks.length > 1 ? NUMW[t] ?? null : null);
+    if (v != null && qty == null && v > 0) { qty = v; if (toks[i + 1] in UNIT) { unit = UNIT[toks[i + 1]]; i++; } continue; }
+    if (t === 'x' && qty != null) continue;
+    rest.push(t);
+  }
+  return { q: rest.join(' '), qty, unit };
 }
 // </core:search>
 // <core:portion>
@@ -2959,7 +2980,8 @@ function streak(days, today) {
 function streakWords(name, s, daily = false) {
   if (!s || !s.n) return '';
   if (s.today) return s.n === 1 ? `${name}: day 1.${daily ? ' It works through daily use, so log it again tomorrow.' : ''}` : `${name}: ${s.n} days in a row.`;
-  return `${name}: ${s.n} day${s.n === 1 ? '' : 's'} in a row up to yesterday. Log it today to keep it going.`;
+  if (s.n === 1) return `You took ${/^[A-Z][a-z]/.test(name) ? name[0].toLowerCase() + name.slice(1) : name} yesterday. Log it today to keep it going.`;
+  return `${name}: ${s.n} days in a row up to yesterday. Log it today to keep it going.`;
 }
 // </core:supplement>
 const exWords = e => (e.name + ' ' + e.g + ' ' + (e.m || []).map(k => PART_WORDS[k] || k).join(' ')).toLowerCase();
@@ -3748,8 +3770,10 @@ const FOOD_ALIAS = {
 };
 FOODS.forEach(f => { f.alias = FOOD_ALIAS[f.id] || ''; });
 const FOOD_FIELDS = f => [[f.name, 1], [f.alias, 0.9], [f.grp, 0.6]];
-const findFoods = (list, q) => search(list, q, FOOD_FIELDS);
-const didYouMean = (list, q, fields = FOOD_FIELDS) => suggest(list, q, fields, 3);
+// "6 almonds" or "100 g paneer": when the whole text finds nothing, search the name without the amount
+const foodQ = q => { const a = amountOf(q); return a.qty != null && a.q ? a.q : q; };
+const findFoods = (list, q) => { const r = search(list, q, FOOD_FIELDS); return r.length ? r : foodQ(q) !== q ? search(list, foodQ(q), FOOD_FIELDS) : r; };
+const didYouMean = (list, q, fields = FOOD_FIELDS) => suggest(list, foodQ(q), fields, 3);
 // "Did you mean" line: each suggestion is a button that fills the search box
 function dymLine(sugs, pick, none) {
   const p = document.createElement('p'); p.className = 'small dym';
@@ -3770,7 +3794,17 @@ function foodLog() {
   const fresh = { day: todayKey(), items: [] }; if (l) store.set('fc.food', fresh); return fresh;
 }
 function dkeyOf(dayStr) { const d = new Date(dayStr); return Number.isNaN(+d) ? null : `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; }
-function foodHistSave(h) { const ks = Object.keys(h).sort().reverse(); for (const k of ks.slice(35)) delete h[k]; store.set('fc.foodHist', h); }
+function foodHistSave(h) {
+  const ks = Object.keys(h).sort().reverse(), old = ks.slice(35);
+  if (old.length) {
+    // past days are kept for 35 days; supplement days go to a longer list first, so a streak can run past a month
+    const sd = store.get('fc.suppDays') || {}, isSupp = new Set(FOODS.filter(f => f.grp === 'Supplements').map(f => f.id));
+    for (const k of old) for (const it of h[k].items || []) if (isSupp.has(it.id)) { const a = sd[it.id] || (sd[it.id] = []); if (!a.includes(k)) a.push(k); }
+    for (const id in sd) sd[id] = sd[id].sort().slice(-400);
+    store.set('fc.suppDays', sd);
+  }
+  for (const k of old) delete h[k]; store.set('fc.foodHist', h);
+}
 let fDay = null; // null means today
 const todayDk = () => { const d = new Date(); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; };
 function dayLog(k = fDay) { if (!k) return foodLog(); const h = store.get('fc.foodHist') || {}; return { items: [...(h[k]?.items || [])] }; }
@@ -3828,7 +3862,7 @@ function renderFood() {
     if (gn || sw) { li.classList.add('hasgoal'); const g = document.createElement('span'); g.className = 'fsgoal'; if (gn) g.append(gn.short); if (sw) { const st = document.createElement('span'); st.className = 'sstreak'; st.textContent = (gn ? ' ' : '') + sw; g.append(st); } li.append(g); }
     ul.append(li);
   });
-  $('fEmpty').hidden = view.items.length > 0; $('fEmpty').textContent = vk ? 'Nothing logged for this day.' : 'Nothing logged yet today.';
+  $('fEmpty').hidden = view.items.length > 0 || !!vk; $('fEmpty').textContent = vk ? 'Nothing logged for this day.' : 'Nothing logged yet today.';
   $('fClear').disabled = !view.items.length;
   renderMicro(); renderFoodRing(); renderHome();
 }
@@ -4090,7 +4124,7 @@ const SUPP_MICRO = {
 const SUPP_IDS = Object.keys(SUPP);
 // day keys on which a food was logged, from today's log and the saved history (last 35 days)
 function loggedDays(id) {
-  const out = [], h = store.get('fc.foodHist') || {};
+  const h = store.get('fc.foodHist') || {}, out = [...((store.get('fc.suppDays') || {})[id] || [])];
   for (const [k, v] of Object.entries(h)) if ((v.items || []).some(x => x.id === id)) out.push(k);
   if (foodLog().items.some(x => x.id === id)) out.push(dkeyOf(new Date()));
   return out;
@@ -4445,6 +4479,13 @@ function chooseFood(id) {
   const d = $('fSheet'); if (!d.open) { if (d.showModal) d.showModal(); else d.setAttribute('open', ''); }
 }
 // pieces, servings or grams: the shared core code converts, and the log keeps servings
+// a search like "6 almonds" fills in 6 pieces (or 100 g, or 2 servings) on the sheet
+function fAmountFromSearch() {
+  const a = amountOf($('fFind').value); if (!foodPick || a.qty == null || !search([foodPick], a.q, FOOD_FIELDS).length) return;
+  const ms = fModes(foodPick), m = a.unit && ms.includes(a.unit) ? a.unit : !a.unit && ms.includes('pieces') ? 'pieces' : 'servings';
+  const n = toServings(foodPick, m, a.qty); if (!n) return;
+  fModeSet(m, n); $('fServ').value = a.qty; fLastN = fCurN(); updateChosen();
+}
 let fMode = 'servings', fLastN = 1; // fLastN keeps the exact amount when you switch between pieces, servings and grams
 const fModes = f => f.grp === 'Supplements' ? ['servings'] : modesFor(f);
 const fCurN = () => foodPick ? toServings(foodPick, fMode, $('fServ').value) || 0 : 0;
@@ -4468,7 +4509,7 @@ function updateChosen() {
   $('fChosenMore').textContent = `${fMode !== 'servings' && n > 0 ? `That's ${Math.round(n * 100) / 100} of a serving${fMode === 'pieces' && foodPick.g ? `, about ${Math.round(n * foodPick.g)} g` : ''}. ` : ''}${(fd.fib * n).toFixed(1)} g fibre.${foodPick.oil ? ' Oil changes the calories and fat.' : ''}${foodPick.mine ? ' Your own estimate.' : ''}${pcs && foodPick.grp === 'Nuts and seeds' ? ' Soaked or dry, each piece has the same nutrition.' : ''}`;
   if (SUPP[foodPick.id]) suppULNote(foodPick);
 }
-$('fServ').addEventListener('input', () => { fLastN = fCurN(); updateChosen(); }); $('fOil').addEventListener('change', updateChosen);
+$('fServ').addEventListener('input', () => { fLastN = fCurN(); updateChosen(); }); $('fServ').addEventListener('keydown', e => { if (e.key === 'Enter' && !e.isComposing) { e.preventDefault(); $('fAdd').click(); } }); $('fOil').addEventListener('change', updateChosen);
 $('fAdd').addEventListener('click', () => {
   if (!foodPick) return;
   const chk = checkAmount(foodPick, fMode, $('fServ').value); if (!chk.ok) { $('fServErr').textContent = chk.why; toast(chk.why); return; }
@@ -4496,7 +4537,9 @@ const ICON_WORDS = [[/chutney|pickle/i, '🫙'], [/fish|prawn|shrimp/i, '🐟'],
 const foodIcon = f => (ICON_WORDS.find(([r]) => r.test(f.name)) || [0, GROUP_ICON[f.grp] || '🍽️'])[1];
 const favs = () => (store.get('fc.foodFav') || []).filter(food), recents = () => (store.get('fc.foodRecent') || []).filter(food);
 let fCat = null, fShowAll = false;
-function closeSheet() { const d = $('fSheet'); if (d.open) { if (d.close) d.close(); else d.removeAttribute('open'); } }
+function closeSheet() { const d = $('fSheet'); if (d.open) { if (d.close) d.close(); else d.removeAttribute('open'); self.__sheetShut = Date.now(); } }
+// a quick second tap on "Add to today" would land on whatever sits under the sheet, so swallow real taps for a moment after it closes
+document.addEventListener('click', e => { if (e.isTrusted && self.__sheetShut && Date.now() - self.__sheetShut < 450 && !(e.target.closest && e.target.closest('dialog[open]'))) { e.preventDefault(); e.stopPropagation(); } }, true);
 const STAR = '<svg viewBox="0 0 24 24" stroke-width="2" stroke-linejoin="round"><path d="M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1-4.4-4.3 6.1-.9z"/></svg>';
 function foodRow(f) {
   const r = document.createElement('div'); r.className = 'frow';
@@ -4504,7 +4547,7 @@ function foodRow(f) {
   b.innerHTML = '<span class="fic" aria-hidden="true"></span><span class="ft"><b></b><small></small></span><span class="fk"><b></b><small>kcal</small></span>';
   setFoodIc(b.querySelector('.fic'), f); b.querySelector('.ft b').textContent = f.name; b.querySelector('.ft b').prepend(vegDot(f));
   b.querySelector('.ft small').textContent = `${f.serving} · ${f.p} g protein`; b.querySelector('.fk b').textContent = f.kcal;
-  b.addEventListener('click', () => chooseFood(f.id));
+  b.addEventListener('click', () => { chooseFood(f.id); fAmountFromSearch(); });
   const st = document.createElement('button'); st.type = 'button'; st.className = 'fstar'; st.innerHTML = STAR;
   const on = favs().includes(f.id); st.setAttribute('aria-pressed', on); st.setAttribute('aria-label', on ? `Remove ${f.name} from favourites` : `Add ${f.name} to favourites`);
   st.addEventListener('click', () => { const l = favs(), i = l.indexOf(f.id); if (i < 0) l.unshift(f.id); else l.splice(i, 1); store.set('fc.foodFav', l); toast(i < 0 ? 'Added to favourites' : 'Removed from favourites'); buildFoodList(); });
@@ -4549,7 +4592,7 @@ function editFood(k, i) {
 }
 function removeFood(k, i) {
   const l = dayLog(k), it = l.items[i]; if (!it) return;
-  l.items.splice(i, 1); setDayLog(k, l); renderFood();
+  l.items.splice(i, 1); setDayLog(k, l); $('fStatus').textContent = ''; renderFood();
   undoOffer(`Removed ${food(it.id)?.name || 'item'}`, () => { const m = dayLog(k); m.items.splice(Math.min(i, m.items.length), 0, it); setDayLog(k, m); renderFood(); });
 }
 $('fDel').addEventListener('click', () => { if (!foodEdit) return; const { k, i } = foodEdit; foodEditEnd(); closeSheet(); foodPick = null; removeFood(k, i); });
@@ -4859,11 +4902,11 @@ function suppSheet(f) {
   const [g, line, src, keys] = SUPP[f.id];
   $('fSuppGrade').textContent = GRADE[g][0]; $('fSuppGrade').style.setProperty('--g', GRADE[g][1]);
   $('fSuppNote').textContent = line;
-  const gn = goalNote(f.id); $('fSuppGoal').hidden = !gn; if (gn) { $('fSuppGoalTxt').textContent = gn.long; const sw = suppStreakText(f); $('fSuppStreak').hidden = !sw; $('fSuppStreak').textContent = sw; }
+  const gn = goalNote(f.id), sw = suppStreakText(f); $('fSuppGoal').hidden = !gn && !sw; $('fSuppGoalTxt').hidden = !gn; $('fSuppGoalTxt').textContent = gn ? gn.long : ''; $('fSuppStreak').hidden = !sw; $('fSuppStreak').textContent = sw;
   const s = $('fSuppSrc'); s.textContent = ''; if (src.length) { s.append('Source: '); src.forEach((k, i) => { const a = document.createElement('a'); a.href = SREF[k][1]; a.target = '_blank'; a.rel = 'noopener noreferrer'; a.textContent = SREF[k][0]; if (i) s.append(' · '); s.append(a); }); }
   const box = $('fSuppFields'); box.textContent = '';
   const mine = (store.get('fc.suppDose') || {})[f.id] || {}, d = SUPP_DEF[f.id] || {};
-  $('fSuppUnit').textContent = SUPP_UNIT(f.id); $('fSuppEdit').hidden = f.grp !== 'Supplements' && !keys.length;
+  $('fSuppSum').textContent = `Match your label (amount per ${SUPP_UNIT(f.id)})`; $('fSuppEdit').hidden = f.grp !== 'Supplements' && !keys.length;
   const fields = [];
   if (f.grp === 'Supplements' && (d.kcal || d.p || /protein|gainer|collagen|eaa/i.test(f.name))) fields.push(['kcal', 'Calories', 'kcal', f.kcal], ['p', 'Protein', 'g', f.p]);
   for (const k of keys) { const nu = NU.find(x => x.k === k); const i = MK.indexOf(k); if (nu && i >= 0) fields.push([k, nu.n.replace(/ \(.*\)/, ''), nu.u, MICRO[f.id] ? MICRO[f.id][i] : 0]); }
@@ -5170,6 +5213,7 @@ function renderSuppGuide(box, match) {
       const p = document.createElement('p'); p.className = 'small'; p.textContent = line;
       c.append(top, p);
       const gn = goalNote(id); if (gn) { const q = document.createElement('p'); q.className = 'small'; q.textContent = gn.long; c.append(q); }
+      const sw = suppStreakText(f); if (sw) { const q = document.createElement('p'); q.className = 'sstreak'; q.textContent = sw; c.append(q); }
       if (src.length) { const s = document.createElement('p'); s.className = 'ssrc'; s.append('Source: '); src.forEach((k, i) => { const a = document.createElement('a'); a.href = SREF[k][1]; a.target = '_blank'; a.rel = 'noopener noreferrer'; a.textContent = SREF[k][0]; if (i) s.append(' · '); s.append(a); }); c.append(s); }
       box.append(c);
     }
@@ -6778,7 +6822,15 @@ function renderHomeJourney(S = journeyStats()) {
   $('hJLast').textContent = last;
   // yesterday
   const y = J.days.get(daddk(S.today, -1));
-  $('hJYest').textContent = y && (y.kcal || y.water) ? `${y.kcal ? `${y.kcal} kcal${y.kcalTarget ? ` of ${y.kcalTarget}` : ''}, ${y.protein} g protein${y.proteinTarget ? ` of ${y.proteinTarget}` : ''}` : 'no food logged'}${y.water ? `, ${(y.water / 1000).toFixed(1)} L water${y.waterTarget ? ` of ${(y.waterTarget / 1000).toFixed(1)}` : ''}` : ''}.` : 'Nothing logged yesterday.';
+  // lists the same things the logging streak counts, so the two never disagree
+  const yk = daddk(S.today, -1), yParts = [];
+  if (y && y.kcal) yParts.push(`${y.kcal} kcal${y.kcalTarget ? ` of ${y.kcalTarget}` : ''}, ${y.protein} g protein${y.proteinTarget ? ` of ${y.proteinTarget}` : ''}`);
+  if (y && y.water) yParts.push(`${(y.water / 1000).toFixed(1)} L water${y.waterTarget ? ` of ${(y.waterTarget / 1000).toFixed(1)}` : ''}`);
+  if (y && y.weight) yParts.push(`weighed ${showKg(y.weight)}`);
+  if (y && y.waist) yParts.push('waist measured');
+  if (trainDays().has(yk)) yParts.push('trained');
+  const yTxt = yParts.join(', ');
+  $('hJYest').textContent = yParts.length ? `${yTxt[0].toUpperCase()}${yTxt.slice(1)}.${y && y.kcal ? '' : ' No food logged.'}` : 'Nothing logged yesterday.';
   // last time you lifted
   const ul = $('hJLifts'); ul.textContent = '';
   const L = [...S.lifts.values()].filter(x => !x.timed).sort((a, b) => b.last.ts - a.last.ts).slice(0, 4);
@@ -7283,7 +7335,7 @@ async function askAnswer(q, personal) {
     bot.append(el('p', 'small', 'I answer only from the app\'s own guides: training and exercises, food and Indian meals, myths, diets, vitamins, hormones, cravings, and your own logs.'));
   }
   if (R.needProfile) bot.append(el('p', 'small', 'Add your age, height and weight in Profile and I can work out your own numbers too.'));
-  if (!R.smart && R.level !== 'good' && ASK.st === 'off' && !store.get('fc.askNudged')) { store.set('fc.askNudged', 1); bot.append(el('p', 'small', 'Tip: smart search, at the top of this page, matches questions worded in your own way better.')); }
+  if (!R.smart && R.level !== 'good' && ASK.st === 'off' && !store.get('fc.askNudged')) { store.set('fc.askNudged', 1); const tip = el('p', 'small', 'Tip: smart search matches questions worded in your own way better. It is a one-time download that then runs on this phone. '); const dl = el('button', 'linkish', 'Turn on smart search'); dl.type = 'button'; dl.addEventListener('click', () => { $('askAi').scrollIntoView({ block: 'center' }); askEnable(true); }); tip.append(dl); bot.append(tip); }
   me.scrollIntoView({ block: 'start' }); scrollBy(0, -70);
 }
 const LC_MINE = /\b(how am i|am i (doing|getting|on track|losing|eating)|my (weight|week|day|logs?|food|meals?|calories|protein|form|sets|lifts|progress|strength|scale|plan)|today|this week|last week|i'?m craving|craving)\b/i;
@@ -7664,6 +7716,8 @@ buildFoodList();
 window.__homeReady = true;
 renderHome(); renderFoodRing();
 if (!location.hash) showTab('home');
+self.__coachReady = true;
+if (location.hash === '#coach' || location.hash === '#scan' || location.hash === '#me') showTab(location.hash.slice(1), true);
 jLoad().then(jSeed).then(() => { renderFood(); renderWater(); renderJourney(); renderHome(); jFillLog(); jLabels(); });
 document.querySelectorAll('[data-go="prog"],nav.tabs button[data-tab="prog"]').forEach(b => b.addEventListener('click', () => renderJourney()));
 if (!store.get('fc.profile') && !store.get('fc.seenWizard')) { store.set('fc.seenWizard', 1); startWizard(); }
@@ -7757,7 +7811,9 @@ function mathNums(gk) {
   let kcal = G ? tdee * G.k : app.kcal; const floor = Math.max(bmr, fem ? 1200 : 1500);
   if (G && G.cut) kcal = Math.max(kcal, floor);
   const prPerKg = G ? G.pr : app.pr, protein = G ? Math.round(refKg * G.pr) : app.protein;
-  const fat = Math.round(kcal * 0.27 / 9), carbs = Math.max(0, Math.round((kcal - protein * 4 - fat * 9) / 4));
+  let fat = Math.round(kcal * 0.27 / 9), carbs = Math.max(0, Math.round((kcal - protein * 4 - fat * 9) / 4));
+  // your own goal's row uses the very numbers Home, Food and the coach use, so they never disagree
+  if (G && app && gk === lgDefault()) return { p, kg, cm, age, fem, bmr, act, actK, tdee, bf, lbm, katch, refKg, kcal: app.kcal, protein: app.protein, prPerKg: app.pr, fat: app.fat, carbs: app.carbs, floor, G, water: waterAuto() };
   return { p, kg, cm, age, fem, bmr, act, actK, tdee, bf, lbm, katch, refKg, kcal: r10(kcal), protein, prPerKg, fat, carbs, floor, G, water: waterAuto() };
 }
 

@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { norm, stem, phon, editDistance, search, suggest, closestWord, queryWords } from './search.mjs';
+import { norm, stem, phon, editDistance, search, suggest, closestWord, queryWords, amountOf } from './search.mjs';
 
 const FOODS = [
   { id: 'banana', name: 'Banana', alias: 'kela arati pandu', grp: 'Fruit' },
@@ -58,4 +58,17 @@ test('a real match hides near misses', () => {
 test('closest word for Ask coach', () => {
   assert.equal(closestWord(['protein', 'creatine', 'banana'], 'protien'), 'protein');
   assert.equal(closestWord(['protein'], 'xyzw'), null);
+});
+
+test('amount is split off a food search', () => {
+  assert.deepEqual(amountOf('6 almonds'), { q: 'almonds', qty: 6, unit: null });
+  assert.deepEqual(amountOf('100g paneer'), { q: 'paneer', qty: 100, unit: 'grams' });
+  assert.deepEqual(amountOf('almonds 6'), { q: 'almonds', qty: 6, unit: null });
+  assert.equal(amountOf('vitamin b12').qty, null);
+});
+
+test('words in brackets do not push a name down (roti)', () => {
+  const L = [{ n: 'Chapati / roti (no oil)' }, { n: 'Jowar roti' }, { n: 'Bajra roti' }];
+  assert.equal(search(L, 'roti', x => [[x.n, 1]])[0].n, 'Chapati / roti (no oil)');
+  assert.equal(search(L, 'rotti', x => [[x.n, 1]])[0].n, 'Chapati / roti (no oil)');
 });

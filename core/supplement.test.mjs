@@ -21,5 +21,7 @@ test('streak words', () => {
   assert.equal(streakWords('Creatine', { n: 5, today: true }), 'Creatine: 5 days in a row.');
   assert.match(streakWords('Creatine', { n: 1, today: true }, true), /day 1\. It works through daily use/);
   assert.match(streakWords('Creatine', { n: 3, today: false }), /3 days in a row up to yesterday/);
+  assert.equal(streakWords('Creatine', { n: 1, today: false }), 'You took creatine yesterday. Log it today to keep it going.');
+  assert.match(streakWords('HMB', { n: 1, today: false }), /^You took HMB yesterday/);
   assert.equal(streakWords('Creatine', { n: 0, today: false }), '');
 });

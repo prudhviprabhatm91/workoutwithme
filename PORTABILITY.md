@@ -7,7 +7,7 @@ Never break the live app or anyone's saved data while doing it.
 ## 1. Core logic is plain JavaScript with no browser in it
 - Lives in `core/*.mjs`. No `document`, `window`, `localStorage`, `fetch`, canvas, DOM events or timers.
 - Pure functions: data in, data out. Same input, same answer.
-- Every core file has a `core/<name>.test.mjs` run with `node --test core/`.
+- Every core file has a `core/<name>.test.mjs` run with `node --test core/*.test.mjs`.
 - Belongs here: nutrition and calorie maths, calories burned, food database and its lookups, the ingredient and quantity parser, rep and set scoring, targets and safe floors, guardrail checks (text cleaning, limits, red flags), data models and migrations.
 - The web app stays one file: `node tools/inline-core.mjs` copies each core file into `index.html` between `// <core:name>` and `// </core:name>`. Edit the file in `core/`, never the copy in `index.html`, then run the inliner and the tests.
 - React Native imports the same `core/*.mjs` files directly.

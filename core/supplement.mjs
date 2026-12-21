@@ -48,5 +48,6 @@ export function streak(days, today) {
 export function streakWords(name, s, daily = false) {
   if (!s || !s.n) return '';
   if (s.today) return s.n === 1 ? `${name}: day 1.${daily ? ' It works through daily use, so log it again tomorrow.' : ''}` : `${name}: ${s.n} days in a row.`;
-  return `${name}: ${s.n} day${s.n === 1 ? '' : 's'} in a row up to yesterday. Log it today to keep it going.`;
+  if (s.n === 1) return `You took ${/^[A-Z][a-z]/.test(name) ? name[0].toLowerCase() + name.slice(1) : name} yesterday. Log it today to keep it going.`;
+  return `${name}: ${s.n} days in a row up to yesterday. Log it today to keep it going.`;
 }
