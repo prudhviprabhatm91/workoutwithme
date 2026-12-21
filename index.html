@@ -4041,7 +4041,8 @@ const GATE = {
   person: ['a photo of a person', 'a selfie of a person\'s face', 'a photo of a man\'s body', 'a photo of a woman\'s body', 'a photo of a shirtless person', 'a photo of a person\'s belly', 'a mirror selfie at the gym', 'a photo of a person standing', 'a close-up photo of a person\'s hand', 'a photo of a child'],
   other: ['a screenshot of a phone screen', 'a photo of a document with text', 'a photo of a room', 'a photo of an animal', 'a photo of a car or bike', 'a photo of a landscape', 'a dark or blank photo', 'a photo of furniture', 'a photo of clothes', 'a photo of gym equipment', 'a photo of a medicine strip or tablets']
 };
-const GATE_PERSON = 0.3, GATE_FOOD = 0.5;
+// set from a run on the 137 food pictures: their person share was at most 0.34; their food share was below 0.06 only with 'other' under 0.9, while app icons scored 0.95 other
+const GATE_PERSON = 0.5, GATE_NOTFOOD = 0.06, GATE_OTHER = 0.9;
 let faceP = null;
 function faceFinder() {
   if (faceP) return faceP;
@@ -4057,8 +4058,8 @@ async function photoGate(m, emb, canvas) {
   const all = [...GATE.food, ...GATE.person, ...GATE.other], s = m.gate.map(t => cosine(t, emb) * 100), mx = Math.max(...s), z = s.reduce((a, x) => a + Math.exp(x - mx), 0), pr = s.map(x => Math.exp(x - mx) / z);
   const nf = GATE.food.length, np = GATE.person.length, sum = (a, b) => pr.slice(a, b).reduce((x, y) => x + y, 0);
   const g = { food: sum(0, nf), person: sum(nf, nf + np), other: sum(nf + np, all.length), faces: null };
-  try { const fd = await withTime(faceFinder(), 30, 'the face finder'); g.faces = fd.detect(canvas).detections.filter(d => (d.categories?.[0]?.score || 0) >= 0.6).length; } catch (e) { console.warn('face finder unavailable', e); }
-  g.hasPerson = g.person >= GATE_PERSON || g.faces > 0; g.isFood = !g.hasPerson && g.food >= GATE_FOOD;
+  try { const fd = await withTime(faceFinder(), 30, 'the face finder'); g.faces = fd.detect(canvas).detections.filter(d => (d.categories?.[0]?.score || 0) >= 0.6).length; } catch (e) { console.warn('face finder unavailable', e); window.__faceErr = String(e && e.message || e).slice(0, 200); }
+  g.hasPerson = g.person >= GATE_PERSON || g.faces > 0; g.isFood = !g.hasPerson && !(g.food < GATE_NOTFOOD && g.other >= GATE_OTHER);
   return g;
 }
 function gateBox(box, g, go) {

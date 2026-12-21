@@ -4041,7 +4041,8 @@ const GATE = {
   person: ['a photo of a person', 'a selfie of a person\'s face', 'a photo of a man\'s body', 'a photo of a woman\'s body', 'a photo of a shirtless person', 'a photo of a person\'s belly', 'a mirror selfie at the gym', 'a photo of a person standing', 'a close-up photo of a person\'s hand', 'a photo of a child'],
   other: ['a screenshot of a phone screen', 'a photo of a document with text', 'a photo of a room', 'a photo of an animal', 'a photo of a car or bike', 'a photo of a landscape', 'a dark or blank photo', 'a photo of furniture', 'a photo of clothes', 'a photo of gym equipment', 'a photo of a medicine strip or tablets']
 };
-const GATE_PERSON = 0.3, GATE_FOOD = 0.5;
+// set from a run on the 137 food pictures: their person share was at most 0.34; their food share was below 0.06 only with 'other' under 0.9, while app icons scored 0.95 other
+const GATE_PERSON = 0.5, GATE_NOTFOOD = 0.06, GATE_OTHER = 0.9;
 let faceP = null;
 function faceFinder() {
   if (faceP) return faceP;
@@ -4057,8 +4058,8 @@ async function photoGate(m, emb, canvas) {
   const all = [...GATE.food, ...GATE.person, ...GATE.other], s = m.gate.map(t => cosine(t, emb) * 100), mx = Math.max(...s), z = s.reduce((a, x) => a + Math.exp(x - mx), 0), pr = s.map(x => Math.exp(x - mx) / z);
   const nf = GATE.food.length, np = GATE.person.length, sum = (a, b) => pr.slice(a, b).reduce((x, y) => x + y, 0);
   const g = { food: sum(0, nf), person: sum(nf, nf + np), other: sum(nf + np, all.length), faces: null };
-  try { const fd = await withTime(faceFinder(), 30, 'the face finder'); g.faces = fd.detect(canvas).detections.filter(d => (d.categories?.[0]?.score || 0) >= 0.6).length; } catch (e) { console.warn('face finder unavailable', e); }
-  g.hasPerson = g.person >= GATE_PERSON || g.faces > 0; g.isFood = !g.hasPerson && g.food >= GATE_FOOD;
+  try { const fd = await withTime(faceFinder(), 30, 'the face finder'); g.faces = fd.detect(canvas).detections.filter(d => (d.categories?.[0]?.score || 0) >= 0.6).length; } catch (e) { console.warn('face finder unavailable', e); window.__faceErr = String(e && e.message || e).slice(0, 200); }
+  g.hasPerson = g.person >= GATE_PERSON || g.faces > 0; g.isFood = !g.hasPerson && !(g.food < GATE_NOTFOOD && g.other >= GATE_OTHER);
   return g;
 }
 function gateBox(box, g, go) {
@@ -8751,29 +8752,18 @@ function ltabFade() { const r = $('lChips'); if (!r) return; r.classList.toggle(
 window.__E = s => eval(s);}</script>
 <script type="module">const h=self.claude?.hot,$=i=>document.getElementById(i),v=e=>/checkbox|radio/.test(e.type)?e.checked:e.value,was={},t={},L=new Promise(r=>addEventListener('DOMContentLoaded',r)).then(()=>document.querySelectorAll('input,textarea,select').forEach(e=>{if(/^[cr]|-o/.test(e.type)||!/[^a-z](file|select-m.*|pass(wd|words?|code|phrase|port)?|pwd|[a-z]*(secret|token)|(api|private)[\W_]*keys?|cc(n.*)?|(credit|debit)?card(n.*)?|cv[vc]|security[\W_]*(code|num.*)|ssn|iban|pin(code)?|t?otp|(account|routing)[\W_]*n(um(ber)?|o)|one-time)[^a-z]/i.test(['',e.type,e.id,e.name,e.autocomplete,e.ariaLabel,e.placeholder,e.labels?.[0]?.textContent,''].join().replace(/[A-Z]+/g,c=>' '+c)))was[e.id]=v(e)}));let n=0;for(const x of['keydown','pointerdown'])addEventListener(x,e=>e.isTrusted&&(n=0),true);addEventListener('input',e=>{t[e.target.id]=1;h?.snapshot(()=>({_:Object.keys(t).filter(i=>i in was&&$(i)).map(i=>[i,was[i],v($(i))]),n:n+1}))},true);h?.ready(async d=>{await L;if((n=d.n|0)<9)d._?.forEach(([i,a,b])=>{const e=$(i),c=e&&v(e);if(e&&was[i]===a&&c!==b)if(b===!!b)e.click();else if(e.value=b,e.value!==b)e.value=c;else for(const x of['input','change'])e.dispatchEvent(new Event(x,{bubbles:true}))})})</script>
 <script type="module">
-const IM = ["almonds.webp", "aloo.webp", "aloogobi.webp", "alooparatha.webp", "aloopoha.webp", "appam.webp", "apple.webp", "avial.webp", "baingan.webp", "bajra.webp", "banana.webp", "bhel.webp", "bhindi.webp", "bhurji.webp", "bisibele.webp", "blackcoffee.webp", "boiledchicken.webp", "bonda.webp", "bread.webp", "brownbread.webp", "brownrice.webp", "burger.webp", "butter.webp", "butterchicken.webp", "carrot.webp", "chana.webp", "chapati.webp", "cheese.webp", "chicken65.webp", "chickenbiryani.webp", "chickenbreast.webp", "chickencurry.webp", "chickentikka.webp", "chikoo.webp", "chole.webp", "chole_bhature.webp", "chutney.webp", "coffee.webp", "cornflakes.webp", "curd.webp", "curdrice.webp", "dal.webp", "dalfry.webp", "dalmakhani.webp", "darkchoc.webp", "dhokla.webp", "dosa.webp", "egg.webp", "eggbiryani.webp", "eggcurry.webp", "eggsandwich.webp", "eggwhite.webp", "fishfry.webp", "frankie.webp", "friedegg.webp", "friedrice.webp", "greekyog.webp", "greentea.webp", "grilledfish.webp", "guava.webp", "halwa.webp", "hungcurd.webp", "idiyappam.webp", "idli.webp", "jeerarice.webp", "jowar.webp", "juice.webp", "kadhi.webp", "keema.webp", "kheer.webp", "kulcha.webp", "lassi.webp", "lemonrice.webp", "lowfatpaneer.webp", "masaladosa.webp", "mattarpaneer.webp", "milkshake.webp", "misal.webp", "mixveg.webp", "moongchilla.webp", "muesli.webp", "mutton.webp", "muttonbiryani.webp", "naan.webp", "oatsmilk.webp", "oatswater.webp", "omelette.webp", "palak.webp", "palakpaneer.webp", "paneer.webp", "paneerbutter.webp", "paneerparatha.webp", "papad.webp", "papaya.webp", "paratha.webp", "pav.webp", "pesarattu.webp", "phulka.webp", "pizza.webp", "poha.webp", "pomegranate.webp", "pongal.webp", "prawn.webp", "proteinbar.webp", "pulao.webp", "puri.webp", "puttu.webp", "ragi.webp", "rajma.webp", "rasam.webp", "ravadosa.webp", "rice.webp", "sabudana.webp", "salad.webp", "salmon.webp", "samosa.webp", "sandwich.webp", "seeds.webp", "setdosa.webp", "sevpuri.webp", "soya.webp", "soyacurry.webp", "sugarcane.webp", "tandoori.webp", "tea.webp", "teanosugar.webp", "toastbutter.webp", "tofu.webp", "tomatochutney.webp", "tuna.webp", "upma.webp", "uttapam.webp", "vada.webp", "vadapav.webp", "vegbiryani.webp", "whey.webp", "wheymilk.webp", "wine.webp"];
 const out = document.createElement('pre'); out.id = 'evalOut'; out.style.cssText = 'position:fixed;top:0;left:0;right:0;max-height:60vh;overflow:auto;background:#000;color:#0f0;z-index:99;font:12px monospace;margin:0;white-space:pre-wrap';
 document.body.append(out);
 const log = t => { out.textContent += t + "\n"; };
 await new Promise(r => setTimeout(r, 3000));
 const E = window.__E; E("showTab('food')");
-const res = []; window.__res = res; let n = 0;
-for (const f of IM) {
-  const id = f.replace('.webp', '');
-  try {
-    const img = new Image(); img.src = '../img/food/' + f; await img.decode();
-    const c = E('photoToCanvas')(img, img.naturalWidth, img.naturalHeight);
-    await E('recognise')(c);
-    const g = window.__lastScan.gate; res.push([id, g]); n++;
-    if (!g.ok || g.person > 0.1 || g.faces) log('FLAG ' + id + ' food ' + g.food + ' person ' + g.person + ' other ' + g.other + ' faces ' + g.faces);
-    if (n % 20 === 0) log('progress ' + n);
-  } catch (e) { log(id + ' ERR ' + e.message); }
+try { const fd = await E('faceFinder')(); log('FACE finder loaded ' + typeof fd.detect); } catch (e) { log('FACE finder ERR ' + (e && e.message || e)); }
+const J = 'https://cdn.jsdelivr.net/gh/justadudewhohacks/face-api.js@master/examples/images/';
+const list = [[J + 'bbt1.jpg', 'people bbt1'], [J + 'bbt2.jpg', 'people bbt2'], [J + 'amy1.jpg', 'person amy1'], [J + 'sheldon1.jpg', 'person sheldon1'], ['../img/food/cheese.webp', 'food cheese'], ['../img/food/pomegranate.webp', 'food pomegranate'], ['../img/food/toastbutter.webp', 'food toastbutter'], ['../img/food/eggwhite.webp', 'food eggwhite'], ['../icons/icon-512.png', 'app icon']];
+for (const [u, label] of list) {
+  try { const img = new Image(); img.crossOrigin = 'anonymous'; img.src = u; await img.decode(); const c = E('photoToCanvas')(img, img.naturalWidth, img.naturalHeight); window.__faceErr = ''; await E('recognise')(c); const g = window.__lastScan.gate; log('RES ' + label + ': food ' + g.food + ' person ' + g.person + ' other ' + g.other + ' faces ' + g.faces + ' ok ' + g.ok + (window.__faceErr ? ' faceErr ' + window.__faceErr : '')); }
+  catch (e) { log('RES ' + label + ' ERR ' + (e && e.message || e)); }
 }
-const fs = res.map(r => r[1].food).sort((a, b) => a - b), ps = res.map(r => r[1].person).sort((a, b) => b - a);
-log('SUMMARY blocked ' + res.filter(r => !r[1].ok).length + ' of ' + res.length + '; food min ' + fs[0] + ' p10 ' + fs[Math.floor(fs.length / 10)] + ' median ' + fs[Math.floor(fs.length / 2)] + '; person max ' + ps[0] + ' 2nd ' + ps[1] + '; faces ' + res.filter(r => r[1].faces).length + ' null ' + res.filter(r => r[1].faces == null).length);
-for (const [u, label] of [['../icons/icon-512.png', 'app icon'], ['../icons/icon-192.png', 'app icon 2']]) {
-  try { const img = new Image(); img.src = u; await img.decode(); const c = E('photoToCanvas')(img, img.naturalWidth, img.naturalHeight); await E('recognise')(c); const g = window.__lastScan.gate; log('OTHER ' + label + ' food ' + g.food + ' person ' + g.person + ' other ' + g.other + ' ok ' + g.ok); } catch (e) { log('OTHER ' + label + ' ERR ' + e.message); }
-}
-log('DONE ' + res.length);
+log('ALLDONE');
 </script></body>
 </html>
