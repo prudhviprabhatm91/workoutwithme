@@ -5253,7 +5253,8 @@ async function askSearch(q) {
     return { p, bm, cov: hit / totIdf, tit: tit / totIdf, sem, has: !!v };
   });
   const what = /^\s*(what('?s| is| are| does)|define|meaning of|who is)\b/i.test(q);
-  for (const r of rows) r.s = (what && r.p.part === 0 ? 0.15 : 0) + (mine && (r.p.src === 'The math' || r.p.src === 'Eat for your goal') ? (howMuch && r.tit > 0 ? 0.8 : r.cov >= 0.5 ? (howMuch ? 0.35 : 0.12) : 0) : 0) + (smart ? r.sem + 0.2 * r.cov + 0.08 * r.tit + 0.02 * Math.min(r.bm, 5) : r.cov + 0.3 * r.tit + 0.04 * Math.min(r.bm, 10));
+  const howTo = /\bhow (to|do i|do you|should i) (do|perform|use)\b|\bhow to\b|\b(form|technique|cues?|posture|steps)\b/i.test(q), yesNo = /^\s*(does|do|will|is|are|can|could|would|should)\b/i.test(q);
+  for (const r of rows) r.s = (what && r.p.part === 0 ? 0.15 : 0) + (r.p.src === 'How to do it' && !howTo ? -0.12 : 0) + (yesNo && r.p.src === 'Myth or proven' ? 0.06 : 0) + (mine && (r.p.src === 'The math' || r.p.src === 'Eat for your goal') ? (howMuch && r.tit > 0 ? 0.8 : r.cov >= 0.5 ? (howMuch ? 0.35 : 0.12) : 0) : 0) + (smart ? r.sem + 0.2 * r.cov + 0.08 * r.tit + 0.02 * Math.min(r.bm, 5) : r.cov + 0.3 * r.tit + 0.04 * Math.min(r.bm, 10));
   rows.sort((a, b) => b.s - a.s);
   // one result per card
   const seen = new Set(), top = [];
@@ -5298,6 +5299,7 @@ async function askBest(R) {
   let out = ss[i]; if (out.length < 90 && ss[i + 1] && out.length + ss[i + 1].length < 280) out += ' ' + ss[i + 1];
   return out;
 }
+self.__askT = { askSearch: q => askSearch(q), askBest: R => askBest(R), get st() { return ASK.st; } };
 const askNum = x => (Math.round(x * 10) / 10).toString();
 function askSrcBtn(p, cls = 'asksrc') {
   const b = el('button', cls); b.type = 'button';
@@ -7533,5 +7535,20 @@ function ltabFade() { const r = $('lChips'); if (!r) return; r.classList.toggle(
 }
 </script>
 <script type="module">const h=self.claude?.hot,$=i=>document.getElementById(i),v=e=>/checkbox|radio/.test(e.type)?e.checked:e.value,was={},t={},L=new Promise(r=>addEventListener('DOMContentLoaded',r)).then(()=>document.querySelectorAll('input,textarea,select').forEach(e=>{if(/^[cr]|-o/.test(e.type)||!/[^a-z](file|select-m.*|pass(wd|words?|code|phrase|port)?|pwd|[a-z]*(secret|token)|(api|private)[\W_]*keys?|cc(n.*)?|(credit|debit)?card(n.*)?|cv[vc]|security[\W_]*(code|num.*)|ssn|iban|pin(code)?|t?otp|(account|routing)[\W_]*n(um(ber)?|o)|one-time)[^a-z]/i.test(['',e.type,e.id,e.name,e.autocomplete,e.ariaLabel,e.placeholder,e.labels?.[0]?.textContent,''].join().replace(/[A-Z]+/g,c=>' '+c)))was[e.id]=v(e)}));let n=0;for(const x of['keydown','pointerdown'])addEventListener(x,e=>e.isTrusted&&(n=0),true);addEventListener('input',e=>{t[e.target.id]=1;h?.snapshot(()=>({_:Object.keys(t).filter(i=>i in was&&$(i)).map(i=>[i,was[i],v($(i))]),n:n+1}))},true);h?.ready(async d=>{await L;if((n=d.n|0)<9)d._?.forEach(([i,a,b])=>{const e=$(i),c=e&&v(e);if(e&&was[i]===a&&c!==b)if(b===!!b)e.click();else if(e.value=b,e.value!==b)e.value=c;else for(const x of['input','change'])e.dispatchEvent(new Event(x,{bubbles:true}))})})</script>
+<script>
+if (location.search.includes('batch')) (async () => {
+  const pre = document.createElement('pre'); pre.id = 'batchOut'; pre.style.cssText = 'white-space:pre-wrap;font-size:11px;padding:8px'; document.body.prepend(pre);
+  const qp = new URLSearchParams(location.search).get('q');
+  const qs = qp ? qp.split('|') : ['will doing sit ups flatten my tummy','do crunches burn belly fat','what is cortisol','how do I stop eating junk at night','is intermittent fasting good','what does vitamin b12 do','which food has iron','why am I always tired when dieting','can women lift heavy','best way to lose belly fat','does sweating mean burning fat','is it ok to eat rice at night','how many sets for chest','what is a deload','how to do a goblet squat','should I do cardio before weights','what is creatine','how do I fix my car','who won the cricket match','I feel lazy to go to gym','does lifting make you short','is paneer good for protein','tell me about keto','what is NEAT','how long to see results'];
+  const t0 = Date.now(); while (!(self.__askT && self.__askT.st === 'ready') && Date.now() - t0 < 180000) await new Promise(r => setTimeout(r, 1000));
+  pre.textContent = 'state ' + (self.__askT && self.__askT.st) + '\n';
+  for (const q of qs) {
+    const R = await self.__askT.askSearch(q); let a = '';
+    if (R.level === 'good') try { a = await self.__askT.askBest(R); } catch (e) { a = 'ERR ' + e; }
+    pre.textContent += `\nQ ${q}\n  ${R.level}${R.foods.length ? ' foods:' + R.foods.map(f => f.name).join(',') : ''} | ${a.slice(0, 110)}\n` + R.top.slice(0, 3).map(r => `   ${r.p.src}: ${r.p.title.slice(0, 40)} s${r.s.toFixed(2)} sem${r.sem.toFixed(2)} cov${r.cov.toFixed(2)} tit${r.tit.toFixed(2)}`).join('\n');
+  }
+  pre.textContent += '\nDONE';
+})();
+</script>
 </body>
 </html>
