@@ -6960,7 +6960,7 @@ async function renderMap() {
     card.append(st);
     const acts = el('div', 'row bmacts');
     const re = el('label', 'b'); const ri = Object.assign(el('input'), { type: 'file', accept: 'image/*' }); re.append(document.createTextNode('Replace photo'), ri); ri.setAttribute('aria-label', `Replace ${BMV.find(v => v[0] === bmView)[2]} photo`); ri.addEventListener('change', ev => { const f = ev.target.files[0]; ev.target.value = ''; bmAddPhoto(f, bmView); });
-    const del = el('button', 'linkish', 'Delete this photo'); del.type = 'button';
+    const del = el('button', 'linkish', 'Delete photo'); del.type = 'button'; del.setAttribute('aria-label', `Delete ${BMV.find(v => v[0] === bmView)[2]} photo`);
     del.addEventListener('click', async () => { const v = bmView, prev = store.get(bmKey(v)) || e.data; await bmPut(v, null); bmapSel = null; await renderMap(); undoOffer(`${BMV.find(x => x[0] === v)[1]} photo deleted from this phone`, async () => { await bmPut(v, prev); renderMap(); }); });
     acts.append(re, del); card.append(acts);
   } else {
