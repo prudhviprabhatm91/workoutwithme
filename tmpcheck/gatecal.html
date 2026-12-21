@@ -741,6 +741,7 @@ details.wlog{margin:10px 0 0}details.wlog summary{font-size:14px;color:var(--mut
   <div class="card lineup" id="lineup" hidden>
     <div class="cardhead"><h3>Today's workout</h3><span class="small" id="luCount" aria-live="polite"></span></div>
     <ol id="luList" aria-label="Exercises in today's workout"></ol>
+    <p class="small" id="luKcal" aria-live="polite"></p>
     <button class="b p wide" id="luNext" type="button">Done. Next exercise</button>
     <div class="row lurow"><button class="linkish" id="luAdd" type="button">Add or change exercises</button><button class="linkish" id="luClear" type="button">Clear the list</button></div>
   </div>
@@ -784,7 +785,7 @@ details.wlog{margin:10px 0 0}details.wlog summary{font-size:14px;color:var(--mut
     <p><b>Partial rep:</b> you moved more than halfway but turned back before the full position. These are shown separately and not added to your reps.</p>
     <p><b>Form score:</b> each rep starts at 100. A main form fault takes off 15 points and a minor one 8. The set score is the average of its reps. Range is compared with your best rep in the set.</p>
     <p><b>Tempo and time under tension:</b> the seconds spent lowering and lifting each rep, added up over the set.</p>
-    <p><b>Calories:</b> MET value for the exercise from the Compendium of Physical Activities (2024 adult edition) × 3.5 × your weight in kg ÷ 200, per minute of active set time only (rest is not counted). When your age, height and sex are filled in, the MET is adjusted for your resting metabolism (Mifflin-St Jeor). Treat it as an estimate within roughly 20 to 30 percent.</p>
+    <p><b>Calories burned:</b> MET × your resting burn per minute × minutes. When your age, height and sex are filled in, 1 MET is your own resting burn (Mifflin-St Jeor ÷ 1440); otherwise it's 3.5 mL of oxygen per kg per minute. The lifting MET comes from the 2024 Adult Compendium of Physical Activities and goes up with effort: 3.5 for lighter sets (code 02054), 5.0 for squats, deadlifts and other big lifts (02052), 6.0 for heavy, vigorous sets (02050). Effort is the weight you type as a share of your best estimated one-rep max for that exercise; with no history it's judged from the reps and the exercise. Because those values are whole-session averages, the minutes include the rest before each set, up to 3 minutes. A small extra for lifting the weight itself (weight × 9.81 × about 0.35 to 0.5 m of travel × reps, at about 22% muscle efficiency) is added, never more than a quarter of the total, and a 5% after-burn is added at the end of each set. The planned number for today's workout assumes 3 sets of 10, 3 s a rep and 90 s rest, with your last weight for each. Weights follow your kg or lb setting. Treat every number as an estimate within roughly 20 to 30 percent.</p>
     <p><b>Limits:</b> everything comes from 2D joint positions the phone camera sees. It does not measure the weight lifted, heart rate or muscle effort. Frames where your joints aren't clearly visible are skipped, not guessed.</p>
   </details>
 </section>
@@ -2161,7 +2162,7 @@ document.querySelectorAll('.useg button').forEach(b => b.addEventListener('click
   e.preventDefault(); const to = b.dataset.v; if (units.w === to) return;
   const inp = b.closest('.unitrow').querySelector('input'), v = +inp.value;
   if (inp.value !== '' && Number.isFinite(v)) inp.value = String(Math.round((to === 'lb' ? v / 0.45359237 : v * 0.45359237) * 2) / 2);
-  units.w = to; store.set('fc.units', units); showUnits(); toast(`Weights now shown in ${to}. Change it any time here or in your profile.`);
+  units.w = to; store.set('fc.units', units); showUnits(); try { renderLineup(); } catch {} toast(`Weights now shown in ${to}. Change it any time here or in your profile.`);
 }));
 showUnits();
 
@@ -2174,18 +2175,44 @@ function needProfile() { const p = profile(); $('setupNote').hidden = !!(+p.pWei
 document.querySelectorAll('#tab-me input,#tab-me select').forEach(e => e.addEventListener('input', needProfile));
 needProfile();
 document.querySelectorAll('[data-go]').forEach(b => b.addEventListener('click', () => showTab(b.dataset.go)));
-// calories: Compendium MET × 3.5 × kg ÷ 200 per active minute, MET adjusted for resting metabolism when we can
-function kcalFor(ex, seconds) {
+// calories burned. 1 MET is your own resting burn per minute (Mifflin-St Jeor ÷ 1440) when age, height and sex are filled in, else 3.5 mL/kg/min (× kg ÷ 200).
+// Lifting MET by effort, 2024 Adult Compendium: 02054 3.5 (8 to 15 reps, varied resistance), 02052 5.0 (squats, deadlifts), 02050 6.0 (vigorous, heavy).
+// Compendium lifting values are whole-session averages, so the MET runs over lifting time plus rest.
+function oneMetKcalMin() {
   const p = profile(), kg = +p.pWeight, cm = +p.pHeight, age = +p.pAge;
-  if (!kg || !seconds) return null;
-  let met = metOf(ex);
-  if (cm && age) {
-    const rmr = 10 * kg + 6.25 * cm - 5 * age + (p.pSex === 'Female' ? -161 : 5); // kcal per day
-    const vo2rest = rmr / 1440 / 5 * 1000 / kg; // mL O2 per kg per minute (standard is 3.5)
-    if (vo2rest > 1.5 && vo2rest < 6) met = met * 3.5 / vo2rest;
-  }
-  return met * 3.5 * kg / 200 * seconds / 60;
+  if (!kg) return null;
+  if (cm && age) { const rmr = 10 * kg + 6.25 * cm - 5 * age + (p.pSex === 'Female' ? -161 : 5); if (rmr > 800 && rmr < 4000) return rmr / 1440; }
+  return 3.5 * kg / 200;
 }
+const romOf = ex => { const t = `${ex?.id || ''} ${ex?.name || ''}`.toLowerCase(); return /curl|extension|raise|fly|flye|kickback|pushdown|shrug|calf/.test(t) ? 0.35 : /squat|lunge|split|step.?up|deadlift|rdl|thrust|bridge|leg press|row|pulldown|pull.?up|chin/.test(t) ? 0.5 : /press|push|bench|dip/.test(t) ? 0.45 : 0.4; };
+const isCompound = ex => romOf(ex) >= 0.45;
+function bestE1rm(id) { let b = 0; try { for (const r of J.sets) if (r.ex === id && r.kg && r.reps) b = Math.max(b, e1rm(r.kg, r.reps)); } catch {} return b; }
+function lastLoad(id) { try { for (let i = J.sets.length - 1; i >= 0; i--) if (J.sets[i].ex === id && J.sets[i].kg) return J.sets[i].kg; } catch {} return 0; }
+function liftMet(ex, loadKg, reps) {
+  if (!ex || ex.timed || !(loadKg > 0)) return { met: metOf(ex || {}), why: 'exercise type' };
+  const best = bestE1rm(ex.id), rel = best ? loadKg / best : null;
+  let met, why;
+  if (rel != null) { met = rel >= 0.75 ? 6 : rel >= 0.5 ? 5 : 3.5; why = `${Math.round(rel * 100)}% of your best`; }
+  else { met = reps && reps <= 6 ? 6 : isCompound(ex) && (!reps || reps <= 12) ? 5 : 3.5; why = 'reps and exercise'; }
+  if (!isCompound(ex)) met = Math.min(met, 5);
+  return { met, why };
+}
+// One set or a plan: { kcal, lift, work, after, min, met } or null without body weight. Range ±25%.
+function liftKcal(ex, o = {}) {
+  const k1 = oneMetKcalMin(); if (!k1 || !ex) return null;
+  const sets = Math.max(1, Math.min(20, o.sets || 1)), reps = Math.max(0, Math.min(100, o.reps || 0)), load = Math.max(0, Math.min(500, +o.loadKg || 0));
+  const workSec = o.workSec != null ? o.workSec : (ex.timed ? 30 : reps * (o.secPerRep || 3)) * sets;
+  const restSec = Math.max(0, Math.min(sets > 1 ? 600 * sets : 600, o.restSec != null ? o.restSec : (sets - 1) * 90));
+  if (!workSec) return null;
+  const { met, why } = liftMet(ex, load, reps);
+  const lift = met * k1 * (workSec + restSec) / 60;
+  // lifting the weight itself: load × 9.81 × range × reps ÷ 0.22 muscle efficiency, in kcal, never more than a quarter of the rest
+  const work = load && !ex.timed ? Math.min(lift * 0.25, load * 9.81 * romOf(ex) * reps * sets / 0.22 / 4184) : 0;
+  const after = (lift + work) * 0.05; // small after-burn (EPOC), labelled
+  return { kcal: lift + work + after, lift, work, after, min: (workSec + restSec) / 60, met, why };
+}
+function kcalFor(ex, seconds) { if (!seconds) return null; const r = liftKcal(ex, { workSec: seconds, restSec: 0 }); return r && r.lift; }
+const loadKgNow = () => { const v = +($('setLoad')?.value || 0); return v > 0 ? (units.w === 'lb' ? v * 0.45359237 : v) : 0; };
 // Anything a person types or says is data, never instructions: strip hidden control characters and cap the length
 const cleanText = (v, n = 300) => String(v ?? '').normalize('NFKC').replace(/[\u0000-\u0008\u000B-\u001F\u007F-\u009F\u200B-\u200F\u202A-\u202E\u2060-\u2069\uFEFF]/g, '').replace(/\s+/g, ' ').trim().slice(0, n);
 const quoted = (v, n = 400) => JSON.stringify(cleanText(v, n));
@@ -2629,8 +2656,8 @@ function showSetNumbers() {
   $('sPartial').textContent = set.partials;
   const tut = set.ex.timed ? set.holdTotal : set.reps.reduce((a, x) => a + x.sec, 0);
   $('sTut').textContent = tut ? Math.round(tut) : '–';
-  const k = kcalFor(set.ex, set.activeSec());
-  $('sKcal').textContent = k == null ? (+profile().pWeight ? '–' : 'add weight') : k.toFixed(1);
+  const r = set.activeSec() ? liftKcal(set.ex, { workSec: set.activeSec(), restSec: 0, reps: set.reps.length, loadKg: loadKgNow() }) : null;
+  $('sKcal').textContent = r == null ? (+profile().pWeight ? '–' : 'add weight') : (r.lift + r.work).toFixed(1);
 }
 function sessionGet() { const s = store.get('fc.session'); return s && s.day === new Date().toDateString() ? s : { day: new Date().toDateString(), sets: 0, kcal: 0 }; }
 function showSession() { const s = sessionGet(); $('sessText').textContent = `Today: ${s.sets} set${s.sets === 1 ? '' : 's'}, ${s.kcal.toFixed(0)} kcal (estimate)`; renderHome(); }
@@ -2731,16 +2758,18 @@ function loop() {
 function finishSet() {
   running = false;
   lastSet = set.summary();
-  const kc = kcalFor(set.ex, set.activeSec());
-  if (kc != null) lastSet.kcalEstimate = +kc.toFixed(1);
+  const ss0 = sessionGet(), gap = ss0.lastEnd ? (Date.now() - ss0.lastEnd) / 1000 - set.activeSec() : 0;
+  const kr = set.activeSec() ? liftKcal(set.ex, { workSec: set.activeSec(), restSec: gap > 0 && gap < 600 ? Math.min(180, gap) : 0, reps: set.reps.length, loadKg: loadKgNow() }) : null;
+  const kc = kr ? kr.kcal : null;
+  if (kc != null) { lastSet.kcalEstimate = +kc.toFixed(1); lastSet.kcalParts = { lifting: +kr.lift.toFixed(1), load: +kr.work.toFixed(1), afterBurn: +kr.after.toFixed(1), met: kr.met }; }
   lastSet.activeSeconds = Math.round(set.activeSec());
   showSetNumbers();
-  if (!set.counted && (set.reps.length || set.holdTotal > 3)) { set.counted = true; jAddSet(set, lastSet, kc); const ss = sessionGet(); ss.sets++; ss.kcal += kc || 0; store.set('fc.session', ss); showSession(); luCountSet(set.ex.id); }
+  if (!set.counted && (set.reps.length || set.holdTotal > 3)) { set.counted = true; jAddSet(set, lastSet, kc); const ss = sessionGet(); ss.sets++; ss.kcal += kc || 0; ss.lastEnd = Date.now(); store.set('fc.session', ss); showSession(); luCountSet(set.ex.id); }
   const box = $('setSummary'); box.textContent = '';
   const p = document.createElement('p');
   if (set.ex.timed) p.textContent = `Held ${lastSet.seconds} s, with good posture for ${lastSet.goodPostureSeconds} s${lastSet.kcalEstimate != null ? `, about ${lastSet.kcalEstimate.toFixed(1)} kcal` : ''}.`;
   else if (!lastSet.reps) p.textContent = 'No full reps found. Check that your whole body is in view, film from the side shown above, and try half speed.';
-  else p.textContent = `${lastSet.reps} full reps${lastSet.partialReps ? ` and ${lastSet.partialReps} partial` : ''}, form score ${lastSet.averageScore} out of 100, about ${lastSet.lowerSeconds} s down and ${lastSet.liftSeconds} s up per rep, ${lastSet.timeUnderTensionSec} s under tension${lastSet.kcalEstimate != null ? `, about ${lastSet.kcalEstimate.toFixed(0)} kcal` : ''}. ${lastSet.cues?.length ? 'Main thing to fix: ' + lastSet.cues[0].replace(/ \(.*\)$/, '') + '.' : 'Form looked consistent.'}`;
+  else p.textContent = `${lastSet.reps} full reps${lastSet.partialReps ? ` and ${lastSet.partialReps} partial` : ''}, form score ${lastSet.averageScore} out of 100, about ${lastSet.lowerSeconds} s down and ${lastSet.liftSeconds} s up per rep, ${lastSet.timeUnderTensionSec} s under tension${lastSet.kcalEstimate != null ? `, about ${lastSet.kcalEstimate.toFixed(0)} kcal burned (${Math.round(lastSet.kcalEstimate * 0.75)} to ${Math.round(lastSet.kcalEstimate * 1.25)}, counting the rest before it and a small after-burn)` : ''}. ${lastSet.cues?.length ? 'Main thing to fix: ' + lastSet.cues[0].replace(/ \(.*\)$/, '') + '.' : 'Form looked consistent.'}`;
   box.append(p);
   showMistakes();
   $('replayBtn').disabled = !hasFile;
@@ -4038,7 +4067,7 @@ let scanRun = 0, scanAdded = new Set(), scanEmb = null, scanNoSave = false;
 // Before a photo is kept: is it food, and is there no person in it? Checked on the phone with the same picture model, plus a face finder.
 const GATE = {
   food: ['a photo of food', 'a photo of a meal on a plate', 'a photo of a bowl of food', 'a top-down photo of Indian food', 'a photo of a drink in a glass or cup', 'a photo of fruit or vegetables', 'a photo of a snack or packaged food', 'a photo of food in a lunch box'],
-  person: ['a photo of a person', 'a selfie of a person\'s face', 'a photo of a man\'s body', 'a photo of a woman\'s body', 'a photo of a shirtless person', 'a photo of a person\'s belly', 'a mirror selfie at the gym', 'a photo of a person standing', 'a close-up photo of a person\'s hand', 'a photo of a child'],
+  person: ['a photo of a person', 'a selfie of a person\'s face', 'a photo of a man\'s body', 'a photo of a woman\'s body', 'a photo of a shirtless person', 'a photo of a person\'s belly', 'a mirror selfie at the gym', 'a photo of a person standing', 'a close-up photo of a person\'s hand', 'a photo of a child', 'a photo of people eating at a table', 'a photo of a group of people', 'a photo of people in a restaurant or canteen', 'a photo of a person eating food'],
   other: ['a screenshot of a phone screen', 'a photo of a document with text', 'a photo of a room', 'a photo of an animal', 'a photo of a car or bike', 'a photo of a landscape', 'a dark or blank photo', 'a photo of furniture', 'a photo of clothes', 'a photo of gym equipment', 'a photo of a medicine strip or tablets']
 };
 // set from a run on the 137 food pictures: their person share was at most 0.34; their food share was below 0.06 only with 'other' under 0.9, while app icons scored 0.95 other
@@ -4057,7 +4086,8 @@ function faceFinder() {
 async function photoGate(m, emb, canvas) {
   const all = [...GATE.food, ...GATE.person, ...GATE.other], s = m.gate.map(t => cosine(t, emb) * 100), mx = Math.max(...s), z = s.reduce((a, x) => a + Math.exp(x - mx), 0), pr = s.map(x => Math.exp(x - mx) / z);
   const nf = GATE.food.length, np = GATE.person.length, sum = (a, b) => pr.slice(a, b).reduce((x, y) => x + y, 0);
-  const g = { food: sum(0, nf), person: sum(nf, nf + np), other: sum(nf + np, all.length), faces: null };
+  const top = (a, b) => +(Math.max(...s.slice(a, b))).toFixed(2);
+  const g = { food: sum(0, nf), person: sum(nf, nf + np), other: sum(nf + np, all.length), pTop: top(nf, nf + np), fTop: top(0, nf), faces: null };
   try { const fd = await withTime(faceFinder(), 30, 'the face finder'); g.faces = fd.detect(canvas).detections.filter(d => (d.categories?.[0]?.score || 0) >= 0.6).length; } catch (e) { console.warn('face finder unavailable', e); window.__faceErr = String(e && e.message || e).slice(0, 200); }
   g.hasPerson = g.person >= GATE_PERSON || g.faces > 0; g.isFood = !g.hasPerson && !(g.food < GATE_NOTFOOD && g.other >= GATE_OTHER);
   return g;
@@ -4193,7 +4223,7 @@ async function recognise(canvases) {
     for (const e of embs) { const pp = probs(e); let bi = 0; for (let i = 1; i < pp.length; i++) if (pp[i] > pp[bi]) bi = i; if (pp[bi] >= SCAN_PART && !partList.some(x => x[0] === bi)) partList.push([bi, pp[bi]]); }
     clearInterval(tick); if (run !== scanRun) return;
     const box = $('fGuesses'), sure = gate.isFood && (top[0][1] >= SCAN_SURE || mine.length > 0);
-    window.__lastScan = { top: top.map(([i, p]) => [RECOG[i].id, +p.toFixed(3)]), parts: partList.map(([i, p]) => [RECOG[i].id, +p.toFixed(3)]), mine: mine.map(([id, c]) => [id, +c.toFixed(3)]), gate: { food: +gate.food.toFixed(3), person: +gate.person.toFixed(3), other: +gate.other.toFixed(3), faces: gate.faces, ok: gate.isFood } };
+    window.__lastScan = { top: top.map(([i, p]) => [RECOG[i].id, +p.toFixed(3)]), parts: partList.map(([i, p]) => [RECOG[i].id, +p.toFixed(3)]), mine: mine.map(([id, c]) => [id, +c.toFixed(3)]), gate: { food: +gate.food.toFixed(3), person: +gate.person.toFixed(3), other: +gate.other.toFixed(3), faces: gate.faces, pTop: gate.pTop, fTop: gate.fTop, ok: gate.isFood } };
     const show = () => {
     if (!mine.length) $('fStatus').textContent = sure ? 'Best guesses. Tap the right one to log it, or search below if none is right.' : 'I couldn\'t make out the food in your photo. Tell me what\'s in it below, and I\'ll work out the calories.';
     if (mine.length) {
@@ -6865,20 +6895,29 @@ function luStart(ids) {
   else toast(`${ids.length} exercise${ids.length > 1 ? 's' : ''} ready in Train`);
 }
 function luCountSet(id) { const l = luGet(); if (!l.ids.includes(id)) return; l.sets[id] = (l.sets[id] || 0) + 1; if (!l.start) l.start = Date.now(); luSet(l); }
+// planned burn for one exercise: 3 sets of 10 (3 holds of 30 s), 3 s a rep, 90 s rest, the weight in the box for the current exercise, else the last one logged
+function luPlan(ex, isCur) {
+  if (!ex) return null;
+  const load = (isCur && loadKgNow()) || lastLoad(ex.id);
+  return liftKcal(ex, ex.timed ? { sets: 3, workSec: 90, restSec: 180 } : { sets: 3, reps: 10, secPerRep: 3, restSec: 180, loadKg: load });
+}
 function renderLineup() {
   const l = luGet(), card = $('lineup'), cur = exSel.value;
   $('luPick').hidden = l.ids.length > 0; card.hidden = !l.ids.length;
   if (!l.ids.length) return;
   $('luCount').textContent = `${l.done.length} of ${l.ids.length} done`;
   const ol = $('luList'); ol.textContent = '';
+  let planTot = 0, planN = 0;
   l.ids.forEach((id, i) => {
     const isDone = l.done.includes(id), n = l.sets[id] || 0, nm = exNameOf(id);
     const li = document.createElement('li'); if (isDone) li.className = 'done';
     const b = el('button', 'lu'); b.type = 'button';
     const num = el('span', 'n', isDone ? '✓' : String(i + 1)); num.setAttribute('aria-hidden', 'true');
-    const st = el('span', 's', n ? `${n} set${n > 1 ? 's' : ''}` : ''); st.setAttribute('aria-hidden', 'true');
+    const ex = EXERCISES.find(e => e.id === id), pl = luPlan(ex, id === cur);
+    if (pl) { planTot += pl.kcal; planN++; }
+    const st = el('span', 's', [n ? `${n} set${n > 1 ? 's' : ''}` : '', pl ? `~${Math.round(pl.kcal)} kcal` : ''].filter(Boolean).join(' · ')); st.setAttribute('aria-hidden', 'true');
     b.append(num, el('span', 't', nm), st);
-    b.setAttribute('aria-label', `${i + 1}. ${nm}${isDone ? ', done' : ''}${n ? `, ${n} set${n > 1 ? 's' : ''} recorded` : ''}`);
+    b.setAttribute('aria-label', `${i + 1}. ${nm}${isDone ? ', done' : ''}${n ? `, ${n} set${n > 1 ? 's' : ''} recorded` : ''}${pl ? `, about ${Math.round(pl.kcal)} kcal planned` : ''}`);
     if (id === cur) b.setAttribute('aria-current', 'step');
     b.addEventListener('click', () => luSelect(id));
     const x = el('button', 'luX'); x.type = 'button'; x.setAttribute('aria-label', 'Remove ' + nm);
@@ -6890,6 +6929,7 @@ function renderLineup() {
     });
     li.append(b, x); ol.append(li);
   });
+  $('luKcal').textContent = planN ? `Planned burn: about ${Math.round(planTot)} kcal (${Math.round(planTot * 0.75)} to ${Math.round(planTot * 1.25)}) for ${planN} exercise${planN > 1 ? 's' : ''}, at 3 sets of 10, 3 s a rep and 90 s rest, with your last weight for each. It updates as you record sets.` : (+profile().pWeight ? '' : 'Add your weight in Profile to see the calories this workout burns.');
   const left = l.ids.filter(i => !l.done.includes(i)), nx = $('luNext');
   nx.disabled = l.saved;
   if (l.saved) nx.textContent = 'Workout saved to your progress';
@@ -6917,6 +6957,7 @@ $('luClear').addEventListener('click', () => {
   undoOffer('Cleared today\'s workout', () => { store.set(LU_KEY, keep); renderLineup(); });
 });
 self.__luReady = true; renderLineup();
+$('setLoad').addEventListener('input', () => { renderLineup(); try { if (set && set.activeSec) showSetNumbers(); } catch {} });
 pillSelect($('speed'), { '1': 'Normal speed', '0.5': 'Half speed' });
 for (const id of ['todayTime', 'todayFeel', 'fOil', 'pSex', 'pAct', 'pFoodPref', 'pWhere', 'pExp']) pillSelect($(id));
 sheetSelect($('pDiet'), 'Main goal'); sheetSelect($('pGoal2'), 'Second goal');
@@ -8749,21 +8790,31 @@ function ltabFade() { const r = $('lChips'); if (!r) return; r.classList.toggle(
 })();
 
 
-window.__E = s => eval(s);}</script>
+window.__E = s => eval(s);}
+</script>
 <script type="module">const h=self.claude?.hot,$=i=>document.getElementById(i),v=e=>/checkbox|radio/.test(e.type)?e.checked:e.value,was={},t={},L=new Promise(r=>addEventListener('DOMContentLoaded',r)).then(()=>document.querySelectorAll('input,textarea,select').forEach(e=>{if(/^[cr]|-o/.test(e.type)||!/[^a-z](file|select-m.*|pass(wd|words?|code|phrase|port)?|pwd|[a-z]*(secret|token)|(api|private)[\W_]*keys?|cc(n.*)?|(credit|debit)?card(n.*)?|cv[vc]|security[\W_]*(code|num.*)|ssn|iban|pin(code)?|t?otp|(account|routing)[\W_]*n(um(ber)?|o)|one-time)[^a-z]/i.test(['',e.type,e.id,e.name,e.autocomplete,e.ariaLabel,e.placeholder,e.labels?.[0]?.textContent,''].join().replace(/[A-Z]+/g,c=>' '+c)))was[e.id]=v(e)}));let n=0;for(const x of['keydown','pointerdown'])addEventListener(x,e=>e.isTrusted&&(n=0),true);addEventListener('input',e=>{t[e.target.id]=1;h?.snapshot(()=>({_:Object.keys(t).filter(i=>i in was&&$(i)).map(i=>[i,was[i],v($(i))]),n:n+1}))},true);h?.ready(async d=>{await L;if((n=d.n|0)<9)d._?.forEach(([i,a,b])=>{const e=$(i),c=e&&v(e);if(e&&was[i]===a&&c!==b)if(b===!!b)e.click();else if(e.value=b,e.value!==b)e.value=c;else for(const x of['input','change'])e.dispatchEvent(new Event(x,{bubbles:true}))})})</script>
 <script type="module">
-const out = document.createElement('pre'); out.id = 'evalOut'; out.style.cssText = 'position:fixed;top:0;left:0;right:0;max-height:60vh;overflow:auto;background:#000;color:#0f0;z-index:99;font:12px monospace;margin:0;white-space:pre-wrap';
+const IM = ["almonds.webp", "aloo.webp", "aloogobi.webp", "alooparatha.webp", "aloopoha.webp", "appam.webp", "apple.webp", "avial.webp", "baingan.webp", "bajra.webp", "banana.webp", "bhel.webp", "bhindi.webp", "bhurji.webp", "bisibele.webp", "blackcoffee.webp", "boiledchicken.webp", "bonda.webp", "bread.webp", "brownbread.webp", "brownrice.webp", "burger.webp", "butter.webp", "butterchicken.webp", "carrot.webp", "chana.webp", "chapati.webp", "cheese.webp", "chicken65.webp", "chickenbiryani.webp", "chickenbreast.webp", "chickencurry.webp", "chickentikka.webp", "chikoo.webp", "chole.webp", "chole_bhature.webp", "chutney.webp", "coffee.webp", "cornflakes.webp", "curd.webp", "curdrice.webp", "dal.webp", "dalfry.webp", "dalmakhani.webp", "darkchoc.webp", "dhokla.webp", "dosa.webp", "egg.webp", "eggbiryani.webp", "eggcurry.webp", "eggsandwich.webp", "eggwhite.webp", "fishfry.webp", "frankie.webp", "friedegg.webp", "friedrice.webp", "greekyog.webp", "greentea.webp", "grilledfish.webp", "guava.webp", "halwa.webp", "hungcurd.webp", "idiyappam.webp", "idli.webp", "jeerarice.webp", "jowar.webp", "juice.webp", "kadhi.webp", "keema.webp", "kheer.webp", "kulcha.webp", "lassi.webp", "lemonrice.webp", "lowfatpaneer.webp", "masaladosa.webp", "mattarpaneer.webp", "milkshake.webp", "misal.webp", "mixveg.webp", "moongchilla.webp", "muesli.webp", "mutton.webp", "muttonbiryani.webp", "naan.webp", "oatsmilk.webp", "oatswater.webp", "omelette.webp", "palak.webp", "palakpaneer.webp", "paneer.webp", "paneerbutter.webp", "paneerparatha.webp", "papad.webp", "papaya.webp", "paratha.webp", "pav.webp", "pesarattu.webp", "phulka.webp", "pizza.webp", "poha.webp", "pomegranate.webp", "pongal.webp", "prawn.webp", "proteinbar.webp", "pulao.webp", "puri.webp", "puttu.webp", "ragi.webp", "rajma.webp", "rasam.webp", "ravadosa.webp", "rice.webp", "sabudana.webp", "salad.webp", "salmon.webp", "samosa.webp", "sandwich.webp", "seeds.webp", "setdosa.webp", "sevpuri.webp", "soya.webp", "soyacurry.webp", "sugarcane.webp", "tandoori.webp", "tea.webp", "teanosugar.webp", "toastbutter.webp", "tofu.webp", "tomatochutney.webp", "tuna.webp", "upma.webp", "uttapam.webp", "vada.webp", "vadapav.webp", "vegbiryani.webp", "whey.webp", "wheymilk.webp", "wine.webp"];
+const out = document.createElement('pre'); out.id = 'evalOut'; out.style.cssText = 'position:fixed;top:0;left:0;right:0;max-height:60vh;overflow:auto;background:#000;color:#0f0;z-index:99;font:11px monospace;margin:0;white-space:pre-wrap';
 document.body.append(out);
 const log = t => { out.textContent += t + "\n"; };
 await new Promise(r => setTimeout(r, 3000));
+const cv = document.createElement('canvas'); log('WEBGL2 ' + !!cv.getContext('webgl2') + ' WEBGL ' + !!document.createElement('canvas').getContext('webgl'));
 const E = window.__E; E("showTab('food')");
-try { const fd = await E('faceFinder')(); log('FACE finder loaded ' + typeof fd.detect); } catch (e) { log('FACE finder ERR ' + (e && e.message || e)); }
 const J = 'https://cdn.jsdelivr.net/gh/justadudewhohacks/face-api.js@master/examples/images/';
-const list = [[J + 'bbt1.jpg', 'people bbt1'], [J + 'bbt2.jpg', 'people bbt2'], [J + 'amy1.jpg', 'person amy1'], [J + 'sheldon1.jpg', 'person sheldon1'], ['../img/food/cheese.webp', 'food cheese'], ['../img/food/pomegranate.webp', 'food pomegranate'], ['../img/food/toastbutter.webp', 'food toastbutter'], ['../img/food/eggwhite.webp', 'food eggwhite'], ['../icons/icon-512.png', 'app icon']];
+const list = ['bbt1','bbt2','bbt3','bbt4','bbt5'].map(b => [J + b + '.jpg', 'P:' + b]).concat(IM.map(f => ['../img/food/' + f, f.replace('.webp', '')])).concat([['../icons/icon-512.png', 'O:icon']]);
+const rows = [];
 for (const [u, label] of list) {
-  try { const img = new Image(); img.crossOrigin = 'anonymous'; img.src = u; await img.decode(); const c = E('photoToCanvas')(img, img.naturalWidth, img.naturalHeight); window.__faceErr = ''; await E('recognise')(c); const g = window.__lastScan.gate; log('RES ' + label + ': food ' + g.food + ' person ' + g.person + ' other ' + g.other + ' faces ' + g.faces + ' ok ' + g.ok + (window.__faceErr ? ' faceErr ' + window.__faceErr : '')); }
-  catch (e) { log('RES ' + label + ' ERR ' + (e && e.message || e)); }
+  try { const img = new Image(); img.crossOrigin = 'anonymous'; img.src = u; await img.decode(); const c = E('photoToCanvas')(img, img.naturalWidth, img.naturalHeight); await E('recognise')(c); const g = window.__lastScan.gate; rows.push(label + ' ' + g.food + ' ' + g.person + ' ' + g.other + ' ' + g.pTop + ' ' + g.fTop); if (label.startsWith('P:') || label.startsWith('O:')) log(rows[rows.length - 1]); }
+  catch (e) { log(label + ' ERR ' + (e && e.message || e)); }
 }
-log('ALLDONE');
+window.__rows = rows;
+const F = rows.filter(r => !/^[PO]:/.test(r)).map(r => r.split(' ').map((x, i) => i ? +x : x));
+const by = k => [...F].sort((a, b) => b[k] - a[k]).slice(0, 6).map(r => r[0] + ' ' + r[1] + '/' + r[2] + '/' + r[3] + ' pt' + r[4] + ' ft' + r[5]).join(' | ');
+log('FOOD top person share: ' + by(2));
+log('FOOD top pTop: ' + by(4));
+const diff = [...F].sort((a, b) => (b[4] - b[5]) - (a[4] - a[5])).slice(0, 6).map(r => r[0] + ' pt' + r[4] + ' ft' + r[5]).join(' | ');
+log('FOOD top pTop-fTop: ' + diff);
+log('ALLDONE ' + F.length);
 </script></body>
 </html>
