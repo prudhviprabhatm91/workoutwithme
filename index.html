@@ -410,6 +410,11 @@ ul.plain{padding-left:18px;margin:6px 0}ul.plain li{margin:4px 0}
 .recard h3{margin-bottom:4px}.recard .big{font-size:17px;font-weight:600;margin:6px 0 10px}
 .mgroup{margin:18px 0 8px;font-size:15px;color:var(--mute);text-transform:none}
 .mmore{margin-top:12px}#mythSent{height:1px}
+.bmcv{display:block;width:100%;height:auto;max-height:78vh;object-fit:contain;border-radius:14px;margin:10px 0 6px;background:#000;touch-action:manipulation;cursor:pointer}
+.bmempty{display:flex;flex-direction:column;gap:6px;max-width:none;margin:10px 0;border:1px dashed var(--line);border-radius:14px;aspect-ratio:4/3;justify-content:center}
+.bmempty b{color:var(--ink);font-size:16px}
+.bmfut label{display:block;margin:12px 0 4px;font-weight:600}.bmfut label span{display:block;margin-bottom:4px}.bmfut input[type=range]{width:100%;min-height:44px;accent-color:var(--acc)}.bmfut .big{font-size:17px;font-weight:600;margin:8px 0}
+.bmcard .pills+.pills{margin-top:8px}
 #lChips{flex-wrap:wrap;overflow:visible;margin:0;padding:2px 0 10px}
 .optlist.multi button{position:relative;padding-left:44px}
 .optlist.multi button::before{content:'';position:absolute;left:8px;top:50%;width:22px;height:22px;margin-top:-11px;border:2px solid var(--mute);border-radius:7px;box-sizing:border-box}
@@ -910,6 +915,7 @@ details.dstyle h4{margin:14px 0 8px;font:700 13px Inter,sans-serif;color:var(--a
     <ul class="plain">
       <li>Everything you enter (profile, food, workouts, water, check-ins and photos) is saved only in this browser on this phone. The app has no server or database of its own, and nothing you enter is uploaded.</li>
       <li>The camera, your videos and your photos are checked on the phone itself. No frame is sent anywhere.</li>
+      <li>A photo you add to the muscle map is saved only in this browser. Delete it any time in Learn, Muscle map.</li>
       <li>"Reset everything" (in Progress) deletes all of it. "Save backup" makes a file that only you hold.</li>
     </ul>
     <h4>What does use the internet, and why</h4>
@@ -1000,6 +1006,7 @@ details.dstyle h4{margin:14px 0 8px;font:700 13px Inter,sans-serif;color:var(--a
   <div data-lp="mind" hidden><div id="lMind"></div></div>
   <div data-lp="myths" hidden><div id="lMyths"></div></div>
   <div data-lp="reps" hidden><div id="lReps"></div></div>
+  <div data-lp="map" hidden><div id="lMap"></div></div>
 </section>
 </main>
 
@@ -6416,14 +6423,260 @@ function renderMind() {
   ul.append(li1, li2); help.append(ul); box.append(help);
 }
 
-const LPANELS = [['body', 'Your body'], ['journey', 'Your journey'], ['temple', 'Body comic'], ['mind', 'Mind and cravings'], ['myths', 'Myth or proven'], ['reps', 'Reps and sets'], ['math', 'The math'], ['eat', 'Eat for your goal'], ['styles', 'Diet styles']];
+// ---------- Learn: muscle map on your own photo, and a rough "if you keep eating this" preview ----------
+// The photo is read by the pose model on this phone and saved only in this browser. Nothing is uploaded.
+const MUSCLES = [
+  { id: 'traps', n: 'Traps', full: 'Trapezius (traps)', part: 'back', v: 'fb', where: 'The kite-shaped muscle from your neck down to the middle of your back and out to your shoulders.', does: 'Shrugs your shoulders and pulls your shoulder blades together and down.', daily: 'Carrying shopping bags, holding your head up at a desk.', issue: 'The top part gets tight and achy after long hours hunched over a screen.', tip: 'Rows and face pulls train the middle and lower parts, which helps posture more than heavy shrugs.' },
+  { id: 'delts', n: 'Shoulders', full: 'Shoulders (deltoids)', part: 'shoulders', v: 'fb', where: 'The round cap over each shoulder, with a front, side and rear part.', does: 'Lifts your arm forward, out to the side and back.', daily: 'Putting a bag on a high shelf, reaching across a table.', issue: 'The front part gets lots of work from pressing, while the rear part often lags and lets the shoulders roll forward.', tip: 'Match every pressing set with a pulling set. Side raises build the side part for wider-looking shoulders.' },
+  { id: 'chest', n: 'Chest', full: 'Chest (pectorals)', part: 'chest', v: 'f', where: 'The large fan-shaped muscle over your ribs, from your breastbone to the front of your shoulder.', does: 'Pushes your arms forward and brings them across your body.', daily: 'Pushing a door open, getting up off the floor.', issue: 'A tight chest with a weak upper back rounds the shoulders.', tip: 'Press at two angles, flat and inclined, and lower the weight slowly.' },
+  { id: 'biceps', n: 'Biceps', full: 'Biceps', part: 'biceps', v: 'f', where: 'The front of your upper arm.', does: 'Bends your elbow and turns your palm up.', daily: 'Lifting a child, carrying groceries, opening a jar.', issue: 'Training only biceps for bigger arms misses the triceps on the back, the larger muscle of the upper arm.', tip: 'Rows and pull-downs already work them. A few direct sets a week on top is plenty for most people.' },
+  { id: 'triceps', n: 'Triceps', full: 'Triceps', part: 'triceps', v: 'b', where: 'The back of your upper arm, made of three parts.', does: 'Straightens your elbow.', daily: 'Pushing yourself up from a chair, pushing a heavy door.', issue: 'Elbows can ache with heavy lying extensions done fast.', tip: 'Push-ups, dips and overhead extensions. Overhead work stretches the long part well.' },
+  { id: 'forearms', n: 'Forearms', full: 'Forearms and grip', part: 'forearms', v: 'fb', where: 'Many small muscles from your elbow to your wrist.', does: 'Grip, and bend and twist your wrist.', daily: 'Carrying bags, typing, turning a key.', issue: 'Grip often gives up before your back does on rows and deadlifts.', tip: 'Farmer\'s carries and hanging from a bar. Straps are fine on your heaviest sets.' },
+  { id: 'abs', n: 'Abs', full: 'Abs (rectus abdominis)', part: 'core', v: 'f', where: 'The long muscle down the front of your belly. The "six-pack" shows only when the fat over it is low.', does: 'Curls your trunk forward and stops your lower back from arching.', daily: 'Sitting up in bed, bracing when you lift something heavy.', issue: 'Crunches do not burn the fat over the abs. A small calorie gap does.', tip: 'Planks, dead bugs and cable crunches build them. Seeing them comes from fat loss.' },
+  { id: 'obliques', n: 'Obliques', full: 'Obliques (sides of the waist)', part: 'core', v: 'f', where: 'Diagonal muscles on each side of your waist.', does: 'Twist and bend your trunk sideways, and stop it from twisting.', daily: 'Turning to reach the back seat, carrying a bag in one hand.', issue: 'Heavy side bends with dumbbells do not slim the waist.', tip: 'Side planks, Pallof presses and one-arm carries.' },
+  { id: 'lats', n: 'Lats', full: 'Lats (latissimus dorsi)', part: 'back', v: 'b', where: 'The widest muscle of your back, from your armpit down to your lower back.', does: 'Pulls your arms down and back.', daily: 'Pulling yourself up, pulling a heavy door towards you.', issue: 'Pulling with only your arms. Think of driving your elbows down and back.', tip: 'Pull-downs, pull-ups and rows. A wider back makes your waist look smaller.' },
+  { id: 'lowback', n: 'Lower back', full: 'Lower back (spinal erectors)', part: 'lowback', v: 'b', where: 'Two long columns of muscle on either side of your spine.', does: 'Keep your spine straight and lift your trunk up.', daily: 'Picking things up, standing tall.', issue: 'Aches after long sitting, or lifting with a rounded back.', tip: 'Bird dogs, back extensions and hip hinges with good form. Stand up and move every 30 to 45 minutes.' },
+  { id: 'glutes', n: 'Glutes', full: 'Glutes (buttocks)', part: 'glutes', v: 'b', where: 'Your buttocks: the large gluteus maximus plus two smaller muscles at the side of the hip.', does: 'Straighten your hip, push you up stairs and keep your pelvis level when you walk.', daily: 'Climbing stairs, getting up from a chair.', issue: 'Long sitting can leave them weak, which puts more strain on the back and knees.', tip: 'Hip thrusts, squats, lunges and step-ups.' },
+  { id: 'quads', n: 'Quads', full: 'Quadriceps (front of thighs)', part: 'quads', v: 'f', where: 'Four muscles on the front of your thigh.', does: 'Straighten your knee.', daily: 'Standing up, climbing stairs, cycling.', issue: 'Knees can complain when you go too heavy or too deep too soon.', tip: 'Squats, leg press, lunges and step-ups. Build depth and weight over weeks.' },
+  { id: 'hips', n: 'Inner thighs', full: 'Inner thighs and hip flexors', part: 'hips', v: 'f', where: 'The inner thigh (adductors) and the front of the hip.', does: 'Bring your legs together and lift your knee.', daily: 'Getting into a car, stepping up onto a ledge.', issue: 'The front of the hip gets tight from sitting all day.', tip: 'Side-lying or machine adduction, and a kneeling hip-flexor stretch after long sitting.' },
+  { id: 'hams', n: 'Hamstrings', full: 'Hamstrings (back of thighs)', part: 'hams', v: 'b', where: 'The back of your thigh, from your sit bone to just below the knee.', does: 'Bend your knee and straighten your hip.', daily: 'Running, bending down to pick something up.', issue: 'They strain in sprints, and feel tight after long sitting.', tip: 'Romanian deadlifts, leg curls and slow Nordic curls, built up gradually.' },
+  { id: 'calves', n: 'Calves', full: 'Calves and shins', part: 'calves', v: 'fb', where: 'The calf at the back of your lower leg and the shin muscle at the front.', does: 'Point your foot down and lift it up.', daily: 'Walking, climbing stairs, standing on tiptoe.', issue: 'Shins can hurt when you add running too fast.', tip: 'Standing and seated calf raises, and toe raises for the shins.' }
+];
+const BMAP_KEY = 'fc.bodyPhoto';
+let bmap = null, bmapSel = null, bmapMode = 'map', bmapPaths = [], bmapImg = null, bmapMem = null, bmapBusy = false;
+const bmDelta = { kcal: 300, wk: 24 };
+const V2 = { add: (a, b) => [a[0] + b[0], a[1] + b[1]], sub: (a, b) => [a[0] - b[0], a[1] - b[1]], mul: (a, k) => [a[0] * k, a[1] * k], len: a => Math.hypot(a[0], a[1]), lerp: (a, b, t) => [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t] };
+const unit = a => { const l = V2.len(a) || 1; return [a[0] / l, a[1] / l]; };
+function smoothPath(pts) { const p = new Path2D(); const n = pts.length; const mid = (a, b) => [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2]; let m = mid(pts[n - 1], pts[0]); p.moveTo(m[0], m[1]); for (let i = 0; i < n; i++) { const c = pts[i], nm = mid(pts[i], pts[(i + 1) % n]); p.quadraticCurveTo(c[0], c[1], nm[0], nm[1]); } p.closePath(); return p; }
+function capsule(a, b, wid, t0 = 0, t1 = 1) {
+  const A = V2.lerp(a, b, t0), B = V2.lerp(a, b, t1), d = unit(V2.sub(B, A)), nrm = [-d[1], d[0]], L = [], R = [], N = 10;
+  for (let i = 0; i <= N; i++) { const s = i / N, c = V2.lerp(A, B, s), h = wid / 2 * Math.pow(Math.sin(Math.PI * Math.min(0.97, Math.max(0.03, s))), 0.6); L.push(V2.add(c, V2.mul(nrm, h))); R.push(V2.sub(c, V2.mul(nrm, h))); }
+  return { path: smoothPath([...L, ...R.reverse()]), ax: d };
+}
+// Builds the muscle shapes from the 33 pose points (pixel coordinates). Front or back view.
+function muscleShapes(P, view, W, H) {
+  const px = i => [P[i][0] * W, P[i][1] * H], vis = i => (P[i][2] ?? 1) > 0.3;
+  const s1 = px(11), s2 = px(12), A = s1[0] < s2[0] ? s1 : s2, B = s1[0] < s2[0] ? s2 : s1, flipS = s1[0] >= s2[0];
+  const side = (l, r) => (flipS ? [px(r), px(l)] : [px(l), px(r)]);
+  const [eA, eB] = side(13, 14), [wA, wB] = side(15, 16), [hA, hB] = side(23, 24), [kA, kB] = side(25, 26), [aA, aB] = side(27, 28);
+  const visA = i => vis(flipS ? i + 1 : i), visB = i => vis(flipS ? i : i + 1);
+  const mid = V2.lerp(A, B, 0.5), hip = V2.lerp(hA, hB, 0.5), w = V2.len(V2.sub(B, A)), r = unit(V2.sub(B, A)), d = unit(V2.sub(hip, mid)), h = V2.len(V2.sub(hip, mid));
+  const Q = (base, u, v) => V2.add(V2.add(base, V2.mul(r, u)), V2.mul(d, v));
+  const out = [];
+  const push = (id, sh) => out.push({ id, path: sh.path, ax: sh.ax });
+  const poly = (id, pts, ax) => out.push({ id, path: smoothPath(pts), ax: ax || d });
+  if (w < 20 || h < 20) return out;
+  const sides = [{ S: A, E: eA, Wr: wA, Hp: hA, K: kA, An: aA, o: -1, ok: visA }, { S: B, E: eB, Wr: wB, Hp: hB, K: kB, An: aB, o: 1, ok: visB }];
+  if (view === 'back') poly('traps', [Q(mid, 0, -0.24 * w), Q(mid, -0.4 * w, 0.02 * w), Q(mid, -0.1 * w, 0.3 * h), Q(mid, 0, 0.62 * h), Q(mid, 0.1 * w, 0.3 * h), Q(mid, 0.4 * w, 0.02 * w)]);
+  else poly('traps', [Q(mid, -0.12 * w, -0.22 * w), Q(mid, -0.4 * w, 0), Q(mid, 0, 0.03 * w), Q(mid, 0.4 * w, 0), Q(mid, 0.12 * w, -0.22 * w)], r);
+  for (const s of sides) {
+    const o = s.o, arm = s.ok(13);
+    push('delts', capsule(V2.add(Q(s.S, o * 0.03 * w, -0.09 * w), [0, 0]), arm ? V2.lerp(s.S, s.E, 0.42) : Q(s.S, o * 0.05 * w, 0.3 * w), 0.24 * w));
+    if (arm) {
+      push(view === 'back' ? 'triceps' : 'biceps', capsule(V2.lerp(s.S, s.E, 0.3), V2.lerp(s.S, s.E, 0.95), 0.16 * w));
+      if (s.ok(15)) push('forearms', capsule(V2.lerp(s.E, s.Wr, 0.03), V2.lerp(s.E, s.Wr, 0.8), 0.14 * w));
+    }
+    if (view === 'back') {
+      poly('lats', [Q(s.S, -o * 0.06 * w, 0.17 * w), Q(s.S, o * 0.02 * w, 0.36 * w), Q(s.Hp, o * 0.06 * w, -0.28 * h), Q(mid, o * 0.06 * w, 0.82 * h), Q(mid, o * 0.09 * w, 0.42 * h)], unit(V2.sub(Q(mid, o * 0.06 * w, 0.82 * h), s.S)));
+      push('lowback', capsule(Q(mid, o * 0.055 * w, 0.55 * h), Q(hip, o * 0.055 * w, -0.02 * h), 0.1 * w));
+      if (s.ok(25)) { const L = V2.len(V2.sub(s.K, s.Hp)); push('glutes', capsule(Q(V2.lerp(hip, s.Hp, 0.55), 0, -0.1 * L), Q(V2.lerp(hip, s.Hp, 0.62), 0, 0.3 * L), 0.36 * w)); push('hams', capsule(V2.lerp(s.Hp, s.K, 0.28), V2.lerp(s.Hp, s.K, 0.95), 0.27 * w)); if (s.ok(27)) push('calves', capsule(V2.lerp(s.K, s.An, 0.05), V2.lerp(s.K, s.An, 0.72), 0.18 * w)); }
+    } else {
+      poly('chest', [Q(mid, o * 0.03 * w, 0.06 * w), Q(s.S, -o * 0.07 * w, 0.08 * w), Q(s.S, -o * 0.03 * w, 0.27 * w), Q(s.S, -o * 0.1 * w, 0.42 * w), Q(mid, o * 0.03 * w, 0.46 * w)], r);
+      const top = 0.5 * w, bot = 0.95 * h;
+      poly('obliques', [Q(mid, o * 0.19 * w, top), Q(s.S, -o * 0.04 * w, 0.48 * w), Q(s.Hp, o * 0.07 * w, -0.2 * h), Q(s.Hp, o * 0.02 * w, -0.02 * h), Q(mid, o * 0.19 * w, bot)], unit(V2.sub(Q(mid, o * 0.19 * w, bot), Q(s.S, -o * 0.04 * w, 0.48 * w))));
+      if (s.ok(25)) {
+        push('quads', capsule(Q(V2.lerp(s.Hp, s.K, 0.07), o * 0.03 * w, 0), V2.lerp(s.Hp, s.K, 0.93), 0.32 * w));
+        push('hips', capsule(Q(V2.lerp(hip, s.Hp, 0.4), 0, 0.06 * h), Q(V2.lerp(s.Hp, s.K, 0.55), -o * 0.11 * w, 0), 0.12 * w));
+        if (s.ok(27)) push('calves', capsule(Q(V2.lerp(s.K, s.An, 0.08), o * 0.01 * w, 0), V2.lerp(s.K, s.An, 0.8), 0.13 * w));
+      }
+    }
+  }
+  if (view !== 'back') { const top = 0.5 * w, bot = 0.93 * h, rows = 4, rh = (bot - top) / rows; for (let i = 0; i < rows; i++) for (const o of [-1, 1]) { const v0 = top + i * rh + rh * 0.08, v1 = top + (i + 1) * rh - rh * 0.08, u0 = o * 0.02 * w, u1 = o * 0.17 * w; poly('abs', [Q(mid, u0, v0), Q(mid, u1, v0), Q(mid, u1, v1), Q(mid, u0, v1)], d); } }
+  return out;
+}
+function drawMuscles(ctx, shapes, W) {
+  const lw = Math.max(1, W / 500);
+  for (const s of shapes) {
+    const on = s.id === bmapSel;
+    ctx.save(); ctx.fillStyle = on ? 'rgba(255,96,64,0.62)' : 'rgba(214,52,44,0.36)'; ctx.fill(s.path);
+    ctx.clip(s.path); ctx.strokeStyle = on ? 'rgba(255,235,225,0.45)' : 'rgba(255,215,205,0.22)'; ctx.lineWidth = lw;
+    const ax = s.ax, n = [-ax[1], ax[0]], step = Math.max(4, W / 90);
+    ctx.beginPath(); for (let k = -60; k <= 60; k++) { const o = [n[0] * k * step, n[1] * k * step]; ctx.moveTo(o[0] - ax[0] * W + bmCenter[0], o[1] - ax[1] * W + bmCenter[1]); ctx.lineTo(o[0] + ax[0] * W + bmCenter[0], o[1] + ax[1] * W + bmCenter[1]); } ctx.stroke();
+    ctx.restore(); ctx.save(); ctx.strokeStyle = on ? '#fff' : 'rgba(255,190,180,0.55)'; ctx.lineWidth = on ? lw * 2.5 : lw; ctx.stroke(s.path); ctx.restore();
+  }
+}
+let bmCenter = [0, 0];
+// Gently widens or narrows the waist area of the photo. Used only for the rough preview, never saved.
+function warpWaist(src, P, F) {
+  const W = src.width, H = src.height, c = document.createElement('canvas'); c.width = W; c.height = H; const x = c.getContext('2d'); x.drawImage(src, 0, 0);
+  if (Math.abs(F - 1) < 0.004) return c;
+  const pt = i => [P[i][0] * W, P[i][1] * H], mid = V2.lerp(pt(11), pt(12), 0.5), hip = V2.lerp(pt(23), pt(24), 0.5), w = V2.len(V2.sub(pt(12), pt(11))), h = hip[1] - mid[1];
+  if (w < 20 || h < 20) return c;
+  const knee = (P[25][2] ?? 1) > 0.3 ? V2.lerp(pt(25), pt(26), 0.5)[1] : hip[1] + h;
+  const yTop = Math.max(0, Math.round(mid[1] + 0.2 * h)), yPk = hip[1] - 0.22 * h, yBot = Math.min(H - 1, Math.round(hip[1] + 0.4 * (knee - hip[1])));
+  const R = 1.0 * w, x0 = Math.max(0, Math.floor(Math.min(mid[0], hip[0]) - R - 2)), x1 = Math.min(W, Math.ceil(Math.max(mid[0], hip[0]) + R + 2));
+  if (yBot <= yTop || x1 <= x0) return c;
+  const sm = t => { t = Math.max(0, Math.min(1, t)); return t * t * (3 - 2 * t); };
+  const img = x.getImageData(x0, yTop, x1 - x0, yBot - yTop + 1), o = x.createImageData(img.width, img.height), sd = img.data, od = o.data, IW = img.width;
+  for (let y = 0; y < img.height; y++) {
+    const yy = yTop + y, b = yy < yPk ? sm((yy - yTop) / (yPk - yTop)) : sm((yBot - yy) / (yBot - yPk)), Fy = 1 + (F - 1) * b;
+    const cx = mid[0] + (hip[0] - mid[0]) * Math.max(0, Math.min(1, (yy - mid[1]) / h)) - x0;
+    for (let xx = 0; xx < IW; xx++) {
+      const u = (xx - cx) / R, au = Math.abs(u); let us = u;
+      if (au < 1) { const s = 1 + (Fy - 1) * (1 - sm((au - 0.55) / 0.45)); us = u / s; }
+      const sx = Math.max(0, Math.min(IW - 1.001, cx + us * R)), ix = Math.floor(sx), f = sx - ix, a = (y * IW + ix) * 4, bb = a + 4, q = (y * IW + xx) * 4;
+      for (let k = 0; k < 4; k++) od[q + k] = sd[a + k] * (1 - f) + sd[bb + k] * f;
+    }
+  }
+  x.putImageData(o, x0, yTop); return c;
+}
+function bmNums() {
+  const p = profile(), kg = +p.pWeight, cm = +p.pHeight, age = +p.pAge, t = foodTargets();
+  if (!kg || !cm || !age || !t) return null;
+  const act = { Sitting: 1.2, Light: 1.375, Moderate: 1.55, Very: 1.725 }[p.pAct] || 1.375;
+  return { kg, cm, age, fem: p.pSex === 'Female', act, tdee: t.tdee };
+}
+function bmLogAvg() {
+  const days = []; const h = store.get('fc.foodHist') || {};
+  for (const k of Object.keys(h).sort().reverse().slice(0, 14)) { const s = daySums(h[k]); if (s.kcal > 400) days.push(s.kcal); }
+  return days.length >= 3 ? { n: days.length, kcal: Math.round(days.reduce((a, b) => a + b, 0) / days.length) } : null;
+}
+function bmChange() { const N = bmNums(); if (!N) return null; const pr = projectWeight(N, N.tdee + bmDelta.kcal, bmDelta.wk); const dW = pr[pr.length - 1].w - N.kg; const F = Math.max(0.85, Math.min(1.15, Math.sqrt(Math.max(0.2, 1 + 1.6 * dW / N.kg)))); return { dW, F, N }; }
+function bmDraw() {
+  const cv = $('bmCv'); if (!cv || !bmapImg || !bmap) return;
+  const W = bmapImg.width, H = bmapImg.height; cv.width = W; cv.height = H; const x = cv.getContext('2d');
+  const ch = bmapMode === 'future' ? bmChange() : null;
+  x.drawImage(ch ? warpWaist(bmapImg, bmap.pts, ch.F) : bmapImg, 0, 0);
+  bmCenter = [W / 2, H / 2];
+  bmapPaths = bmapMode === 'map' ? muscleShapes(bmap.pts, bmap.view, W, H) : [];
+  if (bmapMode === 'map') drawMuscles(x, bmapPaths, W);
+  const sel = bmapMode === 'map' && bmapSel && MUSCLES.find(m => m.id === bmapSel);
+  const tag = ch ? 'Rough visual estimate, not a prediction' : sel ? sel.n : '';
+  if (tag) { const fs = Math.max(14, Math.round(W / 26)); x.font = `600 ${fs}px Inter, sans-serif`; const tw = x.measureText(tag).width + fs; x.fillStyle = 'rgba(0,0,0,0.6)'; x.fillRect((W - tw) / 2, H - fs * 2.2, tw, fs * 1.7); x.fillStyle = '#fff'; x.textAlign = 'center'; x.fillText(tag, W / 2, H - fs * 0.95); x.textAlign = 'start'; }
+}
+function bmPick(id, fromTap) {
+  bmapSel = bmapSel === id && fromTap ? null : id; bmDraw();
+  const d = document.querySelector(`#bmList details[data-m="${id}"]`); if (d && bmapSel) { d.open = true; if (fromTap) { const r = d.getBoundingClientRect(); if (r.top > innerHeight - 60 || r.top < 0) d.scrollIntoView({ block: 'nearest', behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' }); } }
+  const cap = $('bmCap'); if (cap) cap.textContent = bmapSel ? `${MUSCLES.find(m => m.id === bmapSel).full}. Its details are open below.` : 'Tap a muscle on your photo to see what it does.';
+}
+function bmLoadSaved() {
+  if (bmapMem) return Promise.resolve(bmapMem);
+  const s = store.get(BMAP_KEY); if (!s || !s.jpeg || !Array.isArray(s.pts)) return Promise.resolve(null);
+  return new Promise(res => { const im = new Image(); im.onload = () => { const c = document.createElement('canvas'); c.width = im.naturalWidth; c.height = im.naturalHeight; c.getContext('2d').drawImage(im, 0, 0); bmapImg = c; bmap = s; bmapMem = s; res(s); }; im.onerror = () => res(null); setTimeout(() => res(bmap), 5000); im.src = s.jpeg; });
+}
+async function bmAddPhoto(file) {
+  if (!file || bmapBusy) return; bmapBusy = true; const st = $('bmStatus'); st.hidden = false; st.textContent = 'Finding your shoulders, hips and knees on this phone. The first time, the pose model downloads, then it works offline.';
+  try {
+    const c = await loadImage(file); let lm;
+    try { lm = await setMode('IMAGE'); } catch { st.textContent = 'The pose model did not load. Check your internet connection and try again. Your photo was not saved.'; return; }
+    const lms = lm.detect(c)?.landmarks?.[0];
+    if (!lms) { st.textContent = 'I could not find a whole body. Stand back so your head to knees are in the photo, arms a little away from your sides, then try again.'; return; }
+    const pts = lms.map(p => [+p.x.toFixed(4), +p.y.toFixed(4), +(p.visibility ?? 1).toFixed(2)]);
+    const view = $('bmView').querySelector('[aria-pressed="true"]')?.dataset.v || 'front';
+    const prev = store.get(BMAP_KEY);
+    bmap = { jpeg: c.toDataURL('image/jpeg', 0.82), pts, view, t: Date.now() }; bmapImg = c; bmapMem = bmap; bmapSel = null; bmapMode = 'map';
+    try { store.set(BMAP_KEY, bmap); st.hidden = true; } catch { st.textContent = 'This phone\'s storage for the app is full, so the photo is kept only until you close the app.'; }
+    if (prev) undoOffer('Photo replaced', () => { store.set(BMAP_KEY, prev); bmapMem = null; bmap = null; bmapImg = null; renderMap(); });
+    renderMap();
+  } catch (e) { st.textContent = 'That photo could not be read. Try a JPG or PNG photo.'; }
+  finally { bmapBusy = false; }
+}
+function exForPart(part, lv, n = 4) {
+  const all = EXERCISES.filter(e => e.id !== 'auto' && (e.m || []).includes(part));
+  const L = e => LEVELS.indexOf(exLevel(e.id));
+  const fit = all.filter(e => L(e) <= lv).sort((a, b) => L(b) - L(a));
+  return { list: (fit.length ? fit : all).slice(0, n), total: all.length };
+}
+async function renderMap() {
+  const box = $('lMap'); if (!box) return; box.textContent = '';
+  await bmLoadSaved();
+  box.append(el('h2', 'sec', 'Muscle map'));
+  box.append(el('p', '', 'Add a photo of yourself and see where each muscle sits on your own body. Tap a muscle to learn what it does and how to train it.'));
+  const pn = el('p', 'privnote'); pn.innerHTML = '<span aria-hidden="true">🔒</span><span>Your photo is read on this phone and saved only in this browser. It is never uploaded. <button type="button" data-priv>How privacy works</button></span>'; box.append(pn);
+  const card = el('div', 'card bmcard');
+  const vrow = el('div', 'pills'); vrow.id = 'bmView'; vrow.setAttribute('role', 'group'); vrow.setAttribute('aria-label', 'Which side the photo shows');
+  for (const [k, n] of [['front', 'Front photo'], ['back', 'Back photo']]) { const b = el('button', '', n); b.type = 'button'; b.dataset.v = k; b.setAttribute('aria-pressed', (bmap ? bmap.view : 'front') === k); b.addEventListener('click', () => { vrow.querySelectorAll('button').forEach(x => x.setAttribute('aria-pressed', x === b)); if (bmap) { bmap.view = k; bmapSel = null; try { store.set(BMAP_KEY, bmap); } catch {} renderMap(); } }); vrow.append(b); }
+  card.append(vrow);
+  const st = el('p', 'small'); st.id = 'bmStatus'; st.setAttribute('aria-live', 'polite'); st.hidden = true;
+  if (bmap) {
+    const tabs = el('div', 'pills'); tabs.setAttribute('role', 'group'); tabs.setAttribute('aria-label', 'Show');
+    for (const [k, n] of [['map', 'Muscles'], ['photo', 'Photo only'], ['future', 'If I keep eating this']]) { const b = el('button', '', n); b.type = 'button'; b.setAttribute('aria-pressed', bmapMode === k); b.addEventListener('click', () => { bmapMode = k; renderMap(); }); tabs.append(b); }
+    card.append(tabs);
+    const cv = el('canvas', 'bmcv'); cv.id = 'bmCv'; cv.setAttribute('role', 'img'); cv.setAttribute('aria-label', bmapMode === 'future' ? 'Your photo with the waist gently changed as a rough estimate' : 'Your photo with muscles drawn on it');
+    cv.addEventListener('click', e => {
+      if (bmapMode !== 'map') return; const r = cv.getBoundingClientRect(), x = (e.clientX - r.left) * cv.width / r.width, y = (e.clientY - r.top) * cv.height / r.height, ctx = cv.getContext('2d');
+      const hit = [...bmapPaths].reverse().find(s => ctx.isPointInPath(s.path, x, y)); if (hit) bmPick(hit.id, true);
+    });
+    card.append(cv);
+    if (bmapMode === 'map') { const cap = el('p', 'small'); cap.id = 'bmCap'; cap.setAttribute('aria-live', 'polite'); card.append(cap); const miss = []; const P = bmap.pts; if ((P[25]?.[2] ?? 1) < 0.3) miss.push('legs'); if ((P[13]?.[2] ?? 1) < 0.3) miss.push('arms'); if (miss.length) card.append(el('p', 'note', `Your ${miss.join(' and ')} are not clear in this photo, so those muscles are not drawn.`)); }
+    if (bmapMode === 'future') card.append(bmFuture());
+    const acts = el('div', 'row');
+    const re = el('label', 'b'); re.append(document.createTextNode('New photo'), Object.assign(el('input'), { type: 'file', accept: 'image/*' })); re.querySelector('input').addEventListener('change', e => { bmAddPhoto(e.target.files[0]); e.target.value = ''; });
+    const del = el('button', 'linkish', 'Delete photo'); del.type = 'button';
+    del.addEventListener('click', () => { const prev = store.get(BMAP_KEY) || bmap; store.set(BMAP_KEY, null); try { localStorage.removeItem(BMAP_KEY); } catch {} bmap = null; bmapImg = null; bmapMem = null; bmapSel = null; renderMap(); undoOffer('Photo deleted from this phone', () => { if (prev) { try { store.set(BMAP_KEY, prev); } catch {} } renderMap(); }); });
+    acts.append(re, del); card.append(st, acts);
+  } else {
+    const em = el('div', 'empty bmempty'); em.append(el('b', '', 'No photo yet'), el('span', '', 'Stand straight in fitted clothes, arms a little away from your sides, head to knees in the frame. A timer or a friend helps.'));
+    card.append(em, st);
+    const acts = el('div', 'row');
+    for (const [txt, cls, cap] of [['Take photo', 'b p', true], ['Choose photo', 'b', false]]) { const l = el('label', cls); const i = Object.assign(el('input'), { type: 'file', accept: 'image/*' }); if (cap) i.setAttribute('capture', 'environment'); i.addEventListener('change', e => { bmAddPhoto(e.target.files[0]); e.target.value = ''; }); l.append(document.createTextNode(txt), i); acts.append(l); }
+    card.append(acts);
+  }
+  box.append(card);
+  box.append(el('h3', 'mgroup', 'Every muscle group, in detail'));
+  const lv = lvlOf(), list = el('div'); list.id = 'bmList';
+  const weekly = ['6 to 10 hard sets a week', '10 to 15 hard sets a week', '10 to 20 hard sets a week', '10 to 20 hard sets a week, planned in blocks'][lv];
+  for (const m of MUSCLES) {
+    const d = el('details', 'nucard hcard'); d.dataset.m = m.id; const sm = el('summary'); const tw = el('span', 'htw'); tw.append(el('span', '', m.full), el('span', 'nick', m.v === 'f' ? 'Front' : m.v === 'b' ? 'Back' : 'Front and back')); sm.append(tw); d.append(sm);
+    for (const [k, v] of [['Where it is: ', m.where], ['What it does: ', m.does], ['In daily life: ', m.daily], ['Common problem: ', m.issue], ['Tip: ', m.tip], [`For you as ${/^[aeiou]/i.test(LEVELS[lv]) ? 'an' : 'a'} ${LEVELS[lv].toLowerCase()}: `, `about ${weekly}, spread over 2 or 3 days.`]]) { const p = el('p'); p.append(el('b', '', k), document.createTextNode(v)); d.append(p); }
+    const ex = exForPart(m.part, lv);
+    if (ex.list.length) {
+      const w = el('div', 'wlinks'); w.append(el('span', 'small', 'Try:'));
+      for (const e of ex.list) { const b = el('button', 'linkish', e.name); b.type = 'button'; b.addEventListener('click', () => goExercise(e.id)); w.append(b); }
+      const all = el('button', 'linkish', `See all ${ex.total} in Train`); all.type = 'button'; all.addEventListener('click', () => { exCat = 'All'; exPart = m.part; store.set('fc.cat', 'All'); store.set('fc.part', m.part); $('exFind').value = ''; buildCats(); buildParts(); buildList(true); showTab('train'); scrollTo(0, 0); }); w.append(all);
+      d.append(w);
+    }
+    if (bmap) { const sh = el('button', 'linkish', 'Show it on my photo'); sh.type = 'button'; sh.addEventListener('click', () => { const on = m.v === 'fb' || (m.v === 'f') === (bmap.view !== 'back'); if (!on) { toast(`${m.n} show on a ${m.v === 'f' ? 'front' : 'back'} photo.`); return; } bmapMode = 'map'; renderMap().then(() => { bmPick(m.id); $('bmCv')?.scrollIntoView({ block: 'center' }); }); }); d.append(sh); }
+    d.addEventListener('toggle', () => { if (d.open && bmap && bmapMode === 'map' && bmapSel !== m.id && (m.v === 'fb' || (m.v === 'f') === (bmap.view !== 'back'))) { bmapSel = m.id; bmDraw(); const cap = $('bmCap'); if (cap) cap.textContent = `${m.full} is lit up on your photo.`; } });
+    list.append(d);
+  }
+  box.append(list);
+  box.append(el('p', 'note', 'Muscle shapes are placed from your joint positions, so they show roughly where each muscle sits, not its exact size.'));
+  if (bmap) { bmDraw(); if (bmapMode === 'map') bmPick(bmapSel, false); }
+}
+function bmFuture() {
+  const w = el('div', 'bmfut');
+  const N = bmNums();
+  if (!N) { w.append(el('p', 'note', 'Add your height, weight and age in your profile to see this estimate.')); return w; }
+  const lg = bmLogAvg();
+  const out = el('p', 'big'); out.setAttribute('aria-live', 'polite');
+  const lab1 = el('label', '', ''), r1 = Object.assign(el('input'), { type: 'range', min: -1000, max: 1000, step: 50, value: bmDelta.kcal }); r1.setAttribute('aria-label', 'Calories a day over or under what you burn');
+  const lab2 = el('label', '', ''), r2 = Object.assign(el('input'), { type: 'range', min: 4, max: 52, step: 4, value: bmDelta.wk }); r2.setAttribute('aria-label', 'Number of weeks');
+  const t1 = el('span'), t2 = el('span');
+  const upd = (redraw = true) => {
+    const k = bmDelta.kcal; t1.textContent = k === 0 ? 'Eating about what you burn' : `${Math.abs(k)} kcal a day ${k > 0 ? 'more' : 'less'} than you burn`;
+    t2.textContent = `For ${bmDelta.wk} weeks`;
+    const ch = bmChange(); const dW = ch.dW;
+    out.textContent = Math.abs(dW) < 0.3 ? 'Roughly no change in weight.' : `Roughly ${dW > 0 ? '+' : '−'}${showKg(Math.abs(dW))} in ${bmDelta.wk} weeks, mostly ${dW > 0 ? 'fat gained' : 'fat lost'} unless you are lifting and eating enough protein.`;
+    if (redraw) bmDraw();
+  };
+  r1.addEventListener('input', () => { bmDelta.kcal = +r1.value; upd(); }); r2.addEventListener('input', () => { bmDelta.wk = +r2.value; upd(); });
+  lab1.append(t1, r1); lab2.append(t2, r2); w.append(lab1, lab2, out);
+  if (lg) { const b = el('button', 'linkish', `Use my food log (last ${lg.n} days: about ${lg.kcal} kcal a day)`); b.type = 'button'; b.addEventListener('click', () => { bmDelta.kcal = Math.max(-1000, Math.min(1000, Math.round((lg.kcal - N.tdee) / 50) * 50)); r1.value = bmDelta.kcal; upd(); }); w.append(b); }
+  else w.append(el('p', 'small', 'Log your food for 3 or more days and you can use your own average here.'));
+  w.append(el('p', 'note', `Your burn is estimated at about ${N.tdee} kcal a day from your profile. The weight uses the same model as The math, which slows as your body adapts. The photo is only bent gently around the waist to show the direction of change. Real bodies store and lose fat in their own pattern, and training, sleep and genes all play a part. It is not a prediction of how you will look.`));
+  upd(false);
+  return w;
+}
+
+const LPANELS = [['body', 'Your body'], ['map', 'Muscle map'], ['journey', 'Your journey'], ['temple', 'Body comic'], ['mind', 'Mind and cravings'], ['myths', 'Myth or proven'], ['reps', 'Reps and sets'], ['math', 'The math'], ['eat', 'Eat for your goal'], ['styles', 'Diet styles']];
 let lpCur = null;
 function learnGo(name, noScroll) {
   if (!LPANELS.some(x => x[0] === name)) name = 'body';
   lpCur = name; store.set('fc.learnP', name);
   document.querySelectorAll('#tab-learn div[data-lp]').forEach(d => (d.hidden = d.dataset.lp !== name));
   $('lChips').querySelectorAll('button').forEach(b => b.setAttribute('aria-selected', b.dataset.lp === name));
-  if (name === 'math') renderMath(); else if (name === 'eat') renderEat(); else if (name === 'styles') renderStyles(); else if (name === 'journey') renderJourneyLearn(); else if (name === 'temple') renderTemple(); else if (name === 'mind') renderMind(); else if (name === 'myths') renderMyths(); else if (name === 'reps') renderReps(); else if (name === 'body') renderBodyMore();
+  if (name === 'math') renderMath(); else if (name === 'eat') renderEat(); else if (name === 'styles') renderStyles(); else if (name === 'journey') renderJourneyLearn(); else if (name === 'temple') renderTemple(); else if (name === 'mind') renderMind(); else if (name === 'myths') renderMyths(); else if (name === 'reps') renderReps(); else if (name === 'map') renderMap(); else if (name === 'body') renderBodyMore();
   if (!noScroll && curTab !== 'learn') showTab('learn');
   if (!noScroll) { const top = $('lChips').getBoundingClientRect().top + scrollY - 70; if (scrollY > top) scrollTo(0, Math.max(0, top)); }
 }

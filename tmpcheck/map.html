@@ -1,0 +1,22 @@
+<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>map check</title>
+<style>body{margin:0;font:12px sans-serif}#s{padding:4px;background:#ffd}iframe{border:0;width:100%;height:1400px}</style>
+<div id="s">starting</div><iframe id="f" src="../index.html?v=map#learn"></iframe>
+<script>
+const S=t=>document.getElementById('s').textContent=t, sp=new URLSearchParams(location.search);
+const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+(async()=>{
+  const q=sp.get('q')||'man standing full body front view', idx=+(sp.get('i')||0);
+  const u='https://commons.wikimedia.org/w/api.php?action=query&format=json&origin=*&generator=search&gsrnamespace=6&gsrlimit=20&gsrsearch='+encodeURIComponent(q+' filetype:bitmap')+'&prop=imageinfo&iiprop=url|size|mime&iiurlwidth=800';
+  const j=await (await fetch(u)).json(); const ps=Object.values((j.query||{}).pages||{}).sort((a,b)=>a.index-b.index).filter(p=>p.imageinfo&&/jpeg|png/.test(p.imageinfo[0].mime)&&p.imageinfo[0].height>p.imageinfo[0].width*1.2);
+  const pick=ps[idx]; if(!pick){S('no image');return;} S('using '+pick.title+' ('+ps.length+' found)');
+  const blob=await (await fetch(pick.imageinfo[0].thumburl)).blob();
+  const f=document.getElementById('f'); await sleep(2500); const w=f.contentWindow, d=w.document;
+  [...d.querySelectorAll('#lChips button')].find(b=>b.dataset.lp==='map').click(); await sleep(400);
+  if(sp.get('view')==='back') [...d.querySelectorAll('#bmView button')][1].click();
+  const inp=[...d.querySelectorAll('#lMap input[type=file]')].pop(); const dt=new w.DataTransfer(); dt.items.add(new w.File([blob],'p.jpg',{type:blob.type})); inp.files=dt.files; inp.dispatchEvent(new w.Event('change',{bubbles:true}));
+  for(let i=0;i<60;i++){ await sleep(1000); const st=d.getElementById('bmStatus'); if(d.getElementById('bmCv')) {S(document.getElementById('s').textContent+' | drawn'); break;} if(st&&!st.hidden) S('status: '+st.textContent.slice(0,90)); }
+  const sel=sp.get('sel'); if(sel){ const det=d.querySelector(`#bmList details[data-m="${sel}"]`); det.open=true; }
+  const mode=sp.get('mode'); if(mode){ [...d.querySelectorAll('.bmcard .pills')][1].querySelectorAll('button')[mode==='future'?2:1].click(); }
+  d.getElementById('lMap').scrollIntoView();
+})().catch(e=>S('error '+e.message));
+</script>
