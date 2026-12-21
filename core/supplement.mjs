@@ -28,6 +28,12 @@ export const SUPP_GOAL = {
     long: 'For lean muscle and fat loss: ashwagandha has no calories and no shown effect on fat loss. Small studies suggest less stress and better sleep, which helps recovery.' },
   probiotic: { short: 'No direct effect on muscle or fat loss.',
     long: 'For lean muscle and fat loss: probiotics have no calories and no proven effect on muscle or fat loss.' },
+  vitd3: { daily: true, short: 'No calories. Helps if your level is low, which is common in India.',
+    long: 'For lean muscle and fat loss: vitamin D3 has no calories and doesn\'t burn fat. If your blood level is low, topping it up helps your bones and muscles work normally. Take it with a meal that has some fat in it, and let a blood test set your dose.' },
+  vitb12: { daily: true, short: 'No calories. Helps if you are low, more common if you eat little meat.',
+    long: 'For lean muscle and fat loss: B12 has no calories and doesn\'t burn fat or give energy on its own. If you are low, which is more common in vegetarians, it helps your blood and nerves work normally. A blood test shows if you need it.' },
+  omega3: { daily: true, short: 'About 9 kcal a capsule. No direct fat burning.',
+    long: 'For lean muscle and fat loss: each capsule adds about 9 kcal of fat and doesn\'t burn fat on its own. It may help heart health, mainly if you eat little fish. Take it with a meal.' },
   glucosamine: { short: 'No effect on muscle or fat. Mixed results for knee pain.',
     long: 'For lean muscle and fat loss: glucosamine has no calories and no effect on muscle or fat. Results for knee pain are mixed.' }
 };

@@ -465,6 +465,7 @@ dialog#howDlg h3{margin:16px 0 6px;font-size:16px}
 .figs svg{width:100%;height:auto;display:block;max-height:180px}
 .figs figcaption{font:600 13px Inter,sans-serif;color:var(--mute);text-align:center;margin-top:4px}
 .howm{margin:6px 0}
+.vitlist{display:grid;gap:8px}.vitrow{display:flex;align-items:center;gap:12px;width:100%;text-align:left;background:var(--s2);border:1px solid var(--line);border-radius:12px;padding:10px 12px;color:var(--ink);font:inherit;cursor:pointer}.vitrow .bx{flex:none;width:24px;height:24px;border-radius:7px;border:2px solid var(--line);display:grid;place-items:center}.vitrow.on .bx{background:var(--acc);border-color:var(--acc)}.vitrow.on .bx::after{content:"";width:10px;height:6px;border-left:2.5px solid #111;border-bottom:2.5px solid #111;transform:rotate(-45deg) translate(1px,-1px)}.vitrow b{display:block;font-size:15px}.vitrow small{color:var(--mut);font-size:13px}.vitset{display:grid;gap:10px;margin-top:10px}.vitset label{display:flex;justify-content:space-between;align-items:center;gap:10px;font-size:14px}.vitset input[type=text]{width:9em;background:var(--s2);border:1px solid var(--line);border-radius:8px;color:var(--ink);padding:6px 8px;font:inherit}.vittest{margin-top:10px;padding:10px 12px;border-radius:12px;background:rgba(120,190,255,.1);font-size:14px}.vittest p{margin:0 0 4px}
 ul.ticks,ul.crosses{list-style:none;padding:0;margin:0}
 ul.ticks li,ul.crosses li{position:relative;padding:6px 0 6px 26px;font-size:15px}
 ul.ticks li::before{content:"";position:absolute;left:2px;top:10px;width:12px;height:7px;border-left:2.5px solid var(--good);border-bottom:2.5px solid var(--good);transform:rotate(-45deg)}
@@ -700,6 +701,16 @@ details.wlog{margin:10px 0 0}details.wlog summary{font-size:14px;color:var(--mut
       <div><div class="ring2" id="hKcalRing" style="--c:var(--kcal)"><span><b id="hKcal">0</b><small>kcal</small></span></div><p>Calories<span id="hKcalOf">add profile</span></p></div>
       <div><div class="ring2" id="hProtRing" style="--c:var(--prot)"><span><b id="hProt">0</b><small>g</small></span></div><p>Protein<span id="hProtOf">add profile</span></p></div>
       <div><div class="ring2" id="hWaterRing" style="--c:var(--water)"><span><b id="hWater">0</b><small>litres</small></span></div><p>Water<span id="hWaterOf">add profile</span></p></div>
+    </div>
+  </div>
+  <div class="card vitcard" id="hVit">
+    <div class="cardhead"><h3>Vitamins today</h3><button class="linkish" id="hVitSet" type="button" aria-expanded="false">Edit</button></div>
+    <div class="vitlist" id="hVitList"></div>
+    <p class="small" id="hVitFat">Take D3 and omega-3 with a meal that has some fat in it.</p>
+    <div class="vitset" id="hVitSetBox" hidden></div>
+    <div class="vittest" id="hVitTest" hidden>
+      <p><b>Get a blood test first:</b> vitamin D, B12, iron and thyroid. The result tells you the right dose.</p>
+      <button class="linkish quiet" id="hVitTestDone" type="button">Done, hide this</button>
     </div>
   </div>
   <div class="tiles">
@@ -2964,6 +2975,12 @@ const SUPP_GOAL = {
     long: 'For lean muscle and fat loss: ashwagandha has no calories and no shown effect on fat loss. Small studies suggest less stress and better sleep, which helps recovery.' },
   probiotic: { short: 'No direct effect on muscle or fat loss.',
     long: 'For lean muscle and fat loss: probiotics have no calories and no proven effect on muscle or fat loss.' },
+  vitd3: { daily: true, short: 'No calories. Helps if your level is low, which is common in India.',
+    long: 'For lean muscle and fat loss: vitamin D3 has no calories and doesn\'t burn fat. If your blood level is low, topping it up helps your bones and muscles work normally. Take it with a meal that has some fat in it, and let a blood test set your dose.' },
+  vitb12: { daily: true, short: 'No calories. Helps if you are low, more common if you eat little meat.',
+    long: 'For lean muscle and fat loss: B12 has no calories and doesn\'t burn fat or give energy on its own. If you are low, which is more common in vegetarians, it helps your blood and nerves work normally. A blood test shows if you need it.' },
+  omega3: { daily: true, short: 'About 9 kcal a capsule. No direct fat burning.',
+    long: 'For lean muscle and fat loss: each capsule adds about 9 kcal of fat and doesn\'t burn fat on its own. It may help heart health, mainly if you eat little fish. Take it with a meal.' },
   glucosamine: { short: 'No effect on muscle or fat. Mixed results for knee pain.',
     long: 'For lean muscle and fat loss: glucosamine has no calories and no effect on muscle or fat. Results for knee pain are mixed.' }
 };
@@ -5873,8 +5890,50 @@ $('askToday').addEventListener('click', () => {
 });
 
 // ---------- home dashboard ----------
+// ---------- daily vitamins on Home: a tick logs the supplement to today's food log, so streaks match the food log ----------
+const VITS = [['vitd3', 'Vitamin D3'], ['vitb12', 'Vitamin B12'], ['omega3', 'Omega-3 fish oil', true]];
+const vitPlan = () => ({ omega: false, dose: {}, ...(store.get('fc.vitPlan') || {}) });
+function renderVit() {
+  const box = $('hVitList'); if (!box) return;
+  const plan = vitPlan(), log = foodLog(), today = dkeyOf(new Date()); box.textContent = '';
+  for (const [id, name, opt] of VITS) {
+    if (opt && !plan.omega) continue;
+    const on = log.items.some(x => x.id === id), st = streak(loggedDays(id), today), dose = (plan.dose[id] || '').trim();
+    const b = document.createElement('button'); b.type = 'button'; b.className = 'vitrow' + (on ? ' on' : ''); b.setAttribute('aria-pressed', on);
+    const bx = document.createElement('span'); bx.className = 'bx'; const t = document.createElement('span');
+    const nm = document.createElement('b'); nm.textContent = dose ? `${name}, ${dose}` : name;
+    const sm = document.createElement('small'); sm.textContent = st.n > 1 ? `${st.n} days in a row${st.today ? '' : ' up to yesterday'}` : on ? 'Taken today' : 'Tap when you take it';
+    t.append(nm, sm); b.append(bx, t);
+    b.addEventListener('click', () => {
+      const l = foodLog(), i = l.items.findIndex(x => x.id === id);
+      if (i >= 0) l.items.splice(i, 1); else l.items.push({ id, n: 1, time: new Date().toTimeString().slice(0, 5), photo: null });
+      setDayLog(null, l); renderFood(); renderVit();
+    });
+    box.append(b);
+  }
+  $('hVitFat').textContent = plan.omega ? 'Take D3 and omega-3 with a meal that has some fat in it.' : 'Take D3 with a meal that has some fat in it.';
+  $('hVitTest').hidden = !!store.get('fc.vitTestDone');
+}
+function renderVitSet() {
+  const box = $('hVitSetBox'), plan = vitPlan(); box.textContent = '';
+  const om = document.createElement('label'); om.textContent = 'Also track omega-3';
+  const cb = document.createElement('input'); cb.type = 'checkbox'; cb.checked = plan.omega;
+  cb.addEventListener('change', () => { store.set('fc.vitPlan', { ...vitPlan(), omega: cb.checked }); renderVit(); renderVitSet(); });
+  om.append(cb); box.append(om);
+  for (const [id, name, opt] of VITS) {
+    if (opt && !plan.omega) continue;
+    const l = document.createElement('label'); l.textContent = `My ${name} dose`;
+    const inp = document.createElement('input'); inp.type = 'text'; inp.maxLength = 30; inp.placeholder = 'from your label'; inp.value = plan.dose[id] || ''; inp.setAttribute('aria-label', `Your ${name} dose`);
+    inp.addEventListener('change', () => { const p = vitPlan(); p.dose = { ...p.dose, [id]: inp.value.trim() }; store.set('fc.vitPlan', p); renderVit(); });
+    l.append(inp); box.append(l);
+  }
+  const n = document.createElement('p'); n.className = 'small'; n.textContent = 'Your doctor sets the dose from your blood test. Each tick also goes in your food log.'; box.append(n);
+}
+$('hVitSet').addEventListener('click', () => { const b = $('hVitSetBox'), open = b.hidden; b.hidden = !open; $('hVitSet').setAttribute('aria-expanded', open); $('hVitSet').textContent = open ? 'Done' : 'Edit'; if (open) renderVitSet(); });
+$('hVitTestDone').addEventListener('click', () => { store.set('fc.vitTestDone', Date.now()); renderVit(); });
 function renderHome() {
   if (!window.__homeReady) return;
+  renderVit();
   if (window.__jReady) { renderHomeJourney(); homeCoachLine(); }
   const p = profile(), t = foodTargets(), log = foodLog(), sum = { kcal: 0, p: 0 };
   for (const it of log.items) { const fd = portion(it); if (fd) { sum.kcal += fd.kcal * it.n; sum.p += fd.p * it.n; } }
