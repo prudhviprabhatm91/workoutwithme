@@ -19,3 +19,9 @@ export function buildManualSets(input, today) {
   for (let i = 0; i < sets; i++) recs.push({ v: MANUAL_SCHEMA, manual: true, date, time, ex: ex.id, name: ex.name, timed, reps: timed ? 0 : reps, seconds: timed ? reps : null, partial: 0, score: null, kg: timed ? null : kgR, cue: null, setNo: i + 1 });
   return { recs, sets, reps, kg: kgR };
 }
+// one calorie figure for typed-in sets, used by both the preview and the save, so they always agree:
+// the first set has no rest before it, each later one counts `rest` seconds of rest
+export function manualKcal(recs, kcalOf, rest = 90) {
+  const each = recs.map((r, i) => { const k = kcalOf(r, i ? rest : 0); return k == null || !Number.isFinite(k) ? null : Math.round(k * 10) / 10; });
+  return { each, total: each.reduce((a, k) => a + (k || 0), 0), known: each.some(k => k != null) };
+}

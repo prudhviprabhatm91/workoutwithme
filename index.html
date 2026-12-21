@@ -297,7 +297,7 @@ body:not(.ai) .needs-ai{display:none!important}
 .install b{font-size:16px}
 .install .b{flex:none;min-height:44px;padding:8px 16px}
 ol.isteps{margin:10px 0 0;padding-left:20px}ol.isteps li{margin:6px 0}
-.topbar .tbtn{margin-left:auto;width:42px;height:42px;border-radius:50%;background:var(--s2);border:1px solid var(--line);display:grid;place-items:center;cursor:pointer;color:var(--ink)}
+.topbar .tbtn{margin-left:auto;width:42px;height:42px;border-radius:50%;background:var(--s2);border:1px solid var(--line);display:grid;place-items:center;cursor:pointer;color:var(--ink)}.topbar .tbtn[aria-current=page]{border-color:var(--acc);box-shadow:0 0 0 2px var(--acc)}
 .tbtn svg{width:20px;height:20px;stroke:currentColor}
 .journey h2{font-size:28px;margin:0}
 #jHead h2{font-size:20px;line-height:1.3;margin:4px 0 12px}
@@ -953,7 +953,7 @@ details.wlog{margin:10px 0 0}details.wlog summary{font-size:14px;color:var(--mut
     <div class="flist" id="fResults"></div>
     <button class="linkish" id="fMore" type="button" hidden></button>
     <button class="b fnew" id="fNew" type="button"><svg viewBox="0 0 24 24" fill="none" stroke-width="2.4" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>Not in the list? Add your own food</button>
-    <details class="libbox" id="fLibBox" hidden><summary>Your saved meal photos (<span id="fLibN">0</span>)</summary>
+    <details class="libbox" id="fLibBox" hidden><summary><span>Your saved meal photos (<span id="fLibN">0</span>)</span></summary>
       <p class="small">Kept on this phone only. When you log a food while a scanned photo is open, I keep a small copy so I can spot the same meal next time. Body, progress and profile photos are never added.</p>
       <ul class="liblist" id="fLibList"></ul></details>
   </div>
@@ -1260,7 +1260,7 @@ details.wlog{margin:10px 0 0}details.wlog summary{font-size:14px;color:var(--mut
 <div class="toast" id="toast" hidden role="status"></div>
 <dialog id="wDlg" class="sheetdlg" aria-labelledby="wDlgT"><div class="sheet"><div class="cardhead"><h2 id="wDlgT">Water</h2><button class="iconx" id="wDlgX" type="button" aria-label="Close"><svg viewBox="0 0 24 24" fill="none" stroke-width="2.4" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
   <div id="wDlgEdit"><label class="full">Today's total<span class="unitin"><input id="wEditVal" type="number" inputmode="decimal" min="0" step="any"><span class="u wU">ml</span></span></label></div>
-  <div id="wDlgPast"><label class="full">Day<input id="wPastDay" type="date"></label><label class="full">Water that day<span class="unitin"><input id="wPastVal" type="number" inputmode="decimal" min="0" step="any"><span class="u wU">ml</span></span></label></div>
+  <div id="wDlgPast"><label class="full">Day<input id="wPastDay" type="date"></label><label class="full">Water that day<span class="unitin"><input id="wPastVal" type="number" inputmode="decimal" min="0" step="any"><span class="u wU">ml</span></span></label><p class="small">Leave it empty and save to clear that day.</p></div>
   <div id="wDlgSet">
     <p class="wlab">Show amounts in</p><div class="wchips" id="wUnitChips" role="group" aria-label="Units"></div>
     <p class="wlab">Glass or bottle size</p><div class="wchips" id="wSizeChips" role="group" aria-label="Glass size"></div>
@@ -2085,8 +2085,10 @@ function showTab(name, fromBack) {
   if (self.__pgClose) self.__pgClose();
   tabScroll[curTab] = scrollY;
   // pages without their own tab light up the tab they belong to
-  const tabFor = { coach: 'learn', scan: 'home', me: 'home' }[name] || name;
+  // Profile has its own button at the top, so no bottom tab is lit there
+  const tabFor = { coach: 'learn', scan: 'home', me: '' }[name] ?? name;
   tabs.forEach(b => b.setAttribute('aria-selected', b.dataset.tab === tabFor));
+  document.querySelectorAll('.tbtn[data-go="me"]').forEach(b => { if (name === 'me') b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current'); });
   document.querySelectorAll('main section').forEach(s => (s.hidden = s.id !== 'tab-' + name));
   curTab = name;
   scrollTo(0, tabScroll[name] || 0);
@@ -2399,6 +2401,12 @@ function buildManualSets(input, today) {
   const recs = [];
   for (let i = 0; i < sets; i++) recs.push({ v: MANUAL_SCHEMA, manual: true, date, time, ex: ex.id, name: ex.name, timed, reps: timed ? 0 : reps, seconds: timed ? reps : null, partial: 0, score: null, kg: timed ? null : kgR, cue: null, setNo: i + 1 });
   return { recs, sets, reps, kg: kgR };
+}
+// one calorie figure for typed-in sets, used by both the preview and the save, so they always agree:
+// the first set has no rest before it, each later one counts `rest` seconds of rest
+function manualKcal(recs, kcalOf, rest = 90) {
+  const each = recs.map((r, i) => { const k = kcalOf(r, i ? rest : 0); return k == null || !Number.isFinite(k) ? null : Math.round(k * 10) / 10; });
+  return { each, total: each.reduce((a, k) => a + (k || 0), 0), known: each.some(k => k != null) };
 }
 // </core:manual>
 // app side of the calorie maths: reads the profile, the log and the exercise list, then calls the pure core above
@@ -3169,7 +3177,8 @@ function showSetNumbers() {
   $('sKcal').textContent = r == null ? (+profile().pWeight ? '–' : 'add weight') : (r.lift + r.work).toFixed(1);
 }
 function sessionGet() { const s = store.get('fc.session'); return s && s.day === new Date().toDateString() ? s : { day: new Date().toDateString(), sets: 0, kcal: 0 }; }
-function showSession() { const s = sessionGet(); $('sessText').textContent = `Today: ${s.sets} set${s.sets === 1 ? '' : 's'}, ${s.kcal.toFixed(0)} kcal (estimate)`; renderHome(); }
+function sessLine() { const s = sessionGet(), m = manToday(), n = s.sets + m.n; $('sessText').textContent = `Today: ${n} set${n === 1 ? '' : 's'}, ${(s.kcal + m.k).toFixed(0)} kcal (estimate)${m.n ? `, ${m.n} typed in` : ''}`; }
+function showSession() { sessLine(); renderHome(); }
 $('sessReset').addEventListener('click', () => { const keep = sessionGet(); store.set('fc.session', { day: new Date().toDateString(), sets: 0, kcal: 0 }); showSession(); if (keep.sets) undoOffer('New session started', () => { store.set('fc.session', keep); showSession(); }); });
 showSession();
 // setup checks before and during a set
@@ -4961,6 +4970,47 @@ $('fSuppReset').addEventListener('click', () => { if (!foodPick) return; const a
 
 // ---------- your own foods ("Not in the list?") ----------
 // Ingredients per 100 g, cooked unless it says otherwise (USDA FoodData Central and ICMR-NIN averages), with a usual amount.
+// <core:meal>
+// Cooked dishes the typed-meal reader knows as one item, so "1 plate chicken biryani" is the biryani
+// (rice, chicken and oil together), not 300 g of chicken breast. Checked in this order, before single ingredients.
+const DISH_RE = [
+  ['muttonbiryani', /(mutton|gosht|lamb|goat) (dum )?biri?yani/],
+  ['eggbiryani', /egg biri?yani/],
+  ['vegbiryani', /(veg|vegetable|paneer) (dum )?biri?yani/],
+  ['chickenbiryani', /biri?yani/], // chicken biryani, and a biryani with no kind named
+  ['friedrice', /fried rice/],
+  ['pulao', /pulao|pulav|pilaf/],
+  ['curdrice', /curd rice|daddojanam|thayir sadam/],
+  ['lemonrice', /lemon rice|pulihora/],
+  ['khichdi', /khichdi|khichri|pongal/],
+  ['masaladosa', /masala dosa/],
+  ['pesarattu', /pesarattu|moong dosa/],
+  ['dosa', /dosa|dosai/],
+  ['idli', /idli|idly/],
+  ['upma', /upma/],
+  ['poha', /poha|atukulu/],
+  ['vada', /vada|vadai/],
+  ['butterchicken', /butter chicken|murgh makhani/],
+  ['chickencurry', /chicken curry|chicken gravy/],
+  ['paneerbutter', /paneer butter masala|paneer makhani/],
+  ['pavbhaji', /pav bhaji/],
+  ['chole_bhature', /chole bhature|chola bhatura/],
+];
+// one ingredient row per 100 g from a dish in the food list: [id, name, serving, grams, kcal, protein, carbs, fat, fibre]
+function dishIng(row, re) {
+  const [id, name, serving, g, kcal, p, c, f, fib] = row;
+  if (!(g > 0)) return null;
+  const per = v => Math.round(v * 1000 / g) / 10; // per 100 g, one decimal
+  // pieces (idli, dosa, vada) are counted, everything else is weighed by plate, bowl or cup
+  return { id, name: `${name} (${serving} = ${g} g)`, per: serving.replace(/^1 /, '').split(' ')[0], kcal: per(kcal), p: per(p), c: per(c), f: per(f), fib: per(fib), g, re, each: /^1 (piece|medium|dosa)\b/.test(serving), dish: true };
+}
+// the first dish named in a piece of text, or null
+function firstDish(text) {
+  const t = String(text == null ? '' : text).toLowerCase();
+  for (const [id, re] of DISH_RE) if (re.test(t)) return id;
+  return null;
+}
+// </core:meal>
 const ING = [
   ['brownrice', 'Brown rice, cooked', 112, 2.3, 23.5, 0.8, 1.8, 150, /brown rice/],
   ['millet', 'Millet (foxtail, little, kodo, barnyard), cooked', 119, 3.5, 23.7, 1, 1.3, 150, /millet|siri ?dhanya|foxtail|kodo|little|barnyard|korra|samai|saamai|varagu|navane|arka|udalu|kutki|sama\b/],
@@ -5017,6 +5067,8 @@ const ING = [
   ['sugar', 'Sugar or jaggery (1 tsp = 5 g)', 387, 0, 100, 0, 0, 5, /sugar|jaggery|bellam|gud/],
   ['honey', 'Honey', 304, 0.3, 82, 0, 0, 10, /honey/]
 ].map(([id, name, kcal, p, c, f, fib, g, re, each]) => ({ id, name, kcal, p, c, f, fib, g, re, each: !!each }));
+// cooked dishes from the food list, so a typed "plate of chicken biryani" keeps its rice and oil
+for (const [id, re] of DISH_RE) { const r = FOODS.find(f => f.id === id); const x = r && dishIng([r.id, r.name, r.serving, r.g, r.kcal, r.p, r.c, r.f, r.fib], re); if (x) ING.push(x); }
 const ing = id => ING.find(x => x.id === id);
 // read a description like "1 cup millet rice, 100 g chicken, half capsicum and a bowl of tomato soup" into ingredients and grams
 const ING_FIRST = ['soup', 'ketchup', 'eggwhite', 'brownrice', 'sweetpotato', 'greekyog'];
@@ -5026,6 +5078,7 @@ const QTY_WORDS = { a: 1, an: 1, one: 1, two: 2, three: 3, four: 4, five: 5, six
 function unitGrams(unit, x) {
   const wet = ING_WET.has(x.id), leafy = ING_LEAFY.has(x.id);
   if (!unit) return ING_WHOLE[x.id] || x.g;
+  if (x.dish && unit.replace(/(es|s)$/, '') === x.per) return x.g; // "1 plate biryani" is the food list's plate
   if (/^(g|gm|gms|grams?|ml)$/.test(unit)) return 1;
   if (/^(kg|l|litres?|liters?)$/.test(unit)) return 1000;
   if (/^cups?$/.test(unit)) return wet ? 240 : leafy ? 90 : 175;
@@ -5057,7 +5110,7 @@ function ingFix(seg) {
 }
 function myParse(text) {
   const segs = cleanText(text, 300).replace(/https?:\/\/\S+|www\.\S+/gi, ' ').toLowerCase().replace(/\b(millets?|siri ?dhanya\w*|foxtail|kodo|barnyard|korra|samai|saamai|varagu|navane|brown)\s+rice\b/g, (a, b) => b === 'brown' ? a : b).replace(/(\d)\s*\/\s*(\d)/g, '$1§$2').split(/[,;+&\n/]|\band\b|\bwith\b|\bplus\b|\balong with\b/).map(x => ' ' + x.replace(/§/g, '/') + ' ');
-  const order = [...ING_FIRST.map(ing), ...ING.filter(x => !ING_FIRST.includes(x.id))];
+  const order = [...ING.filter(x => x.dish), ...ING_FIRST.map(ing), ...ING.filter(x => !x.dish && !ING_FIRST.includes(x.id))];
   const out = [];
   for (let seg of segs) {
     seg = ingFix(seg);
@@ -5331,7 +5384,7 @@ function wOpen(mode) {
   if (d.showModal) d.showModal(); else d.setAttribute('open', '');
 }
 function wClose() { const d = $('wDlg'); if (d.close) d.close(); else d.removeAttribute('open'); }
-function wPastLoad() { const k = $('wPastDay').value, day = window.J ? J.days.get(k) : null; $('wPastVal').value = day && day.water ? wToUnit(day.water) : ''; }
+function wPastLoad() { const k = $('wPastDay').value; let day = null; try { day = J.days.get(k); } catch {} $('wPastVal').value = day && day.water ? wToUnit(day.water) : ''; }
 let wDraft = null;
 function wSetChips() {
   const p = wDraft || (wDraft = wPrefs());
@@ -5355,10 +5408,11 @@ $('wDlgSave').addEventListener('click', () => {
     wClose(); toast('Water updated');
   } else if (wMode === 'past') {
     const k = $('wPastDay').value; if (!k || k >= dkey()) return err('Pick a day before today. Change today\'s total with Edit total.');
-    const v = num($('wPastVal'), 15000); if (v === '' || Number.isNaN(v)) return err(`Enter an amount between 0 and ${wFmt(15000)}.`);
+    const v = num($('wPastVal'), 15000); if (Number.isNaN(v)) return err(`Enter an amount between 0 and ${wFmt(15000)}, or leave it empty to clear that day.`);
     if (!window.__jReady) return err('Your history is still loading. Try again in a moment.');
-    const old = J.days.get(k); jSaveDay({ water: v, waterTarget: old?.waterTarget || waterTarget() || null }, k).then(() => { renderJourney?.(); });
-    wClose(); toast('Saved for ' + new Date(k + 'T12:00').toLocaleDateString([], { day: 'numeric', month: 'short' }));
+    const old = J.days.get(k), when = new Date(k + 'T12:00').toLocaleDateString([], { day: 'numeric', month: 'short' });
+    jSaveDay(v === '' ? { water: null, waterTarget: null } : { water: v, waterTarget: old?.waterTarget || waterTarget() || null }, k).then(() => { renderJourney?.(); renderHome?.(); });
+    wClose(); toast(v === '' ? 'Cleared water for ' + when : 'Saved for ' + when);
   } else {
     const p = wDraft || wPrefs(), oldP = wPrefs();
     store.set('fc.waterPrefs', p); // so amounts are read in the unit just picked
@@ -5933,6 +5987,8 @@ $('hVitSet').addEventListener('click', () => { const b = $('hVitSetBox'), open =
 $('hVitTestDone').addEventListener('click', () => { store.set('fc.vitTestDone', Date.now()); renderVit(); });
 function renderHome() {
   if (!window.__homeReady) return;
+  // sets and activities can change from Train, Progress or Food, so keep every burn line in step
+  sessLine(); try { $('fBurn').textContent = Math.round(sessionGet().kcal + actKcalToday()); } catch {}
   renderVit();
   if (window.__jReady) { renderHomeJourney(); homeCoachLine(); }
   const p = profile(), t = foodTargets(), log = foodLog(), sum = { kcal: 0, p: 0 };
@@ -6780,11 +6836,12 @@ function manUi() {
   manEstimate();
 }
 function manInput() { return { ex: EXERCISES.find(e => e.id === $('manEx').value), sets: $('manSets').value, reps: $('manReps').value, load: $('manKg').value, unit: units.w, date: $('manDate').value, time: $('manTime').value }; }
+const manKcalOf = ex => (rec, restSec) => { const k = liftKcal(ex, ex.timed ? { workSec: rec.seconds, restSec } : { reps: rec.reps, loadKg: rec.kg || 0, restSec }); return k ? k.kcal : null; };
 function manEstimate() {
   const r = buildManualSets(manInput(), dkey());
   if (r.errs) return ($('manEst').textContent = '');
-  const ex = manInput().ex, k = liftKcal(ex, ex.timed ? { sets: r.sets, workSec: r.reps * r.sets } : { sets: r.sets, reps: r.reps, loadKg: r.kg || 0 });
-  $('manEst').textContent = k ? `About ${Math.round(k.kcal)} kcal for these ${r.sets} sets, counting 90 s rest between them (an estimate).` : 'Add your weight in Profile to see the calories.';
+  const k = manualKcal(r.recs, manKcalOf(manInput().ex));
+  $('manEst').textContent = k.known ? `About ${Math.round(k.total)} kcal for ${r.sets === 1 ? 'this set' : `these ${r.sets} sets, counting 90 s rest between them`} (an estimate).` : 'Add your weight in Profile to see the calories.';
 }
 function manOpen() {
   $('manFind').value = ''; $('manSets').value = 3; $('manReps').value = ''; $('manKg').value = '';
@@ -6807,15 +6864,15 @@ $('manSave').addEventListener('click', async () => {
   const b = $('manSave'); b.disabled = true;
   try {
     const base = Date.parse(`${r.recs[0].date}T${r.recs[0].time || '12:00'}:00`) || Date.now(), ex = inp.ex;
+    const kc = manualKcal(r.recs, manKcalOf(ex));
     for (const [i, rec] of r.recs.entries()) {
-      const k = liftKcal(ex, ex.timed ? { workSec: rec.seconds, restSec: i ? 90 : 0 } : { reps: rec.reps, loadKg: rec.kg || 0, restSec: i ? 90 : 0 });
-      rec.kcal = k ? Math.round(k.kcal * 10) / 10 : null; rec.ts = base + i * 1000;
+      rec.kcal = kc.each[i]; rec.ts = base + i * 1000;
       J.sets.push(rec); try { await jdb.put('sets', rec); } catch {}
     }
     J.sets.sort((a, b2) => a.ts - b2.ts); jPersist();
     if (r.recs[0].date === dkey()) luCountSet && r.recs.forEach(() => luCountSet(ex.id));
     manClose(); renderJourney(); renderHome(); if (typeof renderFood === 'function') renderFood();
-    const tot = r.recs.reduce((a, x) => a + (x.kcal || 0), 0);
+    const tot = kc.total;
     toast(`Saved ${r.sets} set${r.sets > 1 ? 's' : ''} of ${ex.name}${tot ? `, about ${Math.round(tot)} kcal` : ''}`);
   } finally { b.disabled = false; }
 });
@@ -7102,8 +7159,12 @@ function askFocus(sel, text) {
 
 // every passage the coach can answer from, built from the same data the app shows
 let askC = null;
+// answers quote your own numbers, so rebuild when the profile, goal or targets change
+const askSig = () => { try { const p = profile(); return JSON.stringify([foodTargets(), lgDefault(), store.get('fc.bf'), p.pWeight, p.pWaist, p.pAct, p.pFoodPref]); } catch { return ''; } };
 function askCorpus() {
-  if (askC) return askC;
+  const sig = askSig();
+  if (askC && askC.sig === sig) return askC;
+  if (askC && ASK.st === 'ready') setTimeout(() => askIndex().catch(() => {}), 0); // embed the changed passages
   const L = [];
   const add = (src, title, text, go, lead, ans) => {
     title = askClean(title); text = askClean(text); if (!text) return;
@@ -7151,9 +7212,12 @@ function askCorpus() {
     }
   };
   try {
+    // the coach quotes your own goal, even if another goal is open on the Eat page
+    const lgKeep = lgSel; lgSel = null;
     renderMath(); renderEat(); renderReps(); renderMind();
     harvest('The math', document.querySelectorAll('#lMath .card'), t => { learnGo('math'); askFocus('#lMath .card', t); });
-    harvest('Eat for your goal', document.querySelectorAll('#lEat .card'), t => { learnGo('eat'); askFocus('#lEat .card', t); });
+    harvest('Eat for your goal', document.querySelectorAll('#lEat .card'), t => { learnGo('eat'); lgSel = null; renderEat(); askFocus('#lEat .card', t); });
+    if (lgKeep) { lgSel = lgKeep; renderEat(); }
     harvest('Reps and sets', document.querySelectorAll('#lReps .recard'), t => { learnGo('reps'); askFocus('#lReps .card', t); });
     harvest('Mind and cravings', [...document.querySelectorAll('#lMind .card, #lMind details')].filter(x => !x.classList.contains('sos')), t => { learnGo('mind'); askFocus('#lMind .card, #lMind details', t); });
     harvest('Hormones', document.querySelectorAll('#tab-learn .hshort'), t => { learnGo('body'); askFocus('#tab-learn .hshort'); });
@@ -7169,7 +7233,7 @@ function askCorpus() {
     p.tf = tf; p.tt = new Set(tt); p.len = tt.length * 2 + bt.length; tot += p.len;
     for (const t of tf.keys()) df.set(t, (df.get(t) || 0) + 1);
   }
-  askC = { list: L, df, avg: tot / Math.max(1, L.length), N: L.length };
+  askC = { list: L, df, avg: tot / Math.max(1, L.length), N: L.length, sig };
   return askC;
 }
 
@@ -7406,7 +7470,7 @@ async function askAnswer(q, personal) {
     bot.append(el('p', 'small', 'I answer only from the app\'s own guides: training and exercises, food and Indian meals, myths, diets, vitamins, hormones, cravings, and your own logs.'));
   }
   if (R.needProfile) bot.append(el('p', 'small', 'Add your age, height and weight in Profile and I can work out your own numbers too.'));
-  if (!R.smart && R.level !== 'good' && ASK.st === 'off' && !store.get('fc.askNudged')) { store.set('fc.askNudged', 1); const tip = el('p', 'small', 'Tip: smart search matches questions worded in your own way better. It is a one-time download that then runs on this phone. '); const dl = el('button', 'linkish', 'Turn on smart search'); dl.type = 'button'; dl.addEventListener('click', () => { $('askAi').scrollIntoView({ block: 'center' }); askEnable(true); }); tip.append(dl); bot.append(tip); }
+  if (!R.smart && R.level !== 'good' && ASK.st === 'off' && !store.get('fc.askNudged')) { store.set('fc.askNudged', 1); const tip = el('p', 'small', 'Tip: smart search matches questions worded in your own way better. It is a one-time download that then runs on this phone. '); const dl = el('button', 'linkish', 'Turn on smart search'); dl.type = 'button'; dl.addEventListener('click', () => { if (curTab !== 'coach') showTab('coach'); askEnable(true); askPaint(); $('askAi').scrollIntoView({ block: 'center' }); }); tip.append(dl); bot.append(tip); }
   me.scrollIntoView({ block: 'start' }); scrollBy(0, -70);
 }
 const LC_MINE = /\b(how am i|am i (doing|getting|on track|losing|eating)|my (weight|week|day|logs?|food|meals?|calories|protein|form|sets|lifts|progress|strength|scale|plan)|today|this week|last week|i'?m craving|craving)\b/i;

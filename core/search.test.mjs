@@ -72,3 +72,9 @@ test('words in brackets do not push a name down (roti)', () => {
   assert.equal(search(L, 'roti', x => [[x.n, 1]])[0].n, 'Chapati / roti (no oil)');
   assert.equal(search(L, 'rotti', x => [[x.n, 1]])[0].n, 'Chapati / roti (no oil)');
 });
+test('a number in front of a food still finds it (6 almonds, 2 idli)', () => {
+  const ITEMS = [...FOODS, { id: 'idli', name: 'Idli', alias: 'idly', grp: 'South Indian breakfast' }];
+  for (const [q, id, n] of [['6 almonds', 'almonds', 6], ['2 idli', 'idli', 2], ['almonds 6', 'almonds', 6]]) {
+    const a = amountOf(q); assert.equal(a.qty, n); assert.equal(search(ITEMS, a.q, F)[0]?.id, id);
+  }
+});

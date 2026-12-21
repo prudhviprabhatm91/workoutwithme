@@ -25,3 +25,8 @@ test('streak words', () => {
   assert.match(streakWords('HMB', { n: 1, today: false }), /^You took HMB yesterday/);
   assert.equal(streakWords('Creatine', { n: 0, today: false }), '');
 });
+test('a daily streak keeps counting past the 35 days of saved meals (60 days)', () => {
+  const days = []; const d = new Date('2026-10-23T00:00:00Z');
+  for (let i = 0; i < 60; i++) { days.push(d.toISOString().slice(0, 10)); d.setUTCDate(d.getUTCDate() + 1); }
+  assert.deepEqual(streak(days, '2026-12-21'), { n: 60, today: true });
+});
