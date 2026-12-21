@@ -1,0 +1,3 @@
+<!doctype html><title>restore</title><p id="s">…</p><script>
+const b = localStorage.getItem('tmpbak'); if (b) { const o = JSON.parse(b); localStorage.clear(); for (const k in o) localStorage.setItem(k, o[k]); document.getElementById('s').textContent = 'Restored.'; } else document.getElementById('s').textContent = 'Nothing to restore.';
+</script>
