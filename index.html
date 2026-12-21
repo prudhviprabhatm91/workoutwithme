@@ -2075,7 +2075,7 @@ function getLandmarker() {
     $('loadText').textContent = 'Starting the pose engine, another 15 MB the first time…';
     const opts = d => ({ baseOptions: { modelAssetBuffer: model, delegate: d }, runningMode: 'VIDEO', numPoses: 1, minPoseDetectionConfidence: 0.5, minTrackingConfidence: 0.5 });
     let lm = null;
-    if (!/[?&]cpu\b/.test(location.search)) {
+    if (!/[?&]cpu\b/.test(location.search) && !self.__fcCPU) {
       try { lm = await withTime(vision.PoseLandmarker.createFromOptions(fileset, opts('GPU')), 25, 'the GPU engine'); } catch (e) { console.warn('GPU failed, using CPU', e); }
     }
     if (!lm) { $('loadText').textContent = 'Starting the pose engine on the processor…'; lm = await withTime(vision.PoseLandmarker.createFromOptions(fileset, opts('CPU')), 90, 'the pose engine'); }
@@ -2090,6 +2090,15 @@ function getLandmarker() {
     throw e;
   });
   return loading;
+}
+// Reads one still photo. If the phone's graphics engine fails, it starts again on the processor once.
+async function detectStill(c) {
+  let lm = await setMode('IMAGE');
+  try { return lm.detect(c); } catch (e) {
+    if (self.__fcCPU) throw e;
+    self.__fcCPU = true; try { landmarker && landmarker.close && landmarker.close(); } catch {} landmarker = null; loading = null; mode = null;
+    lm = await setMode('IMAGE'); return lm.detect(c);
+  }
 }
 async function setMode(m) { const lm = await getLandmarker(); if (mode !== m) { await lm.setOptions({ runningMode: m }); mode = m; } return lm; }
 
@@ -2607,10 +2616,8 @@ async function loadImage(file) {
 async function scanPhoto(which, file) {
   if (!file) return;
   const out = $(which + 'Empty'); out.hidden = false; out.textContent = 'Reading the photo…';
-  let lm;
-  try { lm = await setMode('IMAGE'); } catch { out.textContent = 'The pose model did not load.'; return; }
-  const c = await loadImage(file);
-  const res = lm.detect(c);
+  const c = await loadImage(file); let res;
+  try { res = await detectStill(c); } catch { out.textContent = 'The pose model did not load.'; return; }
   const lms = res?.landmarks?.[0];
   const view = $(which + 'Cv'); view.width = c.width; view.height = c.height;
   const vctx = view.getContext('2d'); vctx.drawImage(c, 0, 0);
@@ -6567,9 +6574,9 @@ function bmLoadSaved() {
 async function bmAddPhoto(file) {
   if (!file || bmapBusy) return; bmapBusy = true; const st = $('bmStatus'); st.hidden = false; st.textContent = 'Finding your shoulders, hips and knees on this phone. The first time, the pose model downloads, then it works offline.';
   try {
-    const c = await loadImage(file); let lm;
-    try { lm = await setMode('IMAGE'); } catch { st.textContent = 'The pose model did not load. Check your internet connection and try again. Your photo was not saved.'; return; }
-    const lms = lm.detect(c)?.landmarks?.[0];
+    const c = await loadImage(file); let res;
+    try { res = await detectStill(c); } catch (e) { console.warn('pose', e); st.textContent = 'The pose model could not run. Check your internet connection, then try again. Your photo was not saved.'; return; }
+    const lms = res?.landmarks?.[0];
     if (!lms) { st.textContent = 'I could not find a whole body. Stand back so your head to knees are in the photo, arms a little away from your sides, then try again.'; return; }
     const pts = lms.map(p => [+p.x.toFixed(4), +p.y.toFixed(4), +(p.visibility ?? 1).toFixed(2)]);
     const view = $('bmView').querySelector('[aria-pressed="true"]')?.dataset.v || 'front';
