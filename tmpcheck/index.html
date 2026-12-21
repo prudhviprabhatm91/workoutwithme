@@ -553,6 +553,47 @@ details.dstyle h4{margin:14px 0 8px;font:700 13px Inter,sans-serif;color:var(--a
 .askfood{display:block;width:100%;text-align:left;background:var(--s2);border:1px solid var(--line);border-radius:14px;padding:10px 12px;margin:6px 0 0;color:var(--ink);font:400 14px/1.4 Inter,sans-serif;cursor:pointer;min-height:48px}
 .askflash{outline:2px solid var(--acc);outline-offset:3px}@media (prefers-reduced-motion:no-preference){.askflash{animation:askfl 2.4s ease-out forwards}}@keyframes askfl{0%,60%{outline-color:var(--acc)}100%{outline-color:transparent}}
 #tab-learn .pagehead .b{flex:none}
+.pgbtns{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0 4px}
+.pgbtns .b{flex:1;min-width:140px}
+#pgView{margin-top:4px}
+#pgView button[aria-pressed=true]{background:var(--acc);color:var(--accink);border-color:var(--acc)}
+.pgblock:empty{display:none}
+.pgblock{margin-top:14px}
+.pgblock h4{margin:0;font-size:15px}
+.pgsel{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:8px 0}
+.pgsel label{font-size:12px;color:var(--mute);display:flex;flex-direction:column;gap:4px}
+.pgsel select{min-height:44px}
+.pgslide{position:relative;border-radius:14px;overflow:hidden;background:#111;aspect-ratio:3/4}
+.pgslide canvas,.pgtopimg canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+.pgtopimg{position:absolute;inset:0}
+.pgline{position:absolute;top:0;bottom:0;width:2px;margin-left:-1px;background:var(--acc);pointer-events:none}
+.pgtag{position:absolute;top:8px;font:700 11px Inter,sans-serif;background:rgba(0,0,0,.6);color:#fff;padding:4px 8px;border-radius:8px}
+.pgtag.l{left:8px}.pgtag.r{right:8px}
+.pgrange{width:100%;margin:10px 0 0;min-height:44px;accent-color:var(--acc)}
+.pgpair{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.pgpair figure{margin:0}.pgpair canvas{width:100%;aspect-ratio:3/4;border-radius:12px;display:block;background:#111}
+.pgpair figcaption{font-size:12px;color:var(--mute);margin-top:4px}
+.photos figcaption{display:flex;flex-wrap:wrap;gap:2px 8px;align-items:center}
+.pgvt{font-weight:700;color:var(--ink)}
+.pgdate{font:12px Inter,sans-serif;color:var(--mute);background:none;border:0;padding:0;min-height:32px;max-width:100%}
+.pglegend{display:flex;gap:6px;align-items:center;flex-wrap:wrap;margin-top:2px}
+.pgk{display:inline-block;width:10px;height:10px;border-radius:2px;margin-left:6px}
+.pgk.a{background:var(--acc);opacity:.6}.pgk.t{border:1.5px solid var(--ink)}
+body.pglock{overflow:hidden}
+.pgcam{position:fixed;inset:0;z-index:1000;background:#000;color:#fff;display:flex;flex-direction:column}
+.pgtip{margin:0;padding:calc(10px + env(safe-area-inset-top)) 14px 8px;font-size:14px;line-height:1.4}
+.pgstage{position:relative;flex:1;min-height:0}
+.pgstage video,.pgstage img,.pgguide{position:absolute;inset:0;width:100%;height:100%;object-fit:contain}
+.pgstage .mirror{transform:scaleX(-1)}
+.pgghost{opacity:.35;pointer-events:none}
+.pgguide{pointer-events:none}
+.pgguide svg{position:absolute;left:0;top:6%;width:100%;height:89%}
+.pgmark{position:absolute;left:0;right:0;border-top:2px dashed rgba(255,255,255,.55);font:700 11px Inter,sans-serif;color:rgba(255,255,255,.8);padding:2px 8px}
+.pgmark.h{top:5%}.pgmark.f{top:95%}
+.pgcount{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font:800 96px Inter,sans-serif;text-shadow:0 2px 16px rgba(0,0,0,.6);pointer-events:none}
+.pgbar{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;padding:10px 12px calc(12px + env(safe-area-inset-bottom))}
+.pgbar .b{min-height:48px}
+.pgbar [hidden]{display:none}
 </style>
 </head>
 <body>
@@ -965,11 +1006,16 @@ details.dstyle h4{margin:14px 0 8px;font:700 13px Inter,sans-serif;color:var(--a
     <p class="note">Weigh in the morning, after the toilet and before eating. Units follow your Profile.</p>
   </div>
   <div id="jCards"></div>
-  <div class="card">
-    <div class="cardhead"><h3>Progress photos</h3><label class="b sm">Add photo<input type="file" id="jPhoto" accept="image/*"></label></div>
-    <p class="small">Saved only on this phone. Same spot, light and time of day each time makes them easy to compare.</p>
-    <div class="compare" id="jCompare"></div>
+  <div class="card" id="pgCard">
+    <div class="cardhead"><h3>Progress photos</h3></div>
+    <div class="chips seg2" id="pgView" role="group" aria-label="Photo view"><button type="button" data-v="front">Front</button><button type="button" data-v="side">Side</button></div>
+    <p class="small" id="pgTip"></p>
+    <div class="pgbtns"><button class="b p sm" type="button" id="pgCam">Take with guide</button><label class="b sm">Pick a photo<input type="file" id="jPhoto" accept="image/*"></label></div>
+    <p class="small" id="pgMsg" aria-live="polite"></p>
+    <div id="pgTrend" class="pgblock"></div>
+    <div id="pgCmp" class="pgblock"></div>
     <div class="photos" id="jPhotos"></div>
+    <p class="note">Photos and their readings stay on this phone. Nothing is uploaded.</p>
   </div>
   <div class="card"><h3>Recent check-ins</h3><ul class="jlist" id="jList"></ul></div>
   <div class="card"><h3>Recent sets and workouts</h3><p class="small" style="margin-top:0">Fix the reps or weight, or delete one you didn't mean to save.</p><ul class="jlist" id="jSetList"></ul></div>
@@ -4739,18 +4785,263 @@ async function shrinkPhoto(file) {
   c.width = Math.round(img.naturalWidth * k); c.height = Math.round(img.naturalHeight * k); c.getContext('2d').drawImage(img, 0, 0, c.width, c.height); URL.revokeObjectURL(img.src);
   return new Promise(ok => c.toBlob(b => ok(b), 'image/jpeg', 0.82));
 }
-let photoUrls = [];
-function renderPhotos() {
-  for (const u of photoUrls) URL.revokeObjectURL(u); photoUrls = [];
-  const grid = $('jPhotos'), cmp = $('jCompare'); grid.textContent = ''; cmp.textContent = '';
-  const url = p => { if (!(p.blob instanceof Blob)) return ''; const u = URL.createObjectURL(p.blob); photoUrls.push(u); return u; };
-  if (J.photos.length >= 2) { const a = J.photos[0], b = J.photos[J.photos.length - 1]; for (const [p, t] of [[a, 'First'], [b, 'Latest']]) { const f = el('figure'); const i = el('img'); i.src = url(p); i.alt = `${t} progress photo, ${fmtDay(p.date)}`; f.append(i, el('figcaption', '', `${t}: ${fmtDay(p.date)}`)); cmp.append(f); } }
-  for (const p of [...J.photos].reverse()) { const f = el('figure'); const i = el('img'); i.src = url(p); i.alt = `Progress photo, ${fmtDay(p.date)}`; i.loading = 'lazy'; const x = el('button', 'linkish', 'Delete'); x.type = 'button'; x.addEventListener('click', async () => { if (!confirm('Delete this photo from your phone?')) return; await jdb.del('photos', p.id); J.photos = J.photos.filter(q => q.id !== p.id); renderPhotos(); }); const cap = el('figcaption', '', fmtDay(p.date)); cap.append(' ', x); f.append(i, cap); grid.append(f); }
+// ---------- guided progress photos: same pose each time, compare, and a waist trend ----------
+// Photos and their readings stay in this browser on this phone. The body outline is read on the phone.
+const PG_VIEWS = { front: 'Front', side: 'Side' };
+let pgView = store.get('fc.pgView') === 'side' ? 'side' : 'front';
+let pgMode = store.get('fc.pgMode') === 'side' ? 'side' : 'slider';
+let pgPick = { front: [null, null], side: [null, null] };
+const PG_TIP = {
+  front: 'Face the phone, feet hip width apart, arms held a little away from your sides.',
+  side: 'Turn your right side to the phone, feet together, arms folded across your chest.'
+};
+const PG_SAME = 'Same spot, same light, fitted clothes. Phone at waist height, about 2 to 3 metres away, with a little space above your head and below your feet.';
+const pgViewOf = p => (p.view === 'side' ? 'side' : 'front');
+
+// Width of the body outline on one row, through the column nearest the body's middle.
+function pgRun(mask, mw, mh, y, cx) {
+  y = Math.round(y); cx = Math.round(cx); if (y < 0 || y >= mh || cx < 0 || cx >= mw) return null;
+  const at = x => mask[y * mw + x] > 0.5;
+  let c = cx;
+  if (!at(c)) { c = -1; for (let d = 1; d < mw * 0.04; d++) { if (cx + d < mw && at(cx + d)) { c = cx + d; break; } if (cx - d >= 0 && at(cx - d)) { c = cx - d; break; } } if (c < 0) return null; }
+  let l = c, r = c; while (l > 0 && at(l - 1)) l--; while (r < mw - 1 && at(r + 1)) r++;
+  return { l, r, w: r - l + 1 };
 }
+// The middle value over a few rows, so one stray pixel row doesn't decide it.
+function pgRows(mask, mw, mh, y, cx, span = 2) {
+  const runs = []; for (let d = -span; d <= span; d++) { const r = pgRun(mask, mw, mh, y + d, cx); if (r) runs.push(r); }
+  if (!runs.length) return null; runs.sort((a, b) => a.w - b.w); return runs[runs.length >> 1];
+}
+// Reads one photo: is the whole body in frame, and how wide is the waist and the hips compared with body height.
+function pgMeasure(mask, mw, mh, pts, view) {
+  const P = i => [pts[i][0] * mw, pts[i][1] * mh], v = i => pts[i][2] ?? 1, mid = (a, b) => [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2];
+  const sh = mid(P(11), P(12)), hp = mid(P(23), P(24)), torso = hp[1] - sh[1], issues = [];
+  if (!(torso > mh * 0.06)) return { ok: false, issues: ['I couldn\'t find your body clearly. Stand facing the phone with your whole body in the frame.'] };
+  // top of the head and bottom of the feet, from the outline in a band around the body
+  const bl = Math.max(0, Math.floor(hp[0] - torso * 0.9)), br = Math.min(mw - 1, Math.ceil(hp[0] + torso * 0.9));
+  const rowHas = y => { for (let x = bl; x <= br; x++) if (mask[y * mw + x] > 0.5) return true; return false; };
+  let top = 0; while (top < mh && !rowHas(top)) top++;
+  let bot = mh - 1; while (bot > top && !rowHas(bot)) bot--;
+  const hPx = bot - top + 1, feet = Math.min(v(27), v(28));
+  if (top <= 1) issues.push('Leave a little space above your head.');
+  if (bot >= mh - 2 || feet < 0.4) issues.push('Your feet are cut off. Step back so your whole body fits.');
+  if (hPx < mh * 0.5) issues.push('Step a little closer. You look small in the frame.');
+  if (hp[0] < mw * 0.28 || hp[0] > mw * 0.72) issues.push('Stand in the middle of the frame.');
+  const sw = Math.abs(P(11)[0] - P(12)[0]) / torso;
+  if (view === 'front' && sw < 0.3) issues.push('This looks like a side photo. Face the phone, or switch to Side.');
+  if (view === 'side' && sw > 0.45) issues.push('This looks like a front photo. Turn sideways, or switch to Front.');
+  // the waist line sits about a quarter of the way from the hips up to the shoulders, near the belly button
+  const wy = hp[1] - torso * 0.25, hy = hp[1] + torso * 0.04;
+  const wr = pgRows(mask, mw, mh, wy, hp[0]), hr = pgRows(mask, mw, mh, hy, hp[0]);
+  let waistOk = !!wr;
+  if (wr && view === 'front') {
+    // arms resting on the sides join the outline and make the waist look wider
+    for (const i of [13, 14, 15, 16]) { const [x, y] = P(i); if (v(i) > 0.4 && y > wy - torso * 0.3 && y < wy + torso * 0.45 && x >= wr.l - 2 && x <= wr.r + 2) { waistOk = false; break; } }
+    if (!waistOk) issues.push('Hold your arms a little away from your sides so the waist outline is clear.');
+  }
+  const framed = !issues.some(t => /feet|space above|small in the frame/.test(t));
+  const ok = framed && waistOk && !issues.some(t => /looks like a/.test(t));
+  return { ok, issues, wR: wr ? +(wr.w / hPx).toFixed(4) : null, hR: hr ? +(hr.w / hPx).toFixed(4) : null, fill: +(hPx / mh).toFixed(3) };
+}
+// Distance round an ellipse (Ramanujan), from the waist width at the front and its depth from the side.
+function pgCirc(w, d) { const a = w / 2, b = d / 2; return Math.PI * (3 * (a + b) - Math.sqrt((3 * a + b) * (a + 3 * b))); }
+const pgDays = (a, b) => Math.abs((new Date(a) - new Date(b)) / 864e5);
+// The waist trend: full estimates where a side photo is within 10 days of a front one, otherwise the width.
+function pgSeries() {
+  const cm = +profile().pHeight; if (!cm) return { need: 'height', pts: [] };
+  const okp = J.photos.filter(p => p.m && p.m.ok && p.m.wR), fr = okp.filter(p => pgViewOf(p) === 'front'), sd = okp.filter(p => pgViewOf(p) === 'side');
+  const byDate = new Map();
+  for (const f of fr) {
+    let best = null; for (const s of sd) { const g = pgDays(f.date, s.date); if (g <= 10 && (!best || g < best.g)) best = { s, g }; }
+    const w = f.m.wR * cm, rec = best ? { date: f.date, v: pgCirc(w, best.s.m.wR * cm), w } : { date: f.date, w };
+    const old = byDate.get(f.date); if (!old || (rec.v && !old.v)) byDate.set(f.date, rec);
+  }
+  const all = [...byDate.values()].sort((a, b) => (a.date < b.date ? -1 : 1)), circ = all.filter(r => r.v);
+  const kind = circ.length >= Math.max(1, all.length / 2) ? 'circ' : 'width', pts = kind === 'circ' ? circ.map(r => ({ date: r.date, v: r.v })) : all.map(r => ({ date: r.date, v: r.w }));
+  const tape = [...J.days.values()].filter(d => d.waist).map(d => ({ date: d.date, v: d.waist })).sort((a, b) => (a.date < b.date ? -1 : 1));
+  // match the photo estimate to tape readings taken within a week, when there are any
+  let k = null, kn = 0;
+  if (kind === 'circ') {
+    const rs = []; for (const p of pts) { const t = tape.find(t => pgDays(t.date, p.date) <= 7); if (t) rs.push(t.v / p.v); }
+    if (rs.length) { rs.sort((a, b) => a - b); k = Math.min(1.25, Math.max(0.8, rs[rs.length >> 1])); kn = rs.length; for (const p of pts) p.v *= k; }
+  }
+  return { kind, pts, tape, k, kn };
+}
+// Joints and the full-size body outline for one picture.
+async function pgDetect(c) {
+  if (self.__fcTestPose) { const r = await self.__fcTestPose(c, true); if (!r || !r.pts) return null; return { pts: r.pts, mask: r.maskArr ? r.maskArr.data : null, mw: r.maskArr ? r.maskArr.w : 0, mh: r.maskArr ? r.maskArr.h : 0 }; }
+  let lm = await setMode('IMAGE'), mk = false, res;
+  try { await lm.setOptions({ outputSegmentationMasks: true }); mk = true; } catch {}
+  try { res = await detectStill(c); }
+  finally { if (mk) { try { (await getLandmarker()).setOptions({ outputSegmentationMasks: false }); } catch {} } }
+  const lms = res?.landmarks?.[0]; let mask = null, mw = 0, mh = 0;
+  try { const m = res?.segmentationMasks?.[0]; if (m) { mask = m.getAsFloat32Array().slice(); mw = m.width; mh = m.height; } } catch (e) { console.warn('outline', e); }
+  try { (res?.segmentationMasks || []).forEach(m => m.close && m.close()); } catch {}
+  if (!lms) return null;
+  return { pts: lms.map(p => [+p.x.toFixed(4), +p.y.toFixed(4), +(p.visibility ?? 1).toFixed(2)]), mask, mw, mh };
+}
+function pgSmall(src) {
+  const w0 = src.naturalWidth || src.videoWidth || src.width, h0 = src.naturalHeight || src.videoHeight || src.height;
+  const k = Math.min(1, 1080 / Math.max(w0, h0)), c = document.createElement('canvas'); c.width = Math.round(w0 * k); c.height = Math.round(h0 * k);
+  c.getContext('2d').drawImage(src, 0, 0, c.width, c.height); return c;
+}
+const pgBlob = c => new Promise((ok, no) => c.toBlob(b => (b ? ok(b) : no(new Error('no image'))), 'image/jpeg', 0.82));
+let pgBusy = false;
+// Saves the photo first, then reads it, so a slow or failed reading never loses the photo.
+async function pgSave(c, date, view = pgView) {
+  if (pgBusy) return; pgBusy = true; const say = t => { $('pgMsg').textContent = t; };
+  try {
+    const blob = await pgBlob(c), rec = { date, blob, view };
+    try { rec.id = await jdb.put('photos', rec); } catch {}
+    J.photos.push(rec); J.photos.sort((a, b) => (a.date < b.date ? -1 : 1)); jPersist(); renderPhotos();
+    say(`Saved your ${PG_VIEWS[view].toLowerCase()} photo for ${fmtDay(date)}. Reading your outline on this phone…`);
+    let r = null; try { r = await pgDetect(c); } catch (e) { console.warn('pose', e); }
+    if (!r || !r.mask) { say(r ? 'Saved. This phone gave me the joints but not the outline, so this photo has no waist reading.' : 'Saved. I couldn\'t find a whole body in it, so this one has no waist reading. Stand back so head to feet are in the frame.'); return; }
+    rec.pts = r.pts; rec.m = pgMeasure(r.mask, r.mw, r.mh, r.pts, view);
+    try { if (rec.id != null) await jdb.put('photos', rec); } catch {}
+    renderPhotos();
+    say(rec.m.ok ? `Saved and read. ${view === 'front' ? 'A side photo today adds a fuller waist estimate.' : 'Your waist estimate is updated below.'}` : `Saved, but this one won't count in the waist trend: ${rec.m.issues.join(' ')}`);
+  } catch { say('That photo could not be saved. Try again.'); }
+  finally { pgBusy = false; }
+}
+const pgUrls = [];
+const pgUrl = p => { if (!(p.blob instanceof Blob)) return ''; const u = URL.createObjectURL(p.blob); pgUrls.push(u); return u; };
+const pgImg = p => new Promise(ok => { const i = new Image(); i.onload = () => ok(i); i.onerror = () => ok(null); i.src = pgUrl(p); });
+// Draws a photo so the body sits in the same place and size as in the other photo.
+async function pgDraw(p, cv) {
+  const W = cv.width = 360, H = cv.height = 480, g = cv.getContext('2d'); if (!g) return;
+  g.fillStyle = '#111'; g.fillRect(0, 0, W, H);
+  const im = await pgImg(p); if (!im) return; const iw = im.naturalWidth, ih = im.naturalHeight;
+  let s, tx, ty; const P = p.pts;
+  if (P && P[11] && P[23]) {
+    const X = i => P[i][0] * iw, Y = i => P[i][1] * ih, shY = (Y(11) + Y(12)) / 2, hpX = (X(23) + X(24)) / 2, hpY = (Y(23) + Y(24)) / 2;
+    const ank = Math.min(P[27][2] ?? 1, P[28][2] ?? 1) > 0.4 ? (Y(27) + Y(28)) / 2 : null;
+    s = ank ? (0.62 * H) / Math.max(1, ank - shY) : (0.25 * H) / Math.max(1, hpY - shY); tx = W / 2 - s * hpX; ty = 0.2 * H - s * shY;
+  } else { s = Math.max(W / iw, H / ih); tx = (W - iw * s) / 2; ty = (H - ih * s) / 2; }
+  g.drawImage(im, tx, ty, iw * s, ih * s);
+}
+function pgCompare(box, list) {
+  if (list.length < 2) { if (list.length === 1) box.append(el('p', 'small', `Take another ${PG_VIEWS[pgView].toLowerCase()} photo later and you can compare the two here.`)); return; }
+  const pick = pgPick[pgView], idx = i => (i != null && i < list.length ? i : null);
+  let a = idx(pick[0]) ?? 0, b = idx(pick[1]) ?? list.length - 1; if (a === b) a = 0, b = list.length - 1;
+  const head = el('div', 'cardhead'); head.append(el('h4', '', 'Compare'));
+  const modes = el('div', 'chips seg2'); modes.setAttribute('role', 'group'); modes.setAttribute('aria-label', 'Compare view');
+  for (const [k, t] of [['slider', 'Slider'], ['side', 'Side by side']]) { const m = el('button', '', t); m.type = 'button'; m.setAttribute('aria-pressed', String(pgMode === k)); m.setAttribute('aria-selected', String(pgMode === k)); m.addEventListener('click', () => { pgMode = k; store.set('fc.pgMode', k); renderPhotos(); }); modes.append(m); }
+  head.append(modes); box.append(head);
+  const sels = el('div', 'pgsel'), opt = (s, cur) => list.forEach((p, i) => { const o = el('option', '', fmtDay(p.date)); o.value = i; o.selected = i === cur; s.append(o); });
+  const sa = el('select'), sb = el('select'); sa.setAttribute('aria-label', 'Before photo'); sb.setAttribute('aria-label', 'After photo'); opt(sa, a); opt(sb, b);
+  const la = el('label', '', 'Before'), lb = el('label', '', 'After'); la.append(sa); lb.append(sb); sels.append(la, lb); box.append(sels);
+  sa.addEventListener('change', () => { pgPick[pgView] = [+sa.value, +sb.value]; renderPhotos(); }); sb.addEventListener('change', () => { pgPick[pgView] = [+sa.value, +sb.value]; renderPhotos(); });
+  const ca = el('canvas'), cb = el('canvas'), da = fmtDay(list[a].date), db = fmtDay(list[b].date);
+  ca.setAttribute('role', 'img'); cb.setAttribute('role', 'img'); ca.setAttribute('aria-label', `Before, ${da}`); cb.setAttribute('aria-label', `After, ${db}`);
+  if (pgMode === 'side') {
+    const g = el('div', 'pgpair'); for (const [cv, t] of [[ca, 'Before · ' + da], [cb, 'After · ' + db]]) { const f = el('figure'); f.append(cv, el('figcaption', '', t)); g.append(f); } box.append(g);
+  } else {
+    const st = el('div', 'pgslide'), top = el('div', 'pgtopimg'), line = el('div', 'pgline'), r = el('input');
+    top.append(cb); st.append(ca, top, line, el('span', 'pgtag l', 'Before · ' + da), el('span', 'pgtag r', 'After · ' + db));
+    r.type = 'range'; r.min = 0; r.max = 100; r.value = 50; r.className = 'pgrange'; r.setAttribute('aria-label', 'Slide to compare before and after');
+    const set = () => { top.style.clipPath = `inset(0 0 0 ${r.value}%)`; line.style.left = r.value + '%'; }; r.addEventListener('input', set); set();
+    box.append(st, r);
+  }
+  pgDraw(list[a], ca); pgDraw(list[b], cb);
+  if (!list[a].pts || !list[b].pts) box.append(el('p', 'small', 'Photos read on this phone are lined up by your shoulders, hips and feet. Older photos are shown as they are.'));
+}
+function pgTrend(box) {
+  const S = pgSeries(); box.textContent = '';
+  if (S.need === 'height') { box.append(el('p', 'small', 'Add your height in Profile and I can turn your photos into a waist trend.')); return; }
+  if (!S.pts.length) { box.append(el('p', 'small', 'Take a front photo with the guide and I\'ll track your waist from it. A side photo on the same day gives a fuller estimate.')); return; }
+  const h = el('div', 'cardhead'); h.append(el('h4', '', S.kind === 'circ' ? 'Waist trend from photos' : 'Waist width from front photos')); box.append(h);
+  const now = S.pts[S.pts.length - 1].v, first = S.pts[0].v;
+  box.append(statGrid([[showCm(now), S.kind === 'circ' ? 'estimate now' : 'width now'], [S.pts.length > 1 ? signed(now - first, showCm) : '–', 'since first photo'], [String(S.pts.length), S.pts.length === 1 ? 'reading' : 'readings']]));
+  if (S.pts.length > 1 || S.tape.length) { const ch = el('div'); ch.innerHTML = pgChart(S); box.append(ch); }
+  box.append(el('p', 'small', `${S.kind === 'circ' ? 'Each photo reading can be 3 to 5 cm off' : 'Front photos only give your waist width. Add a side photo on the same day for a full waist estimate. Each reading can be a few cm off'}, so watch the direction over a few weeks. Check with a tape at the belly button once a month in your check-in.${S.k ? ` Matched to your tape on ${S.kn} ${S.kn === 1 ? 'date' : 'dates'}.` : ''}`));
+}
+function pgChart(S) {
+  const W = 320, H = 140, L = 40, R = 8, T = 10, B = 22, all = [...S.pts, ...(S.kind === 'circ' ? S.tape : [])];
+  const ds = all.map(p => p.date).sort(), x0 = ds[0], span = Math.max(1, pgDays(x0, ds[ds.length - 1]));
+  const band = S.kind === 'circ' ? 4 : 0, vals = all.map(p => cmConv(p.v)), lo = Math.min(...vals) - cmConv(band), hi = Math.max(...vals) + cmConv(band), pad = Math.max(0.5, (hi - lo) * 0.1), y0 = lo - pad, y1 = hi + pad;
+  const X = d => L + ((W - L - R) * pgDays(x0, d)) / span, Y = v => T + ((H - T - B) * (y1 - cmConv(v))) / (y1 - y0);
+  const line = S.pts.map((p, i) => `${i ? 'L' : 'M'}${X(p.date).toFixed(1)},${Y(p.v).toFixed(1)}`).join('');
+  const area = band && S.pts.length > 1 ? `<path d="${S.pts.map((p, i) => `${i ? 'L' : 'M'}${X(p.date).toFixed(1)},${Y(p.v + band).toFixed(1)}`).join('')}${[...S.pts].reverse().map(p => `L${X(p.date).toFixed(1)},${Y(p.v - band).toFixed(1)}`).join('')}Z" fill="var(--acc)" opacity=".12"/>` : '';
+  const dots = S.pts.map(p => `<circle cx="${X(p.date).toFixed(1)}" cy="${Y(p.v).toFixed(1)}" r="3" fill="var(--acc)"/>`).join('');
+  const tape = S.kind === 'circ' ? S.tape.map(p => `<rect x="${(X(p.date) - 3).toFixed(1)}" y="${(Y(p.v) - 3).toFixed(1)}" width="6" height="6" fill="none" stroke="var(--ink)" stroke-width="1.5"/>`).join('') : '';
+  const u = units.l, f = v => (Math.round(v * 10) / 10).toString();
+  return `<svg class="chart" viewBox="0 0 ${W} ${H}" role="img" aria-label="Waist trend chart"><line x1="${L}" x2="${W - R}" y1="${H - B}" y2="${H - B}" stroke="var(--line)"/><text x="${L - 4}" y="${T + 8}" text-anchor="end" font-size="10" fill="var(--mute)">${f(y1)}</text><text x="${L - 4}" y="${H - B}" text-anchor="end" font-size="10" fill="var(--mute)">${f(y0)} ${u}</text><text x="${L}" y="${H - 6}" font-size="10" fill="var(--mute)">${fmtDay(x0)}</text>${area}<path d="${line}" fill="none" stroke="var(--acc)" stroke-width="2"/>${dots}${tape}</svg>${S.kind === 'circ' ? '<p class="small pglegend"><i class="pgk a"></i>From photos, shaded ±4 cm <i class="pgk t"></i>Tape</p>' : ''}`;
+}
+function renderPhotos() {
+  while (pgUrls.length) URL.revokeObjectURL(pgUrls.pop());
+  const grid = $('jPhotos'), cmp = $('pgCmp'), tr = $('pgTrend'); if (!grid) return; grid.textContent = ''; cmp.textContent = '';
+  $('pgView').querySelectorAll('button').forEach(b => { const on = b.dataset.v === pgView; b.setAttribute('aria-pressed', String(on)); b.setAttribute('aria-selected', String(on)); });
+  $('pgTip').textContent = `${PG_TIP[pgView]} ${PG_SAME}`;
+  pgTrend(tr);
+  const list = J.photos.filter(p => pgViewOf(p) === pgView && p.blob instanceof Blob);
+  pgCompare(cmp, list);
+  for (const p of [...J.photos].reverse()) {
+    const f = el('figure'), i = el('img'); i.src = pgUrl(p); i.alt = `${PG_VIEWS[pgViewOf(p)]} progress photo, ${fmtDay(p.date)}`; i.loading = 'lazy';
+    const cap = el('figcaption'), tag = el('span', 'pgvt', PG_VIEWS[pgViewOf(p)] + (p.m ? (p.m.ok ? ' · read' : ' · not counted') : ''));
+    if (p.m && !p.m.ok && p.m.issues.length) tag.title = p.m.issues.join(' ');
+    const dt = el('input'); dt.type = 'date'; dt.value = p.date; dt.max = dkey(); dt.className = 'pgdate'; dt.setAttribute('aria-label', `Date of this ${PG_VIEWS[pgViewOf(p)].toLowerCase()} photo`);
+    dt.addEventListener('change', async () => { if (!/^\d{4}-\d{2}-\d{2}$/.test(dt.value) || dt.value > dkey()) { dt.value = p.date; return; } p.date = dt.value; try { if (p.id != null) await jdb.put('photos', p); } catch {} J.photos.sort((a, b) => (a.date < b.date ? -1 : 1)); renderPhotos(); toast('Photo date changed'); });
+    const x = el('button', 'linkish', 'Delete'); x.type = 'button'; x.setAttribute('aria-label', `Delete the ${PG_VIEWS[pgViewOf(p)].toLowerCase()} photo from ${fmtDay(p.date)}`);
+    x.addEventListener('click', async () => { if (!confirm('Delete this photo from your phone?')) return; try { if (p.id != null) await jdb.del('photos', p.id); } catch {} J.photos = J.photos.filter(q => q !== p); pgPick = { front: [null, null], side: [null, null] }; renderPhotos(); });
+    cap.append(tag, dt, x); f.append(i, cap); grid.append(f);
+  }
+}
+$('pgView').querySelectorAll('button').forEach(b => b.addEventListener('click', () => { pgView = b.dataset.v; store.set('fc.pgView', pgView); renderPhotos(); }));
 $('jPhoto').addEventListener('change', async e => {
   const f = e.target.files?.[0]; e.target.value = ''; if (!f) return;
-  try { const blob = await shrinkPhoto(f); const rec = { date: dkey(), blob }; await jdb.put('photos', rec); J.photos.push(rec); jPersist(); renderPhotos(); toast('Photo saved on this phone'); } catch { toast('That photo could not be read'); }
+  let c; try { c = pgSmall(await loadImage(f)); } catch { $('pgMsg').textContent = 'That photo could not be read. Try another one.'; return; }
+  // a photo from the gallery keeps the day it was taken, when the phone tells us
+  const lm = f.lastModified ? dkeyOf(new Date(f.lastModified)) : null, date = lm && lm <= dkey() && pgDays(lm, dkey()) < 1100 ? lm : dkey();
+  await pgSave(c, date);
 });
+// The guided camera: the last photo of the same view shows faintly on top, so you can stand the same way.
+let pgCamOpen = null;
+function pgBeep(ctx, hz, ms) { try { const o = ctx.createOscillator(), g = ctx.createGain(); o.frequency.value = hz; g.gain.value = 0.08; o.connect(g); g.connect(ctx.destination); o.start(); o.stop(ctx.currentTime + ms / 1000); } catch {} }
+async function pgOpenCam() {
+  if (pgCamOpen) return;
+  if (!navigator.mediaDevices?.getUserMedia) { $('pgMsg').textContent = 'This browser can\'t open the camera here. Use Pick a photo instead.'; return; }
+  const view = pgView, back = document.activeElement, ov = el('div', 'pgcam'); ov.setAttribute('role', 'dialog'); ov.setAttribute('aria-modal', 'true'); ov.setAttribute('aria-label', `${PG_VIEWS[view]} progress photo`);
+  const stage = el('div', 'pgstage'), vid = el('video'), ghost = el('img', 'pgghost'), guide = el('div', 'pgguide'), cnt = el('div', 'pgcount'), shot = el('img', 'pgshot');
+  vid.muted = true; vid.autoplay = true; vid.playsInline = true; vid.setAttribute('playsinline', ''); ghost.alt = ''; shot.alt = 'The photo you just took'; shot.hidden = true; cnt.setAttribute('aria-live', 'assertive');
+  const prev = [...J.photos].reverse().find(p => pgViewOf(p) === view && p.blob instanceof Blob);
+  if (prev) ghost.src = pgUrl(prev); else ghost.hidden = true;
+  guide.innerHTML = `<span class="pgmark h">Head here</span><span class="pgmark f">Feet here</span>${prev ? '' : `<svg viewBox="0 0 100 200" preserveAspectRatio="xMidYMid meet" aria-hidden="true"><path d="${view === 'front' ? 'M50 8a11 13 0 1 0 .1 0M38 36h24l12 6 8 44-8 2-7-32-2 44 4 86h-12l-6-70-6 70h-12l4-86-2-44-7 32-8-2 8-44z' : 'M52 8a11 13 0 1 0 .1 0M44 36h14l6 10 2 40-6 4-1 6 3 86h-11l-5-70-3 70h-9l3-86-2-46 2-30z'}" fill="none" stroke="#fff" stroke-width="1.2" stroke-dasharray="3 3" opacity=".75"/></svg>`}`;
+  const tip = el('p', 'pgtip', `${PG_TIP[view]} ${prev ? 'Line yourself up with the faint photo from last time.' : 'Fit your body inside the outline.'}`);
+  const bar = el('div', 'pgbar'), bClose = el('button', 'b sm', 'Cancel'), bFlip = el('button', 'b sm', 'Switch camera'), bGo = el('button', 'b p', 'Take in 10 s'), bNow = el('button', 'b sm', 'Take now');
+  const bUse = el('button', 'b p', 'Use photo'), bRe = el('button', 'b sm', 'Retake'); bUse.hidden = bRe.hidden = true;
+  for (const b of [bClose, bFlip, bGo, bNow, bUse, bRe]) b.type = 'button';
+  bar.append(bClose, bFlip, bNow, bGo, bRe, bUse); stage.append(vid, ghost, guide, shot, cnt); ov.append(tip, stage, bar); document.body.append(ov); document.body.classList.add('pglock');
+  let stream = null, facing = 'user', timer = null, taken = null, actx = null;
+  const stop = () => { if (stream) stream.getTracks().forEach(t => t.stop()); stream = null; };
+  const close = () => { clearInterval(timer); stop(); try { actx && actx.close(); } catch {} ov.remove(); document.body.classList.remove('pglock'); document.removeEventListener('keydown', key); pgCamOpen = null; if (back && back.focus) back.focus(); };
+  const key = e => { if (e.key === 'Escape') close(); };
+  document.addEventListener('keydown', key);
+  const start = async () => {
+    stop(); vid.classList.toggle('mirror', facing === 'user'); ghost.classList.toggle('mirror', facing === 'user');
+    try { stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: facing, width: { ideal: 1080 }, height: { ideal: 1920 } }, audio: false }); vid.srcObject = stream; await vid.play().catch(() => {}); tip.textContent = `${PG_TIP[view]} ${prev ? 'Line yourself up with the faint photo from last time.' : 'Fit your body inside the outline.'}`; }
+    catch (e) { tip.textContent = e && e.name === 'NotAllowedError' ? 'The camera is blocked. Allow it in your browser settings, or use Pick a photo instead.' : 'The camera could not start. Use Pick a photo instead.'; bGo.disabled = bNow.disabled = true; }
+  };
+  const snap = () => {
+    clearInterval(timer); timer = null; cnt.textContent = '';
+    if (!vid.videoWidth) { tip.textContent = 'The camera isn\'t ready yet. Try again in a moment.'; bGo.disabled = false; return; }
+    taken = pgSmall(vid); shot.src = taken.toDataURL('image/jpeg', 0.85); shot.hidden = false; shot.classList.toggle('mirror', facing === 'user'); ghost.hidden = true; vid.hidden = true; guide.hidden = true;
+    bGo.hidden = bNow.hidden = bFlip.hidden = true; bUse.hidden = bRe.hidden = false; bUse.focus(); stop();
+  };
+  bGo.addEventListener('click', () => {
+    if (timer) return; bGo.disabled = true; let n = 10; cnt.textContent = n;
+    try { actx = actx || new (self.AudioContext || self.webkitAudioContext)(); } catch {}
+    timer = setInterval(() => { n--; if (n > 0) { cnt.textContent = n; if (actx && n <= 3) pgBeep(actx, 880, 90); } else { if (actx) pgBeep(actx, 1320, 200); snap(); bGo.disabled = false; } }, 1000);
+  });
+  bNow.addEventListener('click', snap);
+  bFlip.addEventListener('click', () => { facing = facing === 'user' ? 'environment' : 'user'; start(); });
+  bRe.addEventListener('click', () => { taken = null; shot.hidden = true; vid.hidden = false; guide.hidden = false; ghost.hidden = !prev; bGo.hidden = bNow.hidden = bFlip.hidden = false; bUse.hidden = bRe.hidden = true; bGo.disabled = bNow.disabled = false; start(); });
+  bUse.addEventListener('click', async () => { const c = taken; close(); if (c) await pgSave(c, dkey(), view); });
+  bClose.addEventListener('click', close);
+  pgCamOpen = { close }; bGo.focus(); await start();
+}
+$('pgCam').addEventListener('click', pgOpenCam);
+self.__pgT = { pgSave, showTab, renderPhotos, J };
 
 
 // recent sets and program workouts, with edit and delete
@@ -4813,7 +5104,7 @@ $('jResetAll').addEventListener('click', async () => {
 const blobToData = b => new Promise(ok => { const r = new FileReader(); r.onload = () => ok(r.result); r.readAsDataURL(b); });
 $('jExport').addEventListener('click', async () => {
   const local = {}; for (let i = 0; i < localStorage.length; i++) { const k = localStorage.key(i); if (k.startsWith('fc.') && !k.startsWith('fc.foodvec') && !k.startsWith('fc.ask')) local[k] = localStorage.getItem(k); }
-  const photos = []; for (const p of J.photos) if (p.blob instanceof Blob) photos.push({ date: p.date, data: await blobToData(p.blob) });
+  const photos = []; for (const p of J.photos) if (p.blob instanceof Blob) photos.push({ date: p.date, view: p.view, pts: p.pts, m: p.m, data: await blobToData(p.blob) });
   const data = { app: 'formcoach', version: 1, exported: new Date().toISOString(), local, days: [...J.days.values()], sets: J.sets, workouts: J.workouts, photos };
   const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([JSON.stringify(data)], { type: 'application/json' })); a.download = `form-coach-backup-${dkey()}.json`;
   document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 4000);
@@ -4827,7 +5118,7 @@ $('jImport').addEventListener('change', async e => {
   for (const s of ['days', 'sets', 'workouts', 'photos']) await jdb.clear(s);
   for (const d of data.days) if (d && typeof d.date === 'string') await jdb.put('days', d);
   for (const s of ['sets', 'workouts']) for (const r of (data[s] || [])) { if (r && typeof r.date === 'string') { const c = { ...r }; delete c.id; await jdb.put(s, c); } }
-  for (const p of (data.photos || [])) { if (typeof p?.data === 'string' && p.data.startsWith('data:image/')) { const blob = await (await fetch(p.data)).blob(); await jdb.put('photos', { date: p.date, blob }); } }
+  for (const p of (data.photos || [])) { if (typeof p?.data === 'string' && p.data.startsWith('data:image/')) { const blob = await (await fetch(p.data)).blob(); const r = { date: p.date, blob }; if (p.view === 'side' || p.view === 'front') r.view = p.view; if (Array.isArray(p.pts) && p.pts.length === 33) r.pts = p.pts; if (p.m && typeof p.m === 'object') r.m = { ok: !!p.m.ok, issues: Array.isArray(p.m.issues) ? p.m.issues.map(String).slice(0, 6) : [], wR: +p.m.wR || null, hR: +p.m.hR || null, fill: +p.m.fill || null }; await jdb.put('photos', r); } }
   for (const [k, v] of Object.entries(data.local || {})) if (k.startsWith('fc.') && typeof v === 'string') localStorage.setItem(k, v);
   $('jBackupMsg').textContent = 'Restored. Reloading…'; setTimeout(() => location.reload(), 600);
 });
@@ -5078,7 +5369,7 @@ function askCorpus() {
   const harvest = (src, root, go) => {
     for (const c of root) {
       const k = c.cloneNode(true); k.querySelectorAll('button,input,select,label,.chips,ol.credits,.refs,svg,table,figure,details.proof,.eyebrow').forEach(x => x.remove());
-      const head = k.querySelector('h2,h3,h4,summary'), title = head ? head.textContent : src; if (head) head.remove();
+      const head = k.querySelector('h2,h3,h4,summary'), title = head ? [...head.childNodes].map(n => n.textContent.replace(/\p{Extended_Pictographic}|\uFE0F/gu, '').trim()).filter(Boolean).join(': ') : src; if (head) head.remove();
       // keep words from separate lines apart, so "kcal" and "This" don't run together
       k.querySelectorAll('p,li,div,h4,h5').forEach(x => { const t = x.textContent.trim(); if (t && !/[.!?:]$/.test(t) && !x.querySelector('p,li,div')) x.append('.'); x.append(' '); });
       const f = src === 'The math' && k.querySelector('.formula'), mine = src === 'The math' && c.querySelector('tr.mine');
@@ -5220,7 +5511,7 @@ function askPaint() {
   const st = ASK.st;
   if (st === 'off') { txt.textContent = 'Answers use keyword search now. For smarter matching, download the search model once (up to 45 MB, Wi-Fi is best). It runs on this phone and then works offline.'; btn('Download', () => askEnable(true), 'b sm p'); }
   else if (st === 'loading') {
-    const F = Object.values(ASK.files), l = F.reduce((a, f) => a + f.l, 0), t = F.reduce((a, f) => a + f.t, 0);
+    const F = Object.values(ASK.files), l = F.reduce((a, f) => a + f.l, 0), t0 = F.reduce((a, f) => a + f.t, 0), t = t0 && Math.max(t0, 23 * 1048576); // the model file is about 23 MB, so the total doesn't jump as files start
     txt.textContent = !ASK.dl ? 'Loading smart search from this phone…' : t ? `Downloading smart search: ${askMB(l)} of ${askMB(t)} MB. Keep this screen open.` : 'Starting the search engine…';
     const bar = el('div', 'prog'), i = el('i'); i.style.width = (t ? Math.round(100 * l / t) : 4) + '%'; bar.append(i); bar.setAttribute('role', 'progressbar'); bar.setAttribute('aria-label', 'Download'); bar.setAttribute('aria-valuenow', t ? Math.round(100 * l / t) : 0); box.append(row, bar); return;
   } else if (st === 'indexing') {
@@ -7550,6 +7841,27 @@ if (location.search.includes('batch')) (async () => {
     pre.textContent += `\nQ ${q}\n  ${R.level}${R.foods.length ? ' foods:' + R.foods.map(f => f.name).join(',') : ''} | ${a.slice(0, 110)}\n` + R.top.slice(0, 3).map(r => `   ${r.p.src}: ${r.p.title.slice(0, 40)} s${r.s.toFixed(2)} sem${r.sem.toFixed(2)} cov${r.cov.toFixed(2)} tit${r.tit.toFixed(2)}`).join('\n');
   }
   pre.textContent += '\nDONE';
+})();
+
+if (location.search.includes('pgdemo')) (async () => {
+  const t0 = Date.now(); while (!self.__pgT && Date.now() - t0 < 20000) await new Promise(r => setTimeout(r, 200));
+  function body({ W = 200, H = 400, ww = 35, side = false } = {}) {
+    const m = new Float32Array(W * H), cx = 100; const fill = (y, l, r) => { for (let x = Math.max(0, Math.round(l)); x <= Math.min(W - 1, Math.round(r)); x++) m[y * W + x] = 1; };
+    for (let y = 20; y < 60; y++) { const dy = (y - 40) / 20; fill(y, cx - 15 * Math.sqrt(1 - dy * dy), cx + 15 * Math.sqrt(1 - dy * dy)); }
+    for (let y = 60; y < 68; y++) fill(y, cx - 6, cx + 6);
+    for (let y = 68; y < 250; y++) { const t = (y - 68) / 182, half = side ? 22 + (ww - 22) * Math.exp(-(((t - 0.62) / 0.25) ** 2)) : (t > 0.85 ? 42 : 40 + (ww - 40) * Math.exp(-(((t - 0.62) / 0.2) ** 2))); fill(y, side ? cx - 20 : cx - half, cx + (side ? half * 1.3 - 20 : half)); }
+    for (let y = 250; y < 380; y++) { if (side) fill(y, cx - 14, cx + 14); else { fill(y, cx - 30, cx - 4); fill(y, cx + 4, cx + 30); } }
+    const pts = Array.from({ length: 33 }, () => [0.5, 0.5, 0.9]); const P = (i, x, y, v = 0.95) => { pts[i] = [x / W, y / H, v]; };
+    if (side) { P(11, cx - 3, 72); P(12, cx + 3, 72); } else { P(11, cx - 38, 72); P(12, cx + 38, 72); }
+    P(23, cx - 18, 225); P(24, cx + 18, 225); P(13, cx - 70, 150); P(14, cx + 70, 150); P(15, cx - 80, 210); P(16, cx + 80, 210); P(27, cx - 18, 375); P(28, cx + 18, 375);
+    if (side) { P(13, cx, 150); P(14, cx, 150); P(15, cx + 20, 150); P(16, cx + 20, 150); }
+    return { m, W, H, pts };
+  }
+  const img = b => { const c = document.createElement('canvas'); c.width = 600; c.height = 1200; const g = c.getContext('2d'); g.fillStyle = '#4a5568'; g.fillRect(0, 0, 600, 1200); g.fillStyle = '#e2b48c'; for (let y = 0; y < b.H; y++) for (let x = 0; x < b.W; x++) if (b.m[y * b.W + x]) g.fillRect(x * 3, y * 3, 3, 3); return c; };
+  document.getElementById('pHeight').value = '170';
+  const seq = [['2026-10-20', 'front', { ww: 44 }], ['2026-10-21', 'side', { ww: 44, side: true }], ['2026-11-20', 'front', { ww: 40 }], ['2026-11-20', 'side', { ww: 40, side: true }], ['2026-12-20', 'front', { ww: 36 }], ['2026-12-20', 'side', { ww: 36, side: true }]];
+  for (const [d, v, o] of seq) { const b = body(o); self.__fcTestPose = async () => ({ pts: b.pts, maskArr: { data: b.m, w: b.W, h: b.H } }); await self.__pgT.pgSave(img(b), d, v); }
+  self.__pgT.showTab('journey'); self.__pgT.renderPhotos(); setTimeout(() => document.getElementById('pgCard').scrollIntoView(), 400); document.title = 'PGDEMO';
 })();
 </script>
 </body>
