@@ -1,0 +1,22 @@
+<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>map check 2</title>
+<style>body{margin:0;font:12px sans-serif}#s{padding:4px;background:#ffd}iframe{border:0;width:100%;height:1400px}</style>
+<div id="s">starting</div><iframe id="f"></iframe>
+<script>
+const S=t=>document.getElementById('s').textContent=t, sp=new URLSearchParams(location.search), sleep=ms=>new Promise(r=>setTimeout(r,ms));
+// key points for the Kraenzlein photo, image-left is the subject's right side
+const K={0:[.48,.162],11:[.612,.237],12:[.344,.234],13:[.642,.372],14:[.286,.372],15:[.603,.424],16:[.365,.424],23:[.564,.47],24:[.377,.47],25:[.541,.681],26:[.418,.681],27:[.559,.89],28:[.423,.887]};
+(async()=>{
+  const q='athlete standing full length front';
+  const u='https://commons.wikimedia.org/w/api.php?action=query&format=json&origin=*&generator=search&gsrnamespace=6&gsrlimit=20&gsrsearch='+encodeURIComponent(q+' filetype:bitmap')+'&prop=imageinfo&iiprop=url|size|mime&iiurlwidth=800';
+  const j=await (await fetch(u)).json(); const ps=Object.values((j.query||{}).pages||{}).sort((a,b)=>a.index-b.index).filter(p=>p.imageinfo&&/jpeg|png/.test(p.imageinfo[0].mime)&&p.imageinfo[0].height>p.imageinfo[0].width*1.2);
+  const im=new Image(); im.crossOrigin='anonymous'; im.src=ps[0].imageinfo[0].thumburl; await im.decode();
+  const c=document.createElement('canvas'); c.width=im.naturalWidth; c.height=im.naturalHeight; c.getContext('2d').drawImage(im,0,0);
+  const pts=[]; for(let i=0;i<33;i++){ let k=K[i]; if(!k){ k= i<11?K[0]: i<23?K[i%2?15:16]: K[i%2?27:28]; } pts.push([k[0],k[1],(i>=15&&i<=22)?0.5:0.95]); }
+  localStorage.setItem('fc.bodyPhoto',JSON.stringify({jpeg:c.toDataURL('image/jpeg',.82),pts,view:'front',t:Date.now()}));
+  const f=document.getElementById('f'); f.src='../index.html?v=map2#learn'; await sleep(4000); const d=f.contentWindow.document;
+  [...d.querySelectorAll('#lChips button')].find(b=>b.dataset.lp==='map').click(); await sleep(1500);
+  const sel=sp.get('sel'); if(sel){ const cv=d.getElementById('bmCv'); [...[...d.querySelectorAll('#bmList details')].find(x=>x.dataset.m===sel).querySelectorAll('button')].find(b=>b.textContent==='Show it on my photo')?.click(); await sleep(800); }
+  const mode=sp.get('mode'); if(mode){ [...d.querySelectorAll('.bmcard .pills')][1].querySelectorAll('button')[mode==='future'?2:1].click(); await sleep(300); if(sp.get('kcal')){ const r=d.querySelector('.bmfut input[type=range]'); r.value=sp.get('kcal'); r.dispatchEvent(new Event('input',{bubbles:true})); } }
+  await sleep(500); (d.getElementById('bmCv')||d.getElementById('lMap')).scrollIntoView(); S('ready '+(!!d.getElementById('bmCv')));
+})().catch(e=>S('error '+e.message));
+</script>

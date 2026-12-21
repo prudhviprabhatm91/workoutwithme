@@ -6582,7 +6582,7 @@ async function bmAddPhoto(file) {
     const view = $('bmView').querySelector('[aria-pressed="true"]')?.dataset.v || 'front';
     const prev = store.get(BMAP_KEY);
     bmap = { jpeg: c.toDataURL('image/jpeg', 0.82), pts, view, t: Date.now() }; bmapImg = c; bmapMem = bmap; bmapSel = null; bmapMode = 'map';
-    try { store.set(BMAP_KEY, bmap); st.hidden = true; } catch { st.textContent = 'This phone\'s storage for the app is full, so the photo is kept only until you close the app.'; }
+    try { store.set(BMAP_KEY, bmap); if (store.get(BMAP_KEY)?.t !== bmap.t) throw 0; st.hidden = true; } catch { st.textContent = 'This phone\'s storage for the app is full, so the photo is kept only until you close the app.'; }
     if (prev) undoOffer('Photo replaced', () => { store.set(BMAP_KEY, prev); bmapMem = null; bmap = null; bmapImg = null; renderMap(); });
     renderMap();
   } catch (e) { console.warn('muscle map photo', e); st.dataset.err = String(e && e.message || e); st.textContent = 'That photo could not be read. Try a JPG or PNG photo.'; }
