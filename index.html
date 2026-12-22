@@ -763,7 +763,7 @@ details.wlog{margin:10px 0 0}details.wlog summary{font-size:14px;color:var(--mut
   <select id="exercise" aria-label="Exercise"></select>
   <button class="linkish" id="luPick" type="button">+ Pick several exercises for today's workout</button>
   <button class="linkish actOpen" type="button">+ Log a walk, run, sport or other activity</button>
-  <button class="linkish" id="manOpen" type="button">+ Add sets without the camera</button>
+  <button class="linkish" id="manOpen" type="button">+ Log sets or cardio minutes without the camera</button>
 <button class="linkish" type="button" data-reps>Reps and sets for your goal</button>
   <div class="card lineup" id="lineup" hidden>
     <div class="cardhead"><h3>Today's workout</h3><span class="small" id="luCount" aria-live="polite"></span></div>
@@ -1274,7 +1274,7 @@ details.wlog{margin:10px 0 0}details.wlog summary{font-size:14px;color:var(--mut
 <dialog id="setDlg" class="sheetdlg" aria-labelledby="setDlgT"><div class="sheet"><div class="cardhead"><h2 id="setDlgT">Edit set</h2><button class="iconx" id="setDlgX" type="button" aria-label="Close"><svg viewBox="0 0 24 24" fill="none" stroke-width="2.4" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
   <label class="full" id="setRepsL">Reps<input id="setReps" type="number" inputmode="numeric" min="0" max="500" step="1"></label>
   <label class="full" id="setSecsL">Seconds held<input id="setSecs" type="number" inputmode="numeric" min="0" max="3600" step="1"></label>
-  <label class="full">Weight used<span class="unitrow"><input id="setKg" type="number" inputmode="decimal" min="0" step="any" placeholder="None"><span class="seg useg" data-u="w" role="group" aria-label="Weight unit"><button type="button" data-v="kg">kg</button><button type="button" data-v="lb">lb</button></span></span></label>
+  <label class="full" id="setKgL">Weight used<span class="unitrow"><input id="setKg" type="number" inputmode="decimal" min="0" step="any" placeholder="None"><span class="seg useg" data-u="w" role="group" aria-label="Weight unit"><button type="button" data-v="kg">kg</button><button type="button" data-v="lb">lb</button></span></span></label>
   <p class="err" id="setErr" role="alert"></p>
   <button class="b p" id="setSave" type="button" style="width:100%;margin-top:12px">Save</button>
 </div></dialog>
@@ -1293,13 +1293,13 @@ details.wlog{margin:10px 0 0}details.wlog summary{font-size:14px;color:var(--mut
   <button class="b p" id="actSave" type="button" style="width:100%;margin-top:12px">Save activity</button>
   <button class="b" id="actDel" type="button" style="width:100%;margin-top:8px" hidden>Delete this activity</button>
 </div></dialog>
-<dialog id="manDlg" class="sheetdlg" aria-labelledby="manDlgT"><div class="sheet"><div class="cardhead"><h2 id="manDlgT">Add sets without the camera</h2><button class="iconx" id="manDlgX" type="button" aria-label="Close"><svg viewBox="0 0 24 24" fill="none" stroke-width="2.4" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+<dialog id="manDlg" class="sheetdlg" aria-labelledby="manDlgT"><div class="sheet"><div class="cardhead"><h2 id="manDlgT">Log a workout without the camera</h2><button class="iconx" id="manDlgX" type="button" aria-label="Close"><svg viewBox="0 0 24 24" fill="none" stroke-width="2.4" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
   <label class="full">Find the exercise<input id="manFind" type="search" autocomplete="off" placeholder="e.g. bench press, lat pulldown"></label>
   <label class="full">Exercise<select id="manEx"></select></label>
   <p class="err" id="manExErr" role="alert"></p>
-  <div class="row2"><label>Sets<input id="manSets" type="number" inputmode="numeric" min="1" max="20" step="1" value="3"></label><label id="manRepsL">Reps each<input id="manReps" type="number" inputmode="numeric" min="1" max="100" step="1" placeholder="10"></label></div>
+  <div class="row2"><label id="manSetsL">Sets<input id="manSets" type="number" inputmode="numeric" min="1" max="20" step="1" value="3"></label><label id="manRepsL">Reps each<input id="manReps" type="number" inputmode="numeric" min="1" max="100" step="1" placeholder="10"></label></div>
   <p class="err" id="manRepsErr" role="alert"></p>
-  <label class="full">Weight used (optional)<span class="unitrow"><input id="manKg" type="number" inputmode="decimal" min="0" step="any" placeholder="None"><span class="seg useg" data-u="w" role="group" aria-label="Weight unit"><button type="button" data-v="kg">kg</button><button type="button" data-v="lb">lb</button></span></span></label>
+  <label class="full" id="manKgL">Weight used (optional)<span class="unitrow"><input id="manKg" type="number" inputmode="decimal" min="0" step="any" placeholder="None"><span class="seg useg" data-u="w" role="group" aria-label="Weight unit"><button type="button" data-v="kg">kg</button><button type="button" data-v="lb">lb</button></span></span></label>
   <p class="err" id="manKgErr" role="alert"></p>
   <div class="row2"><label>Day<input id="manDate" type="date"></label><label>Time (optional)<input id="manTime" type="time"></label></div>
   <p class="err" id="manDateErr" role="alert"></p>
@@ -1839,6 +1839,11 @@ const OLD_M = {"legpress": "quads glutes", "hack": "quads glutes", "legext": "qu
 for (const e of EXERCISES) if (!e.m) e.m = (OLD_M[e.id] || '').split(' ').filter(Boolean);
 
 for (const e of EXERCISES) if (e.timed && !e.cues) e.cues = () => null;
+// cardio done for a length of time: typed in as one session in minutes, shown in minutes
+const MIN_IDS = new Set(['treadmill', 'inclinewalk', 'bike', 'elliptical', 'stairmill', 'airbike', 'skierg', 'brisk', 'rower', 'march', 'stairs', 'rope', 'shadowbox']);
+for (const e of EXERCISES) if (MIN_IDS.has(e.id)) e.mins = true;
+const isMinRec = r => !!(r && r.timed && (r.mins || MIN_IDS.has(r.ex)));
+const holdText = r => isMinRec(r) ? durText(r.seconds || 0) : `${r.seconds || 0} s hold`;
 const isAuto = ex => ex.id === 'auto' || !!ex.auto;
 function metOf(ex) { return ex.met || (ex.timed ? 3.5 : MET_BY_GROUP[ex.g] || 5); }
 
@@ -2387,10 +2392,13 @@ const MANUAL_SCHEMA = 1;
 function buildManualSets(input, today) {
   const errs = {}, ex = input.ex;
   if (!ex || !ex.id || ex.id === 'auto') errs.ex = 'Pick the exercise.';
-  const sets = Math.round(+input.sets), reps = Math.round(+input.reps), timed = !!ex?.timed;
-  if (!(sets >= 1 && sets <= 20)) errs.reps = 'Sets go from 1 to 20.';
+  // cardio done for a length of time (treadmill, bike, rower, brisk walk...) is one session in minutes, not sets
+  const mins = !!ex?.mins, timed = !!ex?.timed || mins;
+  const sets = mins ? 1 : Math.round(+input.sets), reps = mins ? Math.round(+input.reps * 2) / 2 : Math.round(+input.reps);
+  if (mins) { if (!(reps >= 1 && reps <= 600)) errs.reps = 'Enter the minutes, from 1 to 600.'; }
+  else if (!(sets >= 1 && sets <= 20)) errs.reps = 'Sets go from 1 to 20.';
   else if (!(reps >= 1 && reps <= (timed ? 3600 : 100))) errs.reps = timed ? 'Enter the seconds held, from 1 to 3600.' : 'Enter the reps, from 1 to 100.';
-  const raw = input.load === '' || input.load == null ? 0 : +input.load, kg = input.unit === 'lb' ? raw * 0.45359237 : raw;
+  const raw = mins || input.load === '' || input.load == null ? 0 : +input.load, kg = input.unit === 'lb' ? raw * 0.45359237 : raw;
   if (!(Number.isFinite(kg) && kg >= 0 && kg <= 500)) errs.kg = `Enter a weight up to ${input.unit === 'lb' ? '1100 lb' : '500 kg'}, or leave it empty.`;
   const date = String(input.date || '');
   if (!/^\d{4}-\d{2}-\d{2}$/.test(date)) errs.date = 'Pick the day.';
@@ -2398,9 +2406,18 @@ function buildManualSets(input, today) {
   else if (Date.parse(today) - Date.parse(date) > 366 * 864e5) errs.date = 'Pick a day in the last year.';
   if (Object.keys(errs).length) return { errs };
   const time = /^\d{2}:\d{2}$/.test(input.time || '') ? input.time : null, kgR = kg ? Math.round(kg * 10) / 10 : null;
+  if (mins) return { recs: [{ v: MANUAL_SCHEMA, manual: true, date, time, ex: ex.id, name: ex.name, timed: true, mins: true, reps: 0, seconds: Math.round(reps * 60), partial: 0, score: null, kg: null, cue: null, setNo: 1 }], sets: 1, reps: 0, kg: null, min: reps };
   const recs = [];
   for (let i = 0; i < sets; i++) recs.push({ v: MANUAL_SCHEMA, manual: true, date, time, ex: ex.id, name: ex.name, timed, reps: timed ? 0 : reps, seconds: timed ? reps : null, partial: 0, score: null, kg: timed ? null : kgR, cue: null, setNo: i + 1 });
   return { recs, sets, reps, kg: kgR };
+}
+// a length of time for people: 45 s, 12 min, 12 min 30 s, 1 h 5 min
+function durText(sec) {
+  const s = Math.max(0, Math.round(+sec || 0));
+  if (s < 60) return `${s} s`;
+  const h = Math.floor(s / 3600), m = Math.floor((s % 3600) / 60), r = s % 60;
+  if (h) return m ? `${h} h ${m} min` : `${h} h`;
+  return r ? `${m} min ${r} s` : `${m} min`;
 }
 // one calorie figure for typed-in sets, used by both the preview and the save, so they always agree:
 // the first set has no rest before it, each later one counts `rest` seconds of rest
@@ -3177,7 +3194,7 @@ function showSetNumbers() {
   $('sKcal').textContent = r == null ? (+profile().pWeight ? '–' : 'add weight') : (r.lift + r.work).toFixed(1);
 }
 function sessionGet() { const s = store.get('fc.session'); return s && s.day === new Date().toDateString() ? s : { day: new Date().toDateString(), sets: 0, kcal: 0 }; }
-function sessLine() { const s = sessionGet(), m = manToday(), n = s.sets + m.n; $('sessText').textContent = `Today: ${n} set${n === 1 ? '' : 's'}, ${(s.kcal + m.k).toFixed(0)} kcal (estimate)${m.n ? `, ${m.n} typed in` : ''}`; }
+function sessLine() { const s = sessionGet(), m = manToday(), n = s.sets + m.n, parts = []; if (n || !m.mins) parts.push(`${n} set${n === 1 ? '' : 's'}`); if (m.mins) parts.push(`${m.mins} min cardio`); $('sessText').textContent = `Today: ${parts.join(', ')}, about ${(s.kcal + m.k).toFixed(0)} kcal burned${m.n || m.mins ? ', including what you typed in' : ''}`; }
 function showSession() { sessLine(); renderHome(); }
 $('sessReset').addEventListener('click', () => { const keep = sessionGet(); store.set('fc.session', { day: new Date().toDateString(), sets: 0, kcal: 0 }); showSession(); if (keep.sets) undoOffer('New session started', () => { store.set('fc.session', keep); showSession(); }); });
 showSession();
@@ -3285,7 +3302,8 @@ function finishSet() {
   if (!set.counted && (set.reps.length || set.holdTotal > 3)) { set.counted = true; jAddSet(set, lastSet, kc); const ss = sessionGet(); ss.sets++; ss.kcal += kc || 0; ss.lastEnd = Date.now(); store.set('fc.session', ss); showSession(); luCountSet(set.ex.id); }
   const box = $('setSummary'); box.textContent = '';
   const p = document.createElement('p');
-  if (set.ex.timed) p.textContent = `Held ${lastSet.seconds} s, with good posture for ${lastSet.goodPostureSeconds} s${lastSet.kcalEstimate != null ? `, about ${lastSet.kcalEstimate.toFixed(1)} kcal` : ''}.`;
+  if (set.ex.mins && set.ex.timed) p.textContent = `${durText(lastSet.seconds)} done${lastSet.kcalEstimate != null ? `, about ${lastSet.kcalEstimate.toFixed(0)} kcal` : ''}.`;
+  else if (set.ex.timed) p.textContent = `Held ${lastSet.seconds} s, with good posture for ${lastSet.goodPostureSeconds} s${lastSet.kcalEstimate != null ? `, about ${lastSet.kcalEstimate.toFixed(1)} kcal` : ''}.`;
   else if (!lastSet.reps) p.textContent = 'No full reps found. Check that your whole body is in view, film from the side shown above, and try half speed.';
   else p.textContent = `${lastSet.reps} full reps${lastSet.partialReps ? ` and ${lastSet.partialReps} partial` : ''}, form score ${lastSet.averageScore} out of 100, about ${lastSet.lowerSeconds} s down and ${lastSet.liftSeconds} s up per rep, ${lastSet.timeUnderTensionSec} s under tension${lastSet.kcalEstimate != null ? `, about ${lastSet.kcalEstimate.toFixed(0)} kcal burned (${Math.round(lastSet.kcalEstimate * 0.75)} to ${Math.round(lastSet.kcalEstimate * 1.25)}, counting the rest before it and a small after-burn)` : ''}. ${lastSet.cues?.length ? 'Main thing to fix: ' + lastSet.cues[0].replace(/ \(.*\)$/, '') + '.' : 'Form looked consistent.'}`;
   box.append(p);
@@ -5554,7 +5572,7 @@ function weekPlan() {
     for (const s of slots) {
       const id = pick(S[s]); if (!id || seen.has(id)) continue; seen.add(id);
       const ex = EXERCISES.find(e => e.id === id), li = document.createElement('li'), b = document.createElement('button');
-      b.className = 'linkish'; b.textContent = ex.name + (ex.timed ? ', 3 holds of 20 to 40 seconds' : '');
+      b.className = 'linkish'; b.textContent = ex.name + (ex.mins ? ', 20 to 30 minutes' : ex.timed ? ', 3 holds of 20 to 40 seconds' : '');
       b.addEventListener('click', () => { exCat = 'All'; exPart = 'all'; store.set('fc.cat', 'All'); store.set('fc.part', 'all'); $('exFind').value = ''; buildCats(); buildParts(); buildList(false); exSel.selectedIndex = Math.max(0, [...exSel.options].findIndex(o => o.value === id)); store.set('fc.ex', id); showFit(); resetSet(); showTab('train'); scrollTo(0, 0); });
       li.append(b); ul.append(li);
     }
@@ -5856,7 +5874,7 @@ function wishPlanHTML(plan, w, saved) {
       for (const id of d.ids) {
         const ex = EXERCISES.find(e => e.id === id); if (!ex) continue;
         const li = document.createElement('li'), b = document.createElement('button'); b.type = 'button'; b.className = 'linkish';
-        b.textContent = ex.name + (ex.timed ? ', 3 holds of 20 to 40 seconds' : '');
+        b.textContent = ex.name + (ex.mins ? ', 20 to 30 minutes' : ex.timed ? ', 3 holds of 20 to 40 seconds' : '');
         b.addEventListener('click', () => goExercise(id)); li.append(b); ul.append(li);
       }
       card.append(ul);
@@ -6431,7 +6449,7 @@ function renderJourney() {
   const cWaist = () => { const c = jCard('Waist and body fat estimate', null); if (S.waist.length) { c.append(statGrid([[showCm(S.waistNow), 'waist now'], [S.waist.length > 1 ? signed(S.waistNow - S.waist[0].v, showCm) : '–', 'since start'], [S.rfm ? S.rfm.toFixed(0) + '%' : '–', 'body fat (rough)']])); const ch = el('div'); ch.innerHTML = lineChart(S.waist, movingAvg(S.waist, 14), cmConv); c.append(ch); c.append(el('p', 'small', `Body fat uses the relative fat mass formula from your height and waist${S.rfmStart && S.waist.length > 1 ? `, down from about ${S.rfmStart.toFixed(0)}%` : ''}. It is a rough estimate. Waist going down is the clearest sign of belly fat loss.`)); } else c.append(el('p', 'small', 'Add your waist at the belly button in a check-in, once a week is enough.')); return c; };
   const cFood = () => { const c = jCard('Food, protein and water', 'Open Food', () => showTab('food')); const a = S.a7, b = S.a30; c.append(statGrid([[a.foodDays ? `${a.calOk}/${a.foodDays}` : '–', 'days on calorie target'], [a.foodDays ? `${a.protOk}/${a.foodDays}` : '–', 'days protein hit'], [a.waterDays ? `${a.watOk}/${a.waterDays}` : '–', 'days water hit']])); c.append(el('p', 'small', a.foodDays ? `Last 7 days: about ${a.avgKcal} kcal and ${a.avgProt} g protein on the days you logged. Last 30 days: calories on target ${b.calOk} of ${b.foodDays} logged days, protein ${b.protOk} of ${b.foodDays}.` : 'Log your meals in Food. Each day is saved here automatically.')); return c; };
   const cTrain = () => { const c = jCard('Training', 'Open Train', () => showTab('train')); c.append(statGrid([[String(S.a7.trained), 'days trained, last 7'], [String(S.weeks[S.weeks.length - 1].sets), 'sets this week'], [S.weeks[S.weeks.length - 1].volume ? showKg(S.weeks[S.weeks.length - 1].volume).replace(/\.\d/, '') : '–', 'volume this week']])); if (S.weeks.some(x => x.sets)) { const ch = el('div'); ch.innerHTML = barChart(S.weeks, 'sets'); c.append(ch); c.append(el('p', 'small', 'Sets recorded per week, by the Monday each week starts. Volume is weight × reps, so add the weight you used in Train.')); } else c.append(el('p', 'small', 'Record a set in Train, or tap "I did this workout today" on a program, and it shows up here.')); return c; };
-  const cStrength = () => { const c = jCard('Strength by exercise', null); const L = [...S.lifts.values()].sort((a, b) => b.last.ts - a.last.ts); if (!L.length) { c.append(el('p', 'small', 'Record a set in Train to start. Add the weight you used to track your estimated one-rep max.')); return c; } const ul = el('ul', 'jlifts'); for (const x of L.slice(0, 12)) { const li = el('li'); const left = el('span'); left.append(el('b', '', x.name)); const last = x.last; left.append(el('small', '', `Last ${ago(last.date)}: ${last.timed ? `${last.seconds || 0} s hold` : `${last.reps} reps${last.kg ? ' × ' + showKg(last.kg) : ''}`}${last.score != null ? `, form ${last.score}` : ''}`)); const right = el('span', 'best'); right.textContent = x.best.kind === 'kg' ? `~${showKg(x.best.val).replace(/\.\d/, '')} 1RM` : x.best.kind === 'sec' ? `best ${Math.round(x.best.val)} s` : `best ${x.best.val} reps`; li.append(left, right); ul.append(li); } c.append(ul); c.append(el('p', 'small', 'One-rep max is estimated with the Epley formula from sets of 12 reps or fewer. Beat your last set by a rep or a little weight to keep progressing.')); return c; };
+  const cStrength = () => { const c = jCard('Strength by exercise', null); const L = [...S.lifts.values()].sort((a, b) => b.last.ts - a.last.ts); if (!L.length) { c.append(el('p', 'small', 'Record a set in Train to start. Add the weight you used to track your estimated one-rep max.')); return c; } const ul = el('ul', 'jlifts'); for (const x of L.slice(0, 12)) { const li = el('li'); const left = el('span'); left.append(el('b', '', x.name)); const last = x.last; left.append(el('small', '', `Last ${ago(last.date)}: ${last.timed ? holdText(last) : `${last.reps} reps${last.kg ? ' × ' + showKg(last.kg) : ''}`}${last.score != null ? `, form ${last.score}` : ''}`)); const right = el('span', 'best'); right.textContent = x.best.kind === 'kg' ? `~${showKg(x.best.val).replace(/\.\d/, '')} 1RM` : x.best.kind === 'sec' ? (isMinRec(x.best.s) ? `best ${durText(x.best.val)}` : `best ${Math.round(x.best.val)} s`) : `best ${x.best.val} reps`; li.append(left, right); ul.append(li); } c.append(ul); c.append(el('p', 'small', 'One-rep max is estimated with the Epley formula from sets of 12 reps or fewer. Beat your last set by a rep or a little weight to keep progressing.')); return c; };
   const order = g === 'fat' ? [cWeight, cWaist, cFood, cTrain, cStrength] : g === 'habits' ? [cTrain, cFood, cWeight, cWaist, cStrength] : [cStrength, cTrain, cFood, cWeight, cWaist];
   for (const f of order) box.append(f());
   // recent check-ins
@@ -6742,7 +6760,7 @@ function renderSetList() {
   if (!items.length) { ul.append(el('li', 'small', 'Nothing yet. Sets you record in Train and programs you mark done show here.')); return; }
   for (const { r, kind } of items) {
     const li = el('li');
-    const txt = kind === 'set' ? `${fmtDay(r.date)}: ${r.name}, ${r.timed ? `${r.seconds || 0} s hold` : `${r.reps} reps`}${r.kg ? ' × ' + showKg(r.kg) : ''}${r.score != null ? `, form ${r.score}/100` : ''}${r.manual ? ', typed in' : ''}` : r.kind === 'activity' ? `${fmtDay(r.date)}${r.time ? ' ' + r.time : ''}: ${r.name}, ${r.min} min${r.km ? ', ' + actDist(r.km) : ''}${r.steps ? ', ' + r.steps.toLocaleString() + ' steps' : ''}${r.kcal != null ? `, about ${r.kcal} kcal` : ''}` : `${fmtDay(r.date)}: ${r.name} (${r.min} min)`;
+    const txt = kind === 'set' ? `${fmtDay(r.date)}: ${r.name}, ${r.timed ? holdText(r) : `${r.reps} reps`}${r.kg ? ' × ' + showKg(r.kg) : ''}${r.score != null ? `, form ${r.score}/100` : ''}${r.manual ? ', typed in' : ''}` : r.kind === 'activity' ? `${fmtDay(r.date)}${r.time ? ' ' + r.time : ''}: ${r.name}, ${r.min} min${r.km ? ', ' + actDist(r.km) : ''}${r.steps ? ', ' + r.steps.toLocaleString() + ' steps' : ''}${r.kcal != null ? `, about ${r.kcal} kcal` : ''}` : `${fmtDay(r.date)}: ${r.name} (${r.min} min)`;
     li.append(el('span', '', txt));
     const acts = el('span', 'acts');
     if (r.kind === 'activity') { const ed = el('button', 'linkish', 'Edit'); ed.type = 'button'; ed.setAttribute('aria-label', `Edit ${r.name} on ${fmtDay(r.date)}`); ed.addEventListener('click', () => actOpen(r)); acts.append(ed); }
@@ -6840,15 +6858,21 @@ function manExList() {
 }
 function manUi() {
   const ex = EXERCISES.find(e => e.id === $('manEx').value);
-  $('manRepsL').firstChild.textContent = ex?.timed ? 'Seconds each' : 'Reps each';
+  const mins = !!ex?.mins, rp = $('manReps');
+  $('manRepsL').firstChild.textContent = mins ? 'Minutes' : ex?.timed ? 'Seconds each' : 'Reps each';
+  $('manSetsL').hidden = mins; $('manKgL').hidden = mins; $('manKgErr').hidden = mins;
+  $('manRepsL').classList.toggle('full', mins);
+  rp.max = mins ? 600 : ex?.timed ? 3600 : 100; rp.step = mins ? 'any' : 1; rp.inputMode = mins ? 'decimal' : 'numeric'; rp.placeholder = mins ? '30' : ex?.timed ? '40' : '10';
+  $('manSave').textContent = mins ? 'Save session' : 'Save sets';
   manEstimate();
 }
 function manInput() { return { ex: EXERCISES.find(e => e.id === $('manEx').value), sets: $('manSets').value, reps: $('manReps').value, load: $('manKg').value, unit: units.w, date: $('manDate').value, time: $('manTime').value }; }
-const manKcalOf = ex => (rec, restSec) => { const k = liftKcal(ex, ex.timed ? { workSec: rec.seconds, restSec } : { reps: rec.reps, loadKg: rec.kg || 0, restSec }); return k ? k.kcal : null; };
+const manKcalOf = ex => (rec, restSec) => { const k = liftKcal(ex, ex.timed || ex.mins ? { workSec: rec.seconds, restSec } : { reps: rec.reps, loadKg: rec.kg || 0, restSec }); return k ? k.kcal : null; };
 function manEstimate() {
   const r = buildManualSets(manInput(), dkey());
   if (r.errs) return ($('manEst').textContent = '');
   const k = manualKcal(r.recs, manKcalOf(manInput().ex));
+  if (r.min) return ($('manEst').textContent = k.known ? `About ${Math.round(k.total)} kcal for ${durText(r.min * 60)} (an estimate).` : 'Add your weight in Profile to see the calories.');
   $('manEst').textContent = k.known ? `About ${Math.round(k.total)} kcal for ${r.sets === 1 ? 'this set' : `these ${r.sets} sets, counting 90 s rest between them`} (an estimate).` : 'Add your weight in Profile to see the calories.';
 }
 function manOpen() {
@@ -6881,15 +6905,17 @@ $('manSave').addEventListener('click', async () => {
     if (r.recs[0].date === dkey()) luCountSet && r.recs.forEach(() => luCountSet(ex.id));
     manClose(); renderJourney(); renderHome(); if (typeof renderFood === 'function') renderFood();
     const tot = kc.total;
-    toast(`Saved ${r.sets} set${r.sets > 1 ? 's' : ''} of ${ex.name}${tot ? `, about ${Math.round(tot)} kcal` : ''}`);
+    toast(r.min ? `Saved ${durText(r.min * 60)} of ${ex.name}${tot ? `, about ${Math.round(tot)} kcal` : ''}` : `Saved ${r.sets} set${r.sets > 1 ? 's' : ''} of ${ex.name}${tot ? `, about ${Math.round(tot)} kcal` : ''}`);
   } finally { b.disabled = false; }
 });
 // kcal and sets typed in by hand today (camera sets are already in the session total)
-function manToday() { let n = 0, k = 0; try { for (const r of J.sets) if (r.manual && r.date === dkey()) { n++; k += +r.kcal || 0; } } catch {} return { n, k }; }
+function manToday() { let n = 0, k = 0, sec = 0; try { for (const r of J.sets) if (r.manual && r.date === dkey()) { if (isMinRec(r)) sec += +r.seconds || 0; else n++; k += +r.kcal || 0; } } catch {} return { n, k, mins: Math.round(sec / 60) }; }
 function openSetEdit(r) {
   setEditing = r; $('setDlgT').textContent = `Edit ${r.name}`; $('setErr').textContent = '';
-  $('setRepsL').hidden = !!r.timed; $('setSecsL').hidden = !r.timed;
-  $('setReps').value = r.reps || 0; $('setSecs').value = r.seconds || 0; $('setKg').value = r.kg ? r1j(kgConv(r.kg)) : '';
+  const mn = isMinRec(r);
+  $('setRepsL').hidden = !!r.timed; $('setSecsL').hidden = !r.timed; $('setKgL').hidden = mn;
+  $('setSecsL').firstChild.textContent = mn ? 'Minutes' : 'Seconds held';
+  $('setReps').value = r.reps || 0; $('setSecs').value = mn ? Math.round((r.seconds || 0) / 30) / 2 : r.seconds || 0; $('setSecs').max = mn ? 600 : 3600; $('setSecs').step = mn ? 'any' : 1; $('setKg').value = r.kg ? r1j(kgConv(r.kg)) : '';
   document.querySelectorAll('.uw').forEach(e => (e.textContent = units.w));
   const d = $('setDlg'); if (d.showModal) d.showModal(); else d.setAttribute('open', '');
 }
@@ -6898,12 +6924,14 @@ $('setDlgX').addEventListener('click', closeSetDlg);
 $('setDlg').addEventListener('click', e => { if (e.target === $('setDlg')) closeSetDlg(); });
 $('setSave').addEventListener('click', async () => {
   const r = setEditing; if (!r) return;
-  const reps = Math.round(+$('setReps').value), secs = Math.round(+$('setSecs').value), kgRaw = $('setKg').value.trim(), kgv = kgRaw === '' ? 0 : +kgRaw;
+  const mn = isMinRec(r), reps = Math.round(+$('setReps').value), secs = Math.round(+$('setSecs').value * (mn ? 60 : 1)), kgRaw = $('setKg').value.trim(), kgv = kgRaw === '' ? 0 : +kgRaw;
   if (!r.timed && (!Number.isFinite(reps) || reps < 0 || reps > 500)) return ($('setErr').textContent = 'Reps go from 0 to 500.');
-  if (r.timed && (!Number.isFinite(secs) || secs < 0 || secs > 3600)) return ($('setErr').textContent = 'A hold goes from 0 to 3600 seconds.');
+  if (mn && (!Number.isFinite(secs) || secs < 60 || secs > 36000)) return ($('setErr').textContent = 'Enter the minutes, from 1 to 600.');
+  if (r.timed && !mn && (!Number.isFinite(secs) || secs < 0 || secs > 3600)) return ($('setErr').textContent = 'A hold goes from 0 to 3600 seconds.');
   const kg = kgv ? (units.w === 'lb' ? kgv * 0.45359237 : kgv) : 0;
   if (!Number.isFinite(kg) || kg < 0 || kg > 500) return ($('setErr').textContent = `Enter a weight up to ${units.w === 'lb' ? '1100 lb' : '500 kg'}, or leave it empty.`);
-  if (r.timed) r.seconds = secs; else r.reps = reps; r.kg = kg ? r1j(kg) : null;
+  if (r.timed) r.seconds = secs; else r.reps = reps; r.kg = mn ? null : kg ? r1j(kg) : null;
+  if (r.manual) { const ex = EXERCISES.find(e => e.id === r.ex); if (ex) { const k = manKcalOf(ex)(r, 0); if (k != null) r.kcal = k; } }
   try { await jdb.put('sets', r); } catch {}
   closeSetDlg(); renderJourney(); renderHome(); toast('Set updated');
 });
@@ -6953,7 +6981,7 @@ function renderHomeJourney(S = journeyStats()) {
   // last workout
   const ls = S.lastSet, lw = S.lastWorkout;
   let last = 'Nothing recorded yet. Record a set in Train or mark a program as done.';
-  if (ls && (!lw || ls.ts >= lw.ts)) last = `${ls.name}, ${ago(ls.date)}: ${ls.timed ? `${ls.seconds || 0} s hold` : `${ls.reps} reps${ls.kg ? ' × ' + showKg(ls.kg) : ''}`}${ls.score != null ? `, form ${ls.score}/100` : ''}.${ls.cue ? ` Fix next time: ${ls.cue}.` : ''}`;
+  if (ls && (!lw || ls.ts >= lw.ts)) last = `${ls.name}, ${ago(ls.date)}: ${ls.timed ? holdText(ls) : `${ls.reps} reps${ls.kg ? ' × ' + showKg(ls.kg) : ''}`}${ls.score != null ? `, form ${ls.score}/100` : ''}.${ls.cue ? ` Fix next time: ${ls.cue}.` : ''}`;
   else if (lw) last = `${lw.name} (${lw.min} min), ${ago(lw.date)}.`;
   $('hJLast').textContent = last;
   // yesterday
@@ -7790,7 +7818,7 @@ function luCountSet(id) { const l = luGet(); if (!l.ids.includes(id)) return; l.
 function luPlan(ex, isCur) {
   if (!ex) return null;
   const load = (isCur && loadKgNow()) || lastLoad(ex.id);
-  return liftKcal(ex, ex.timed ? { sets: 3, workSec: 90, restSec: 180 } : { sets: 3, reps: 10, secPerRep: 3, restSec: 180, loadKg: load });
+  return liftKcal(ex, ex.mins ? { sets: 1, workSec: 1200, restSec: 0 } : ex.timed ? { sets: 3, workSec: 90, restSec: 180 } : { sets: 3, reps: 10, secPerRep: 3, restSec: 180, loadKg: load });
 }
 function renderLineup() {
   const l = luGet(), card = $('lineup'), cur = exSel.value;
@@ -7806,7 +7834,7 @@ function renderLineup() {
     const num = el('span', 'n', isDone ? '✓' : String(i + 1)); num.setAttribute('aria-hidden', 'true');
     const ex = EXERCISES.find(e => e.id === id), pl = luPlan(ex, id === cur);
     if (pl) { planTot += pl.kcal; planN++; }
-    const st = el('span', 's', [n ? `${n} set${n > 1 ? 's' : ''}` : '', pl ? `~${Math.round(pl.kcal)} kcal` : ''].filter(Boolean).join(' · ')); st.setAttribute('aria-hidden', 'true');
+    const st = el('span', 's', [n ? (ex?.mins ? `${n} session${n > 1 ? 's' : ''}` : `${n} set${n > 1 ? 's' : ''}`) : '', pl ? `~${Math.round(pl.kcal)} kcal` : ''].filter(Boolean).join(' · ')); st.setAttribute('aria-hidden', 'true');
     b.append(num, el('span', 't', nm), st);
     b.setAttribute('aria-label', `${i + 1}. ${nm}${isDone ? ', done' : ''}${n ? `, ${n} set${n > 1 ? 's' : ''} recorded` : ''}${pl ? `, about ${Math.round(pl.kcal)} kcal planned` : ''}`);
     if (id === cur) b.setAttribute('aria-current', 'step');
@@ -7820,7 +7848,7 @@ function renderLineup() {
     });
     li.append(b, x); ol.append(li);
   });
-  $('luKcal').textContent = planN ? `Planned burn: about ${Math.round(planTot)} kcal (${Math.round(planTot * 0.75)} to ${Math.round(planTot * 1.25)}) for ${planN} exercise${planN > 1 ? 's' : ''}, at 3 sets of 10, 3 s a rep and 90 s rest, with your last weight for each. It updates as you record sets.` : (+profile().pWeight ? '' : 'Add your weight in Profile to see the calories this workout burns.');
+  $('luKcal').textContent = planN ? `Planned burn: about ${Math.round(planTot)} kcal (${Math.round(planTot * 0.75)} to ${Math.round(planTot * 1.25)}) for ${planN} exercise${planN > 1 ? 's' : ''}, at 3 sets of 10, 3 s a rep and 90 s rest (20 minutes for cardio), with your last weight for each. It updates as you record sets.` : (+profile().pWeight ? '' : 'Add your weight in Profile to see the calories this workout burns.');
   const left = l.ids.filter(i => !l.done.includes(i)), nx = $('luNext');
   nx.disabled = l.saved;
   if (l.saved) nx.textContent = 'Workout saved to your progress';

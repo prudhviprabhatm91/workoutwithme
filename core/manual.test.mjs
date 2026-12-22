@@ -15,3 +15,16 @@ test('typed-in sets: preview and save use the same per-set sum with rest after t
   assert.equal(r.total, 36); assert.equal(r.known, true);
   assert.equal(manualKcal(recs, () => null).known, false);
 });
+
+import { durText } from './manual.mjs';
+test('cardio in minutes is one session, no weight', () => {
+  const ex = { id: 'inclinewalk', name: 'Incline treadmill walk', timed: true, mins: true };
+  const r = buildManualSets({ ex, sets: 3, reps: 25, load: 40, unit: 'kg', date: '2026-12-21' }, '2026-12-21');
+  assert.equal(r.recs.length, 1); assert.equal(r.recs[0].seconds, 1500); assert.equal(r.recs[0].mins, true); assert.equal(r.recs[0].kg, null); assert.equal(r.min, 25);
+  assert.ok(buildManualSets({ ex, reps: 0, date: '2026-12-21' }, '2026-12-21').errs.reps.includes('minutes'));
+  assert.ok(buildManualSets({ ex, reps: 700, date: '2026-12-21' }, '2026-12-21').errs.reps);
+  assert.equal(buildManualSets({ ex: { id: 'rower', name: 'Rowing machine', mins: true }, reps: 12.5, date: '2026-12-21' }, '2026-12-21').recs[0].seconds, 750);
+});
+test('durations read naturally', () => {
+  assert.equal(durText(45), '45 s'); assert.equal(durText(720), '12 min'); assert.equal(durText(750), '12 min 30 s'); assert.equal(durText(3900), '1 h 5 min');
+});
