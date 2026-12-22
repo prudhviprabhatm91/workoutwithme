@@ -284,6 +284,7 @@ body:not(.ai) .needs-ai{display:none!important}
 .unitrow .seg{flex:none;display:flex;min-width:136px;background:var(--s3);border-radius:12px;padding:3px;gap:2px}
 .unitrow .seg button{flex:1;white-space:nowrap;border:0;background:none;color:var(--mute);font:700 13px Inter,sans-serif;padding:0 8px;border-radius:9px;min-height:40px;cursor:pointer}
 .unitrow .seg button[aria-pressed=true]{background:var(--acc);color:var(--accink)}
+.manexhead{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:4px 0 2px}.manexhead b{font:700 19px Outfit,Inter,sans-serif}#manDlg.preset .manpick{display:none}
 .mrhead .useg{display:inline-flex;background:var(--s3);border-radius:12px;padding:3px;gap:2px}.mrhead .useg button{border:0;background:none;color:var(--mute);font:700 13px Inter,sans-serif;border-radius:9px;min-height:36px;min-width:40px;padding:0 10px;cursor:pointer;touch-action:manipulation}.mrhead .useg button[aria-pressed=true]{background:var(--acc);color:var(--accink)}
 .fmode{display:flex;background:var(--s3);border-radius:12px;padding:3px;gap:2px;margin-top:14px}
 .fmode button{flex:1;border:0;background:none;color:var(--mute);font:700 14px Inter,sans-serif;border-radius:9px;min-height:40px;cursor:pointer}
@@ -738,7 +739,7 @@ details.wlog{margin:10px 0 0}details.wlog summary{font-size:14px;color:var(--mut
     <button class="tile hot" data-go="train" type="button"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M23 7l-7 5 7 5V7z"/><rect x="1" y="5" width="15" height="14" rx="2"/></svg></span><span>Check my form<small>Count reps and score a set</small></span></button>
     <button class="tile" data-go="food" type="button"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="4"/></svg></span><span>Log a meal<small>Snap or search</small></span></button>
     <button class="tile" id="hWaterBtn" type="button"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linejoin="round"><path d="M12 2.7s-6 6.6-6 11.3a6 6 0 0012 0c0-4.7-6-11.3-6-11.3z"/></svg></span><span>+ 250 ml water<small id="hWaterSmall">Tap after each glass</small></span></button>
-    <button class="tile actOpen" type="button"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M13 2L4 14h7l-1 8 9-12h-7z"/></svg></span><span>Log a workout<small>Sets, cardio, walk or sport</small></span></button>
+    <button class="tile" type="button" id="hLogBtn"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M13 2L4 14h7l-1 8 9-12h-7z"/></svg></span><span>Log a workout<small>Pick the exercise in Train</small></span></button>
   </div>
   <div class="card">
     <div class="cardhead"><h3 id="hNextTitle">Your next session</h3><button class="linkish" data-go="plan" type="button">Full week</button></div>
@@ -1368,8 +1369,9 @@ details.wlog{margin:10px 0 0}details.wlog summary{font-size:14px;color:var(--mut
   <button class="b" id="actDel" type="button" style="width:100%;margin-top:8px" hidden>Delete this activity</button>
 </div></dialog>
 <dialog id="manDlg" class="sheetdlg" aria-labelledby="manDlgT"><div class="sheet"><div class="cardhead"><h2 id="manDlgT">Log a workout without the camera</h2><button class="iconx" id="manDlgX" type="button" aria-label="Close"><svg viewBox="0 0 24 24" fill="none" stroke-width="2.4" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
-  <label class="full">Find the exercise<input id="manFind" type="search" autocomplete="off" placeholder="e.g. bench press, lat pulldown"></label>
-  <label class="full">Exercise<select id="manEx"></select></label>
+  <div class="manexhead" id="manExHead" hidden><b id="manExName"></b><button class="linkish" id="manExChange" type="button">Change exercise</button></div>
+  <label class="full manpick">Find the exercise<input id="manFind" type="search" autocomplete="off" placeholder="e.g. bench press, lat pulldown"></label>
+  <label class="full manpick">Exercise<select id="manEx"></select></label>
   <p class="err" id="manExErr" role="alert"></p>
   <p class="small" id="manPickNote">Pick what you did first. Lifts get one row per set, cardio gets minutes, and walks, runs, rides and sports get minutes and distance.</p>
   <div id="manBody" hidden>
@@ -2711,7 +2713,8 @@ function withTime(p, sec, what) {
   let t; const stop = new Promise((_, no) => { t = setTimeout(() => no(new Error(`Loading ${what} took longer than ${sec} seconds`)), sec * 1000); });
   return Promise.race([p, stop]).finally(() => clearTimeout(t));
 }
-function stageMsg(text) { const e = $('stageEmpty'); e.textContent = text; e.hidden = false; const a = $('setArea'); if (a) a.hidden = false; }
+function showSetArea() { const a = $('setArea'); if (!a || !a.hidden) return; a.hidden = false; try { a.scrollIntoView({ behavior: 'smooth', block: 'start' }); } catch {} }
+function stageMsg(text) { const e = $('stageEmpty'); e.textContent = text; e.hidden = false; showSetArea(); }
 async function fetchWithProgress(url, part, parts) {
   const res = await fetch(url);
   if (!res.ok) throw new Error('Could not load ' + url);
@@ -3596,7 +3599,7 @@ async function openCam(want, size) {
 }
 let facing = camPref('train');
 function camMirror(on) { $('video').classList.toggle('mirror', on); $('overlay').classList.toggle('mirror', on); }
-function stageButtons() { const live = !!stream, file = hasFile; $('stageX').hidden = !(live || file); $('stageFlip').hidden = !live; if (live || file) { const a = $('setArea'); if (a) a.hidden = false; } }
+function stageButtons() { const live = !!stream, file = hasFile; $('stageX').hidden = !(live || file); $('stageFlip').hidden = !live; if (live || file) showSetArea(); }
 function stopCamera() { if (stream) { stream.getTracks().forEach(t => t.stop()); stream = null; running = false; $('liveBtn').textContent = 'Live camera'; } camMirror(false); stageButtons(); }
 $('recVideo').setAttribute('capture', facing);
 document.querySelectorAll('.cseg[data-cam="train"] button').forEach(b => {
@@ -7048,6 +7051,8 @@ function actOpen(rec, type) {
 }
 function actClose() { const d = $('actDlg'); if (d.close) d.close(); else d.removeAttribute('open'); actEditing = null; }
 document.querySelectorAll('.actOpen').forEach(b => b.addEventListener('click', () => manOpen(b.id === 'exActBtn' ? $('exFind').value.trim() : '')));
+// Home's Log a workout goes straight to Train, where you pick the exercise and how to log it
+$('hLogBtn').addEventListener('click', () => { showTab('train'); window.scrollTo(0, 0); });
 $('actDlgX').addEventListener('click', actClose);
 $('actDlg').addEventListener('click', e => { if (e.target === $('actDlg')) actClose(); });
 const actKB = kcalBox('actKcal', () => actEstimate());
@@ -7089,6 +7094,7 @@ function manExList() {
   let L = q.length ? findEx(pool, $('manFind').value) : pool, near = false;
   if (!L.length && q.length) { L = suggest(pool, $('manFind').value, EX_FIELDS, 5); near = L.length > 0; }
   L = L.slice(0, 80);
+  const pin = manPin && EXERCISES.find(e => e.id === manPin); if (pin && !q.length && !L.includes(pin)) L.unshift(pin);
   const box = document.createElement('optgroup'); box.label = near ? 'No exact match. Closest exercises:' : 'Gym exercises and cardio';
   for (const e of L) box.append(new Option(e.name, e.id));
   if (L.length) sel.append(box); else if (!acts.length) sel.append(new Option('No match. Try another word.', ''));
@@ -7098,6 +7104,7 @@ function manExList() {
   manUi();
 }
 const MAN_MAX = 10;
+let manPin = null;
 // walks, runs, rides and sports sit in the same list; picking one opens the minutes-and-distance form
 function manActsFor(q) {
   const t = String(q || '').trim().toLowerCase(), words = t.split(/\s+/).filter(Boolean);
@@ -7198,11 +7205,17 @@ function manOpen(q0, pre) {
   $('manFind').value = typeof q0 === 'string' ? q0 : ''; $('manReps').value = ''; $('manRows').textContent = '';
   $('manDate').max = dkey(); $('manDate').value = dkey(); $('manTime').value = new Date().toTimeString().slice(0, 5);
   for (const k of ['manExErr', 'manRepsErr', 'manKgErr', 'manDateErr']) $(k).textContent = '';
-  $('manEx').value = ''; manExList(); if (pre && pre !== 'auto' && [...$('manEx').options].some(o => o.value === pre)) { $('manEx').value = pre; manUi(); }
+  manPin = pre && pre !== 'auto' && EXERCISES.some(e => e.id === pre) ? pre : null;
+  $('manEx').value = ''; manExList(); if (manPin) { $('manEx').value = manPin; manUi(); }
+  // opened from an exercise already chosen in Train: go straight to its sets
+  $('manDlg').classList.toggle('preset', !!manPin); $('manExHead').hidden = !manPin;
+  if (manPin) $('manExName').textContent = EXERCISES.find(e => e.id === manPin).name;
+  if ($('manEx').value.startsWith('act:')) return; // a walk, run, ride or sport already opened its own form
   const d = $('manDlg'); if (d.showModal) d.showModal(); else d.setAttribute('open', '');
 }
 function manClose() { const d = $('manDlg'); if (d.close) d.close(); else d.removeAttribute('open'); }
 $('manOpen').addEventListener('click', () => manOpen('', exSel.value));
+$('manExChange').addEventListener('click', () => { $('manDlg').classList.remove('preset'); $('manExHead').hidden = true; $('manFind').focus(); });
 $('manDlgX').addEventListener('click', manClose);
 $('manDlg').addEventListener('click', e => { if (e.target === $('manDlg')) manClose(); });
 $('manFind').addEventListener('input', manExList);
