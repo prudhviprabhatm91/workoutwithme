@@ -50,7 +50,8 @@ The photo checks (food only, no people), the guardrails and the privacy rules ar
 ## Done so far
 - `core/burn.mjs`: calories burned from sets, reps and weight, with tests (Dec 2026).
 - `core/activity.mjs`: walks, runs, sports and other activities (Compendium METs, checks, versioned records, migration), with tests.
-- `core/manual.mjs`: gym sets typed in without the camera, with tests.
+- `core/manual.mjs`: gym sets typed in without the camera, with tests; timed cardio (treadmill, bike, rower and the like) is one session in minutes.
+- `core/balance.mjs`: the daily calorie balance (normal day plus the extra from logged workouts, against what you ate, with an even band of 100 kcal and a next-day tip), with tests.
 - `core/search.mjs`: one typo-tolerant search (plurals, Indian spellings, aliases, small typos, "did you mean") used by every search box, with tests.
 - `core/portion.mjs`: logging food by pieces, servings or grams (6 almonds = 0.6 serving), with tests.
 - `core/supplement.mjs`: what each no-calorie supplement does for lean muscle and fat loss, and the days-in-a-row streak, with tests.

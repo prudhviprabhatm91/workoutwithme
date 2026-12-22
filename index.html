@@ -318,6 +318,15 @@ ul.jlist li{display:flex;justify-content:space-between;gap:10px;padding:10px 0;b
 ul.jlist .linkish{color:var(--warn);font-size:13px;flex:none}
 .seg2{margin-top:0}
 .seg2 button[aria-selected=true],.chips button[aria-selected=true]{background:var(--acc);color:var(--accink);border-color:var(--acc)}
+.balcard .balhead{font:600 17px/1.4 Inter,sans-serif;margin:6px 0 4px}
+.balmini b{font-size:21px}.balmini .under b{color:var(--good)}.balmini .over b{color:var(--kcal)}
+.balnext{margin:10px 0 0}
+dl.receipt{margin:4px 0 8px}dl.receipt div{display:flex;justify-content:space-between;gap:12px;padding:8px 0;border-top:1px solid var(--line)}dl.receipt div:first-child{border-top:0}
+dl.receipt dt{display:flex;flex-direction:column}dl.receipt dt small{color:var(--mute);font-size:12px;margin-top:2px}dl.receipt dd{margin:0;font-weight:700;white-space:nowrap}dl.receipt .tot dt,dl.receipt .tot dd{font-weight:800}
+ul.balweek{list-style:none;margin:0;padding:0}ul.balweek li{display:flex;justify-content:space-between;gap:10px;padding:9px 0;border-top:1px solid var(--line);font-size:14px}ul.balweek li:first-child{border-top:0}ul.balweek li span:last-child{font-weight:700;white-space:nowrap}ul.balweek .under{color:var(--good)}ul.balweek .over{color:var(--kcal)}
+details.homemore{padding:0 12px}details.homemore>summary{font:700 15px Inter,sans-serif}details.homemore>.card{margin:10px 0;background:var(--s2)}
+details.sect>summary{font:700 16px Outfit,Inter,sans-serif}details.sect>.card{background:var(--s2)}details.sect[open]{padding-bottom:12px}
+.quick{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:10px 0}.qbtn{background:var(--s1);border:1px solid var(--line);border-radius:14px;min-height:56px;padding:9px 12px;text-align:left;color:var(--ink);font:600 14px/1.25 Inter,sans-serif;cursor:pointer;display:flex;flex-direction:column;justify-content:center}.qbtn small{color:var(--mute);font:500 12px/1.3 Inter,sans-serif;margin-top:2px}
 details.more{margin:12px 0}details.more summary{cursor:pointer;color:var(--acc);font:600 14px Inter,sans-serif;padding:6px 0}
 label.b.sm{min-height:44px;padding:6px 14px;font-size:14px}
 .photos{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:10px}
@@ -686,22 +695,41 @@ details.wlog{margin:10px 0 0}details.wlog summary{font-size:14px;color:var(--mut
     <p class="small">Your calorie, protein and water targets come from your age, height, weight and goal. It stays on this phone.</p>
     <button class="b p" id="hSetupBtn" type="button" style="width:100%">Set up my profile</button>
   </div>
-  <div class="card journey" id="hJourney" hidden>
-    <div class="cardhead"><div><p class="eyebrow" id="hJSince"></p><h2 id="hJDay"></h2></div><button class="linkish" data-go="prog" type="button">Full history</button></div>
-    <p class="streak" id="hJStreak"></p>
-    <div class="jrow"><span>Weight</span><b id="hJWeight"></b></div>
-    <div id="hJChart"></div>
-    <div class="jrow col"><span>Last workout</span><p id="hJLast"></p></div>
-    <div class="jrow col"><span>Yesterday</span><p id="hJYest"></p></div>
-    <div id="hJLiftsWrap" hidden><p class="eyebrow" style="margin-top:12px">Last time you lifted</p><ul class="jlifts mini" id="hJLifts"></ul><p class="small">Try one more rep or a small step up in weight today.</p></div>
+  <div class="card balcard" id="hBal">
+    <div class="cardhead"><h3>Today's calories</h3><button class="linkish" data-go="food" type="button">Food log</button></div>
+    <p class="balhead" id="hBalHead" aria-live="polite"></p>
+    <div class="mini balmini"><div><b id="hBalUsed">–</b><span>your body used</span></div><div><b id="hBalAte">0</b><span>you ate</span></div><div id="hBalNetBox"><b id="hBalNet">–</b><span id="hBalNetL">balance</span></div></div>
+    <p class="small balnext" id="hBalNext" hidden></p>
+    <details class="more fold" id="hBalHow"><summary>How it adds up</summary>
+      <dl class="receipt">
+        <div><dt>Your normal day<small id="hBalNeedWhy"></small></dt><dd id="hBalNeed">–</dd></div>
+        <div><dt>Workouts, extra<small id="hWorkWhy">nothing logged yet</small><span hidden><b id="hSets">0</b><b id="hCardio"></b><b id="hBurn">0</b></span></dt><dd id="hBalWork">+0</dd></div>
+        <div class="tot"><dt>Used today</dt><dd id="hBalUsed2">–</dd></div>
+        <div><dt>Eaten</dt><dd id="hBalAte2">0</dd></div>
+        <div class="tot"><dt>Balance</dt><dd id="hBalNet2">–</dd></div>
+      </dl>
+      <p class="small" id="hActs" hidden></p>
+      <p class="small">Your normal day is your resting burn times your activity outside training, from your Profile. A workout's calories include what your body burns anyway at rest, so only the part above that is added. Everything here is an estimate, usually within 10 to 20 percent.</p>
+    </details>
+    <details class="more fold" id="hBalWeekBox"><summary>Last 7 days</summary><ul class="balweek" id="hBalWeek"></ul></details>
   </div>
   <div class="card">
-    <div class="cardhead"><h3>Today's targets</h3><button class="linkish" data-go="food" type="button">Food log</button></div>
+    <div class="cardhead"><h3>Today's targets</h3><span class="small"><b id="hLeft">–</b> kcal left to eat</span></div>
     <div class="rings">
       <div><div class="ring2" id="hKcalRing" style="--c:var(--kcal)"><span><b id="hKcal">0</b><small>kcal</small></span></div><p>Calories<span id="hKcalOf">add profile</span></p></div>
       <div><div class="ring2" id="hProtRing" style="--c:var(--prot)"><span><b id="hProt">0</b><small>g</small></span></div><p>Protein<span id="hProtOf">add profile</span></p></div>
       <div><div class="ring2" id="hWaterRing" style="--c:var(--water)"><span><b id="hWater">0</b><small>litres</small></span></div><p>Water<span id="hWaterOf">add profile</span></p></div>
     </div>
+  </div>
+  <div class="tiles">
+    <button class="tile hot" data-go="train" type="button"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M23 7l-7 5 7 5V7z"/><rect x="1" y="5" width="15" height="14" rx="2"/></svg></span><span>Check my form<small>Count reps and score a set</small></span></button>
+    <button class="tile" data-go="food" type="button"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="4"/></svg></span><span>Log a meal<small>Snap or search</small></span></button>
+    <button class="tile" id="hWaterBtn" type="button"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linejoin="round"><path d="M12 2.7s-6 6.6-6 11.3a6 6 0 0012 0c0-4.7-6-11.3-6-11.3z"/></svg></span><span>+ 250 ml water<small id="hWaterSmall">Tap after each glass</small></span></button>
+    <button class="tile actOpen" type="button"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M13 2L4 14h7l-1 8 9-12h-7z"/></svg></span><span>Log activity<small>Walk, run or sport</small></span></button>
+  </div>
+  <div class="card">
+    <div class="cardhead"><h3 id="hNextTitle">Your next session</h3><button class="linkish" data-go="plan" type="button">Full week</button></div>
+    <ul class="nextlist" id="hNext"></ul>
   </div>
   <div class="card vitcard" id="hVit">
     <div class="cardhead"><h3>Vitamins today</h3><button class="linkish" id="hVitSet" type="button" aria-expanded="false">Edit</button></div>
@@ -713,22 +741,17 @@ details.wlog{margin:10px 0 0}details.wlog summary{font-size:14px;color:var(--mut
       <button class="linkish quiet" id="hVitTestDone" type="button">Done, hide this</button>
     </div>
   </div>
-  <div class="tiles">
-    <button class="tile hot" data-go="train" type="button"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M23 7l-7 5 7 5V7z"/><rect x="1" y="5" width="15" height="14" rx="2"/></svg></span><span>Check my form<small>Count reps and score a set</small></span></button>
-    <button class="tile" data-go="food" type="button"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="4"/></svg></span><span>Log a meal<small>Snap or search</small></span></button>
-    <button class="tile" id="hWaterBtn" type="button"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linejoin="round"><path d="M12 2.7s-6 6.6-6 11.3a6 6 0 0012 0c0-4.7-6-11.3-6-11.3z"/></svg></span><span>+ 250 ml water<small id="hWaterSmall">Tap after each glass</small></span></button>
-    <button class="tile" data-go="plan" type="button"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h10"/></svg></span><span>Workouts<small>Free programs</small></span></button>
-  </div>
-  <div class="card">
-    <div class="cardhead"><h3>Today's training</h3><button class="linkish actOpen" type="button">+ Log an activity</button></div>
-    <div class="mini"><div><b id="hSets">0</b><span>sets done</span></div><div><b id="hBurn">0</b><span>kcal burned (estimate)</span></div><div><b id="hLeft">–</b><span>kcal left to eat</span></div></div>
-    <p class="small" id="hActs" hidden></p>
+  <details class="fold homemore" id="hMore"><summary>Your progress, tips and more tools</summary>
+  <div class="card journey" id="hJourney" hidden>
+    <div class="cardhead"><div><p class="eyebrow" id="hJSince"></p><h2 id="hJDay"></h2></div><button class="linkish" data-go="prog" type="button">Full history</button></div>
+    <p class="streak" id="hJStreak"></p>
+    <div class="jrow"><span>Weight</span><b id="hJWeight"></b></div>
+    <div id="hJChart"></div>
+    <div class="jrow col"><span>Last workout</span><p id="hJLast"></p></div>
+    <div class="jrow col"><span>Yesterday</span><p id="hJYest"></p></div>
+    <div id="hJLiftsWrap" hidden><p class="eyebrow" style="margin-top:12px">Last time you lifted</p><ul class="jlifts mini" id="hJLifts"></ul><p class="small">Try one more rep or a small step up in weight today.</p></div>
   </div>
   <div class="card coachcard"><div class="cardhead"><h3>Coach</h3><button class="linkish" data-go="coach" type="button">Ask</button></div><p id="hCoachLine" class="small"></p></div>
-  <div class="card">
-    <div class="cardhead"><h3 id="hNextTitle">Your next session</h3><button class="linkish" data-go="plan" type="button">Full week</button></div>
-    <ul class="nextlist" id="hNext"></ul>
-  </div>
   <div class="card tipcard goaltip">
     <div class="cardhead"><p class="eyebrow">Tip for today</p><button class="linkish" id="hTipNext" type="button">Another tip</button></div>
     <p class="tip" id="hGTip"></p>
@@ -739,15 +762,16 @@ details.wlog{margin:10px 0 0}details.wlog summary{font-size:14px;color:var(--mut
     <p class="tip" id="hTip"></p>
     <p class="pep" id="hPep"></p>
   </div>
+  <div class="tiles" style="margin-bottom:0">
+    <button class="tile" data-go="plan" type="button"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h10"/></svg></span><span>Workouts<small>Free programs</small></span></button>
+    <button class="tile" data-go="scan" type="button"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="5" r="2.5"/><path d="M12 8v7M8 11h8M12 15l-3 6M12 15l3 6"/></svg></span><span>Posture scan<small>Front and side photo</small></span></button>
+    <button class="tile" data-go="coach" type="button"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linejoin="round"><path d="M21 15a2 2 0 01-2 2H7l-4 4V5a2 2 0 012-2h14a2 2 0 012 2z"/></svg></span><span>Coach<small>Tips from your own data</small></span></button>
+  </div>
+  </details>
   <div class="card" id="installCard" hidden>
     <div class="install"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12M7 10l5 5 5-5M5 21h14"/></svg></span><div style="flex:1"><b>Install the app</b><p class="small">One tap from your home screen.</p></div><button class="b p" id="installBtn" type="button">Install</button></div>
     <ol class="isteps" id="installSteps" hidden></ol>
     <button class="linkish quiet" id="installHide" type="button">Not now</button>
-  </div>
-  <h3 class="sec">More tools</h3>
-  <div class="tiles">
-    <button class="tile" data-go="scan" type="button"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="5" r="2.5"/><path d="M12 8v7M8 11h8M12 15l-3 6M12 15l3 6"/></svg></span><span>Posture scan<small>Front and side photo</small></span></button>
-    <button class="tile" data-go="coach" type="button"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linejoin="round"><path d="M21 15a2 2 0 01-2 2H7l-4 4V5a2 2 0 012-2h14a2 2 0 012 2z"/></svg></span><span>Coach<small>Tips from your own data</small></span></button>
   </div>
 </section>
 
@@ -755,16 +779,20 @@ details.wlog{margin:10px 0 0}details.wlog summary{font-size:14px;color:var(--mut
   <div class="pagehead"><div><p class="eyebrow">Form check</p><h1>Train</h1></div></div>
   <p class="small disc">General fitness guidance, not medical advice. Stop if you feel sharp pain, dizziness, chest pain or numbness, and see a doctor or physio.</p>
   <div id="setupNote" class="alert info" hidden>Add your weight, height and age in <button class="linkish" data-go="me" type="button">Profile</button> so calories and advice fit you.</div>
-  <div class="chips" id="exCats" role="tablist" aria-label="Equipment"></div>
-  <div class="chips" id="exParts" role="tablist" aria-label="Body part"></div>
   <input id="exFind" type="search" placeholder="Search exercises or muscles" autocomplete="off" aria-label="Search exercises">
   <div class="alert info" id="exActHint" hidden><span>Walks, runs, rides and sports aren't camera exercises. Log them here instead.</span> <button class="b p actOpen" type="button" id="exActBtn">Log a walk or activity</button></div>
   <div id="exDym" hidden></div>
   <select id="exercise" aria-label="Exercise"></select>
-  <button class="linkish" id="luPick" type="button">+ Pick several exercises for today's workout</button>
-  <button class="linkish actOpen" type="button">+ Log a walk, run, sport or other activity</button>
-  <button class="linkish" id="manOpen" type="button">+ Log sets or cardio minutes without the camera</button>
-<button class="linkish" type="button" data-reps>Reps and sets for your goal</button>
+  <details class="more fold" id="exFilter"><summary id="exFilterSum">Filter by equipment or body part</summary>
+    <div class="chips" id="exCats" role="tablist" aria-label="Equipment"></div>
+    <div class="chips" id="exParts" role="tablist" aria-label="Body part"></div>
+  </details>
+  <div class="quick" aria-label="Other ways to train and log">
+    <button class="qbtn" id="manOpen" type="button">Log without the camera<small>sets, or cardio in minutes</small></button>
+    <button class="qbtn actOpen" type="button">Log an activity<small>walk, run or sport</small></button>
+    <button class="qbtn" id="luPick" type="button">Plan today's workout<small>pick several exercises</small></button>
+    <button class="qbtn" type="button" data-reps>Reps and sets<small>what suits your goal</small></button>
+  </div>
   <div class="card lineup" id="lineup" hidden>
     <div class="cardhead"><h3>Today's workout</h3><span class="small" id="luCount" aria-live="polite"></span></div>
     <ol id="luList" aria-label="Exercises in today's workout"></ol>
@@ -781,8 +809,10 @@ details.wlog{margin:10px 0 0}details.wlog summary{font-size:14px;color:var(--mut
     <label class="b"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4M17 8l-5-5-5 5M12 3v12"/></svg>Upload video<input type="file" id="pickVideo" accept="video/*"></label>
   </div>
     <p class="privnote"><span aria-hidden="true">🔒</span><span>Checked on this phone and never uploaded. <button type="button" data-priv>How privacy works</button></span></p>
+  <details class="more fold" id="camFold"><summary>Where to put your phone, and which camera</summary>
   <div class="camrow"><span>Camera</span><span class="cseg" data-cam="train" role="group" aria-label="Which camera"><button type="button" data-v="user">Front (see yourself)</button><button type="button" data-v="environment">Back</button></span></div>
   <p class="note" id="camNote">Prop your phone at hip height, 2 to 3 metres away, with your whole body in view. Film from the side for squats, deadlifts, hip thrusts, lunges, push-ups and rows, and from the front for carries and raises.</p>
+  </details>
   <div class="stage" id="stage">
     <div class="empty" id="stageEmpty">Your video plays here with your skeleton drawn on it.</div>
     <button class="stagebtn sx" id="stageX" type="button" hidden aria-label="Close and stop"><svg viewBox="0 0 24 24" fill="none" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
@@ -799,8 +829,10 @@ details.wlog{margin:10px 0 0}details.wlog summary{font-size:14px;color:var(--mut
   </div>
   <h3 class="sec">This set</h3>
   <label class="loadline">Weight used (optional, for your progress)<span class="unitrow"><input id="setLoad" type="number" inputmode="decimal" placeholder="e.g. 12.5"><span class="seg useg" data-u="w" role="group" aria-label="Weight unit"><button type="button" data-v="kg">kg</button><button type="button" data-v="lb">lb</button></span></span></label>
-  <div class="stats first"><div><b id="sReps">0</b><span>full reps</span></div><div><b id="sAvg">–</b><span>form score /100</span></div><div><b id="sTempo">–</b><span>sec per rep</span></div></div>
-  <div class="stats"><div><b id="sPartial">0</b><span>partial reps</span></div><div><b id="sTut">–</b><span>sec under tension</span></div><div><b id="sKcal">–</b><span>kcal (estimate)</span></div></div>
+  <div class="stats first"><div><b id="sReps">0</b><span>full reps</span></div><div><b id="sAvg">–</b><span>form score /100</span></div><div><b id="sKcal">–</b><span>kcal (estimate)</span></div></div>
+  <details class="more fold" id="setMore"><summary>More numbers for this set</summary>
+  <div class="stats"><div><b id="sPartial">0</b><span>partial reps</span></div><div><b id="sTempo">–</b><span>sec per rep</span></div><div><b id="sTut">–</b><span>sec under tension</span></div></div>
+  </details>
   <div id="setSummary"></div>
   <div id="mistakes" class="mistakes" hidden></div>
   <ol class="reps" id="repList"></ol>
@@ -866,7 +898,11 @@ details.wlog{margin:10px 0 0}details.wlog summary{font-size:14px;color:var(--mut
 
 <section id="tab-plan" hidden>
   <div class="pagehead"><div><p class="eyebrow">Free programs</p><h1>Workouts</h1></div></div>
-  <div class="card" id="wishCard">
+  <div id="wishSaved" hidden></div>
+  <h3 class="sec">Your week</h3>
+  <div class="days" id="days"></div>
+  <details class="fold sect" id="wishFold"><summary>Describe what you want, and I'll build a week</summary>
+  <div class="card" id="wishCard" style="margin-top:6px">
     <div class="cardhead"><h3>Tell me what you want</h3></div>
     <p class="small" style="margin-top:0">Say it in your own words, like “reduce my belly at home, 30 minutes, 4 days a week” or “bigger arms and chest at the gym”. I'll turn it into a week plan.</p>
     <div class="wishin">
@@ -883,13 +919,13 @@ details.wlog{margin:10px 0 0}details.wlog summary{font-size:14px;color:var(--mut
     </div>
     <div id="wishPlan" hidden></div>
   </div>
-  <div id="wishSaved" hidden></div>
-  <div class="chips" id="progCats" aria-label="Workout type"></div>
-  <div class="chips" id="progLevels" aria-label="Training level"></div>
-  <div id="progList"></div>
+  </details>
+  <details class="fold sect" id="progFold"><summary>Browse all free programs</summary>
+    <div class="chips" id="progCats" aria-label="Workout type"></div>
+    <div class="chips" id="progLevels" aria-label="Training level"></div>
+    <div id="progList"></div>
+  </details>
   <div class="card" id="progView" hidden></div>
-  <h3 class="sec">Your week</h3>
-  <div class="days" id="days"></div>
   <h3 class="sec needs-ai">Today's session from the coach</h3>
   <div class="card needs-ai">
     <div class="row" style="margin-top:0">
@@ -925,14 +961,9 @@ details.wlog{margin:10px 0 0}details.wlog summary{font-size:14px;color:var(--mut
       </div>
     </div>
     <p class="small" id="fMacros"></p>
-    <p class="small">Burned today in sets and activities: <b id="fBurn">0</b> kcal (estimate).</p>
+    <p class="small">Burned today in sets and activities: <b id="fBurn">0</b> kcal (estimate). <span id="fBal"></span></p>
   </div>
 
-  <div class="card" id="nuCard">
-    <div class="cardhead"><h3>Vitamins and minerals today</h3><button class="linkish" id="nuToggle" type="button" hidden>Show all</button></div>
-    <p class="small" id="nuEmpty">Log what you eat to see your vitamins, minerals and fibre for today. To learn what each one does, open "Vitamins and minerals" below the Food guide.</p>
-    <div id="nuMain" hidden><div id="nuBars"></div><div id="nuGaps"></div><p class="small" id="nuNote"></p></div>
-  </div>
 
   <div id="dietBanner" class="card dietbar" hidden role="status"></div>
   <div class="card">
@@ -959,7 +990,6 @@ details.wlog{margin:10px 0 0}details.wlog summary{font-size:14px;color:var(--mut
   </div>
 
   <div class="card">
-    <div class="card" id="fProtCard"><div class="cardhead"><h3>Protein</h3></div><div id="fProtIdeas"></div></div>
   <div class="cardhead"><h3 id="fLogTitle">Today's log</h3><div class="daynav"><button type="button" id="fPrev" aria-label="Show the day before">‹</button><button type="button" id="fNext" aria-label="Show the next day" disabled>›</button></div></div>
     <p class="small" id="fDaySum" hidden></p>
     <p class="small" id="fEmpty">Nothing logged yet today.</p>
@@ -976,9 +1006,17 @@ details.wlog{margin:10px 0 0}details.wlog summary{font-size:14px;color:var(--mut
     <p class="small" id="wNote"></p>
   </div>
 
-  <div class="card crave"><p class="eyebrow">Craving control</p><p><b id="cTip"></b> <span id="cWhy" class="small"></span></p><p class="pep" id="cPep"></p><button class="linkish" id="cNext" type="button">Another tip</button></div>
 
-  <h3 class="sec">Food guide</h3>
+  <details class="fold sect" id="fMore"><summary>Protein ideas, vitamins today and cravings</summary>
+    <div class="card" id="fProtCard"><div class="cardhead"><h3>Protein</h3></div><div id="fProtIdeas"></div></div>
+  <div class="card" id="nuCard">
+    <div class="cardhead"><h3>Vitamins and minerals today</h3><button class="linkish" id="nuToggle" type="button" hidden>Show all</button></div>
+    <p class="small" id="nuEmpty">Log what you eat to see your vitamins, minerals and fibre for today. To learn what each one does, open "Vitamins and minerals" below the Food guide.</p>
+    <div id="nuMain" hidden><div id="nuBars"></div><div id="nuGaps"></div><p class="small" id="nuNote"></p></div>
+  </div>
+  <div class="card crave"><p class="eyebrow">Craving control</p><p><b id="cTip"></b> <span id="cWhy" class="small"></span></p><p class="pep" id="cPep"></p><button class="linkish" id="cNext" type="button">Another tip</button></div>
+  </details>
+  <details class="fold sect" id="gFold"><summary>Food guide and supplements</summary>
   <div class="gseg" id="gBy" role="tablist" aria-label="Food guide view"><button type="button" role="tab" data-v="type">By food group</button><button type="button" role="tab" data-v="need">By what you need</button><button type="button" role="tab" data-v="supp">Supplements</button></div>
   <p class="small" id="gIntro"></p>
   <input id="gFind" type="search" placeholder="Search, e.g. idli or paneer" aria-label="Search the food guide" style="margin-bottom:10px">
@@ -996,17 +1034,20 @@ details.wlog{margin:10px 0 0}details.wlog summary{font-size:14px;color:var(--mut
     <li>Large rice portions: keep to about a cup and add dal and vegetables.</li></ul>
   <p class="small">General guidance for healthy adults, not medical advice. With diabetes, kidney disease or another condition, follow your doctor or dietitian.</p></div>
 
-  <h3 class="sec" id="nuSec">Vitamins and minerals</h3>
+  </details>
+  <details class="fold sect" id="nuFold"><summary id="nuSec">Vitamins and minerals: what each one does</summary>
   <p class="small">Protein builds muscle, but your body also needs vitamins and minerals to make energy, carry oxygen, keep bones strong and recover. Tap one to see what it does, what happens if you're low, and Indian foods that have it.</p>
   <div id="nuGuide"></div>
   <p class="small">General guidance, not medical advice. Before taking any supplement, see a doctor and get a blood test: iron, vitamin A and vitamin D in particular can harm you in high doses. With a health condition, or if you're pregnant, follow your doctor.</p>
+  </details>
   <details class="how"><summary>How these numbers are worked out</summary>
     <p id="fTargetNote"></p>
     <p><b>Foods:</b> per typical home portion, from the Indian Food Composition Tables 2017 (ICMR-National Institute of Nutrition) for Indian dishes and USDA FoodData Central for the rest. Restaurant and home recipes vary, often by 20 to 30 percent.</p>
     <p><b>Pieces and grams:</b> for foods you count, like almonds, dates, idli or roti, you can log pieces instead of servings. The app divides by how many pieces one serving holds, so 6 almonds is 0.6 of the 10-almond serving. Grams divide by the serving's weight. Soaking doesn't change the nutrition of a nut, only its weight.</p>
     <p><b>Photo guesses:</b> CLIP, an open image model, runs on your phone and compares your photo with the food names in this list. It can't weigh the food, so you choose the portion.</p>
-    <p><b>Calorie target:</b> Mifflin-St Jeor resting burn × activity level, minus 20 percent for fat loss or plus 10 percent for muscle gain, never below your resting burn.</p>
-    <p><b>Protein:</b> 1.6 g per kg a day (Morton and others, 2018 review). Above a body mass index of 25 it uses the weight at a body mass index of 25 instead.</p>
+    <p><b>Calorie target:</b> Mifflin-St Jeor resting burn × your activity outside training, then set for your goal: for example minus 20 percent to lose fat or plus 10 percent to build muscle. On fat-loss goals it never goes below your resting burn, or 1,500 kcal for men and 1,200 for women.</p>
+    <p><b>Daily balance:</b> your normal day (the burn above) plus the part of each logged workout above resting, compared with what you ate. Within 100 kcal either way counts as even.</p>
+    <p><b>Protein:</b> 1.2 to 2.0 g per kg a day depending on your goal, 1.6 g for fat loss (Morton and others, 2018 review). Above a body mass index of 25 it uses the weight at a body mass index of 25 instead.</p>
     <p><b>Water:</b> about 35 ml per kg of body weight, plus 500 ml on training days.</p>
     <p>Everything here is an estimate, kept only in this browser.</p></details>
 </section>
@@ -1128,8 +1169,11 @@ details.wlog{margin:10px 0 0}details.wlog summary{font-size:14px;color:var(--mut
     <div class="photos" id="jPhotos"></div>
     <p class="note">Photos and their readings stay on this phone. Nothing is uploaded.</p>
   </div>
+  <details class="fold sect" id="jRecent"><summary>Recent check-ins, sets and workouts</summary>
   <div class="card"><h3>Recent check-ins</h3><ul class="jlist" id="jList"></ul></div>
-  <div class="card"><h3>Recent sets and workouts</h3><p class="small" style="margin-top:0">Fix the reps or weight, or delete one you didn't mean to save.</p><ul class="jlist" id="jSetList"></ul></div>
+  <div class="card"><h3>Recent sets and workouts</h3><p class="small" style="margin-top:0">Fix the reps, weight or minutes, or delete one you didn't mean to save.</p><ul class="jlist" id="jSetList"></ul></div>
+  </details>
+  <details class="fold sect" id="jBackFold"><summary>Backup, restore and reset</summary>
   <div class="card">
     <h3>Backup</h3>
     <p class="small">Everything here lives only on this phone, in this browser, and is never sent anywhere. Save a backup file now and then, and always before changing phones or clearing your browser.</p>
@@ -1137,6 +1181,7 @@ details.wlog{margin:10px 0 0}details.wlog summary{font-size:14px;color:var(--mut
     <p class="small" id="jBackupMsg" aria-live="polite"></p>
     <button class="b danger" id="jResetAll" type="button" style="width:100%;margin-top:14px">Reset everything on this phone</button>
   </div>
+  </details>
 </section>
 <section id="tab-learn" hidden>
   <div class="pagehead"><div><p class="eyebrow">Know your body</p><h1>Learn</h1></div><button class="b sm" id="lAsk" type="button">Ask a question</button></div>
@@ -1319,6 +1364,8 @@ details.wlog{margin:10px 0 0}details.wlog summary{font-size:14px;color:var(--mut
 </div></nav>
 
 <script type="module">
+// anything the app scrolls to or opens inside a folded section unfolds it first, so nothing tucked away is ever lost
+{ const sv = Element.prototype.scrollIntoView; Element.prototype.scrollIntoView = function (...a) { for (let d = this.closest && this.closest('details.fold:not([open])'); d; d = d.parentElement && d.parentElement.closest('details.fold:not([open])')) d.open = true; return sv && sv.apply(this, a); }; }
 // Pose analysis: joint angles, rep counting and form cues.
 // Pure functions, no DOM, so it can be tested outside the browser.
 
@@ -2426,6 +2473,49 @@ function manualKcal(recs, kcalOf, rest = 90) {
   return { each, total: each.reduce((a, k) => a + (k || 0), 0), known: each.some(k => k != null) };
 }
 // </core:manual>
+// <core:balance>
+// The day's calorie balance: what your body used (its normal day plus logged workouts) against what you ate.
+// Pure: numbers in, numbers and words out. kcal everywhere.
+// need: the normal day's burn from the profile (resting burn × activity outside training).
+// workouts: [{ kcal, met }] for that day. A workout's kcal already includes the resting burn for those minutes,
+// which the normal day counts too, so only the part above resting is added: kcal × (1 − 1 ÷ MET).
+const EVEN_BAND = 100; // within ±100 kcal reads as even: logs and estimates are not more exact than that
+function workoutExtra(workouts) {
+  let gross = 0, extra = 0;
+  for (const w of workouts || []) {
+    const k = +w?.kcal; if (!(k > 0)) continue;
+    const met = +w.met > 1 ? +w.met : 5;
+    gross += k; extra += k * (1 - 1 / met);
+  }
+  return { gross: Math.round(gross), extra: Math.round(extra) };
+}
+// eaten: kcal logged that day, or null when nothing was logged. target: the goal's daily intake. floor: the safe minimum.
+function dayBalance({ need, eaten, workouts = [], target = null, floor = null }) {
+  if (!(need > 0)) return null;
+  const w = workoutExtra(workouts), used = Math.round(need + w.extra);
+  if (eaten == null) return { need: Math.round(need), used, gross: w.gross, extra: w.extra, eaten: null, net: null, kind: 'none' };
+  const net = Math.round(eaten - used), kind = Math.abs(net) <= EVEN_BAND ? 'even' : net < 0 ? 'deficit' : 'surplus';
+  // the workout covered what was eaten above the normal day
+  const covered = w.extra > 0 && eaten > need + EVEN_BAND && net <= EVEN_BAND;
+  const low = floor > 0 && eaten < floor;
+  return { need: Math.round(need), used, gross: w.gross, extra: w.extra, eaten: Math.round(eaten), net, kind, covered, low, target: target > 0 ? Math.round(target) : null, floor: floor > 0 ? Math.round(floor) : null };
+}
+const n0 = v => Math.round(Math.abs(v)).toLocaleString('en-IN');
+// one calm headline and one line about tomorrow
+function balanceWords(b, { evening = false } = {}) {
+  if (!b) return { head: 'Add your age, height and weight in Profile to see what your body needs each day.', next: '' };
+  if (b.kind === 'none') return { head: `Your body uses about ${n0(b.used)} kcal today${b.extra ? `, with ${n0(b.extra)} from your workouts` : ''}. Log your meals to see your balance.`, next: '' };
+  let head;
+  if (b.kind === 'even') head = b.covered ? `Even day. Your workout made up for the extra food, so you're about level.` : `Even day. You ate about what your body used.`;
+  else if (b.kind === 'deficit') head = evening ? `${n0(b.net)} kcal under what your body used today.${b.low ? '' : ' That deficit is what slowly burns fat.'}` : `So far you're ${n0(b.net)} kcal under what your body uses today.`;
+  else head = evening ? `${n0(b.net)} kcal over what your body used today.` : `So far you're ${n0(b.net)} kcal over what your body uses today.`;
+  let next = '';
+  if (b.low && evening) next = `You've eaten less than ${n0(b.floor)} kcal, the least that keeps your muscle and energy safe. A protein-rich meal now is a good idea.`;
+  else if (b.target && (b.kind === 'surplus' || b.kind === 'even')) next = `No stress. Tomorrow, eating your target of about ${n0(b.target)} kcal gives you a gentle deficit of about ${n0(b.need - b.target)} kcal, even before a workout.`;
+  else if (b.kind === 'deficit' && b.target && b.eaten < b.target - EVEN_BAND && !evening) next = `You still have about ${n0(b.target - b.eaten)} kcal of your target to eat today.`;
+  return { head, next };
+}
+// </core:balance>
 // app side of the calorie maths: reads the profile, the log and the exercise list, then calls the pure core above
 function oneMetKcalMin() { const p = profile(); return oneMetKcal({ kg: +p.pWeight, cm: +p.pHeight, age: +p.pAge, sex: p.pSex }); }
 const exRom = ex => romOf(`${ex?.id || ''} ${ex?.name || ''}`);
@@ -3067,6 +3157,7 @@ let exCat = store.get('fc.cat') || 'All', exPart = store.get('fc.part') || 'all'
 if (!GROUPS.includes(exCat) && exCat !== 'All') exCat = 'All';
 if (!PARTS.some(p => p[0] === exPart)) exPart = 'all';
 function buildCats() {
+  filterSum();
   const box = $('exCats'); box.textContent = '';
   for (const g of ['All', ...GROUPS]) {
     const b = document.createElement('button'); b.type = 'button'; b.textContent = g; b.setAttribute('role', 'tab');
@@ -3075,7 +3166,13 @@ function buildCats() {
     box.append(b);
   }
 }
+function filterSum() {
+  const t = $('exFilterSum'); if (!t) return;
+  const on = [exCat !== 'All' ? exCat : '', exPart !== 'all' ? partName(exPart) : ''].filter(Boolean);
+  t.textContent = on.length ? `Filter: ${on.join(', ')} (tap to change)` : 'Filter by equipment or body part';
+}
 function buildParts() {
+  filterSum();
   const box = $('exParts'); box.textContent = '';
   for (const [k, n] of PARTS) {
     const b = el('button', '', n); b.type = 'button'; b.setAttribute('role', 'tab'); b.setAttribute('aria-selected', k === exPart);
@@ -3418,7 +3515,7 @@ $('liveBtn').addEventListener('click', async () => {
 });
 function camBlocked() {
   $('camNote').textContent = 'The camera was not allowed. In Chrome, tap the icon left of the web address, open Permissions, set Camera to Allow, then reload. You can also use Record a set, which opens your camera app.';
-  $('camNote').className = 'alert';
+  $('camNote').className = 'alert'; if ($('camFold')) $('camFold').open = true;
 }
 
 // ---------- asking Claude ----------
@@ -3880,6 +3977,7 @@ function renderFood() {
   const log = foodLog(), t = foodTargets(), sum = { kcal: 0, p: 0, c: 0, f: 0, fib: 0 };
   for (const it of log.items) { const fd = portion(it); if (!fd) continue; for (const k in sum) sum[k] += fd[k] * it.n; }
   const burned = sessionGet().kcal + actKcalToday();
+  try { const b = balanceOn(dkey()); $('fBal').textContent = b && b.net != null ? (b.kind === 'even' ? `Your body used about ${kc0(b.used)} kcal, so today is about even.` : `Your body used about ${kc0(b.used)} kcal, so you're ${kc0(Math.abs(b.net))} ${b.kind === 'deficit' ? 'under' : 'over'}${new Date().getHours() < 20 ? ' so far' : ''}.`) : b ? `Your body uses about ${kc0(b.used)} kcal today.` : ''; } catch { /* first paint runs before the day helpers exist; renderFood runs again once they do */ }
   $('fKcal').textContent = Math.round(sum.kcal); $('fProt').textContent = Math.round(sum.p); $('fBurn').textContent = Math.round(burned);
   $('fKcalT').textContent = t ? `of ${t.kcal}` : 'no target yet';
   $('fProtT').textContent = t ? `of ${t.protein} g` : '';
@@ -5563,8 +5661,10 @@ function weekPlan() {
   const intro = document.createElement('p'); intro.className = 'note';
   const setsTxt = G.sets ? (lv === 0 ? '3 sets of 5 to 8 reps on the first exercise of each day and 2 to 3 sets of 8 to 12 on the rest' : '3 to 5 sets of 3 to 6 reps on the first exercise of each day and 2 to 3 sets of 8 to 12 on the rest') : `${sets} for each exercise`;
   const restTxt = G.sets ? '2 to 4 minutes on the heavy sets, 60 to 90 seconds on the rest' : D.rest;
-  intro.textContent = `Built from your profile: ${goal.toLowerCase()}${g2 ? ` and ${g2.toLowerCase()}` : ''}, ${where.toLowerCase()}, ${exp.toLowerCase()}${Object.entries(c).filter(([, v]) => v).length ? ', with your caution ticks in mind' : ''}. ${G.plan} ${setsTxt}, ${D.stop}. Rest ${restTxt}. ${D.grow} Tap an exercise to check your form on it. Change these in Profile.`;
-  box.append(intro);
+  intro.className = 'small'; intro.textContent = 'Tap an exercise to check your form on it.';
+  const introMore = document.createElement('details'); introMore.className = 'more'; const ims = document.createElement('summary'); ims.textContent = 'How this week was built, sets and rest'; const imp = document.createElement('p'); imp.className = 'small'; introMore.append(ims, imp);
+  imp.textContent = `Built from your profile: ${goal.toLowerCase()}${g2 ? ` and ${g2.toLowerCase()}` : ''}, ${where.toLowerCase()}, ${exp.toLowerCase()}${Object.entries(c).filter(([, v]) => v).length ? ', with your caution ticks in mind' : ''}. ${G.plan} ${setsTxt}, ${D.stop}. Rest ${restTxt}. ${D.grow} Change these in Profile.`;
+  box.append(intro, introMore);
   for (const [title, slots] of days) {
     const card = document.createElement('div'); card.className = 'card';
     const h = document.createElement('h3'); h.textContent = title; card.append(h);
@@ -6024,7 +6124,7 @@ function renderHome() {
   $('hKcal').textContent = Math.round(sum.kcal); $('hProt').textContent = Math.round(sum.p); $('hWater').textContent = (w.ml / 1000).toFixed(1);
   $('hKcalOf').textContent = t ? `of ${t.kcal}` : 'add profile'; $('hProtOf').textContent = t ? `of ${t.protein} g` : 'add profile'; $('hWaterOf').textContent = wt ? `of ${(wt / 1000).toFixed(1)} L` : 'add profile';
   ring('hKcalRing', sum.kcal, t?.kcal); ring('hProtRing', sum.p, t?.protein); ring('hWaterRing', w.ml, wt);
-  const actK = actKcalToday(); $('hSets').textContent = s.sets + manToday().n; $('hBurn').textContent = Math.round(s.kcal + actK); actHomeLine(); $('hLeft').textContent = t ? Math.max(0, Math.round(t.kcal - sum.kcal)) : '–';
+  const actK = actKcalToday(), mt = manToday(); $('hSets').textContent = s.sets + mt.n; $('hBurn').textContent = Math.round(s.kcal + actK); actHomeLine(); renderBalance(); $('hLeft').textContent = t ? Math.max(0, Math.round(t.kcal - sum.kcal)) : '–';
   $('hSetup').hidden = !!(+p.pWeight && +p.pHeight && +p.pAge);
   const hr = new Date().getHours();
   $('hHi').textContent = hr < 12 ? 'Good morning' : hr < 17 ? 'Good afternoon' : 'Good evening';
@@ -6909,6 +7009,41 @@ $('manSave').addEventListener('click', async () => {
   } finally { b.disabled = false; }
 });
 // kcal and sets typed in by hand today (camera sets are already in the session total)
+// the day's calorie balance: normal day from the profile, plus the part of each logged workout above resting, against what was eaten
+function workoutsOn(k) {
+  const L = [];
+  try { for (const r of J.sets) if (r.date === k && +r.kcal > 0) { const ex = EXERCISES.find(e => e.id === r.ex); L.push({ kcal: +r.kcal, met: ex ? metOf(ex) : 5 }); } } catch {}
+  try { for (const r of J.workouts) if (r.kind === 'activity' && r.date === k && +r.kcal > 0) L.push({ kcal: +r.kcal, met: +r.met || 4 }); } catch {}
+  return L;
+}
+function balanceOn(k) {
+  const t = foodTargets(); if (!t) return null;
+  const l = k === dkey() ? foodLog() : dayLog(k), eaten = l.items.length ? daySums(l).kcal : null;
+  return dayBalance({ need: t.tdee, eaten, workouts: workoutsOn(k), target: t.kcal, floor: t.floor });
+}
+const kc0 = v => Math.round(v).toLocaleString('en-IN');
+function renderBalance() {
+  if (!$('hBal')) return;
+  const t = foodTargets(), b = balanceOn(dkey()), hr = new Date().getHours(), w = balanceWords(b, { evening: hr >= 20 });
+  $('hBalHead').textContent = w.head; $('hBalNext').textContent = w.next; $('hBalNext').hidden = !w.next;
+  const box = $('hBalNetBox'); box.classList.remove('under', 'over');
+  $('hBalUsed').textContent = b ? kc0(b.used) : '–'; $('hBalAte').textContent = b && b.eaten != null ? kc0(b.eaten) : '0';
+  if (b && b.net != null) { $('hBalNet').textContent = b.kind === 'even' ? 'Even' : kc0(Math.abs(b.net)); $('hBalNetL').textContent = b.kind === 'even' ? 'about level' : b.kind === 'deficit' ? 'kcal under' : 'kcal over'; if (b.kind !== 'even') box.classList.add(b.kind === 'deficit' ? 'under' : 'over'); }
+  else { $('hBalNet').textContent = '–'; $('hBalNetL').textContent = 'balance'; }
+  { const n = +$('hSets').textContent || 0, mn = manToday().mins, k = +$('hBurn').textContent || 0, parts = []; if (n) parts.push(`${n} set${n === 1 ? '' : 's'}`); if (mn) parts.push(`${mn} min cardio`); const acts = (() => { try { return J.workouts.filter(r => r.kind === 'activity' && r.date === dkey()).length; } catch { return 0; } })(); if (acts) parts.push(`${acts} activit${acts === 1 ? 'y' : 'ies'}`); $('hWorkWhy').textContent = parts.length ? `${parts.join(', ')}: ${kc0(k)} kcal burned in total` : 'nothing logged yet'; }
+  $('hBalNeed').textContent = b ? kc0(b.need) : '–'; $('hBalNeedWhy').textContent = t ? `resting burn ${kc0(t.bmr)} × your activity level` : 'add your profile';
+  $('hBalWork').textContent = b ? '+' + kc0(b.extra) : '+0'; $('hBalUsed2').textContent = b ? kc0(b.used) : '–'; $('hBalAte2').textContent = b && b.eaten != null ? kc0(b.eaten) : 'nothing logged';
+  $('hBalNet2').textContent = b && b.net != null ? (b.kind === 'even' ? `about even (${b.net > 0 ? '+' : ''}${kc0(b.net)})` : `${kc0(Math.abs(b.net))} ${b.kind === 'deficit' ? 'under' : 'over'}`) : '–';
+  const ul = $('hBalWeek'); ul.textContent = '';
+  for (let i = 1; i <= 7; i++) {
+    const k = daddk(dkey(), -i), x = t ? balanceOn(k) : null, li = el('li');
+    const day = new Date(k + 'T12:00').toLocaleDateString(undefined, { weekday: 'short', day: 'numeric', month: 'short' });
+    if (!x || x.eaten == null) { li.append(el('span', '', day), el('span', 'small', x && x.extra ? `food not logged, workouts +${kc0(x.extra)}` : 'not logged')); }
+    else { li.append(el('span', '', `${day}: ate ${kc0(x.eaten)} of ${kc0(x.used)}`), el('span', x.kind === 'even' ? '' : x.kind === 'deficit' ? 'under' : 'over', x.kind === 'even' ? 'even' : `${kc0(Math.abs(x.net))} ${x.kind === 'deficit' ? 'under' : 'over'}`)); }
+    ul.append(li);
+  }
+  if (!t) ul.append(el('li', 'small', 'Add your profile to see past days.'));
+}
 function manToday() { let n = 0, k = 0, sec = 0; try { for (const r of J.sets) if (r.manual && r.date === dkey()) { if (isMinRec(r)) sec += +r.seconds || 0; else n++; k += +r.kcal || 0; } } catch {} return { n, k, mins: Math.round(sec / 60) }; }
 function openSetEdit(r) {
   setEditing = r; $('setDlgT').textContent = `Edit ${r.name}`; $('setErr').textContent = '';
