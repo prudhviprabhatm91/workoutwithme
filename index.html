@@ -10042,6 +10042,34 @@ function bmRows(P, W, H) {
     return [0, K[K.length - 1][2]];
   };
 }
+// When the phone gave the joints but not the outline (some phones never do), a body shape is drawn from the joints instead,
+// a little wider than the body, so "Future me" still narrows or widens the person. Same format as a saved outline.
+function bmPoseMask(P, W, H) {
+  if (!Array.isArray(P) || P.length < 29) return null;
+  const s = Math.min(1, 220 / Math.max(W, H)), w = Math.max(1, Math.round(W * s)), h = Math.max(1, Math.round(H * s));
+  const c = document.createElement('canvas'); c.width = w; c.height = h; const g = c.getContext('2d');
+  const pt = i => [P[i][0] * w, P[i][1] * h], ok = i => P[i] && (P[i][2] ?? 1) >= 0.3, mid = (a, b) => V2.lerp(pt(a), pt(b), 0.5);
+  if (!ok(11) && !ok(12)) return null;
+  const sh = mid(11, 12), hp = mid(23, 24), t = V2.len(V2.sub(hp, sh)); if (t < 4) return null;
+  const sw = V2.len(V2.sub(pt(11), pt(12))), hw = V2.len(V2.sub(pt(23), pt(24))), u = Math.max(sw, hw, 0.5 * t);
+  g.fillStyle = g.strokeStyle = '#fff'; g.lineCap = g.lineJoin = 'round';
+  const line = (a, b, wd) => { if (!ok(a) || !ok(b)) return; g.lineWidth = wd; g.beginPath(); g.moveTo(...pt(a)); g.lineTo(...pt(b)); g.stroke(); };
+  const ell = (x, y, rx, ry, rot = 0) => { g.beginPath(); g.ellipse(x, y, Math.max(1, rx), Math.max(1, ry), rot, 0, 2 * Math.PI); g.fill(); };
+  const up = V2.sub(sh, hp), ang = Math.atan2(up[1], up[0]) + Math.PI / 2;
+  // head and neck
+  if (ok(0)) { const no = pt(0), hc = V2.add(no, V2.mul(up, 0.12)); ell(hc[0], hc[1], 0.32 * u, 0.42 * u, ang); g.lineWidth = 0.4 * u; g.beginPath(); g.moveTo(...no); g.lineTo(...sh); g.stroke(); }
+  // torso: shoulders to hips, plus a roomy belly so a big tummy sits inside the shape
+  const tm = V2.lerp(sh, hp, 0.55); ell(tm[0], tm[1], 0.62 * u, 0.62 * t, ang);
+  g.beginPath(); const out = (i, o, f) => { const q = pt(i); return V2.add(q, V2.mul(V2.sub(q, o), f)); };
+  [out(11, sh, 0.12), out(12, sh, 0.12), out(24, hp, 0.25), out(23, hp, 0.25)].forEach((q, i) => i ? g.lineTo(...q) : g.moveTo(...q)); g.closePath(); g.fill();
+  // arms and legs
+  line(11, 13, 0.34 * u); line(12, 14, 0.34 * u); line(13, 15, 0.26 * u); line(14, 16, 0.26 * u);
+  for (const i of [15, 16]) if (ok(i)) ell(...pt(i), 0.14 * u, 0.14 * u);
+  line(23, 25, 0.5 * u); line(24, 26, 0.5 * u); line(25, 27, 0.32 * u); line(26, 28, 0.32 * u);
+  if (P.length > 32) { line(27, 31, 0.2 * u); line(28, 32, 0.2 * u); line(27, 29, 0.2 * u); line(28, 30, 0.2 * u); }
+  const a = g.getImageData(0, 0, w, h).data, sx = w / W, sy = h / H;
+  return { cv: c, pose: true, at: (x, y) => { const ix = Math.floor(x * sx), iy = Math.floor(y * sy); return ix < 0 || iy < 0 || ix >= w || iy >= h ? 0 : a[(iy * w + ix) * 4 + 3] / 255; } };
+}
 function bmFutureImg(src, P, S, M) {
   const W = src.width, H = src.height, c = document.createElement('canvas'); c.width = W; c.height = H; const x = c.getContext('2d'); x.drawImage(src, 0, 0);
   if (!M || Math.abs(S - 1) < 0.003) return c;
@@ -10105,8 +10133,9 @@ function bmDraw() {
   if (bmapMode === 'future') {
     bmapPaths = []; const ch = bmChange();
     if (!ch) { x.drawImage(src, 0, 0); return; }
-    const key = `${bmView}|${ch.S.toFixed(3)}`;
-    if (!e.fut || e.fut.key !== key || e.fut.src !== src) e.fut = { key, src, cv: bmFutureImg(src, P, ch.S, e.M) };
+    const useM = (!/[?&]posemask=1/.test(location.search) && e.M) || e.PM || (e.PM = bmPoseMask(P, W, H));
+    const key = `${bmView}|${ch.S.toFixed(3)}|${useM?.pose ? 'p' : 'o'}`;
+    if (!e.fut || e.fut.key !== key || e.fut.src !== src) e.fut = { key, src, cv: bmFutureImg(src, P, ch.S, useM) };
     x.drawImage(e.fut.cv, 0, 0);
     const sx = Math.round(bmSplit * W);
     x.save(); x.beginPath(); x.rect(0, 0, sx, H); x.clip(); x.drawImage(src, 0, 0); x.restore();
@@ -10116,7 +10145,7 @@ function bmDraw() {
     x.fillStyle = '#111'; x.beginPath(); x.moveTo(sx - hr * 0.62, hy); x.lineTo(sx - hr * 0.18, hy - hr * 0.36); x.lineTo(sx - hr * 0.18, hy + hr * 0.36); x.fill(); x.beginPath(); x.moveTo(sx + hr * 0.62, hy); x.lineTo(sx + hr * 0.18, hy - hr * 0.36); x.lineTo(sx + hr * 0.18, hy + hr * 0.36); x.fill();
     x.font = `600 ${fs}px Inter, sans-serif`; const pill = (t, X, al) => { const tw = x.measureText(t).width + fs; const x0 = al === 'l' ? X : X - tw; x.fillStyle = 'rgba(0,0,0,0.62)'; x.fillRect(x0, fs * 0.6, tw, fs * 1.6); x.fillStyle = '#fff'; x.fillText(t, x0 + fs / 2, fs * 1.85); };
     if (sx > fs * 4) pill('Now', fs * 0.5, 'l'); if (W - sx > fs * 6) pill('Estimate', W - fs * 0.5, 'r');
-    bmLabelTag(x, W, H, e.M ? 'Rough picture, not a prediction' : 'Replace this photo to see the estimate');
+    bmLabelTag(x, W, H, useM ? 'Rough picture, not a prediction' : 'Replace this photo to see the estimate');
     return;
   }
   x.drawImage(src, 0, 0);
@@ -10205,7 +10234,7 @@ async function renderMap() {
       if (bmapMode !== 'map') return; const r = cv.getBoundingClientRect(), x = (ev.clientX - r.left) * cv.width / r.width, y = (ev.clientY - r.top) * cv.height / r.height, ctx = cv.getContext('2d');
       const hit = [...bmapPaths].reverse().find(s => ctx.isPointInPath(s.path, x, y)); if (hit) bmPick(hit.id, true);
     });
-    wrap.append(cv); const fut = bmapMode === 'future' ? bmFuture() : null; if (fut) card.append(fut); card.append(wrap);
+    wrap.append(cv); const fut = bmapMode === 'future' ? bmFuture() : null; if (fut) card.append(fut); const resLine = fut && fut.querySelector('.bmres'); if (resLine) resLine.after(wrap); else card.append(wrap);
     const dots = el('p', 'bmhint small'); dots.textContent = `${BMV.find(v => v[0] === bmView)[1]} · ${BMV.filter(v => bmCache[v[0]] && bmCache[v[0]].img).length} of 4 sides added. Swipe the photo to go round.`; if (bmapMode !== 'future') card.append(dots);
     if (bmapMode === 'map') { const cap = el('p', 'small'); cap.id = 'bmCap'; cap.setAttribute('aria-live', 'polite'); card.append(cap); const miss = [], P = e.data.pts; if ((P[25]?.[2] ?? 1) < 0.3 && (P[26]?.[2] ?? 1) < 0.3) miss.push('legs'); if ((P[13]?.[2] ?? 1) < 0.3 && (P[14]?.[2] ?? 1) < 0.3) miss.push('arms'); if (miss.length) card.append(el('p', 'note', `Your ${miss.join(' and ')} are not clear in this photo, so those muscles are not drawn.`)); }
     if (fut && fut.more) card.append(fut.more);
