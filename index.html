@@ -8115,6 +8115,7 @@ function profileProblems(step) {
     const hid = units.h === 'ft' ? 'uHft' : 'uHcm';
     chk(cm, hid, 'Add your height.'); if (cm) chk(cm >= 120 && cm <= 230, hid, units.h === 'ft' ? 'Height should be between 4 ft and 7 ft 6 in.' : 'Height should be between 120 and 230 cm.');
     if (wc) chk(wc >= 45 && wc <= 220, 'uWaist', `That waist looks off. Check it's in ${units.l}.`);
+    if (wc >= 45 && wc <= 220 && kg && cm && age) chk(waistOk({ kg, cm, age, fem: p.pSex === 'Female' }, wc), 'uWaist', `That waist doesn't fit your height and weight. Check it's in ${units.l}.`);
   }
   return out;
 }
@@ -8727,9 +8728,16 @@ function spanWords(wk) {
 // Body fat now, as a rough estimate: from the waist when known (relative fat mass, Woolcott 2018),
 // otherwise from BMI and age (Deurenberg 1991). Both can be several points off.
 function bodyFatPct(N, waist) {
-  const bmi = N.kg / (N.cm / 100) ** 2;
-  const v = waist > 40 ? (N.fem ? 76 : 64) - 20 * (N.cm / waist) : 1.2 * bmi + 0.23 * N.age - (N.fem ? 5.4 : 16.2);
+  const bmi = N.kg / (N.cm / 100) ** 2, byBmi = 1.2 * bmi + 0.23 * N.age - (N.fem ? 5.4 : 16.2);
+  const v = waistOk(N, waist) ? (N.fem ? 76 : 64) - 20 * (N.cm / waist) : byBmi;
   return Math.max(N.fem ? 12 : 5, Math.min(60, v));
+}
+// A saved waist is used only when it fits the body: a waist typed in inches into a cm box (46 for a 117 cm waist)
+// would read as almost no body fat and stop every estimate. More than 15 points away from the BMI estimate means it is ignored.
+function waistOk(N, waist) {
+  if (!(waist > 40) || !(N.cm > 0) || !(N.kg > 0)) return false;
+  const bmi = N.kg / (N.cm / 100) ** 2, byBmi = 1.2 * bmi + 0.23 * N.age - (N.fem ? 5.4 : 16.2), byWaist = (N.fem ? 76 : 64) - 20 * (N.cm / waist);
+  return Math.abs(byWaist - byBmi) <= 15;
 }
 // Milestones on the way to a target body fat, assuming muscle is kept (lifting and enough protein), so the weight lost is fat.
 // target is the goal's body fat % (12 for visible abs in men). Returns each step with the first week the weight line reaches it,
@@ -10126,7 +10134,9 @@ function bmFutureImg(src, P, S, M) {
   }
   x.putImageData(new ImageData(od, W, H), 0, 0); return c;
 }
-function bmWaistCm(N) { const p = profile(); if (+p.pWaist > 40) return +p.pWaist; const bmi = N.kg / Math.pow(N.cm / 100, 2); return Math.max(60, (N.fem ? 28 : 36) + 2.2 * bmi); }
+// When the saved waist does not fit the body (often inches typed into the cm box), say so, since it was left out.
+function bmWaistNote(N) { const w = +profile().pWaist; return w > 40 && !waistOk(N, w) ? ` Your saved waist (${Math.round(w)} cm) doesn't fit your height and weight, so I left it out and worked from your weight. If you typed it in inches, change it in Profile.` : ''; }
+function bmWaistCm(N) { const p = profile(); if (waistOk(N, +p.pWaist)) return +p.pWaist; const bmi = N.kg / Math.pow(N.cm / 100, 2); return Math.max(60, (N.fem ? 28 : 36) + 2.2 * bmi); }
 function bmChange() {
   const N = bmNums(); if (!N) return null;
   // lowest weight shown: a healthy weight, never below lean-body limits, and when following the plan, the look picked
@@ -10361,14 +10371,14 @@ function bmFuture() {
     pre.querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', bmDelta.plan ? !!b.dataset.plan : (!b.dataset.plan && +b.dataset.k === k && (!b.dataset.log || !pre.querySelector(`button[data-k="${k}"]:not([data-log])`)))));
     span.querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', +b.dataset.w === wk));
     const d = o.change;
-    if (Math.abs(d) < 0.5) { out.textContent = `In ${sp}: about ${showKg(o.end)}, the same as now`; sub.textContent = ''; }
+    if (Math.abs(d) < 0.5) { out.textContent = `In ${sp}: about ${showKg(o.end)}, the same as now`; sub.textContent = (k === 0 && !bmDelta.plan ? 'Eating what your body uses keeps your weight about the same.' : '') + bmWaistNote(N); }
     else {
       out.textContent = o.floorWeek && o.floorWeek < wk ? `In ${sp}: about ${showKg(o.end)}, reached in about ${spanWords(o.floorWeek)} and kept there` : `In ${sp}: about ${showKg(o.end)}`;
       const nt = Math.round(Math.abs(ch.dWc) / 2.5);
       let s = `${d < 0 ? 'Down' : 'Up'} ${showKg(Math.abs(d))} from ${showKg(N.kg)}, ${bmDelta.plan ? `if you follow your plan (${kcalTxt(Math.round(o.kcal / 10) * 10)} kcal a day now, a little less as you get lighter)` : `if you eat about ${kcalTxt(o.kcal)} kcal every day`}. Waist about ${Math.round(Math.abs(ch.dWc))} cm ${d < 0 ? 'smaller' : 'bigger'}${nt >= 1 ? ` (${nt} belt notch${nt > 1 ? 'es' : ''})` : ''}.`;
       if (o.floorWeek) s += o.why === 'look' ? ` You'd reach the weight for your target look in about ${spanWords(o.floorWeek)}. After that you'd eat to stay there, so the estimate stops there.` : ` You'd reach the lowest healthy weight for you in about ${spanWords(o.floorWeek)}. After that you'd eat more to stay there, so the estimate stops there.`;
       else if (o.levelling) s += ` By then your weight has nearly stopped changing, because a ${d < 0 ? 'lighter' : 'heavier'} body uses ${d < 0 ? 'less' : 'more'}.`;
-      sub.textContent = s;
+      sub.textContent = s + bmWaistNote(N);
     }
     // milestones on the way to the look picked
     const L = lookOf(), ms = milestones(N, weightOutlook(N, N.tdee, bmDelta.plan ? { plan: N.planK, min: N.floor } : bmDelta.kcal, 260, leanFloorKg(N, N.waist)).pts, N.waist, L.bf[N.fem ? 1 : 0], L.end);

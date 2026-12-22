@@ -83,9 +83,16 @@ export function spanWords(wk) {
 // Body fat now, as a rough estimate: from the waist when known (relative fat mass, Woolcott 2018),
 // otherwise from BMI and age (Deurenberg 1991). Both can be several points off.
 export function bodyFatPct(N, waist) {
-  const bmi = N.kg / (N.cm / 100) ** 2;
-  const v = waist > 40 ? (N.fem ? 76 : 64) - 20 * (N.cm / waist) : 1.2 * bmi + 0.23 * N.age - (N.fem ? 5.4 : 16.2);
+  const bmi = N.kg / (N.cm / 100) ** 2, byBmi = 1.2 * bmi + 0.23 * N.age - (N.fem ? 5.4 : 16.2);
+  const v = waistOk(N, waist) ? (N.fem ? 76 : 64) - 20 * (N.cm / waist) : byBmi;
   return Math.max(N.fem ? 12 : 5, Math.min(60, v));
+}
+// A saved waist is used only when it fits the body: a waist typed in inches into a cm box (46 for a 117 cm waist)
+// would read as almost no body fat and stop every estimate. More than 15 points away from the BMI estimate means it is ignored.
+export function waistOk(N, waist) {
+  if (!(waist > 40) || !(N.cm > 0) || !(N.kg > 0)) return false;
+  const bmi = N.kg / (N.cm / 100) ** 2, byBmi = 1.2 * bmi + 0.23 * N.age - (N.fem ? 5.4 : 16.2), byWaist = (N.fem ? 76 : 64) - 20 * (N.cm / waist);
+  return Math.abs(byWaist - byBmi) <= 15;
 }
 // Milestones on the way to a target body fat, assuming muscle is kept (lifting and enough protein), so the weight lost is fat.
 // target is the goal's body fat % (12 for visible abs in men). Returns each step with the first week the weight line reaches it,

@@ -70,3 +70,13 @@ test('following the plan keeps a steady gap and reaches visible abs; a fixed 500
   assert.ok(Math.abs(bodyFatPct(N, 0) - 41.7) < 0.2);
   assert.ok(Math.abs(bodyFatPct(N, 118) - 35.2) < 0.2);
 });
+
+test('a waist typed in inches into the cm box does not stop the estimate', async () => {
+  const W = await import('./weight.mjs');
+  const N = { kg: 120, cm: 170, age: 35, fem: false, act: 1.375 }, tdee = W.bmrAt(N, 120) * N.act;
+  assert.equal(W.waistOk(N, 46), false);
+  assert.equal(W.waistOk(N, 117), true);
+  const o = W.weightOutlook(N, tdee, -500, 104, W.leanFloorKg(N, 46));
+  assert.ok(o.change < -15, `500 less over 2 years should lose weight, got ${o.change}`);
+  assert.ok(Math.abs(W.bodyFatPct(N, 46) - W.bodyFatPct(N, 0)) < 0.01);
+});
