@@ -10070,6 +10070,17 @@ function bmPoseMask(P, W, H) {
   const a = g.getImageData(0, 0, w, h).data, sx = w / W, sy = h / H;
   return { cv: c, pose: true, at: (x, y) => { const ix = Math.floor(x * sx), iy = Math.floor(y * sy); return ix < 0 || iy < 0 || ix >= w || iy >= h ? 0 : a[(iy * w + ix) * 4 + 3] / 255; } };
 }
+// Some phones save an outline that is empty or nearly empty (the body comes back see-through). Such an outline would leave
+// the estimate looking exactly like the photo, so it is checked against the joints and the joint shape is used instead.
+function bmMaskFits(M, PM, W, H) {
+  if (!M || !PM) return !!M;
+  let inPose = 0, both = 0, onM = 0, all = 0;
+  for (let gy = 0; gy < 90; gy++) for (let gx = 0; gx < 60; gx++) {
+    const x = (gx + 0.5) * W / 60, y = (gy + 0.5) * H / 90, m = M.at(x, y) >= 0.5; all++; if (m) onM++;
+    if (PM.at(x, y) >= 0.5) { inPose++; if (m) both++; }
+  }
+  return inPose > 0 && both / inPose >= 0.45 && onM / all <= 0.85;
+}
 function bmFutureImg(src, P, S, M) {
   const W = src.width, H = src.height, c = document.createElement('canvas'); c.width = W; c.height = H; const x = c.getContext('2d'); x.drawImage(src, 0, 0);
   if (!M || Math.abs(S - 1) < 0.003) return c;
@@ -10133,9 +10144,14 @@ function bmDraw() {
   if (bmapMode === 'future') {
     bmapPaths = []; const ch = bmChange();
     if (!ch) { x.drawImage(src, 0, 0); return; }
-    const useM = (!/[?&]posemask=1/.test(location.search) && e.M) || e.PM || (e.PM = bmPoseMask(P, W, H));
+    if (e.PM === undefined) e.PM = bmPoseMask(P, W, H);
+    if (e.MOK === undefined) e.MOK = !/[?&]posemask=1/.test(location.search) && bmMaskFits(e.M, e.PM, W, H);
+    const useM = (e.MOK && e.M) || e.PM;
     const key = `${bmView}|${ch.S.toFixed(3)}|${useM?.pose ? 'p' : 'o'}`;
-    if (!e.fut || e.fut.key !== key || e.fut.src !== src) e.fut = { key, src, cv: bmFutureImg(src, P, ch.S, useM) };
+    if (!e.fut || e.fut.key !== key || e.fut.src !== src) {
+      let out; try { out = bmFutureImg(src, P, ch.S, useM); } catch (err) { console.warn('estimate', err); try { out = bmFutureImg(src, P, ch.S, e.PM); } catch { out = src; } }
+      e.fut = { key, src, cv: out };
+    }
     x.drawImage(e.fut.cv, 0, 0);
     const sx = Math.round(bmSplit * W);
     x.save(); x.beginPath(); x.rect(0, 0, sx, H); x.clip(); x.drawImage(src, 0, 0); x.restore();
