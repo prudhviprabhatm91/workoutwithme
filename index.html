@@ -82,6 +82,7 @@ input[type=search]{padding-left:42px;background-image:url("data:image/svg+xml,%3
 .rings p{margin:8px 0 0;font:600 13px Inter,sans-serif}
 .rings p span{display:block;font-weight:500;color:var(--mute);font-size:12px}
 .tiles{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:12px 0}
+.tiles.three{grid-template-columns:repeat(3,1fr);gap:8px}.tiles.three .tile{padding:12px 10px}
 .tile{background:var(--s1);border:1px solid var(--line);border-radius:18px;padding:14px;min-height:92px;color:var(--ink);text-align:left;display:flex;flex-direction:column;justify-content:space-between;gap:10px;cursor:pointer;font:600 15px Inter,sans-serif}
 .tile:active{transform:scale(.98)}
 .tile .ic{width:38px;height:38px;border-radius:12px;display:grid;place-items:center;background:var(--s3)}
@@ -322,7 +323,11 @@ ul.jlist .linkish{color:var(--warn);font-size:13px;flex:none}
 .seg2{margin-top:0}
 .seg2 button[aria-selected=true],.chips button[aria-selected=true]{background:var(--acc);color:var(--accink);border-color:var(--acc)}
 .balcard .balhead{font:600 17px/1.4 Inter,sans-serif;margin:6px 0 4px}
-.balmini b{font-size:21px}.balmini .under b{color:var(--good)}.balmini .over b{color:var(--kcal)}
+.balsteps{list-style:none;margin:8px 0 0;padding:0}.balsteps li{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:9px 0;border-top:1px solid var(--line)}.balsteps li:first-child{border-top:0}
+.balsteps li>span{display:flex;flex-direction:column;font:500 15px Inter,sans-serif}.balsteps small{color:var(--mute);font-size:12px;margin-top:2px}.balsteps b{font:700 18px Outfit,Inter,sans-serif;white-space:nowrap}
+.balsteps .tot>span,.balsteps .tot b{font-weight:800}.balsteps .tgt b{color:var(--acc)}.balsteps .res{background:var(--s2);border:0;border-radius:12px;padding:12px 14px;margin-top:6px}.balsteps .res>span{font-weight:700}.balsteps .res b{font-size:22px}
+.balsteps .res.under b,.balsteps .res.under>span{color:var(--good)}.balsteps .res.over b,.balsteps .res.over>span{color:var(--kcal)}
+.balwt{margin:10px 0 0;font:600 15px/1.4 Inter,sans-serif}.balwt.under{color:var(--good)}.balwt.over{color:var(--kcal)}
 .balnext{margin:10px 0 0}
 dl.receipt{margin:4px 0 8px}dl.receipt div{display:flex;justify-content:space-between;gap:12px;padding:8px 0;border-top:1px solid var(--line)}dl.receipt div:first-child{border-top:0}
 dl.receipt dt{display:flex;flex-direction:column}dl.receipt dt small{color:var(--mute);font-size:12px;margin-top:2px}dl.receipt dd{margin:0;font-weight:700;white-space:nowrap}dl.receipt .tot dt,dl.receipt .tot dd{font-weight:800}
@@ -712,18 +717,19 @@ details.wlog{margin:10px 0 0}details.wlog summary{font-size:14px;color:var(--mut
   <div class="card balcard" id="hBal">
     <div class="cardhead"><h3>Today's calories</h3><button class="linkish" data-go="food" type="button">Food log</button></div>
     <p class="balhead" id="hBalHead" aria-live="polite"></p>
-    <div class="mini balmini"><div><b id="hBalUsed">–</b><span>your body uses</span></div><div><b id="hBalAte">0</b><span>you ate</span></div><div id="hBalNetBox"><b id="hBalNet">–</b><span id="hBalNetL">balance</span></div></div>
+    <ol class="balsteps" aria-label="How today adds up">
+      <li><span>Your body uses<small id="hBalNeedWhy"></small></span><b id="hBalNeed">–</b></li>
+      <li class="tgt"><span>Today's target to eat<small id="hBalTgtWhy">add your profile</small></span><b id="hBalTgt">–</b></li>
+      <li><span>+ Workouts<small id="hWorkWhy">nothing logged yet</small><span hidden><b id="hSets">0</b><b id="hCardio"></b><b id="hBurn">0</b></span></span><b id="hBalWork">+0</b></li>
+      <li class="tot"><span>= Used today</span><b id="hBalUsed">–</b></li>
+      <li><span>− You ate<small id="hBalAteWhy">log your meals in Food</small></span><b id="hBalAte">0</b></li>
+      <li class="res" id="hBalNetBox"><span id="hBalNetL">Balance</span><b id="hBalNet">–</b></li>
+    </ol>
+    <p class="balwt" id="hBalWt" hidden></p>
     <p class="small balnext" id="hBalNext" hidden></p>
     <details class="more fold" id="hBalHow"><summary>How it adds up</summary>
-      <dl class="receipt">
-        <div><dt>Your normal day<small id="hBalNeedWhy"></small></dt><dd id="hBalNeed">–</dd></div>
-        <div><dt>Workouts, extra<small id="hWorkWhy">nothing logged yet</small><span hidden><b id="hSets">0</b><b id="hCardio"></b><b id="hBurn">0</b></span></dt><dd id="hBalWork">+0</dd></div>
-        <div class="tot"><dt>Used today</dt><dd id="hBalUsed2">–</dd></div>
-        <div><dt>Eaten</dt><dd id="hBalAte2">0</dd></div>
-        <div class="tot"><dt>Balance</dt><dd id="hBalNet2">–</dd></div>
-      </dl>
       <p class="small" id="hActs" hidden></p>
-      <p class="small">Your normal day is your resting burn times your activity outside training, from your Profile. A workout's calories include what your body burns anyway at rest, so only the part above that is added. Everything here is an estimate, usually within 10 to 20 percent.</p>
+      <p class="small">Your body uses: your resting burn times your activity outside training, from your Profile. A workout's calories include what your body burns anyway at rest, so only the part above that is added. The weight change uses about 7,700 kcal for each kg of body fat. Everything here is an estimate, usually within 10 to 20 percent.</p>
     </details>
     <details class="more fold" id="hBalWeekBox"><summary>Last 7 days</summary><ul class="balweek" id="hBalWeek"></ul></details>
   </div>
@@ -735,8 +741,7 @@ details.wlog{margin:10px 0 0}details.wlog summary{font-size:14px;color:var(--mut
       <div><div class="ring2" id="hWaterRing" style="--c:var(--water)"><span><b id="hWater">0</b><small>litres</small></span></div><p>Water<span id="hWaterOf">add profile</span></p></div>
     </div>
   </div>
-  <div class="tiles">
-    <button class="tile hot" data-go="train" type="button"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M23 7l-7 5 7 5V7z"/><rect x="1" y="5" width="15" height="14" rx="2"/></svg></span><span>Check my form<small>Count reps and score a set</small></span></button>
+  <div class="tiles three">
     <button class="tile" data-go="food" type="button"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="4"/></svg></span><span>Log a meal<small>Snap or search</small></span></button>
     <button class="tile" id="hWaterBtn" type="button"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linejoin="round"><path d="M12 2.7s-6 6.6-6 11.3a6 6 0 0012 0c0-4.7-6-11.3-6-11.3z"/></svg></span><span>+ 250 ml water<small id="hWaterSmall">Tap after each glass</small></span></button>
     <button class="tile" type="button" id="hLogBtn"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M13 2L4 14h7l-1 8 9-12h-7z"/></svg></span><span>Log a workout<small>Pick the exercise in Train</small></span></button>
@@ -7304,13 +7309,23 @@ function renderBalance() {
   const t = foodTargets(), b = balanceOn(dkey()), hr = new Date().getHours(), w = balanceWords(b, { evening: hr >= 20 });
   $('hBalHead').textContent = w.head; $('hBalNext').textContent = w.next; $('hBalNext').hidden = !w.next;
   const box = $('hBalNetBox'); box.classList.remove('under', 'over');
-  $('hBalUsed').textContent = b ? kc0(b.used) : '–'; $('hBalAte').textContent = b && b.eaten != null ? kc0(b.eaten) : '0';
-  if (b && b.net != null) { $('hBalNet').textContent = b.kind === 'even' ? 'Even' : kc0(Math.abs(b.net)); $('hBalNetL').textContent = b.kind === 'even' ? 'about level' : b.kind === 'deficit' ? 'kcal under' : 'kcal over'; if (b.kind !== 'even') box.classList.add(b.kind === 'deficit' ? 'under' : 'over'); }
-  else { $('hBalNet').textContent = '–'; $('hBalNetL').textContent = 'balance'; }
+  $('hBalUsed').textContent = b ? kc0(b.used) : '–'; $('hBalAte').textContent = b && b.eaten != null ? '−' + kc0(b.eaten) : '–';
+  $('hBalAteWhy').textContent = b && b.eaten != null ? (t ? (b.eaten <= t.kcal ? `${kc0(t.kcal - b.eaten)} kcal left of your target` : `${kc0(b.eaten - t.kcal)} kcal over your target`) : 'from your food log') : 'log your meals in Food';
+  $('hBalTgt').textContent = t ? kc0(t.kcal) : '–'; $('hBalTgtWhy').textContent = t ? (t.kcal < t.tdee ? `a planned deficit of about ${kc0(t.tdee - t.kcal)} kcal` : t.kcal > t.tdee ? `a planned surplus of about ${kc0(t.kcal - t.tdee)} kcal` : 'the same as your body uses') : 'add your profile';
+  const wt = $('hBalWt'); wt.classList.remove('under', 'over'); wt.hidden = true;
+  if (b && b.net != null) {
+    $('hBalNet').textContent = b.kind === 'even' ? 'about level' : `${kc0(Math.abs(b.net))} kcal`;
+    $('hBalNetL').textContent = b.kind === 'even' ? 'Balance: even' : b.kind === 'deficit' ? (hr >= 20 ? 'Deficit today' : 'Deficit so far') : (hr >= 20 ? 'Surplus today' : 'Surplus so far');
+    if (b.kind !== 'even') box.classList.add(b.kind === 'deficit' ? 'under' : 'over');
+    const kgD = Math.abs(b.net) / 7700, g = Math.round(kgD * 1000);
+    wt.hidden = false;
+    if (b.kind === 'even') wt.textContent = 'Weight change: about none today.';
+    else { wt.classList.add(b.kind === 'deficit' ? 'under' : 'over'); wt.textContent = `Approximate ${b.kind === 'deficit' ? 'weight loss' : 'weight gain'}: about ${g >= 1000 ? (Math.round(kgD * 100) / 100) + ' kg' : g + ' g'} today${hr >= 20 ? '' : ' so far'}. A week of days like this: about ${(Math.round(kgD * 7 * 10) / 10).toFixed(1)} kg ${b.kind === 'deficit' ? 'lost' : 'gained'}.`; }
+  }
+  else { $('hBalNet').textContent = '–'; $('hBalNetL').textContent = 'Balance'; }
   { const n = +$('hSets').textContent || 0, mn = manToday().mins, k = +$('hBurn').textContent || 0, parts = []; if (n) parts.push(`${n} set${n === 1 ? '' : 's'}`); if (mn) parts.push(`${mn} min cardio`); const acts = (() => { try { return J.workouts.filter(r => r.kind === 'activity' && r.date === dkey()).length; } catch { return 0; } })(); if (acts) parts.push(`${acts} activit${acts === 1 ? 'y' : 'ies'}`); $('hWorkWhy').textContent = parts.length ? `${parts.join(', ')}: ${kc0(k)} kcal burned in total` : 'nothing logged yet'; }
   $('hBalNeed').textContent = b ? kc0(b.need) : '–'; $('hBalNeedWhy').textContent = t ? `resting burn ${kc0(t.bmr)} × your activity level` : 'add your profile';
-  $('hBalWork').textContent = b ? '+' + kc0(b.extra) : '+0'; $('hBalUsed2').textContent = b ? kc0(b.used) : '–'; $('hBalAte2').textContent = b && b.eaten != null ? kc0(b.eaten) : 'nothing logged';
-  $('hBalNet2').textContent = b && b.net != null ? (b.kind === 'even' ? `about even (${b.net > 0 ? '+' : ''}${kc0(b.net)})` : `${kc0(Math.abs(b.net))} ${b.kind === 'deficit' ? 'under' : 'over'}`) : '–';
+  $('hBalWork').textContent = b ? '+' + kc0(b.extra) : '+0';
   const ul = $('hBalWeek'); ul.textContent = '';
   for (let i = 1; i <= 7; i++) {
     const k = daddk(dkey(), -i), x = t ? balanceOn(k) : null, li = el('li');
@@ -7320,6 +7335,8 @@ function renderBalance() {
     ul.append(li);
   }
   if (!t) ul.append(el('li', 'small', 'Add your profile to see past days.'));
+  else { let net = 0, n = 0; for (let i = 1; i <= 7; i++) { const x = balanceOn(daddk(dkey(), -i)); if (x && x.net != null) { net += x.net; n++; } }
+    if (n) { const kg = Math.abs(net) / 7700, li = el('li', 'balwk'); li.append(el('b', '', `${n} logged day${n > 1 ? 's' : ''}: ${kc0(Math.abs(net))} kcal ${net < 0 ? 'under' : 'over'}`), el('span', net < 0 ? 'under' : 'over', `about ${(Math.round(kg * 10) / 10).toFixed(1)} kg ${net < 0 ? 'weight loss' : 'weight gain'}`)); ul.prepend(li); } }
 }
 function manToday() { let n = 0, k = 0, sec = 0; try { for (const r of J.sets) if (r.manual && r.date === dkey()) { if (isMinRec(r)) sec += +r.seconds || 0; else n++; k += +r.kcal || 0; } } catch {} return { n, k, mins: Math.round(sec / 60) }; }
 function openSetEdit(r) {
