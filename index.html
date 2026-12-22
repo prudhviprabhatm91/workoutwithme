@@ -6989,28 +6989,38 @@ $('pgCam').addEventListener('click', pgOpenCam);
 
 
 // recent sets and program workouts, with edit and delete
-let setEditing = null;
+let setEditing = null, setListN = 15;
+function setGroupTxt(G) {
+  const r = G[0], ex = EXERCISES.find(e => e.id === r.ex), mn = isMinRec(r);
+  if (mn) return `${fmtDay(r.date)}: ${r.name}, ${durText(G.reduce((a, s) => a + (+s.seconds || 0), 0))}, typed in${logKcalTxt({ kcal: G.reduce((a, s) => a + (+s.kcal || 0), 0), kcalOwn: G.some(s => s.kcalOwn) })}`;
+  const one = s => (r.timed ? holdText(s) : `${s.reps}`) + (s.kg ? ' × ' + showKg(s.kg) : '');
+  const k = G.some(s => s.kcal != null) ? logKcalTxt({ kcal: G.reduce((a, s) => a + (+s.kcal || 0), 0), kcalOwn: G.some(s => s.kcalOwn), kcalEst: G.some(s => s.kcalOwn) ? G.reduce((a, s) => a + (+(s.kcalEst ?? s.kcal) || 0), 0) : null }) : '';
+  return `${fmtDay(r.date)}: ${r.name}, ${G.length} set${G.length > 1 ? 's' : ''}: ${G.map(one).join(', ')}, typed in${k}`;
+}
 function renderSetList() {
   const ul = $('jSetList'); if (!ul) return; ul.textContent = '';
-  const items = [...J.sets.map(r => ({ r, kind: 'set' })), ...J.workouts.map(r => ({ r, kind: 'workout' }))].sort((a, b) => b.r.ts - a.r.ts).slice(0, 15);
+  const seen = new Set(), all = [];
+  for (const r of [...J.sets].sort((a, b) => b.ts - a.ts)) { if (seen.has(r)) continue; const G = r.manual ? manGroupOf(r) : [r]; G.forEach(x => seen.add(x)); all.push({ r: G[0], G, kind: 'set', ts: r.ts }); }
+  for (const r of J.workouts) all.push({ r, kind: 'workout', ts: r.ts });
+  all.sort((a, b) => b.ts - a.ts); const items = all.slice(0, setListN);
   if (!items.length) { ul.append(el('li', 'small', 'Nothing yet. Sets you record in Train and programs you mark done show here.')); return; }
-  for (const { r, kind } of items) {
+  for (const { r, kind, G } of items) {
     const li = el('li');
-    const txt = kind === 'set' ? `${fmtDay(r.date)}: ${r.name}, ${r.timed ? holdText(r) : `${r.reps} reps`}${r.kg ? ' × ' + showKg(r.kg) : ''}${r.score != null ? `, form ${r.score}/100` : ''}${r.manual ? ', typed in' : ''}${logKcalTxt(r)}` : r.kind === 'activity' ? `${fmtDay(r.date)}${r.time ? ' ' + r.time : ''}: ${r.name}, ${r.min} min${r.km ? ', ' + actDist(r.km) : ''}${r.steps ? ', ' + r.steps.toLocaleString() + ' steps' : ''}${logKcalTxt(r)}` : `${fmtDay(r.date)}: ${r.name} (${r.min} min)`;
+    const txt = kind === 'set' && G.length > 1 || kind === 'set' && r.manual ? setGroupTxt(G) : kind === 'set' ? `${fmtDay(r.date)}: ${r.name}, ${r.timed ? holdText(r) : `${r.reps} reps`}${r.kg ? ' × ' + showKg(r.kg) : ''}${r.score != null ? `, form ${r.score}/100` : ''}${r.manual ? ', typed in' : ''}${logKcalTxt(r)}` : r.kind === 'activity' ? `${fmtDay(r.date)}${r.time ? ' ' + r.time : ''}: ${r.name}, ${r.min} min${r.km ? ', ' + actDist(r.km) : ''}${r.steps ? ', ' + r.steps.toLocaleString() + ' steps' : ''}${logKcalTxt(r)}` : `${fmtDay(r.date)}: ${r.name} (${r.min} min)`;
     li.append(el('span', '', txt));
     const acts = el('span', 'acts');
     if (r.kind === 'activity') { const ed = el('button', 'linkish', 'Edit'); ed.type = 'button'; ed.setAttribute('aria-label', `Edit ${r.name} on ${fmtDay(r.date)}`); ed.addEventListener('click', () => actOpen(r)); acts.append(ed); }
-    if (kind === 'set') { const ed = el('button', 'linkish', 'Edit'); ed.type = 'button'; ed.setAttribute('aria-label', `Edit ${r.name} on ${fmtDay(r.date)}`); ed.addEventListener('click', () => openSetEdit(r)); acts.append(ed); }
+    if (kind === 'set') { const ed = el('button', 'linkish', 'Edit'); ed.type = 'button'; ed.setAttribute('aria-label', `Edit ${r.name} on ${fmtDay(r.date)}`); ed.addEventListener('click', () => (r.manual ? manEditOpen(r) : openSetEdit(r))); acts.append(ed); }
     const del = el('button', 'linkish', 'Delete'); del.type = 'button'; del.setAttribute('aria-label', `Delete ${r.name} on ${fmtDay(r.date)}`);
     del.addEventListener('click', async () => {
-      const store_ = kind === 'set' ? 'sets' : 'workouts', arr = kind === 'set' ? J.sets : J.workouts, keep = { ...r };
-      const idx = arr.indexOf(r); if (idx >= 0) arr.splice(idx, 1);
-      try { if (r.id != null) await jdb.del(store_, r.id); } catch {}
-      renderJourney(); renderHome();
-      undoOffer(`${kind === 'set' ? 'Set' : r.kind === 'activity' ? 'Activity' : 'Workout'} deleted`, async () => { delete keep.id; try { await jdb.put(store_, keep); } catch {} arr.push(keep); arr.sort((a, b) => a.ts - b.ts); renderJourney(); renderHome(); });
+      const store_ = kind === 'set' ? 'sets' : 'workouts', arr = kind === 'set' ? J.sets : J.workouts, L = G || [r], keep = L.map(x => ({ ...x }));
+      for (const x of L) { const idx = arr.indexOf(x); if (idx >= 0) arr.splice(idx, 1); try { if (x.id != null) await jdb.del(store_, x.id); } catch {} }
+      jPersist && jPersist(); renderJourney(); renderHome();
+      undoOffer(`${kind === 'set' ? (L.length > 1 ? `${L.length} sets` : 'Set') : r.kind === 'activity' ? 'Activity' : 'Workout'} deleted`, async () => { for (const x of keep) { delete x.id; try { await jdb.put(store_, x); } catch {} arr.push(x); } arr.sort((a, b) => a.ts - b.ts); jPersist && jPersist(); renderJourney(); renderHome(); });
     });
     acts.append(del); li.append(acts); ul.append(li);
   }
+  if (all.length > items.length) { const li = el('li'), b = el('button', 'linkish', `Show older (${all.length - items.length} more)`); b.type = 'button'; b.addEventListener('click', () => { setListN += 30; renderSetList(); }); li.append(b); ul.append(li); }
 }
 // activities logged by hand: a walk, run, ride, swim, sport or yoga. The maths and checks are in core/activity.mjs.
 let actEditing = null;
@@ -7104,7 +7114,7 @@ function manExList() {
   manUi();
 }
 const MAN_MAX = 10;
-let manPin = null;
+let manPin = null, manEditing = null;
 // walks, runs, rides and sports sit in the same list; picking one opens the minutes-and-distance form
 function manActsFor(q) {
   const t = String(q || '').trim().toLowerCase(), words = t.split(/\s+/).filter(Boolean);
@@ -7201,7 +7211,7 @@ function manEstimate() {
   $('manEst').textContent = own ? `Calculated: ${calc != null ? calc + ' kcal' : 'not yet'}. Your number is the one saved and counted in your day.` : known ? `Adds up ${from}. Type over it if your watch shows another number.` : +profile().pWeight ? 'Fill in a set to see its calories, or type your own number.' : 'Add your weight in Profile for an estimate, or type your own number.';
 }
 function manOpen(q0, pre) {
-  manKB.set(null, false);
+  manKB.set(null, false); manEditing = null; $('manDlgT').textContent = 'Log a workout without the camera';
   $('manFind').value = typeof q0 === 'string' ? q0 : ''; $('manReps').value = ''; $('manRows').textContent = '';
   $('manDate').max = dkey(); $('manDate').value = dkey(); $('manTime').value = new Date().toTimeString().slice(0, 5);
   for (const k of ['manExErr', 'manRepsErr', 'manKgErr', 'manDateErr']) $(k).textContent = '';
@@ -7214,6 +7224,26 @@ function manOpen(q0, pre) {
   const d = $('manDlg'); if (d.showModal) d.showModal(); else d.setAttribute('open', '');
 }
 function manClose() { const d = $('manDlg'); if (d.close) d.close(); else d.removeAttribute('open'); }
+// the sets saved together in one go: same exercise, day and time, a few seconds apart
+function manGroupOf(r) {
+  if (!r || !r.manual) return [r];
+  const L = J.sets.filter(s => s.manual && s.ex === r.ex && s.date === r.date && (s.time || '') === (r.time || '')).sort((a, b) => (a.ts || 0) - (b.ts || 0));
+  let i = L.indexOf(r); if (i < 0) return [r];
+  let a = i, b = i; while (a > 0 && (L[a].ts || 0) - (L[a - 1].ts || 0) < 20000) a--; while (b < L.length - 1 && (L[b + 1].ts || 0) - (L[b].ts || 0) < 20000) b++;
+  return L.slice(a, b + 1);
+}
+// edit a saved workout in the same set rows it was logged with
+function manEditOpen(r) {
+  const G = manGroupOf(r), ex = EXERCISES.find(e => e.id === r.ex);
+  if (!ex || !r.manual) return openSetEdit(r);
+  manOpen('', ex.id); if (!$('manEx').value) return openSetEdit(r);
+  manEditing = G; $('manDlgT').textContent = `Edit ${ex.name}`;
+  $('manDate').value = r.date; $('manTime').value = r.time || '';
+  if (ex.mins) $('manReps').value = Math.round(G.reduce((a, s) => a + (+s.seconds || 0), 0) / 30) / 2;
+  else { $('manRows').textContent = ''; for (const s of G.slice(0, MAN_MAX)) manRowAdd(String(ex.timed ? s.seconds || '' : s.reps || ''), s.kg ? String(r1j(kgConv(s.kg))) : ''); }
+  const own = G.some(s => s.kcalOwn); if (own) manKB.set(G.reduce((a, s) => a + (+s.kcal || 0), 0), true);
+  manUi(); $('manSave').textContent = 'Save changes';
+}
 $('manOpen').addEventListener('click', () => manOpen('', exSel.value));
 $('manExChange').addEventListener('click', () => { $('manDlg').classList.remove('preset'); $('manExHead').hidden = true; $('manFind').focus(); });
 $('manDlgX').addEventListener('click', manClose);
@@ -7233,14 +7263,23 @@ $('manSave').addEventListener('click', async () => {
     const base = Date.parse(`${r.recs[0].date}T${r.recs[0].time || '12:00'}:00`) || Date.now(), ex = inp.ex;
     const kc = manualKcal(r.recs, manKcalOf(ex)), own = manKB.own(), mine = own != null ? splitOwnKcal(kc.each, own) : null;
     if (mine) kc.total = own;
+    const old = manEditing; let oldKeep = null;
+    if (old) oldKeep = old.map(x => ({ ...x }));
     for (const [i, rec] of r.recs.entries()) {
       rec.kcal = mine ? mine[i] : kc.each[i]; if (mine) { rec.kcalOwn = true; rec.kcalEst = kc.each[i]; } rec.ts = base + i * 1000;
       J.sets.push(rec); try { await jdb.put('sets', rec); } catch {}
     }
+    // the new sets are saved first, so nothing is lost if the phone stops halfway
+    if (old) for (const x of old) { const k = J.sets.indexOf(x); if (k >= 0) J.sets.splice(k, 1); try { if (x.id != null) await jdb.del('sets', x.id); } catch {} }
     J.sets.sort((a, b2) => a.ts - b2.ts); jPersist();
-    if (r.recs[0].date === dkey()) luCountSet && r.recs.forEach(() => luCountSet(ex.id));
+    if (!old && r.recs[0].date === dkey()) luCountSet && r.recs.forEach(() => luCountSet(ex.id));
     manClose(); renderJourney(); renderHome(); if (typeof renderFood === 'function') renderFood();
     const tot = kc.total, kt = tot ? (mine ? `, ${Math.round(tot)} kcal (your number)` : `, about ${Math.round(tot)} kcal`) : '';
+    if (old) {
+      const made = r.recs;
+      undoOffer(`Updated ${ex.name}`, async () => { for (const x of made) { const k = J.sets.indexOf(x); if (k >= 0) J.sets.splice(k, 1); try { if (x.id != null) await jdb.del('sets', x.id); } catch {} } for (const x of oldKeep) { delete x.id; J.sets.push(x); try { await jdb.put('sets', x); } catch {} } J.sets.sort((a, b2) => a.ts - b2.ts); jPersist(); renderJourney(); renderHome(); if (typeof renderFood === 'function') renderFood(); });
+      return;
+    }
     toast(r.min ? `Saved ${durText(r.min * 60)} of ${ex.name}${kt}` : `Saved ${r.sets} set${r.sets > 1 ? 's' : ''} of ${ex.name}${kt}`);
     const at = Date.parse(`${r.recs[0].date}T${manInput().time || ''}`), justNow = r.recs[0].date === dkey() && (!manInput().time || (Number.isFinite(at) && Math.abs(Date.now() - at) < 20 * 60000));
     if (!r.min && justNow) restStart(ex, r.recs[r.recs.length - 1].reps);
