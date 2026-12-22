@@ -22,3 +22,11 @@ test('the words of a dish are spent, so "chicken biryani" adds no chicken breast
   assert.equal(dishBlank(' butter chicken ', 'Butter chicken (1 bowl = 200 g)').trim(), '');
   assert.equal(dishBlank(' egg biryani with onion ', 'Egg biryani').replace(/ +/g, ' ').trim(), 'with onion');
 });
+test('restaurant seafood is read as the dish, counted by the piece', () => {
+  assert.equal(firstDish('8 ginger prawns'), 'gingerprawn');
+  assert.equal(firstDish('6 chilli garlic prawns'), 'chilliprawn');
+  assert.equal(firstDish('chili prawns'), 'chilliprawn');
+  assert.equal(firstDish('2 pieces fish manchurian'), 'fishmanchurian');
+  assert.equal(firstDish('100 g prawns'), null);
+  assert.equal(dishIng(['gingerprawn', 'Ginger prawns', '1 piece', 20, 30, 2.5, 1.5, 1.6, 0.1], /ginger/).each, true);
+});
