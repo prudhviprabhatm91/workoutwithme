@@ -3977,7 +3977,7 @@ function renderFood() {
   const log = foodLog(), t = foodTargets(), sum = { kcal: 0, p: 0, c: 0, f: 0, fib: 0 };
   for (const it of log.items) { const fd = portion(it); if (!fd) continue; for (const k in sum) sum[k] += fd[k] * it.n; }
   const burned = sessionGet().kcal + actKcalToday();
-  try { const b = balanceOn(dkey()); $('fBal').textContent = b && b.net != null ? (b.kind === 'even' ? `Your body used about ${kc0(b.used)} kcal, so today is about even.` : `Your body used about ${kc0(b.used)} kcal, so you're ${kc0(Math.abs(b.net))} ${b.kind === 'deficit' ? 'under' : 'over'}${new Date().getHours() < 20 ? ' so far' : ''}.`) : b ? `Your body uses about ${kc0(b.used)} kcal today.` : ''; } catch { /* first paint runs before the day helpers exist; renderFood runs again once they do */ }
+  try { const b = balanceOn(dkey()); $('fBal').textContent = b && b.net != null ? (b.kind === 'even' ? `Your body uses about ${kc0(b.used)} kcal today, so you are about even.` : `Your body uses about ${kc0(b.used)} kcal today, so you're ${kc0(Math.abs(b.net))} ${b.kind === 'deficit' ? 'under' : 'over'}${new Date().getHours() < 20 ? ' so far' : ''}.`) : b ? `Your body uses about ${kc0(b.used)} kcal today.` : ''; } catch { /* first paint runs before the day helpers exist; renderFood runs again once they do */ }
   $('fKcal').textContent = Math.round(sum.kcal); $('fProt').textContent = Math.round(sum.p); $('fBurn').textContent = Math.round(burned);
   $('fKcalT').textContent = t ? `of ${t.kcal}` : 'no target yet';
   $('fProtT').textContent = t ? `of ${t.protein} g` : '';
