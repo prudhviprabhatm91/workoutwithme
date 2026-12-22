@@ -503,6 +503,15 @@ a.b.yt svg{width:18px;height:18px;fill:currentColor;stroke:none}
 #wishBuild{margin-top:16px}#wishPlan,#wishSaved{margin-top:14px}
 .wnote{border-left:3px solid var(--acc);padding:8px 12px;margin:10px 0;background:var(--s2);border-radius:0 10px 10px 0;font-size:14px;line-height:1.45}
 .wday h4{margin:0 0 6px;font:700 16px Inter,sans-serif}.wday ul{margin:0;padding-left:18px}.wday li{margin:8px 0}
+.restbar{position:fixed;left:12px;right:12px;bottom:calc(84px + env(safe-area-inset-bottom));z-index:45;max-width:616px;margin:0 auto;background:var(--s1);border:1px solid var(--line);border-radius:18px;padding:10px 12px 8px;box-shadow:0 10px 30px rgba(0,0,0,.45)}
+.restbar .rbtop{display:flex;align-items:center;gap:8px}.restbar .rbclock{flex:1;display:flex;align-items:baseline;gap:8px;min-width:0}
+.restbar .rbl{font:600 13px Inter,sans-serif;color:var(--mute)}.restbar .rbt{font:800 30px/1 Outfit,Inter,sans-serif;color:var(--ink);font-variant-numeric:tabular-nums}
+.restbar button{min-height:44px;min-width:54px;padding:0 10px;border-radius:12px;border:1px solid var(--line);background:none;color:var(--ink);font:600 14px Inter,sans-serif;cursor:pointer}
+.restbar .rbskip{background:var(--acc);color:var(--accink);border-color:transparent}
+.restbar .rbbar{height:4px;border-radius:4px;background:var(--line);margin:8px 0 4px;overflow:hidden}.restbar .rbbar i{display:block;height:100%;width:100%;background:var(--acc);transition:width .25s linear}
+.restbar .rbnote{margin:0;font:500 12px Inter,sans-serif;color:var(--mute)}
+.restbar.done{border-color:var(--acc)}.restbar.done .rbt{color:var(--acc)}
+body.resting main{padding-bottom:calc(190px + env(safe-area-inset-bottom))}
 .sr{position:absolute!important;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 .wrow2{flex-wrap:nowrap}.wrow2 .b{flex:1 1 auto;padding:12px 10px}.wminus{flex:0 0 52px!important;font-size:22px!important}
 .wlinks{display:flex;flex-wrap:wrap;gap:6px 18px;margin-top:12px}.wlinks .linkish{min-height:44px;font-size:14px}.wlinks .linkish:disabled{color:var(--mute);opacity:.6}
@@ -1306,6 +1315,17 @@ details.wlog{margin:10px 0 0}details.wlog summary{font-size:14px;color:var(--mut
   </div>
 </dialog>
 <div class="toast" id="toast" hidden role="status"></div>
+<div class="restbar" id="restBar" hidden>
+  <div class="rbtop">
+    <div class="rbclock"><span class="rbl" id="restLbl">Rest</span><span class="rbt" id="restTime" role="timer" aria-label="Rest left">1:30</span></div>
+    <button type="button" id="restMinus" aria-label="15 seconds less">−15 s</button>
+    <button type="button" id="restPlus" aria-label="15 seconds more">+15 s</button>
+    <button type="button" id="restSkip" class="rbskip">Skip</button>
+  </div>
+  <div class="rbbar" aria-hidden="true"><i id="restFill"></i></div>
+  <p class="rbnote" id="restNote"></p>
+  <p class="sr" id="restSay" aria-live="assertive"></p>
+</div>
 <dialog id="wDlg" class="sheetdlg" aria-labelledby="wDlgT"><div class="sheet"><div class="cardhead"><h2 id="wDlgT">Water</h2><button class="iconx" id="wDlgX" type="button" aria-label="Close"><svg viewBox="0 0 24 24" fill="none" stroke-width="2.4" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
   <div id="wDlgEdit"><label class="full">Today's total<span class="unitin"><input id="wEditVal" type="number" inputmode="decimal" min="0" step="any"><span class="u wU">ml</span></span></label></div>
   <div id="wDlgPast"><label class="full">Day<input id="wPastDay" type="date"></label><label class="full">Water that day<span class="unitin"><input id="wPastVal" type="number" inputmode="decimal" min="0" step="any"><span class="u wU">ml</span></span></label><p class="small">Leave it empty and save to clear that day.</p></div>
@@ -2451,6 +2471,68 @@ function migrateActivity(r) {
 // kcal from activities on one day
 function activityKcalOn(records, date) { return (records || []).filter(r => r && r.kind === 'activity' && r.date === date).reduce((a, r) => a + (+r.kcal || 0), 0); }
 // </core:activity>
+// <core:rest>
+// Rest between sets, the way a coach would set it: long after heavy compound lifts so strength comes back,
+// shorter after isolation moves and holds, none after a cardio session timed in minutes.
+// Based on the usual guidance: 2 to 3 min for heavy multi-joint lifts, 60 to 90 s for muscle-building work, 30 to 60 s for holds.
+const HEAVY = ['backsquat', 'frontsquat', 'deadlift', 'brdl', 'goodmorning', 'thrust', 'bench', 'bincline', 'bohp', 'brow', 'tbar', 'legpress', 'hack', 'hipthrustm'];
+const REST_MIN = 15, REST_MAX = 600;
+const clampRest = s => Math.min(REST_MAX, Math.max(REST_MIN, Math.round(s / 5) * 5));
+// ex: { id, timed, mins }, compound: does it move several big joints, reps: reps in the set just done, own: the time the person chose last time for this exercise
+function restFor(ex, { compound = false, reps = 0, own = null } = {}) {
+  if (!ex || ex.mins) return 0;
+  if (own != null && Number.isFinite(+own) && +own > 0) return clampRest(+own);
+  if (ex.timed) return 45;
+  const low = reps > 0 && reps <= 5;
+  if (HEAVY.includes(ex.id)) return low ? 180 : 150;
+  if (compound) return low ? 120 : 90;
+  return 60;
+}
+const restWhy = (ex, opts = {}) => !ex || ex.mins ? '' : opts.own != null ? 'the time you chose last time' : ex.timed ? 'a hold' : HEAVY.includes(ex.id) ? 'a heavy lift that works several big muscles' : opts.compound ? 'a lift that works several muscles' : 'a lift for one muscle';
+const clockText = s => { s = Math.max(0, Math.ceil(s)); return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`; };
+// </core:rest>
+// rest timer between sets: starts after a set, keeps time by the clock so a sleeping phone doesn't slow it
+const REST = { end: 0, total: 0, ex: null, t: null, hide: null, ctx: null };
+function restStart(ex, reps) {
+  if (!ex || ex.mins) return;
+  const own = (store.get('fc.rest') || {})[ex.id], compound = exRom(ex) >= 0.45, sec = restFor(ex, { compound, reps, own });
+  if (!sec) return;
+  try { REST.ctx = REST.ctx || new (window.AudioContext || window.webkitAudioContext)(); REST.ctx.resume && REST.ctx.resume(); } catch { REST.ctx = null; }
+  Object.assign(REST, { ex, total: sec, end: Date.now() + sec * 1000 }); clearTimeout(REST.hide);
+  const b = $('restBar'); b.classList.remove('done'); b.hidden = false; document.body.classList.add('resting');
+  $('restLbl').textContent = 'Rest'; $('restSay').textContent = '';
+  $('restNote').textContent = own != null ? `After ${ex.name.toLowerCase()}: ${clockText(sec)}, the time you chose last time.` : `After ${ex.name.toLowerCase()}: ${clockText(sec)} suits ${restWhy(ex, { compound })}.`;
+  clearInterval(REST.t); REST.t = setInterval(restTick, 250); restTick();
+}
+function restTick() {
+  if (!REST.t) return; const left = (REST.end - Date.now()) / 1000;
+  $('restTime').textContent = clockText(left); $('restFill').style.width = `${Math.max(0, Math.min(100, 100 * left / REST.total))}%`;
+  if (left <= 0) restDone();
+}
+function restBeep() {
+  const c = REST.ctx; if (!c) return;
+  try { for (const at of [0, 0.25]) { const o = c.createOscillator(), g = c.createGain(); o.frequency.value = 880; g.gain.setValueAtTime(0.0001, c.currentTime + at); g.gain.exponentialRampToValueAtTime(0.25, c.currentTime + at + 0.02); g.gain.exponentialRampToValueAtTime(0.0001, c.currentTime + at + 0.18); o.connect(g).connect(c.destination); o.start(c.currentTime + at); o.stop(c.currentTime + at + 0.2); } } catch {}
+}
+function restDone() {
+  clearInterval(REST.t); REST.t = null;
+  $('restBar').classList.add('done'); $('restLbl').textContent = 'Rest done'; $('restTime').textContent = 'Go'; $('restFill').style.width = '0%';
+  $('restNote').textContent = 'Start your next set when you feel ready.'; $('restSay').textContent = 'Rest done. Start your next set when you feel ready.';
+  try { navigator.vibrate && navigator.vibrate([200, 100, 200]); } catch {}
+  restBeep(); REST.hide = setTimeout(restHide, 8000);
+}
+function restHide() { clearInterval(REST.t); REST.t = null; clearTimeout(REST.hide); $('restBar').hidden = true; document.body.classList.remove('resting'); }
+function restAdj(d) {
+  if (!REST.t || !REST.ex) return;
+  const left = (REST.end - Date.now()) / 1000, nl = Math.max(0, left + d);
+  REST.end = Date.now() + nl * 1000; REST.total = clampRest(Math.max(REST.total + d, REST_MIN));
+  const m = store.get('fc.rest') || {}; m[REST.ex.id] = REST.total; store.set('fc.rest', m); // next time this exercise starts with the time you chose
+  $('restNote').textContent = `Next time, ${REST.ex.name.toLowerCase()} starts with ${clockText(REST.total)} of rest.`;
+  restTick();
+}
+$('restMinus').addEventListener('click', () => restAdj(-15));
+$('restPlus').addEventListener('click', () => restAdj(15));
+$('restSkip').addEventListener('click', restHide);
+document.addEventListener('visibilitychange', () => { if (!document.hidden) restTick(); });
 // <core:manual>
 // Gym sets typed in by hand, without the camera. Pure: checks the input and builds one record per set.
 // Weights are stored in kg; lb is converted here. Dates are ISO yyyy-mm-dd, time HH:MM.
@@ -3291,6 +3373,7 @@ let setupSeen = 0, sideWrong = 0, darkCheckAt = 0, setupReady = false, goodRun =
 let set = null, smooth = null, running = false, lastTs = 0, stream = null, frames = [], workExt = null, lastSet = null;
 
 function resetSet() {
+  if (REST.t) restHide();
   set = createSet(exercise()); smooth = smoother(); frames = []; workExt = null;
   $('count').firstChild.textContent = '0'; $('lastScore').hidden = true; $('cue').hidden = true;
   $('repList').textContent = ''; $('setSummary').textContent = ''; $('sReps').textContent = '0'; $('sAvg').textContent = '–'; $('sTempo').textContent = '–';
@@ -3445,7 +3528,7 @@ function finishSet() {
   if (kc != null) { lastSet.kcalEstimate = +kc.toFixed(1); lastSet.kcalParts = { lifting: +kr.lift.toFixed(1), load: +kr.work.toFixed(1), afterBurn: +kr.after.toFixed(1), met: kr.met }; }
   lastSet.activeSeconds = Math.round(set.activeSec());
   showSetNumbers();
-  if (!set.counted && (set.reps.length || set.holdTotal > 3)) { set.counted = true; jAddSet(set, lastSet, kc); const ss = sessionGet(); ss.sets++; ss.kcal += kc || 0; ss.lastEnd = Date.now(); store.set('fc.session', ss); showSession(); luCountSet(set.ex.id); }
+  if (!set.counted && (set.reps.length || set.holdTotal > 3)) { set.counted = true; jAddSet(set, lastSet, kc); const ss = sessionGet(); ss.sets++; ss.kcal += kc || 0; ss.lastEnd = Date.now(); store.set('fc.session', ss); showSession(); luCountSet(set.ex.id); if (!hasFile) restStart(set.ex, set.reps.length); }
   const box = $('setSummary'); box.textContent = '';
   const p = document.createElement('p');
   if (set.ex.mins && set.ex.timed) p.textContent = `${durText(lastSet.seconds)} done${lastSet.kcalEstimate != null ? `, about ${lastSet.kcalEstimate.toFixed(0)} kcal` : ''}.`;
@@ -7143,8 +7226,10 @@ $('manSave').addEventListener('click', async () => {
     J.sets.sort((a, b2) => a.ts - b2.ts); jPersist();
     if (r.recs[0].date === dkey()) luCountSet && r.recs.forEach(() => luCountSet(ex.id));
     manClose(); renderJourney(); renderHome(); if (typeof renderFood === 'function') renderFood();
-    const tot = kc.total;
-    toast(r.min ? `Saved ${durText(r.min * 60)} of ${ex.name}${tot ? `, about ${Math.round(tot)} kcal` : ''}` : `Saved ${r.sets} set${r.sets > 1 ? 's' : ''} of ${ex.name}${tot ? `, about ${Math.round(tot)} kcal` : ''}`);
+    const tot = kc.total, kt = tot ? (mine ? `, ${Math.round(tot)} kcal (your number)` : `, about ${Math.round(tot)} kcal`) : '';
+    toast(r.min ? `Saved ${durText(r.min * 60)} of ${ex.name}${kt}` : `Saved ${r.sets} set${r.sets > 1 ? 's' : ''} of ${ex.name}${kt}`);
+    const at = Date.parse(`${r.recs[0].date}T${manInput().time || ''}`), justNow = r.recs[0].date === dkey() && (!manInput().time || (Number.isFinite(at) && Math.abs(Date.now() - at) < 20 * 60000));
+    if (!r.min && justNow) restStart(ex, r.recs[r.recs.length - 1].reps);
   } finally { b.disabled = false; }
 });
 // kcal and sets typed in by hand today (camera sets are already in the session total)
