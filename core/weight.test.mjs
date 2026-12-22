@@ -40,9 +40,11 @@ test('same as you use stays about the same', () => {
 test('waist and photo changes stay sane at big changes', () => {
   assert.ok(Math.abs(waistChange(-5, 120, 170) + 5) < 0.3);
   const w = waistChange(-60, 120, 170); assert.ok(w > -44 && w < -35, `waist ${w}`);
-  const ph = photoScale(w, 120); assert.ok(ph.S >= 0.85 && ph.S < 0.9 && ph.capped);
-  const up = photoScale(waistChange(40, 120, 170), 120); assert.ok(up.S <= 1.15);
+  const ph = photoScale(w, 120); assert.ok(ph.S >= 0.72 && ph.S < 0.8 && ph.capped, `S ${ph.S}`);
+  const up = photoScale(waistChange(40, 120, 170), 120); assert.ok(up.S <= 1.3 && up.S > 1.15);
   assert.equal(photoScale(-2, 120).capped, false);
+  // a bigger loss narrows the photo more, so 1 and 2 years look different
+  assert.ok(photoScale(-34, 127).S < photoScale(-26, 127).S - 0.02);
 });
 
 test('plain words for spans', () => {

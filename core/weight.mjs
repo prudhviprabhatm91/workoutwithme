@@ -65,10 +65,10 @@ export function waistChange(dW, waist, cm) {
   return up * Math.tanh(dW / up);
 }
 
-// How much the photo is widened (>1) or narrowed (<1) at the belly. Kept between 0.85 and 1.15 with a soft curve,
-// because a photo stretched further than that looks wrong rather than real. capped is true when the real change is bigger.
+// How much the photo is widened (>1) or narrowed (<1) at the belly. Kept between 0.7 and 1.3 with a soft curve, so a
+// big loss still looks different at 1, 2 and 5 years, without stretching the photo until it looks wrong. capped is true when the real change is bigger.
 export function photoScale(dWaist, waist) {
-  const raw = dWaist / waist, lim = 0.15, s = lim * Math.tanh(raw / lim);
+  const raw = dWaist / waist, lim = 0.3, s = lim * Math.tanh(raw / lim);
   return { S: 1 + s, capped: Math.abs(raw) > lim * 0.9 };
 }
 

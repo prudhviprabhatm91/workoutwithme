@@ -8584,10 +8584,10 @@ function waistChange(dW, waist, cm) {
   return up * Math.tanh(dW / up);
 }
 
-// How much the photo is widened (>1) or narrowed (<1) at the belly. Kept between 0.85 and 1.15 with a soft curve,
-// because a photo stretched further than that looks wrong rather than real. capped is true when the real change is bigger.
+// How much the photo is widened (>1) or narrowed (<1) at the belly. Kept between 0.7 and 1.3 with a soft curve, so a
+// big loss still looks different at 1, 2 and 5 years, without stretching the photo until it looks wrong. capped is true when the real change is bigger.
 function photoScale(dWaist, waist) {
-  const raw = dWaist / waist, lim = 0.15, s = lim * Math.tanh(raw / lim);
+  const raw = dWaist / waist, lim = 0.3, s = lim * Math.tanh(raw / lim);
   return { S: 1 + s, capped: Math.abs(raw) > lim * 0.9 };
 }
 
@@ -10180,7 +10180,7 @@ function bmFuture() {
     'As you get lighter your body uses less, so the loss slows down and then levels off. The weight uses the same model as The math.',
     `The estimate never goes under a healthy weight for your height (${showKg(N.floorKg)}) and never has you eat under ${kcalTxt(N.floor)} kcal a day, the safe lowest for you. Following your plan, it stops at the weight for the look you picked.`,
     lg ? '' : 'Log your food for 3 or more days to add a "What I log" choice.',
-    'The photo is only a rough picture: it narrows or widens your body most at the belly. It changes the photo by at most 15%, so very big changes look smaller than they would be. Real bodies change in their own way, and lifting, sleep and genes all play a part.'
+    'The photo is only a rough picture: it narrows or widens your body most at the belly. It changes the photo by at most about a quarter, so very big changes look smaller than they would be. Real bodies change in their own way, and lifting, sleep and genes all play a part.'
   ].filter(Boolean);
   for (const t of howList) how.append(el('p', '', t));
   more.append(lab1, lab2, cmp, how);
@@ -10193,7 +10193,7 @@ function bmFuture() {
     const d = o.change;
     if (Math.abs(d) < 0.5) { out.textContent = `In ${sp}: about ${showKg(o.end)}, the same as now`; sub.textContent = ''; }
     else {
-      out.textContent = `In ${sp}: about ${showKg(o.end)}`;
+      out.textContent = o.floorWeek && o.floorWeek < wk ? `In ${sp}: about ${showKg(o.end)}, reached in about ${spanWords(o.floorWeek)} and kept there` : `In ${sp}: about ${showKg(o.end)}`;
       const nt = Math.round(Math.abs(ch.dWc) / 2.5);
       let s = `${d < 0 ? 'Down' : 'Up'} ${showKg(Math.abs(d))} from ${showKg(N.kg)}, ${bmDelta.plan ? `if you follow your plan (${kcalTxt(Math.round(o.kcal / 10) * 10)} kcal a day now, a little less as you get lighter)` : `if you eat about ${kcalTxt(o.kcal)} kcal every day`}. Waist about ${Math.round(Math.abs(ch.dWc))} cm ${d < 0 ? 'smaller' : 'bigger'}${nt >= 1 ? ` (${nt} belt notch${nt > 1 ? 'es' : ''})` : ''}.`;
       if (o.floorWeek) s += o.why === 'look' ? ` You'd reach the weight for your target look in about ${spanWords(o.floorWeek)}. After that you'd eat to stay there, so the estimate stops there.` : ` You'd reach the lowest healthy weight for you in about ${spanWords(o.floorWeek)}. After that you'd eat more to stay there, so the estimate stops there.`;
