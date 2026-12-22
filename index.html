@@ -43,7 +43,7 @@ section{animation:fade .18s ease-out}
 .sec{margin:24px 0 10px;font-size:18px}
 /* bottom tabs */
 nav.tabs{position:fixed;left:0;right:0;bottom:0;z-index:40;background:rgba(14,16,21,.92);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);border-top:1px solid var(--line);padding:6px 6px calc(6px + env(safe-area-inset-bottom))}
-nav.tabs .in{max-width:640px;margin:0 auto;display:grid;grid-template-columns:repeat(6,1fr)}
+nav.tabs .in{max-width:640px;margin:0 auto;display:grid;grid-template-columns:repeat(5,1fr)}
 nav.tabs button{background:none;border:0;color:var(--mute);font:600 11px Inter,sans-serif;display:flex;flex-direction:column;align-items:center;gap:3px;padding:6px 0;min-height:56px;cursor:pointer}
 nav.tabs button svg{width:24px;height:24px;stroke:currentColor;padding:0;border-radius:999px;box-sizing:content-box;padding:4px 10px;transition:background .15s}
 nav.tabs button[aria-selected=true]{color:var(--ink)}
@@ -455,7 +455,26 @@ dialog.sheetdlg .cardhead:has(.pickmode){flex-wrap:wrap}
 .sheetfoot{position:sticky;bottom:0;margin:12px -18px calc(-22px - env(safe-area-inset-bottom));padding:12px 18px calc(14px + env(safe-area-inset-bottom));background:var(--s1);border-top:1px solid var(--line);z-index:1}
 .sheetfoot .b{width:100%}
 .sheetfoot .small{margin:0 0 8px;text-align:center}
-#luPick{margin:4px 0 0}
+#tab-train.nopick .afterpick{display:none!important}
+.trstart .cardhead{margin-bottom:2px}.trstart #trStartL{margin:0 0 10px}
+.trchoice{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.trmix{margin:10px 0 0}
+#planFold{margin-top:12px}
+.exdd{margin-bottom:12px}
+.pickbtn[aria-expanded=true]::after{transform:translateY(-20%) rotate(-135deg)}
+.exddbody{margin-top:8px;background:var(--s1);border:1px solid var(--line);border-radius:14px;padding:10px 10px 6px}
+.exddbody .chips{margin-bottom:6px}
+.exddhint{margin:4px 2px 6px}
+.exddlist{max-height:52vh;overflow:auto;overscroll-behavior:contain}
+.exddlist .eyebrow{margin:12px 2px 4px}
+.ddrow{display:flex;align-items:center;gap:8px;border-bottom:1px solid var(--line)}
+.ddpick{flex:1;text-align:left;background:none;border:0;color:var(--ink);font:500 16px Inter,sans-serif;padding:12px 4px;min-height:48px;cursor:pointer}
+.ddpick .lv{float:right}
+.ddpick[aria-current]{color:var(--acc);font-weight:700}
+.ddadd{flex:0 0 40px;height:40px;border-radius:12px;border:1px solid var(--line);background:var(--s2);color:var(--ink);font:700 20px Inter,sans-serif;cursor:pointer}
+.ddadd[aria-pressed=true]{background:var(--acc);border-color:var(--acc);color:var(--accink)}
+.exddfoot{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 0 4px;border-top:1px solid var(--line);margin-top:4px}
+.exworks{margin:-4px 0 8px;color:var(--mute);font-size:14px}
 .lineup ol{list-style:none;margin:6px 0 12px;padding:0}
 .lineup li{display:flex;align-items:center;gap:4px;border-bottom:1px solid var(--line)}
 .lineup li:last-child{border-bottom:0}
@@ -794,17 +813,32 @@ details.wlog{margin:10px 0 0}details.wlog summary{font-size:14px;color:var(--mut
   </div>
 </section>
 
-<section id="tab-train" hidden>
-  <div class="pagehead"><div><p class="eyebrow">Form check</p><h1>Train</h1></div></div>
+<section id="tab-train" class="nopick" hidden>
+  <div class="pagehead"><div><p class="eyebrow">Workouts and form check</p><h1>Train</h1></div></div>
   <div id="setupNote" class="alert info" hidden>Add your weight, height and age in <button class="linkish" data-go="me" type="button">Profile</button> so calories and advice fit you.</div>
+  <div class="card trstart" id="trStart">
+    <div class="cardhead"><h3 id="trStartT">Today's workout</h3></div>
+    <p class="small" id="trStartL"></p>
+    <div class="trchoice"><button class="b p" id="trUsePlan" type="button">Use my plan</button><button class="b" id="trOwn" type="button">Pick my own</button></div>
+    <p class="small trmix">Or mix both: start with your plan, then tap + in the exercise list to add more, or × to take one out.</p>
+  </div>
   <input id="exFind" type="search" placeholder="Search exercises or muscles" autocomplete="off" aria-label="Search exercises">
   <div class="alert info" id="exActHint" hidden><span>Walks, runs, rides and sports aren't camera exercises. Log them here instead.</span> <button class="b p actOpen" type="button" id="exActBtn">Log it without the camera</button></div>
-  <div id="exDym" hidden></div>
-  <div class="chips" id="exParts" role="tablist" aria-label="Body part"></div>
-  <div class="chips" id="exCats" role="tablist" aria-label="Equipment" hidden></div>
-  <select id="exercise" aria-label="Exercise"></select>
-  <div class="card expanel" id="exPanel">
+  <div class="exdd" id="exDD">
+    <button class="pickbtn" id="exDDBtn" type="button" aria-expanded="false" aria-controls="exDDBody"><span><span class="pl">Exercise</span><b id="exDDCur">Choose an exercise</b></span></button>
+    <div class="exddbody" id="exDDBody" hidden>
+      <div class="chips" id="exParts" role="tablist" aria-label="Body part"></div>
+      <div class="chips" id="exCats" role="tablist" aria-label="Equipment" hidden></div>
+      <div id="exDym" hidden></div>
+      <p class="small exddhint">Tap a name to start with it. Tap + to add it to today's workout, as many as you like.</p>
+      <div class="exddlist" id="exDDList"></div>
+      <div class="exddfoot" id="exDDFoot" hidden><span class="small" id="exDDN" aria-live="polite"></span><button class="b p" id="exDDGo" type="button">Start today's workout</button></div>
+    </div>
+  </div>
+  <select id="exercise" class="enh" aria-label="Exercise"></select>
+  <div class="card expanel afterpick" id="exPanel">
     <div class="cardhead"><h3 id="exPanelT">Goblet squat</h3></div>
+    <p class="exworks" id="exWorks"></p>
     <div class="fit" id="fit"></div>
     <button class="howlink" id="howBtn" type="button"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M9.5 9a2.5 2.5 0 015 .5c0 1.5-2.5 2-2.5 3.5M12 17h.01"/></svg>How to do it: pictures and video</button>
     <p class="small exhow">How do you want to log it?</p>
@@ -816,7 +850,7 @@ details.wlog{margin:10px 0 0}details.wlog summary{font-size:14px;color:var(--mut
     <button class="b wide2" id="manOpen" type="button"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9M16.5 3.5a2.1 2.1 0 013 3L7 19l-4 1 1-4z"/></svg>Log without the camera</button>
     <p class="privnote"><span aria-hidden="true">🔒</span><span>Checked on this phone and never uploaded. <button type="button" data-priv>How privacy works</button></span></p>
     <div class="session"><span id="sessText">This session: 0 sets, 0 kcal (estimate)</span> <button class="linkish" id="sessReset" type="button">Start a new session</button></div>
-    <div class="wlinks"><button class="linkish" id="luPick" type="button">Plan several exercises for today</button><button class="linkish" type="button" data-reps>Reps and sets for your goal</button></div>
+    <div class="wlinks"><button class="linkish" type="button" data-reps>Reps and sets for your goal</button></div>
   </div>
   <div class="card lineup" id="lineup" hidden>
     <div class="cardhead"><h3>Today's workout</h3><span class="small" id="luCount" aria-live="polite"></span></div>
@@ -825,8 +859,60 @@ details.wlog{margin:10px 0 0}details.wlog summary{font-size:14px;color:var(--mut
     <button class="b p wide" id="luNext" type="button">Done. Next exercise</button>
     <div class="row lurow"><button class="linkish" id="luAdd" type="button">Add or change exercises</button><button class="linkish" id="luClear" type="button">Clear the list</button></div>
   </div>
-  <div id="autoName" hidden><label for="exName" class="small">What exercise is it? (optional, helps the coach)</label><input id="exName" placeholder="For example: kettlebell swing"></div>
-  <details class="more fold" id="camFold"><summary>Where to put your phone, and which camera</summary>
+  <details class="fold sect" id="planFold"><summary>Your week, free programs and more</summary>
+  <div id="planBox">
+  <div id="wishSaved" hidden></div>
+  <h3 class="sec">Your week</h3>
+  <div class="days" id="days"></div>
+  <details class="fold sect" id="wishFold"><summary>Describe what you want, and I'll build a week</summary>
+  <div class="card" id="wishCard" style="margin-top:6px">
+    <div class="cardhead"><h3>Tell me what you want</h3></div>
+    <p class="small" style="margin-top:0">Say it in your own words, like “reduce my belly at home, 30 minutes, 4 days a week” or “bigger arms and chest at the gym”. I'll turn it into a week plan.</p>
+    <div class="wishin">
+      <label class="sr" for="wishText">What you want, in your own words</label>
+      <textarea id="wishText" rows="3" maxlength="400" enterkeyhint="go" placeholder="For example: grow my arms, gym, 45 minutes, 4 days"></textarea>
+      <button id="wishMic" class="micbtn" type="button" aria-pressed="false" aria-label="Speak instead of typing"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></button>
+    </div>
+    <p class="small" id="wishMicNote" role="status" aria-live="polite"></p>
+    <button class="b p" id="wishGo" type="button" style="width:100%">Understand my words</button>
+    <div id="wishOut" hidden>
+      <p class="note" id="wishSum" tabindex="-1"></p>
+      <div id="wishParts"></div>
+      <button class="b p" id="wishBuild" type="button" style="width:100%">Build my week</button>
+    </div>
+    <div id="wishPlan" hidden></div>
+  </div>
+  </details>
+  <details class="fold sect" id="progFold"><summary>Browse all free programs</summary>
+    <div class="chips" id="progCats" aria-label="Workout type"></div>
+    <div class="chips" id="progLevels" aria-label="Training level"></div>
+    <div id="progList"></div>
+  </details>
+  <div class="card" id="progView" hidden></div>
+  <h3 class="sec needs-ai">Today's session from the coach</h3>
+  <div class="card needs-ai">
+    <div class="row" style="margin-top:0">
+      <select id="todayTime" aria-label="Time available"><option>30 minutes</option><option selected>45 minutes</option><option>60 minutes</option></select>
+      <select id="todayFeel" aria-label="How you feel"><option>Feeling good</option><option>A bit tired</option><option>Back is aching</option><option>Hamstring feels tight</option></select>
+    </div>
+    <button class="b p" id="askToday" type="button" style="width:100%">Suggest today's workout</button>
+    <div class="answer" id="todayAnswer" aria-live="polite"></div>
+  </div>
+  <button class="linkish" type="button" data-reps>How many reps and how heavy, for your goal</button>
+  <details><summary>What the research supports</summary>
+  <ol class="plan">
+    <li><b>Lift 3 times a week, whole body.</b> Give each muscle about 10 or more hard sets a week, 6 to 15 reps a set, stopping 1 to 3 reps before failure, and add a little weight or a rep each week. More weekly sets build more muscle (Schoenfeld, Ogborn and Krieger, 2017 review).</li>
+    <li><b>Lose fat through food, not ab work.</b> Crunches don't burn belly fat in particular. A steady calorie deficit does, and exercise, especially brisk cardio, cuts the deep fat around your organs (Vissers and others, 2013 review). Aim to lose 0.5 to 1% of your weight a week.</li>
+    <li><b>Eat enough protein.</b> About 1.6 g per kg a day gives most of the muscle benefit (Morton and others, 2018 review). With higher body fat, base it on a healthier target weight. The Food tab works this out from your profile.</li>
+    <li><b>Walk 8,000 to 10,000 steps a day.</b> For adults under 60, death risk was lowest around that range (Paluch and others, 2022). It also breaks up long sitting.</li>
+    <li><b>Protect your back from sitting.</b> Stand up and move every 30 to 45 minutes. Exercise therapy reduces chronic low-back pain (Cochrane review, 2021). The curl-up, side plank and bird dog are good daily basics.</li>
+    <li><b>Guard your hamstrings.</b> Nordic hamstring curls cut hamstring injuries by about half in sports studies (van Dyk and others, 2019 review). Start with a short, slow lowering and build up.</li>
+    <li><b>Sleep 7 to 9 hours.</b> In one study, dieters sleeping 5.5 hours lost less fat and more muscle than at 8.5 hours (Nedeltcheva and others, 2010).</li>
+  </ol></details>
+  </div>
+  </details>
+  <div id="autoName" class="afterpick" hidden><label for="exName" class="small">What exercise is it? (optional, helps the coach)</label><input id="exName" placeholder="For example: kettlebell swing"></div>
+  <details class="more fold afterpick" id="camFold"><summary>Where to put your phone, and which camera</summary>
   <div class="camrow"><span>Camera</span><span class="cseg" data-cam="train" role="group" aria-label="Which camera"><button type="button" data-v="user">Front (see yourself)</button><button type="button" data-v="environment">Back</button></span></div>
   <p class="note" id="camNote">Prop your phone at hip height, 2 to 3 metres away, with your whole body in view. Film from the side for squats, deadlifts, hip thrusts, lunges, push-ups and rows, and from the front for carries and raises.</p>
   </details>
@@ -855,10 +941,10 @@ details.wlog{margin:10px 0 0}details.wlog summary{font-size:14px;color:var(--mut
   <div id="mistakes" class="mistakes" hidden></div>
   <ol class="reps" id="repList"></ol>
   </div>
-  <div class="row needs-ai"><button class="b p" id="askSet" disabled type="button">Ask the coach about this set</button></div>
-  <div class="answer needs-ai" id="setAnswer" aria-live="polite"></div>
-  <p class="small disc">General fitness guidance, not medical advice. Stop if you feel sharp pain, dizziness, chest pain or numbness, and see a doctor or physio.</p>
-  <details class="how"><summary>How these numbers are worked out</summary>
+  <div class="row needs-ai afterpick"><button class="b p" id="askSet" disabled type="button">Ask the coach about this set</button></div>
+  <div class="answer needs-ai afterpick" id="setAnswer" aria-live="polite"></div>
+  <p class="small disc afterpick">General fitness guidance, not medical advice. Stop if you feel sharp pain, dizziness, chest pain or numbness, and see a doctor or physio.</p>
+  <details class="how afterpick"><summary>How these numbers are worked out</summary>
     <p><b>Full rep:</b> the tracked joint has to pass both a start and an end angle for that exercise (for example, a squat counts only when your knees bend past the depth mark and straighten again). Two frames in a row must agree, and anything faster than half a second is ignored as camera jitter.</p>
     <p><b>Partial rep:</b> you moved more than halfway but turned back before the full position. These are shown separately and not added to your reps.</p>
     <p><b>Form score:</b> each rep starts at 100. A main form fault takes off 15 points and a minor one 8. The set score is the average of its reps. Range is compared with your best rep in the set.</p>
@@ -915,57 +1001,7 @@ details.wlog{margin:10px 0 0}details.wlog summary{font-size:14px;color:var(--mut
   </div>
 </section>
 
-<section id="tab-plan" hidden>
-  <div class="pagehead"><div><p class="eyebrow">Free programs</p><h1>Workouts</h1></div></div>
-  <div id="wishSaved" hidden></div>
-  <h3 class="sec">Your week</h3>
-  <div class="days" id="days"></div>
-  <details class="fold sect" id="wishFold"><summary>Describe what you want, and I'll build a week</summary>
-  <div class="card" id="wishCard" style="margin-top:6px">
-    <div class="cardhead"><h3>Tell me what you want</h3></div>
-    <p class="small" style="margin-top:0">Say it in your own words, like “reduce my belly at home, 30 minutes, 4 days a week” or “bigger arms and chest at the gym”. I'll turn it into a week plan.</p>
-    <div class="wishin">
-      <label class="sr" for="wishText">What you want, in your own words</label>
-      <textarea id="wishText" rows="3" maxlength="400" enterkeyhint="go" placeholder="For example: grow my arms, gym, 45 minutes, 4 days"></textarea>
-      <button id="wishMic" class="micbtn" type="button" aria-pressed="false" aria-label="Speak instead of typing"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></button>
-    </div>
-    <p class="small" id="wishMicNote" role="status" aria-live="polite"></p>
-    <button class="b p" id="wishGo" type="button" style="width:100%">Understand my words</button>
-    <div id="wishOut" hidden>
-      <p class="note" id="wishSum" tabindex="-1"></p>
-      <div id="wishParts"></div>
-      <button class="b p" id="wishBuild" type="button" style="width:100%">Build my week</button>
-    </div>
-    <div id="wishPlan" hidden></div>
-  </div>
-  </details>
-  <details class="fold sect" id="progFold"><summary>Browse all free programs</summary>
-    <div class="chips" id="progCats" aria-label="Workout type"></div>
-    <div class="chips" id="progLevels" aria-label="Training level"></div>
-    <div id="progList"></div>
-  </details>
-  <div class="card" id="progView" hidden></div>
-  <h3 class="sec needs-ai">Today's session from the coach</h3>
-  <div class="card needs-ai">
-    <div class="row" style="margin-top:0">
-      <select id="todayTime" aria-label="Time available"><option>30 minutes</option><option selected>45 minutes</option><option>60 minutes</option></select>
-      <select id="todayFeel" aria-label="How you feel"><option>Feeling good</option><option>A bit tired</option><option>Back is aching</option><option>Hamstring feels tight</option></select>
-    </div>
-    <button class="b p" id="askToday" type="button" style="width:100%">Suggest today's workout</button>
-    <div class="answer" id="todayAnswer" aria-live="polite"></div>
-  </div>
-  <button class="linkish" type="button" data-reps>How many reps and how heavy, for your goal</button>
-  <details><summary>What the research supports</summary>
-  <ol class="plan">
-    <li><b>Lift 3 times a week, whole body.</b> Give each muscle about 10 or more hard sets a week, 6 to 15 reps a set, stopping 1 to 3 reps before failure, and add a little weight or a rep each week. More weekly sets build more muscle (Schoenfeld, Ogborn and Krieger, 2017 review).</li>
-    <li><b>Lose fat through food, not ab work.</b> Crunches don't burn belly fat in particular. A steady calorie deficit does, and exercise, especially brisk cardio, cuts the deep fat around your organs (Vissers and others, 2013 review). Aim to lose 0.5 to 1% of your weight a week.</li>
-    <li><b>Eat enough protein.</b> About 1.6 g per kg a day gives most of the muscle benefit (Morton and others, 2018 review). With higher body fat, base it on a healthier target weight. The Food tab works this out from your profile.</li>
-    <li><b>Walk 8,000 to 10,000 steps a day.</b> For adults under 60, death risk was lowest around that range (Paluch and others, 2022). It also breaks up long sitting.</li>
-    <li><b>Protect your back from sitting.</b> Stand up and move every 30 to 45 minutes. Exercise therapy reduces chronic low-back pain (Cochrane review, 2021). The curl-up, side plank and bird dog are good daily basics.</li>
-    <li><b>Guard your hamstrings.</b> Nordic hamstring curls cut hamstring injuries by about half in sports studies (van Dyk and others, 2019 review). Start with a short, slow lowering and build up.</li>
-    <li><b>Sleep 7 to 9 hours.</b> In one study, dieters sleeping 5.5 hours lost less fat and more muscle than at 8.5 hours (Nedeltcheva and others, 2010).</li>
-  </ol></details>
-</section>
+
 
 <section id="tab-food" hidden>
   <div class="pagehead"><div><p class="eyebrow">Nutrition</p><h1>Food and water</h1></div></div>
@@ -1404,7 +1440,6 @@ details.wlog{margin:10px 0 0}details.wlog summary{font-size:14px;color:var(--mut
   <button role="tab" data-tab="home" aria-selected="true" type="button"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10.5L12 3l9 7.5V20a1 1 0 01-1 1h-5v-6H9v6H4a1 1 0 01-1-1z"/></svg>Home</button>
   <button role="tab" data-tab="train" aria-selected="false" type="button"><svg viewBox="0 0 24 24" fill="none" stroke-width="2.2" stroke-linecap="round"><path d="M6 7v10M18 7v10M3 10v4M21 10v4M6 12h12"/></svg>Train</button>
   <button role="tab" data-tab="food" aria-selected="false" type="button"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 3v7a3 3 0 006 0V3M7 3v18M17 21V3c-2.5 1.5-3.5 4-3.5 7.5 0 2 1.5 3 3.5 3"/></svg>Food</button>
-  <button role="tab" data-tab="plan" aria-selected="false" type="button"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M13 2L4 14h7l-1 8 9-12h-7z"/></svg>Workouts</button>
   <button role="tab" data-tab="prog" aria-selected="false" type="button"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 20h18M6 16l4-5 3 3 5-7"/></svg>Progress</button>
   <button role="tab" data-tab="learn" aria-selected="false" type="button"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5a2 2 0 012-2h13v16H6a2 2 0 00-2 2zM4 5v16M8 7h7M8 11h5"/></svg>Learn</button>
 </div></nav>
@@ -2177,6 +2212,8 @@ const fin = Number.isFinite;
 const tabs = [...document.querySelectorAll('nav.tabs button')];
 const tabScroll = {}; let curTab = 'home';
 function showTab(name, fromBack) {
+  // the week plan, free programs and the coach's session live in Train now
+  if (name === 'plan') { showTab('train', fromBack); const f = document.getElementById('planFold'); if (f) { f.open = true; f.scrollIntoView?.({ block: 'start' }); } return; }
   if (!document.getElementById('tab-' + name)) return;
   if (name === curTab && !document.getElementById('tab-' + name).hidden) return;
   if (curTab === 'train' && name !== 'train' && self.__trainReady) { stopTrainCam('The camera stopped when you left Train.'); try { if (hasFile && !video.paused) { video.pause(); running = false; } } catch {} }
@@ -2195,7 +2232,7 @@ function showTab(name, fromBack) {
 }
 tabs.forEach(b => b.addEventListener('click', () => showTab(b.dataset.tab)));
 const fromHash = location.hash.slice(1);
-if (tabs.some(b => b.dataset.tab === fromHash)) showTab(fromHash, true);
+if (tabs.some(b => b.dataset.tab === fromHash) || fromHash === 'plan') showTab(fromHash, true);
 
 // ---------- profile ----------
 const DEFAULTS = { pAge: '', pSex: 'Male', pWeight: '', pHeight: '', pWaist: '', pEquip: 'Dumbbells', pGoal: '', pNotes: '', pAct: 'Light', pDiet: 'Lose fat', pGoal2: '', pFoodPref: 'Eggs', pWhere: 'Gym', pExp: 'Beginner' };
@@ -3368,6 +3405,7 @@ function showFit() {
   for (const k of ['back', 'ham', 'knee', 'sh']) if (c[k] && e.care?.[k]) { const w = document.createElement('span'); w.className = 'warn'; w.textContent = e.care[k]; box.append(w); }
   const tip = PART_TIP[exPart + ':' + e.id]; if (tip) { const t = document.createElement('span'); t.className = 'tipline'; t.textContent = tip; box.append(t); }
   $('autoName').hidden = !isAuto(e); if ($('exPanelT')) $('exPanelT').textContent = e.name;
+  if ($('exWorks')) { const ms = [...new Set((e.m || []).map(partName).filter(Boolean))]; $('exWorks').textContent = ms.length ? 'Works: ' + ms.join(', ') : ''; }
   $('countLabel').textContent = e.timed ? 'seconds' : 'reps';
   if (self.__luReady) renderLineup();
 }
@@ -5814,10 +5852,10 @@ function weekPlan() {
       const id = pick(S[s]); if (!id || seen.has(id)) continue; seen.add(id);
       const ex = EXERCISES.find(e => e.id === id), li = document.createElement('li'), b = document.createElement('button');
       b.className = 'linkish'; b.textContent = ex.name + (ex.mins ? ', 20 to 30 minutes' : ex.timed ? ', 3 holds of 20 to 40 seconds' : '');
-      b.addEventListener('click', () => { exCat = 'All'; exPart = 'all'; store.set('fc.cat', 'All'); store.set('fc.part', 'all'); $('exFind').value = ''; buildCats(); buildParts(); buildList(false); exSel.selectedIndex = Math.max(0, [...exSel.options].findIndex(o => o.value === id)); store.set('fc.ex', id); showFit(); resetSet(); showTab('train'); scrollTo(0, 0); });
+      b.addEventListener('click', () => { exCat = 'All'; exPart = 'all'; store.set('fc.cat', 'All'); store.set('fc.part', 'all'); $('exFind').value = ''; buildCats(); buildParts(); buildList(false); exSel.selectedIndex = Math.max(0, [...exSel.options].findIndex(o => o.value === id)); store.set('fc.ex', id); showFit(); resetSet(); exMarkPicked(true); showTab('train'); scrollTo(0, 0); });
       li.append(b); ul.append(li);
     }
-    card.append(ul); box.append(card);
+    card.dataset.ids = [...seen].join(','); card.append(ul); box.append(card);
   }
   const every = document.createElement('div'); every.className = 'card';
   const evItems = [...G.every, ...(g2 ? GOALS[g2].every.slice(0, 2) : []), 'Stand up every 30 to 45 minutes when sitting'].filter((x, i, a) => a.indexOf(x) === i);
@@ -5831,12 +5869,13 @@ function weekPlan() {
   if (progs.length) {
     const pc = document.createElement('div'); pc.className = 'card'; const ph = document.createElement('h3'); ph.textContent = 'Programs for your goal'; pc.append(ph);
     const pul = document.createElement('ul');
-    for (const i of progs.slice(0, 4)) { const li = document.createElement('li'), b = document.createElement('button'); b.className = 'linkish'; b.textContent = `${PROGRAMS[i].name} (${PROGRAMS[i].min} min)`; b.addEventListener('click', () => { showTab('plan'); openProgram(i); scrollTo(0, 0); }); li.append(b); pul.append(li); }
+    for (const i of progs.slice(0, 4)) { const li = document.createElement('li'), b = document.createElement('button'); b.className = 'linkish'; b.textContent = `${PROGRAMS[i].name} (${PROGRAMS[i].min} min)`; b.addEventListener('click', () => { showTab('plan'); openProgram(i); $('progView').scrollIntoView?.({ block: 'start' }); }); li.append(b); pul.append(li); }
     pc.append(pul); box.append(pc);
   }
 }
 weekPlan();
-document.querySelectorAll('#tab-me input,#tab-me select').forEach(e => e.addEventListener('input', () => { weekPlan(); renderWater(); if (e.id === 'pExp' && typeof renderPrograms === 'function') renderPrograms(); }));
+if (self.__luReady) renderTrainStart();
+document.querySelectorAll('#tab-me input,#tab-me select').forEach(e => e.addEventListener('input', () => { weekPlan(); if (self.__luReady) renderTrainStart(); renderWater(); if (e.id === 'pExp' && typeof renderPrograms === 'function') renderPrograms(); }));
 renderWater(); renderCrave(); renderFood(); renderNuGuide();
 
 // ---------- plain-words planner ----------
@@ -6162,7 +6201,7 @@ function goExercise(id) {
   if (!EXERCISES.some(e => e.id === id)) return;
   exCat = 'All'; exPart = 'all'; store.set('fc.cat', 'All'); store.set('fc.part', 'all'); $('exFind').value = ''; buildCats(); buildParts(); buildList(false);
   exSel.value = id; if (exSel.value !== id) { const i = [...exSel.options].findIndex(o => o.value === id); if (i >= 0) exSel.selectedIndex = i; exSel.dispatchEvent(new Event('change')); }
-  store.set('fc.ex', id); showFit(); resetSet(); showTab('train'); scrollTo(0, 0);
+  store.set('fc.ex', id); showFit(); resetSet(); exMarkPicked(true); showTab('train'); scrollTo(0, 0);
 }
 
 $('wishGo').addEventListener('click', () => {
@@ -6448,7 +6487,7 @@ const progFits = (pr, lv = lvlOf()) => pr.level === 'All levels' || [lv, lv - 1]
 weekPlan();
 function goForm(id) {
   if (!EXERCISES.some(e => e.id === id)) return;
-  exCat = 'All'; exPart = 'all'; store.set('fc.cat', 'All'); store.set('fc.part', 'all'); $('exFind').value = ''; buildCats(); buildParts(); buildList(false); exSel.selectedIndex = Math.max(0, [...exSel.options].findIndex(o => o.value === id)); store.set('fc.ex', id); showFit(); resetSet(); showTab('train');
+  exCat = 'All'; exPart = 'all'; store.set('fc.cat', 'All'); store.set('fc.part', 'all'); $('exFind').value = ''; buildCats(); buildParts(); buildList(false); exSel.selectedIndex = Math.max(0, [...exSel.options].findIndex(o => o.value === id)); store.set('fc.ex', id); showFit(); resetSet(); exMarkPicked(true); showTab('train');
 }
 function renderPrograms() {
   const cats = $('progCats'); cats.textContent = '';
@@ -8213,11 +8252,6 @@ function sheetSelect(sel, title, badge, multi) {
   sel.classList.add('enh'); sel.after(btn); watchSelect(sel, sync); sync();
   return { open, sync };
 }
-const exPick = sheetSelect($('exercise'), 'Exercise', v => v && v !== 'auto' ? exLevel(v) : '', {
-  get: () => luGet().ids,
-  skip: v => !v || v === 'auto',
-  set: ids => luChoose(ids)
-});
 
 // ---------- today's workout: pick several exercises, then work through them one by one ----------
 const LU_KEY = 'fc.lineup';
@@ -8233,9 +8267,9 @@ function luSet(l) { store.set(LU_KEY, l); renderLineup(); }
 function luSelect(id) {
   if (!luValid(id)) return;
   if (![...exSel.options].some(o => o.value === id)) { exCat = 'All'; exPart = 'all'; store.set('fc.cat', 'All'); store.set('fc.part', 'all'); $('exFind').value = ''; buildCats(); buildParts(); buildList(false); }
-  if (exSel.value === id) { renderLineup(); return; }
+  if (exSel.value === id) { exMarkPicked(true); renderLineup(); return; }
   exSel.selectedIndex = Math.max(0, [...exSel.options].findIndex(o => o.value === id));
-  exPick.sync(); store.set('fc.ex', id); showFit(); resetSet();
+  store.set('fc.ex', id); showFit(); resetSet(); exMarkPicked(true);
 }
 function luChoose(ids) {
   ids = [...new Set(ids.filter(luValid))]; if (!ids.length) return;
@@ -8263,7 +8297,7 @@ function luPlan(ex, isCur) {
 }
 function renderLineup() {
   const l = luGet(), card = $('lineup'), cur = exSel.value;
-  $('luPick').hidden = l.ids.length > 0; card.hidden = !l.ids.length;
+  card.hidden = !l.ids.length; if ($('trStart') && self.__luReady) $('trStart').hidden = l.ids.length > 0;
   if (!l.ids.length) return;
   $('luCount').textContent = `${l.done.length} of ${l.ids.length} done`;
   const ol = $('luList'); ol.textContent = '';
@@ -8310,13 +8344,87 @@ $('luNext').addEventListener('click', () => {
   const ci = l.ids.indexOf(cur), next = l.ids.slice(ci + 1).find(i => !l.done.includes(i)) || rest[0];
   luSet(l); luSelect(next);
 });
-$('luPick').addEventListener('click', () => exPick.open(true));
-$('luAdd').addEventListener('click', () => exPick.open(true));
+$('luAdd').addEventListener('click', () => { ddOpen(true); $('exDD').scrollIntoView?.({ block: 'start', behavior: 'smooth' }); });
 $('luClear').addEventListener('click', () => {
   const keep = luGet(); store.set(LU_KEY, { day: keep.day, ids: [], done: [], sets: {}, start: 0, saved: false }); renderLineup();
   undoOffer('Cleared today\'s workout', () => { store.set(LU_KEY, keep); renderLineup(); });
 });
-self.__luReady = true; renderLineup();
+// ---------- exercise dropdown, inline with no popup: tap a name to use it now, tap + to add it to today's workout ----------
+var exPicked = false;
+function exMarkPicked(on = true) { exPicked = on; $('tab-train').classList.toggle('nopick', !on); ddSync(); }
+function ddSync() {
+  const b = $('exDDCur'); if (!b) return;
+  b.textContent = exPicked ? (exSel.options[exSel.selectedIndex]?.textContent || 'Choose an exercise') : 'Choose an exercise';
+  if (!$('exDDBody').hidden) ddRender();
+}
+function ddOpen(on) {
+  const body = $('exDDBody'); body.hidden = !on; $('exDDBtn').setAttribute('aria-expanded', String(on));
+  if (on) { ddRender(); body.querySelector('[aria-current]')?.scrollIntoView?.({ block: 'nearest' }); }
+}
+function ddRender() {
+  const box = $('exDDList'); box.textContent = '';
+  const ids = luGet().ids;
+  const row = o => {
+    const r = el('div', 'ddrow'), p = el('button', 'ddpick', o.textContent); p.type = 'button';
+    if (exPicked && o.value === exSel.value) p.setAttribute('aria-current', 'true');
+    const lv = o.value !== 'auto' ? exLevel(o.value) : ''; if (lv) p.append(el('span', 'lv lv' + LEVELS.indexOf(lv), lv));
+    p.addEventListener('click', () => ddPick(o.value)); r.append(p);
+    if (luValid(o.value)) {
+      const on = ids.includes(o.value), a = el('button', 'ddadd', on ? '✓' : '+'); a.type = 'button';
+      a.setAttribute('aria-pressed', String(on)); a.setAttribute('aria-label', on ? `Take ${o.textContent} out of today's workout` : `Add ${o.textContent} to today's workout`);
+      a.addEventListener('click', () => ddToggle(o.value)); r.append(a);
+    }
+    box.append(r);
+  };
+  for (const n of exSel.children) if (n.tagName === 'OPTGROUP') { box.append(el('p', 'eyebrow', n.label)); for (const o of n.children) row(o); } else row(n);
+  $('exDDFoot').hidden = !ids.length;
+  $('exDDN').textContent = ids.length ? `${ids.length} in today's workout` : '';
+  $('exDDGo').textContent = ids.length === 1 ? 'Start with this one' : `Start with these ${ids.length}`;
+}
+function ddPick(id) {
+  ddOpen(false);
+  if (exSel.value !== id) { setSel(exSel, id); exSel.dispatchEvent(new Event('change', { bubbles: true })); }
+  exMarkPicked(true);
+  $('exPanel').scrollIntoView?.({ block: 'start', behavior: 'smooth' });
+}
+function ddToggle(id) {
+  const l = luGet(), on = l.ids.includes(id), ids = on ? l.ids.filter(v => v !== id) : [...l.ids, id];
+  luSet({ ...l, ids, done: l.done.filter(v => ids.includes(v)), saved: l.saved && on });
+  ddRender();
+}
+$('exDDBtn').addEventListener('click', () => ddOpen($('exDDBody').hidden));
+$('exDDGo').addEventListener('click', () => {
+  const l = luGet(); if (!l.ids.length) return;
+  ddOpen(false);
+  if (!exPicked || !l.ids.includes(exSel.value)) luSelect(l.ids.find(i => !l.done.includes(i)) || l.ids[0]); else exMarkPicked(true);
+  $('lineup').scrollIntoView?.({ block: 'start', behavior: 'smooth' });
+});
+$('exFind').addEventListener('input', () => { if ($('exFind').value.trim()) ddOpen(true); else ddSync(); });
+$('exFind').addEventListener('keydown', e => {
+  if (e.key !== 'Enter') return; e.preventDefault();
+  const first = [...exSel.options].find(o => o.value !== 'auto');
+  if ($('exFind').value.trim() && first) ddPick(exSel.value !== 'auto' ? exSel.value : first.value);
+});
+// ---------- Train start: today's planned session from your profile, your own picks, or both ----------
+function planToday() {
+  const cards = [...$('days').querySelectorAll('.card')].filter(c => c.dataset.ids && /^Day/.test(c.querySelector('h3')?.textContent || ''));
+  if (!cards.length) return null;
+  const c = cards[Math.floor(Date.now() / 864e5) % cards.length];
+  return { title: c.querySelector('h3').textContent, ids: c.dataset.ids.split(',').filter(luValid) };
+}
+function renderTrainStart() {
+  const box = $('trStart'), l = luGet(), pt = planToday();
+  box.hidden = l.ids.length > 0;
+  if (!pt || !pt.ids.length) { $('trStartT').textContent = 'Today\'s workout'; $('trStartL').textContent = 'Add your goal and where you train in Profile, and I\'ll suggest a session.'; $('trUsePlan').hidden = true; return; }
+  $('trUsePlan').hidden = false;
+  $('trStartT').textContent = 'Today from your plan: ' + pt.title.replace(/^Day \d+: /, '');
+  $('trStartL').textContent = pt.ids.map(exNameOf).join(', ');
+}
+$('trUsePlan').addEventListener('click', () => { const pt = planToday(); if (pt?.ids.length) { luStart(pt.ids); $('lineup').scrollIntoView?.({ block: 'start', behavior: 'smooth' }); } });
+$('trOwn').addEventListener('click', () => { ddOpen(true); $('exFind').focus(); $('exDD').scrollIntoView?.({ block: 'start', behavior: 'smooth' }); });
+watchSelect(exSel, ddSync);
+{ const l = luGet(); exMarkPicked(l.ids.length > 0 && !l.saved); }
+self.__luReady = true; renderLineup(); renderTrainStart();
 $('setLoad').addEventListener('input', () => { renderLineup(); try { if (set && set.activeSec) showSetNumbers(); } catch {} });
 pillSelect($('speed'), { '1': 'Normal speed', '0.5': 'Half speed' });
 for (const id of ['todayTime', 'todayFeel', 'fOil', 'pSex', 'pAct', 'pFoodPref', 'pWhere', 'pExp']) pillSelect($(id));
@@ -10133,7 +10241,7 @@ async function renderMap() {
     if (ex.list.length) {
       const w = el('div', 'wlinks'); w.append(el('span', 'small', 'Try:'));
       for (const x of ex.list) { const b = el('button', 'linkish', x.name); b.type = 'button'; b.addEventListener('click', () => goExercise(x.id)); w.append(b); }
-      const all = el('button', 'linkish', `See all ${ex.total} in Train`); all.type = 'button'; all.addEventListener('click', () => { exCat = 'All'; exPart = m.part; store.set('fc.cat', 'All'); store.set('fc.part', m.part); $('exFind').value = ''; buildCats(); buildParts(); buildList(true); showTab('train'); scrollTo(0, 0); }); w.append(all);
+      const all = el('button', 'linkish', `See all ${ex.total} in Train`); all.type = 'button'; all.addEventListener('click', () => { exCat = 'All'; exPart = m.part; store.set('fc.cat', 'All'); store.set('fc.part', m.part); $('exFind').value = ''; buildCats(); buildParts(); buildList(true); showTab('train'); ddOpen(true); scrollTo(0, 0); }); w.append(all);
       d.append(w);
     }
     if (any) {
