@@ -112,6 +112,7 @@ input[type=search]{padding-left:42px;background-image:url("data:image/svg+xml,%3
 .fit .warn{display:block;margin-top:8px;color:#ffb38a;font-size:14px}
 .actions{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:14px 0}
 .actions .wide{grid-column:1/-1;min-height:60px;font-size:17px}
+.expanel .actions{margin:8px 0 10px}.expanel .wide2{width:100%;min-height:52px}.expanel .fit{margin:6px 0;background:var(--s2)}.expanel .exhow{margin:10px 0 0;font-weight:600}.expanel .session{margin-top:10px}.expanel .wlinks{margin-top:4px}
 .stage{position:relative;background:#000;border-radius:var(--r);overflow:hidden;aspect-ratio:3/4;max-height:70vh;margin:12px auto;width:100%;display:grid;place-items:center;border:1px solid var(--line)}
 .stage video,.stage canvas{position:absolute;inset:0;width:100%;height:100%;object-fit:contain}
 .stage .empty{color:var(--mute);padding:24px;text-align:center;max-width:30ch;font-size:15px}
@@ -327,6 +328,8 @@ ul.balweek{list-style:none;margin:0;padding:0}ul.balweek li{display:flex;justify
 details.homemore{padding:0 12px}details.homemore>summary{font:700 15px Inter,sans-serif}details.homemore>.card{margin:10px 0;background:var(--s2)}
 details.sect>summary{font:700 16px Outfit,Inter,sans-serif}details.sect>.card{background:var(--s2)}details.sect[open]{padding-bottom:12px}
 .quick{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:10px 0}.qbtn{background:var(--s1);border:1px solid var(--line);border-radius:14px;min-height:56px;padding:9px 12px;text-align:left;color:var(--ink);font:600 14px/1.25 Inter,sans-serif;cursor:pointer;display:flex;flex-direction:column;justify-content:center}.qbtn small{color:var(--mute);font:500 12px/1.3 Inter,sans-serif;margin-top:2px}
+.mrhead,.mrows li{display:grid;grid-template-columns:28px 1fr 1fr 50px 42px;gap:6px;align-items:center}.mrhead{font:600 13px Inter,sans-serif;color:var(--mute);margin:6px 0 2px}.mrhead .mwh{display:flex;flex-wrap:wrap;align-items:center;gap:4px 6px}.mrows .mrk{font:700 14px Outfit,Inter,sans-serif;color:var(--kcal);text-align:right}.mrhead .mkh{text-align:right}.mrhead .seg button{min-height:32px;padding:2px 10px;font-size:13px}.mrows{list-style:none;margin:0;padding:0}.mrows li{margin:6px 0}.mrows .mrn{font:700 15px Outfit,Inter,sans-serif;color:var(--mute);text-align:center}.mrows input{min-width:0}.mrx{min-height:44px;background:none;border:1px solid var(--line);border-radius:12px;color:var(--mute);font:600 20px/1 Inter,sans-serif;cursor:pointer}.mrx:disabled{opacity:.35}.msets.noweight .mrhead,.msets.noweight .mrows li{grid-template-columns:28px 1fr 50px 42px}.msets.noweight .mw,.msets.noweight .mwh{display:none}
+.kcalf input{font:800 22px Outfit,Inter,sans-serif;color:var(--kcal)}
 details.more{margin:12px 0}details.more summary{cursor:pointer;color:var(--acc);font:600 14px Inter,sans-serif;padding:6px 0}
 label.b.sm{min-height:44px;padding:6px 14px;font-size:14px}
 .photos{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:10px}
@@ -725,7 +728,7 @@ details.wlog{margin:10px 0 0}details.wlog summary{font-size:14px;color:var(--mut
     <button class="tile hot" data-go="train" type="button"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M23 7l-7 5 7 5V7z"/><rect x="1" y="5" width="15" height="14" rx="2"/></svg></span><span>Check my form<small>Count reps and score a set</small></span></button>
     <button class="tile" data-go="food" type="button"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="4"/></svg></span><span>Log a meal<small>Snap or search</small></span></button>
     <button class="tile" id="hWaterBtn" type="button"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linejoin="round"><path d="M12 2.7s-6 6.6-6 11.3a6 6 0 0012 0c0-4.7-6-11.3-6-11.3z"/></svg></span><span>+ 250 ml water<small id="hWaterSmall">Tap after each glass</small></span></button>
-    <button class="tile actOpen" type="button"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M13 2L4 14h7l-1 8 9-12h-7z"/></svg></span><span>Log activity<small>Walk, run or sport</small></span></button>
+    <button class="tile actOpen" type="button"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M13 2L4 14h7l-1 8 9-12h-7z"/></svg></span><span>Log a workout<small>Sets, cardio, walk or sport</small></span></button>
   </div>
   <div class="card">
     <div class="cardhead"><h3 id="hNextTitle">Your next session</h3><button class="linkish" data-go="plan" type="button">Full week</button></div>
@@ -777,21 +780,27 @@ details.wlog{margin:10px 0 0}details.wlog summary{font-size:14px;color:var(--mut
 
 <section id="tab-train" hidden>
   <div class="pagehead"><div><p class="eyebrow">Form check</p><h1>Train</h1></div></div>
-  <p class="small disc">General fitness guidance, not medical advice. Stop if you feel sharp pain, dizziness, chest pain or numbness, and see a doctor or physio.</p>
   <div id="setupNote" class="alert info" hidden>Add your weight, height and age in <button class="linkish" data-go="me" type="button">Profile</button> so calories and advice fit you.</div>
   <input id="exFind" type="search" placeholder="Search exercises or muscles" autocomplete="off" aria-label="Search exercises">
-  <div class="alert info" id="exActHint" hidden><span>Walks, runs, rides and sports aren't camera exercises. Log them here instead.</span> <button class="b p actOpen" type="button" id="exActBtn">Log a walk or activity</button></div>
+  <div class="alert info" id="exActHint" hidden><span>Walks, runs, rides and sports aren't camera exercises. Log them here instead.</span> <button class="b p actOpen" type="button" id="exActBtn">Log it without the camera</button></div>
   <div id="exDym" hidden></div>
+  <div class="chips" id="exParts" role="tablist" aria-label="Body part"></div>
+  <div class="chips" id="exCats" role="tablist" aria-label="Equipment" hidden></div>
   <select id="exercise" aria-label="Exercise"></select>
-  <details class="more fold" id="exFilter"><summary id="exFilterSum">Filter by equipment or body part</summary>
-    <div class="chips" id="exCats" role="tablist" aria-label="Equipment"></div>
-    <div class="chips" id="exParts" role="tablist" aria-label="Body part"></div>
-  </details>
-  <div class="quick" aria-label="Other ways to train and log">
-    <button class="qbtn" id="manOpen" type="button">Log without the camera<small>sets, or cardio in minutes</small></button>
-    <button class="qbtn actOpen" type="button">Log an activity<small>walk, run or sport</small></button>
-    <button class="qbtn" id="luPick" type="button">Plan today's workout<small>pick several exercises</small></button>
-    <button class="qbtn" type="button" data-reps>Reps and sets<small>what suits your goal</small></button>
+  <div class="card expanel" id="exPanel">
+    <div class="cardhead"><h3 id="exPanelT">Goblet squat</h3></div>
+    <div class="fit" id="fit"></div>
+    <button class="howlink" id="howBtn" type="button"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M9.5 9a2.5 2.5 0 015 .5c0 1.5-2.5 2-2.5 3.5M12 17h.01"/></svg>How to do it: pictures and video</button>
+    <p class="small exhow">How do you want to log it?</p>
+    <div class="actions">
+      <button class="b p wide" id="liveBtn" type="button"><svg viewBox="0 0 24 24" fill="none" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M23 7l-7 5 7 5V7z"/><rect x="1" y="5" width="15" height="14" rx="2"/></svg>Live camera</button>
+      <label class="b"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="3" fill="currentColor"/></svg>Record a set<input type="file" id="recVideo" accept="video/*" capture="environment"></label>
+      <label class="b"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4M17 8l-5-5-5 5M12 3v12"/></svg>Upload video<input type="file" id="pickVideo" accept="video/*"></label>
+    </div>
+    <button class="b wide2" id="manOpen" type="button"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9M16.5 3.5a2.1 2.1 0 013 3L7 19l-4 1 1-4z"/></svg>Log without the camera</button>
+    <p class="privnote"><span aria-hidden="true">🔒</span><span>Checked on this phone and never uploaded. <button type="button" data-priv>How privacy works</button></span></p>
+    <div class="session"><span id="sessText">This session: 0 sets, 0 kcal (estimate)</span> <button class="linkish" id="sessReset" type="button">Start a new session</button></div>
+    <div class="wlinks"><button class="linkish" id="luPick" type="button">Plan several exercises for today</button><button class="linkish" type="button" data-reps>Reps and sets for your goal</button></div>
   </div>
   <div class="card lineup" id="lineup" hidden>
     <div class="cardhead"><h3>Today's workout</h3><span class="small" id="luCount" aria-live="polite"></span></div>
@@ -800,19 +809,12 @@ details.wlog{margin:10px 0 0}details.wlog summary{font-size:14px;color:var(--mut
     <button class="b p wide" id="luNext" type="button">Done. Next exercise</button>
     <div class="row lurow"><button class="linkish" id="luAdd" type="button">Add or change exercises</button><button class="linkish" id="luClear" type="button">Clear the list</button></div>
   </div>
-  <button class="howlink" id="howBtn" type="button"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M9.5 9a2.5 2.5 0 015 .5c0 1.5-2.5 2-2.5 3.5M12 17h.01"/></svg>How to do it: pictures and video</button>
-  <div class="fit" id="fit"></div>
   <div id="autoName" hidden><label for="exName" class="small">What exercise is it? (optional, helps the coach)</label><input id="exName" placeholder="For example: kettlebell swing"></div>
-  <div class="actions">
-    <button class="b p wide" id="liveBtn" type="button"><svg viewBox="0 0 24 24" fill="none" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M23 7l-7 5 7 5V7z"/><rect x="1" y="5" width="15" height="14" rx="2"/></svg>Live camera</button>
-    <label class="b"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="3" fill="currentColor"/></svg>Record a set<input type="file" id="recVideo" accept="video/*" capture="environment"></label>
-    <label class="b"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4M17 8l-5-5-5 5M12 3v12"/></svg>Upload video<input type="file" id="pickVideo" accept="video/*"></label>
-  </div>
-    <p class="privnote"><span aria-hidden="true">🔒</span><span>Checked on this phone and never uploaded. <button type="button" data-priv>How privacy works</button></span></p>
   <details class="more fold" id="camFold"><summary>Where to put your phone, and which camera</summary>
   <div class="camrow"><span>Camera</span><span class="cseg" data-cam="train" role="group" aria-label="Which camera"><button type="button" data-v="user">Front (see yourself)</button><button type="button" data-v="environment">Back</button></span></div>
   <p class="note" id="camNote">Prop your phone at hip height, 2 to 3 metres away, with your whole body in view. Film from the side for squats, deadlifts, hip thrusts, lunges, push-ups and rows, and from the front for carries and raises.</p>
   </details>
+  <div id="setArea" hidden>
   <div class="stage" id="stage">
     <div class="empty" id="stageEmpty">Your video plays here with your skeleton drawn on it.</div>
     <button class="stagebtn sx" id="stageX" type="button" hidden aria-label="Close and stop"><svg viewBox="0 0 24 24" fill="none" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
@@ -836,9 +838,10 @@ details.wlog{margin:10px 0 0}details.wlog summary{font-size:14px;color:var(--mut
   <div id="setSummary"></div>
   <div id="mistakes" class="mistakes" hidden></div>
   <ol class="reps" id="repList"></ol>
-  <div class="session"><span id="sessText">This session: 0 sets, 0 kcal (estimate)</span> <button class="linkish" id="sessReset" type="button">Start a new session</button></div>
+  </div>
   <div class="row needs-ai"><button class="b p" id="askSet" disabled type="button">Ask the coach about this set</button></div>
   <div class="answer needs-ai" id="setAnswer" aria-live="polite"></div>
+  <p class="small disc">General fitness guidance, not medical advice. Stop if you feel sharp pain, dizziness, chest pain or numbness, and see a doctor or physio.</p>
   <details class="how"><summary>How these numbers are worked out</summary>
     <p><b>Full rep:</b> the tracked joint has to pass both a start and an end angle for that exercise (for example, a squat counts only when your knees bend past the depth mark and straighten again). Two frames in a row must agree, and anything faster than half a second is ignored as camera jitter.</p>
     <p><b>Partial rep:</b> you moved more than halfway but turned back before the full position. These are shown separately and not added to your reps.</p>
@@ -950,7 +953,6 @@ details.wlog{margin:10px 0 0}details.wlog summary{font-size:14px;color:var(--mut
 
 <section id="tab-food" hidden>
   <div class="pagehead"><div><p class="eyebrow">Nutrition</p><h1>Food and water</h1></div></div>
-  <p class="small disc">Estimates for healthy adults, not medical advice. With a health condition, pregnancy or medicines, follow your doctor or dietitian.</p>
   <div id="foodNote" class="alert info" hidden>Add your age, weight, height and activity level in <button class="linkish" data-go="me" type="button">Profile</button> for daily targets.</div>
   <div class="card">
     <div class="foodsum">
@@ -975,7 +977,7 @@ details.wlog{margin:10px 0 0}details.wlog summary{font-size:14px;color:var(--mut
     </div>
       <p class="privnote"><span aria-hidden="true">🔒</span><span>Checked on this phone and never uploaded. <button type="button" data-priv>How privacy works</button></span></p>
     <div class="scanimg" id="fScan" hidden><img id="fPreview" class="preview" alt="Your meal"><button class="iconx scanx" id="fScanX" type="button" aria-label="Remove this photo and its guesses"><svg viewBox="0 0 24 24" fill="none" stroke-width="2.4" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
-    <p class="small" id="fStatus" aria-live="polite">Take or upload a photo of your plate. The page guesses the dish on your phone, then you confirm it and pick the portion. Guesses can be wrong, so always check.</p>
+    <p class="small" id="fStatus" aria-live="polite">Snap your plate or search below. You check the guess and the portion before anything is saved.</p>
     <div class="scanprog" id="fProg" hidden><i id="fProgBar"></i></div>
     <div id="fGuesses"></div>
     <div class="row" id="fScanBtns" hidden><button class="b" id="fRescan" type="button">Scan again</button><button class="b" id="fScanDone" type="button">Done</button></div>
@@ -1040,6 +1042,7 @@ details.wlog{margin:10px 0 0}details.wlog summary{font-size:14px;color:var(--mut
   <div id="nuGuide"></div>
   <p class="small">General guidance, not medical advice. Before taking any supplement, see a doctor and get a blood test: iron, vitamin A and vitamin D in particular can harm you in high doses. With a health condition, or if you're pregnant, follow your doctor.</p>
   </details>
+  <p class="small disc">Estimates for healthy adults, not medical advice. With a health condition, pregnancy or medicines, follow your doctor or dietitian.</p>
   <details class="how"><summary>How these numbers are worked out</summary>
     <p id="fTargetNote"></p>
     <p><b>Foods:</b> per typical home portion, from the Indian Food Composition Tables 2017 (ICMR-National Institute of Nutrition) for Indian dishes and USDA FoodData Central for the rest. Restaurant and home recipes vary, often by 20 to 30 percent.</p>
@@ -1055,19 +1058,6 @@ details.wlog{margin:10px 0 0}details.wlog summary{font-size:14px;color:var(--mut
 <section id="tab-me" hidden>
   <div class="wizbar"><p class="eyebrow">Set up</p><h1 id="wizTitle" style="margin-bottom:10px">About you</h1><div class="dots"><i id="wd0" class="on"></i><i id="wd1"></i><i id="wd2"></i></div></div>
   <div class="pagehead notwiz"><div><p class="eyebrow">Saved on this phone only</p><h1>Profile</h1></div></div>
-  <div class="card notwiz avcard">
-    <div class="avwrap"><button type="button" id="avOpenBig" class="avbig" aria-label="Open your profile photo" hidden></button><img id="avImg" alt="Your profile photo" hidden><span id="avNone" class="avnone" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/></svg></span></div>
-    <div class="avside">
-      <b>Profile photo</b>
-      <span class="small">Kept on this phone only, never uploaded or shared.</span>
-      <div class="avbtns">
-        <label class="b sm">Take photo<input type="file" id="avShoot" accept="image/*" capture="user" hidden></label>
-        <label class="b sm">From gallery<input type="file" id="avPick" accept="image/*" hidden></label>
-      </div>
-      <div class="camrow"><span>Camera</span><span class="cseg" data-cam="avatar" role="group" aria-label="Which camera for Take photo"><button type="button" data-v="user">Front</button><button type="button" data-v="environment">Back</button></span></div>
-      <div class="avbtns" id="avHave" hidden><button class="linkish" id="avEdit" type="button">Move or zoom</button><button class="linkish" id="avDel" type="button">Remove</button></div>
-    </div>
-  </div>
   <div class="card pstep on" id="ps0">
     <h3><span class="n">1</span>About you</h3>
     <div class="fields">
@@ -1110,6 +1100,19 @@ details.wlog{margin:10px 0 0}details.wlog summary{font-size:14px;color:var(--mut
   <div class="alert" id="pErr" hidden role="alert"></div>
   <div class="wiznav"><button class="b" id="wizBack" type="button">Back</button><button class="b p" id="wizNext" type="button">Next</button></div>
   <div class="savebar notwiz"><button class="b p" id="pSave" type="button">Save profile</button><p class="small" id="pSaved" aria-live="polite"></p></div>
+  <div class="card notwiz avcard">
+    <div class="avwrap"><button type="button" id="avOpenBig" class="avbig" aria-label="Open your profile photo" hidden></button><img id="avImg" alt="Your profile photo" hidden><span id="avNone" class="avnone" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/></svg></span></div>
+    <div class="avside">
+      <b>Profile photo</b>
+      <span class="small">Kept on this phone only, never uploaded or shared.</span>
+      <div class="avbtns">
+        <label class="b sm">Take photo<input type="file" id="avShoot" accept="image/*" capture="user" hidden></label>
+        <label class="b sm">From gallery<input type="file" id="avPick" accept="image/*" hidden></label>
+      </div>
+      <div class="camrow"><span>Camera</span><span class="cseg" data-cam="avatar" role="group" aria-label="Which camera for Take photo"><button type="button" data-v="user">Front</button><button type="button" data-v="environment">Back</button></span></div>
+      <div class="avbtns" id="avHave" hidden><button class="linkish" id="avEdit" type="button">Move or zoom</button><button class="linkish" id="avDel" type="button">Remove</button></div>
+    </div>
+  </div>
   <button class="linkish notwiz" id="installAgain" type="button">Add this app to your home screen</button>
   <details class="card notwiz" id="privCard"><summary><h3 style="display:inline">Your privacy</h3></summary>
     <p><b>No account, no ads, no pop-ups.</b> This app is your personal guide, and your information stays on your phone.</p>
@@ -1320,6 +1323,9 @@ details.wlog{margin:10px 0 0}details.wlog summary{font-size:14px;color:var(--mut
   <label class="full" id="setRepsL">Reps<input id="setReps" type="number" inputmode="numeric" min="0" max="500" step="1"></label>
   <label class="full" id="setSecsL">Seconds held<input id="setSecs" type="number" inputmode="numeric" min="0" max="3600" step="1"></label>
   <label class="full" id="setKgL">Weight used<span class="unitrow"><input id="setKg" type="number" inputmode="decimal" min="0" step="any" placeholder="None"><span class="seg useg" data-u="w" role="group" aria-label="Weight unit"><button type="button" data-v="kg">kg</button><button type="button" data-v="lb">lb</button></span></span></label>
+  <label class="full kcalf" id="setKcalL">Calories burned<span class="unitrow"><input id="setKcal" type="number" inputmode="numeric" min="1" max="5000" step="1" placeholder="–"><span class="small">kcal</span></span></label>
+  <button class="linkish" id="setKcalReset" type="button" hidden>Go back to the calculated number</button>
+  <p class="small" id="setKcalNote"></p>
   <p class="err" id="setErr" role="alert"></p>
   <button class="b p" id="setSave" type="button" style="width:100%;margin-top:12px">Save</button>
 </div></dialog>
@@ -1334,6 +1340,8 @@ details.wlog{margin:10px 0 0}details.wlog summary{font-size:14px;color:var(--mut
   <p class="err" id="actStepsErr" role="alert"></p>
   <div class="row2"><label>Day<input id="actDate" type="date"></label><label>Time (optional)<input id="actTime" type="time"></label></div>
   <p class="err" id="actDateErr" role="alert"></p>
+  <label class="full kcalf" id="actKcalL">Calories burned<span class="unitrow"><input id="actKcal" type="number" inputmode="numeric" min="1" max="5000" step="1" placeholder="–"><span class="small">kcal</span></span></label>
+  <button class="linkish" id="actKcalReset" type="button" hidden>Go back to the calculated number</button>
   <p class="small" id="actEst" aria-live="polite"></p>
   <button class="b p" id="actSave" type="button" style="width:100%;margin-top:12px">Save activity</button>
   <button class="b" id="actDel" type="button" style="width:100%;margin-top:8px" hidden>Delete this activity</button>
@@ -1342,14 +1350,24 @@ details.wlog{margin:10px 0 0}details.wlog summary{font-size:14px;color:var(--mut
   <label class="full">Find the exercise<input id="manFind" type="search" autocomplete="off" placeholder="e.g. bench press, lat pulldown"></label>
   <label class="full">Exercise<select id="manEx"></select></label>
   <p class="err" id="manExErr" role="alert"></p>
-  <div class="row2"><label id="manSetsL">Sets<input id="manSets" type="number" inputmode="numeric" min="1" max="20" step="1" value="3"></label><label id="manRepsL">Reps each<input id="manReps" type="number" inputmode="numeric" min="1" max="100" step="1" placeholder="10"></label></div>
+  <p class="small" id="manPickNote">Pick what you did first. Lifts get one row per set, cardio gets minutes, and walks, runs, rides and sports get minutes and distance.</p>
+  <div id="manBody" hidden>
+  <div id="manSetBox" class="msets" data-wscope>
+    <div class="mrhead"><span>Set</span><span id="manRepsH">Reps</span><span class="mwh">Weight <span class="seg useg" data-u="w" role="group" aria-label="Weight unit"><button type="button" data-v="kg">kg</button><button type="button" data-v="lb">lb</button></span></span><span class="mkh">kcal</span><span></span></div>
+    <ol class="mrows" id="manRows" aria-label="Your sets"></ol>
+    <button class="linkish" id="manAdd" type="button">+ Add a set</button>
+    <p class="small" id="manLast" aria-live="polite"></p>
+  </div>
+  <label class="full" id="manRepsL" hidden>Minutes<input id="manReps" type="number" inputmode="decimal" min="1" max="600" step="any" placeholder="30"></label>
   <p class="err" id="manRepsErr" role="alert"></p>
-  <label class="full" id="manKgL">Weight used (optional)<span class="unitrow"><input id="manKg" type="number" inputmode="decimal" min="0" step="any" placeholder="None"><span class="seg useg" data-u="w" role="group" aria-label="Weight unit"><button type="button" data-v="kg">kg</button><button type="button" data-v="lb">lb</button></span></span></label>
   <p class="err" id="manKgErr" role="alert"></p>
   <div class="row2"><label>Day<input id="manDate" type="date"></label><label>Time (optional)<input id="manTime" type="time"></label></div>
   <p class="err" id="manDateErr" role="alert"></p>
+  <label class="full kcalf" id="manKcalL"><span id="manKcalT">Total calories burned</span><span class="unitrow"><input id="manKcal" type="number" inputmode="numeric" min="1" max="5000" step="1" placeholder="–"><span class="small">kcal</span></span></label>
+  <button class="linkish" id="manKcalReset" type="button" hidden>Go back to the calculated number</button>
   <p class="small" id="manEst" aria-live="polite"></p>
   <button class="b p" id="manSave" type="button" style="width:100%;margin-top:12px">Save sets</button>
+  </div>
 </div></dialog>
 <div class="undobar" id="undoBar" hidden role="status"><span id="undoMsg"></span><button type="button" id="undoBtn">Undo</button></div>
 
@@ -2277,8 +2295,9 @@ document.querySelectorAll('#tab-me .seg button').forEach(b => b.addEventListener
 // the kg and lb switch beside a weight you are typing in Train: one app-wide setting, and the number typed so far is converted
 document.querySelectorAll('.useg button').forEach(b => b.addEventListener('click', e => {
   e.preventDefault(); const to = b.dataset.v; if (units.w === to) return;
-  const inp = b.closest('.unitrow').querySelector('input'), v = +inp.value;
-  if (inp.value !== '' && Number.isFinite(v)) inp.value = String(Math.round((to === 'lb' ? v / 0.45359237 : v * 0.45359237) * 2) / 2);
+  const scope = b.closest('[data-wscope]'), inps = scope ? [...scope.querySelectorAll('input.mw')] : [b.closest('.unitrow').querySelector('input')];
+  for (const inp of inps) { const v = +inp.value; if (inp.value !== '' && Number.isFinite(v)) inp.value = String(Math.round((to === 'lb' ? v / 0.45359237 : v * 0.45359237) * 2) / 2); }
+  try { if ($('manDlg').open) manUi(); } catch {}
   units.w = to; store.set('fc.units', units); showUnits(); try { renderLineup(); } catch {} toast(`Weights now shown in ${to}. Change it any time here or in your profile.`);
 }));
 showUnits();
@@ -2436,27 +2455,46 @@ function activityKcalOn(records, date) { return (records || []).filter(r => r &&
 // Gym sets typed in by hand, without the camera. Pure: checks the input and builds one record per set.
 // Weights are stored in kg; lb is converted here. Dates are ISO yyyy-mm-dd, time HH:MM.
 const MANUAL_SCHEMA = 1;
+const MAX_ROWS = 10;
+// input: { ex, date, time, unit, and either rows: [{ reps, load }] (one per set, each with its own reps and weight)
+//          or the older sets + reps + load (the same for every set) }. Cardio in minutes uses reps as the minutes.
 function buildManualSets(input, today) {
   const errs = {}, ex = input.ex;
   if (!ex || !ex.id || ex.id === 'auto') errs.ex = 'Pick the exercise.';
   // cardio done for a length of time (treadmill, bike, rower, brisk walk...) is one session in minutes, not sets
-  const mins = !!ex?.mins, timed = !!ex?.timed || mins;
-  const sets = mins ? 1 : Math.round(+input.sets), reps = mins ? Math.round(+input.reps * 2) / 2 : Math.round(+input.reps);
-  if (mins) { if (!(reps >= 1 && reps <= 600)) errs.reps = 'Enter the minutes, from 1 to 600.'; }
-  else if (!(sets >= 1 && sets <= 20)) errs.reps = 'Sets go from 1 to 20.';
-  else if (!(reps >= 1 && reps <= (timed ? 3600 : 100))) errs.reps = timed ? 'Enter the seconds held, from 1 to 3600.' : 'Enter the reps, from 1 to 100.';
-  const raw = mins || input.load === '' || input.load == null ? 0 : +input.load, kg = input.unit === 'lb' ? raw * 0.45359237 : raw;
-  if (!(Number.isFinite(kg) && kg >= 0 && kg <= 500)) errs.kg = `Enter a weight up to ${input.unit === 'lb' ? '1100 lb' : '500 kg'}, or leave it empty.`;
+  const mins = !!ex?.mins, timed = !!ex?.timed || mins, lb = input.unit === 'lb';
+  const toKg = v => { const raw = v === '' || v == null ? 0 : +v; return lb ? raw * 0.45359237 : raw; };
+  const kgErr = `Enter a weight up to ${lb ? '1100 lb' : '500 kg'}, or leave it empty.`;
+  let min = 0, rows = [];
+  if (mins) {
+    min = Math.round(+input.reps * 2) / 2;
+    if (!(min >= 1 && min <= 600)) errs.reps = 'Enter the minutes, from 1 to 600.';
+  } else if (Array.isArray(input.rows)) {
+    if (!input.rows.length) errs.reps = 'Add at least one set.';
+    else if (input.rows.length > MAX_ROWS) errs.reps = `You can log up to ${MAX_ROWS} sets at a time.`;
+    input.rows.slice(0, MAX_ROWS).forEach((r, i) => {
+      const n = Math.round(+r.reps), kg = timed ? 0 : toKg(r.load);
+      if (!errs.reps && !(n >= 1 && n <= (timed ? 3600 : 100))) errs.reps = `Set ${i + 1}: ${timed ? 'enter the seconds held, from 1 to 3600.' : 'enter the reps, from 1 to 100.'}`;
+      if (!errs.kg && !(Number.isFinite(kg) && kg >= 0 && kg <= 500)) errs.kg = `Set ${i + 1}: ${kgErr[0].toLowerCase()}${kgErr.slice(1)}`;
+      rows.push({ reps: n, kg });
+    });
+  } else {
+    const sets = Math.round(+input.sets), n = Math.round(+input.reps), kg = timed ? 0 : toKg(input.load);
+    if (!(sets >= 1 && sets <= 20)) errs.reps = 'Sets go from 1 to 20.';
+    else if (!(n >= 1 && n <= (timed ? 3600 : 100))) errs.reps = timed ? 'Enter the seconds held, from 1 to 3600.' : 'Enter the reps, from 1 to 100.';
+    if (!(Number.isFinite(kg) && kg >= 0 && kg <= 500)) errs.kg = kgErr;
+    if (sets >= 1 && sets <= 20) rows = Array.from({ length: sets }, () => ({ reps: n, kg }));
+  }
   const date = String(input.date || '');
   if (!/^\d{4}-\d{2}-\d{2}$/.test(date)) errs.date = 'Pick the day.';
   else if (date > today) errs.date = "That day hasn't happened yet.";
   else if (Date.parse(today) - Date.parse(date) > 366 * 864e5) errs.date = 'Pick a day in the last year.';
   if (Object.keys(errs).length) return { errs };
-  const time = /^\d{2}:\d{2}$/.test(input.time || '') ? input.time : null, kgR = kg ? Math.round(kg * 10) / 10 : null;
-  if (mins) return { recs: [{ v: MANUAL_SCHEMA, manual: true, date, time, ex: ex.id, name: ex.name, timed: true, mins: true, reps: 0, seconds: Math.round(reps * 60), partial: 0, score: null, kg: null, cue: null, setNo: 1 }], sets: 1, reps: 0, kg: null, min: reps };
-  const recs = [];
-  for (let i = 0; i < sets; i++) recs.push({ v: MANUAL_SCHEMA, manual: true, date, time, ex: ex.id, name: ex.name, timed, reps: timed ? 0 : reps, seconds: timed ? reps : null, partial: 0, score: null, kg: timed ? null : kgR, cue: null, setNo: i + 1 });
-  return { recs, sets, reps, kg: kgR };
+  const time = /^\d{2}:\d{2}$/.test(input.time || '') ? input.time : null;
+  if (mins) return { recs: [{ v: MANUAL_SCHEMA, manual: true, date, time, ex: ex.id, name: ex.name, timed: true, mins: true, reps: 0, seconds: Math.round(min * 60), partial: 0, score: null, kg: null, cue: null, setNo: 1 }], sets: 1, reps: 0, kg: null, min };
+  const recs = rows.map((r, i) => { const kgR = r.kg ? Math.round(r.kg * 10) / 10 : null; return { v: MANUAL_SCHEMA, manual: true, date, time, ex: ex.id, name: ex.name, timed, reps: timed ? 0 : r.reps, seconds: timed ? r.reps : null, partial: 0, score: null, kg: timed ? null : kgR, cue: null, setNo: i + 1 }; });
+  const kgs = recs.map(r => r.kg || 0);
+  return { recs, sets: recs.length, reps: rows.reduce((a, r) => a + r.reps, 0), kg: Math.max(...kgs) || null };
 }
 // a length of time for people: 45 s, 12 min, 12 min 30 s, 1 h 5 min
 function durText(sec) {
@@ -2468,9 +2506,20 @@ function durText(sec) {
 }
 // one calorie figure for typed-in sets, used by both the preview and the save, so they always agree:
 // the first set has no rest before it, each later one counts `rest` seconds of rest
+// rest is counted after every set, so each set row shows the same kind of number (cardio ignores it)
 function manualKcal(recs, kcalOf, rest = 90) {
-  const each = recs.map((r, i) => { const k = kcalOf(r, i ? rest : 0); return k == null || !Number.isFinite(k) ? null : Math.round(k * 10) / 10; });
+  const each = recs.map((r, i) => { const k = kcalOf(r, rest); return k == null || !Number.isFinite(k) ? null : Math.round(k * 10) / 10; });
   return { each, total: each.reduce((a, k) => a + (k || 0), 0), known: each.some(k => k != null) };
+}
+// calories the person types in themselves (from a watch or app) replace the estimate.
+// The total is shared across the sets in the same proportions as the estimate, or evenly when there's no estimate.
+function ownKcal(value) { const v = Math.round(+value); return value !== '' && value != null && Number.isFinite(v) && v >= 1 && v <= 5000 ? v : null; }
+function splitOwnKcal(each, own) {
+  const n = each.length; if (!n) return [];
+  const base = each.map(k => (k > 0 ? k : 0)), sum = base.reduce((a, k) => a + k, 0);
+  const out = base.map(k => Math.round((sum ? own * k / sum : own / n) * 10) / 10);
+  out[n - 1] = Math.round((own - out.slice(0, -1).reduce((a, k) => a + k, 0)) * 10) / 10; // the parts add up to exactly what was typed
+  return out;
 }
 // </core:manual>
 // <core:balance>
@@ -2579,7 +2628,7 @@ function withTime(p, sec, what) {
   let t; const stop = new Promise((_, no) => { t = setTimeout(() => no(new Error(`Loading ${what} took longer than ${sec} seconds`)), sec * 1000); });
   return Promise.race([p, stop]).finally(() => clearTimeout(t));
 }
-function stageMsg(text) { const e = $('stageEmpty'); e.textContent = text; e.hidden = false; }
+function stageMsg(text) { const e = $('stageEmpty'); e.textContent = text; e.hidden = false; const a = $('setArea'); if (a) a.hidden = false; }
 async function fetchWithProgress(url, part, parts) {
   const res = await fetch(url);
   if (!res.ok) throw new Error('Could not load ' + url);
@@ -3154,7 +3203,7 @@ const PART_TIP = {
   'hams:swing': 'Snap your hips forward; the swing is a hip hinge, not a squat.'
 };
 let exCat = store.get('fc.cat') || 'All', exPart = store.get('fc.part') || 'all', pageReady = false;
-if (!GROUPS.includes(exCat) && exCat !== 'All') exCat = 'All';
+exCat = 'All'; // equipment is found by typing it in search now
 if (!PARTS.some(p => p[0] === exPart)) exPart = 'all';
 function buildCats() {
   filterSum();
@@ -3227,7 +3276,7 @@ function showFit() {
   box.textContent = (e.id !== 'auto' ? `${exLevel(e.id)} level. ` : '') + (e.view !== 'any' ? `Film from the ${e.view}. ` : '') + (isAuto(e) && e.id !== 'auto' ? 'Reps are counted from the joint that moves most. ' : '') + e.fit;
   for (const k of ['back', 'ham', 'knee', 'sh']) if (c[k] && e.care?.[k]) { const w = document.createElement('span'); w.className = 'warn'; w.textContent = e.care[k]; box.append(w); }
   const tip = PART_TIP[exPart + ':' + e.id]; if (tip) { const t = document.createElement('span'); t.className = 'tipline'; t.textContent = tip; box.append(t); }
-  $('autoName').hidden = !isAuto(e);
+  $('autoName').hidden = !isAuto(e); if ($('exPanelT')) $('exPanelT').textContent = e.name;
   $('countLabel').textContent = e.timed ? 'seconds' : 'reps';
   if (self.__luReady) renderLineup();
 }
@@ -3463,7 +3512,7 @@ async function openCam(want, size) {
 }
 let facing = camPref('train');
 function camMirror(on) { $('video').classList.toggle('mirror', on); $('overlay').classList.toggle('mirror', on); }
-function stageButtons() { const live = !!stream, file = hasFile; $('stageX').hidden = !(live || file); $('stageFlip').hidden = !live; }
+function stageButtons() { const live = !!stream, file = hasFile; $('stageX').hidden = !(live || file); $('stageFlip').hidden = !live; if (live || file) { const a = $('setArea'); if (a) a.hidden = false; } }
 function stopCamera() { if (stream) { stream.getTracks().forEach(t => t.stop()); stream = null; running = false; $('liveBtn').textContent = 'Live camera'; } camMirror(false); stageButtons(); }
 $('recVideo').setAttribute('capture', facing);
 document.querySelectorAll('.cseg[data-cam="train"] button').forEach(b => {
@@ -3491,7 +3540,7 @@ function closeStage(msg) {
   try { video.pause(); } catch {}
   if (video.src?.startsWith('blob:')) URL.revokeObjectURL(video.src);
   video.removeAttribute('src'); video.srcObject = null; video.load?.(); hasFile = false; video.controls = false;
-  resetSet(); $('stageEmpty').hidden = false; $('replayBtn').disabled = true; stageButtons();
+  resetSet(); $('stageEmpty').hidden = false; $('replayBtn').disabled = true; stageButtons(); $('setArea').hidden = true;
   if (had && msg) toast(msg);
 }
 $('stageX').addEventListener('click', () => closeStage('Stopped. Nothing from that set was saved.'));
@@ -4755,7 +4804,7 @@ $('fToday').addEventListener('click', () => { fDay = null; foodEditEnd(); render
 // The whole photo and five parts of it are checked, so a mixed bowl can show its parts.
 const TFJS = 'https://cdn.jsdelivr.net/npm/@huggingface/transformers@3.8.1';
 const CLIP = 'Xenova/clip-vit-base-patch32';
-const SCAN_HINT = 'Take or upload a photo of your plate. The page guesses the dish on your phone, then you confirm it and pick the portion. Guesses can be wrong, so always check.';
+const SCAN_HINT = 'Snap your plate or search below. You check the guess and the portion before anything is saved.';
 const SCAN_SURE = 0.35, SCAN_PART = 0.25; // from a run on the 138 food pictures: at 0.35 about 9 in 10 top picks were right; below it the page says it is not sure
 const RECOG_TPL = [n => `a photo of ${n}, a type of food.`, n => `a top-down photo of a bowl or plate of ${n}.`];
 let clipP = null, clipMsg = '', clipLoad = {};
@@ -6860,7 +6909,7 @@ function renderSetList() {
   if (!items.length) { ul.append(el('li', 'small', 'Nothing yet. Sets you record in Train and programs you mark done show here.')); return; }
   for (const { r, kind } of items) {
     const li = el('li');
-    const txt = kind === 'set' ? `${fmtDay(r.date)}: ${r.name}, ${r.timed ? holdText(r) : `${r.reps} reps`}${r.kg ? ' × ' + showKg(r.kg) : ''}${r.score != null ? `, form ${r.score}/100` : ''}${r.manual ? ', typed in' : ''}` : r.kind === 'activity' ? `${fmtDay(r.date)}${r.time ? ' ' + r.time : ''}: ${r.name}, ${r.min} min${r.km ? ', ' + actDist(r.km) : ''}${r.steps ? ', ' + r.steps.toLocaleString() + ' steps' : ''}${r.kcal != null ? `, about ${r.kcal} kcal` : ''}` : `${fmtDay(r.date)}: ${r.name} (${r.min} min)`;
+    const txt = kind === 'set' ? `${fmtDay(r.date)}: ${r.name}, ${r.timed ? holdText(r) : `${r.reps} reps`}${r.kg ? ' × ' + showKg(r.kg) : ''}${r.score != null ? `, form ${r.score}/100` : ''}${r.manual ? ', typed in' : ''}${logKcalTxt(r)}` : r.kind === 'activity' ? `${fmtDay(r.date)}${r.time ? ' ' + r.time : ''}: ${r.name}, ${r.min} min${r.km ? ', ' + actDist(r.km) : ''}${r.steps ? ', ' + r.steps.toLocaleString() + ' steps' : ''}${logKcalTxt(r)}` : `${fmtDay(r.date)}: ${r.name} (${r.min} min)`;
     li.append(el('span', '', txt));
     const acts = el('span', 'acts');
     if (r.kind === 'activity') { const ed = el('button', 'linkish', 'Edit'); ed.type = 'button'; ed.setAttribute('aria-label', `Edit ${r.name} on ${fmtDay(r.date)}`); ed.addEventListener('click', () => actOpen(r)); acts.append(ed); }
@@ -6893,27 +6942,31 @@ function actInput() {
 }
 function actEstimate() {
   const r = buildActivity(actInput(), dkey(), +profile().pWeight);
-  if (!+profile().pWeight) return ($('actEst').textContent = 'Add your weight in Profile to see the calories.');
-  if (r.errs) return ($('actEst').textContent = '');
+  if (!+profile().pWeight) { actKB.est(null); return ($('actEst').textContent = actKB.isOwn() ? 'Edited by you.' : 'Add your weight in Profile for an estimate, or type your own number.'); }
+  if (r.errs) { actKB.est(null); return ($('actEst').textContent = actKB.isOwn() ? 'Edited by you.' : ''); }
+  actKB.est(r.rec.kcal);
+  if (actKB.isOwn()) return ($('actEst').textContent = `Edited by you. Calculated: ${r.rec.kcal} kcal. Your number is the one saved and counted in your day.`);
   $('actEst').textContent = `About ${r.rec.kcal} kcal (${Math.round(r.rec.kcal * 0.75)} to ${Math.round(r.rec.kcal * 1.25)}), an estimate${r.rec.opt !== $('actOpt').value ? `. Your speed says ${activityOption(r.rec.type, r.rec.opt).o.name.split(',')[0].toLowerCase()}, so I used that` : ''}.`;
 }
-function actOpen(rec) {
+function actOpen(rec, type) {
   actEditing = rec && rec.kind === 'activity' ? rec : null;
   const r = actEditing ? migrateActivity(actEditing) : null;
-  $('actDlgT').textContent = r ? 'Edit activity' : 'Log an activity'; $('actDel').hidden = !r;
+  $('actDlgT').textContent = r ? 'Edit activity' : 'Log a workout'; $('actDel').hidden = !r;
   const t = $('actType'); if (!t.options.length) for (const a of ACTIVITIES) t.append(new Option(a.name, a.id));
-  t.value = r?.type || store.get('fc.actLast') || 'walk'; actFillOpts(r?.opt);
+  t.value = r?.type || type || store.get('fc.actLast') || 'walk'; actFillOpts(r?.opt);
   $('actMin').value = r?.min || ''; $('actKm').value = r?.km ? (actMiles() ? Math.round(r.km / 1.609344 * 100) / 100 : r.km) : ''; $('actSteps').value = r?.steps || '';
   $('actKmU').textContent = actMiles() ? 'miles' : 'km';
   $('actDate').max = dkey(); $('actDate').value = r?.date || dkey(); $('actTime').value = r?.time || (r ? '' : new Date().toTimeString().slice(0, 5));
   for (const k of ['actMinErr', 'actKmErr', 'actStepsErr', 'actDateErr']) $(k).textContent = '';
+  actKB.set(r?.kcalOwn ? r.kcal : null, !!r?.kcalOwn);
   actEstimate();
   const d = $('actDlg'); if (d.showModal) d.showModal(); else d.setAttribute('open', '');
 }
 function actClose() { const d = $('actDlg'); if (d.close) d.close(); else d.removeAttribute('open'); actEditing = null; }
-document.querySelectorAll('.actOpen').forEach(b => b.addEventListener('click', () => actOpen()));
+document.querySelectorAll('.actOpen').forEach(b => b.addEventListener('click', () => manOpen(b.id === 'exActBtn' ? $('exFind').value.trim() : '')));
 $('actDlgX').addEventListener('click', actClose);
 $('actDlg').addEventListener('click', e => { if (e.target === $('actDlg')) actClose(); });
+const actKB = kcalBox('actKcal', () => actEstimate());
 $('actType').addEventListener('change', () => { actFillOpts(); actEstimate(); });
 for (const id of ['actOpt', 'actMin', 'actKm', 'actSteps', 'actDate', 'actTime']) $(id).addEventListener('input', actEstimate);
 $('actOpt').addEventListener('change', actEstimate);
@@ -6921,9 +6974,10 @@ $('actSave').addEventListener('click', async () => {
   const r = buildActivity(actInput(), dkey(), +profile().pWeight), E_ = r.errs || {};
   $('actMinErr').textContent = E_.min || E_.type || ''; $('actKmErr').textContent = E_.km || ''; $('actStepsErr').textContent = E_.steps || ''; $('actDateErr').textContent = E_.date || '';
   if (r.errs) { $(E_.min ? 'actMin' : E_.km ? 'actKm' : E_.steps ? 'actSteps' : 'actDate').focus(); return; }
+  if (actKB.bad()) { $('actMinErr').textContent = 'Enter calories from 1 to 5000, or use the estimate.'; $('actKcal').focus(); return; }
   const b = $('actSave'); b.disabled = true;
   try {
-    const rec = r.rec; rec.ts = Date.parse(`${rec.date}T${rec.time || '12:00'}:00`) || Date.now();
+    const rec = r.rec, own = actKB.own(); if (own != null) { rec.kcalEst = rec.kcal; rec.kcal = own; rec.kcalOwn = true; } rec.ts = Date.parse(`${rec.date}T${rec.time || '12:00'}:00`) || Date.now();
     if (actEditing) { rec.id = actEditing.id; const i = J.workouts.indexOf(actEditing); if (i >= 0) J.workouts[i] = rec; else J.workouts.push(rec); }
     else J.workouts.push(rec);
     J.workouts.sort((a, b2) => a.ts - b2.ts); jPersist();
@@ -6931,7 +6985,7 @@ $('actSave').addEventListener('click', async () => {
     store.set('fc.actLast', rec.type);
     const was = actEditing; actClose();
     renderJourney(); renderHome(); if (typeof renderFood === 'function') renderFood();
-    toast(`${was ? 'Updated' : 'Saved'}: ${rec.name}, ${rec.min} min${rec.kcal != null ? `, about ${rec.kcal} kcal` : ''}`);
+    toast(`${was ? 'Updated' : 'Saved'}: ${rec.name}, ${rec.min} min${logKcalTxt(rec)}`);
   } finally { b.disabled = false; }
 });
 $('actDel').addEventListener('click', async () => {
@@ -6944,61 +6998,146 @@ $('actDel').addEventListener('click', async () => {
 // gym sets typed in by hand: same records as camera sets, marked manual, so Progress and calories include them
 function manExList() {
   const q = $('manFind').value.trim().toLowerCase().split(/\s+/).filter(Boolean), sel = $('manEx'), was = sel.value;
-  sel.textContent = '';
+  sel.textContent = ''; sel.append(new Option('Choose what you did', ''));
+  const acts = manActsFor($('manFind').value);
+  if (acts.length) { const og = document.createElement('optgroup'); og.label = 'Walks, runs, rides and sports (minutes and distance)'; for (const a of acts) og.append(new Option(a.label, 'act:' + a.id)); sel.append(og); }
   const pool = EXERCISES.filter(e => e.id !== 'auto' && e.g !== 'Stretching and mobility');
   let L = q.length ? findEx(pool, $('manFind').value) : pool, near = false;
   if (!L.length && q.length) { L = suggest(pool, $('manFind').value, EX_FIELDS, 5); near = L.length > 0; }
   L = L.slice(0, 80);
-  if (near) sel.append(new Option('No exact match. Closest:', ''));
-  for (const e of L) sel.append(new Option(e.name, e.id));
-  if (!L.length) sel.append(new Option('No match. Try another word.', ''));
-  if (near) sel.selectedIndex = 1;
-  if (L.some(e => e.id === was)) sel.value = was;
+  const box = document.createElement('optgroup'); box.label = near ? 'No exact match. Closest exercises:' : 'Gym exercises and cardio';
+  for (const e of L) box.append(new Option(e.name, e.id));
+  if (L.length) sel.append(box); else if (!acts.length) sel.append(new Option('No match. Try another word.', ''));
+  const ids = [...sel.options].map(o => o.value).filter(Boolean);
+  if (ids.includes(was)) sel.value = was; else if (q.length && ids.length) sel.value = ids[0]; else sel.value = '';
+  if (sel.value !== was) $('manRows').textContent = '';
   manUi();
 }
+const MAN_MAX = 10;
+// walks, runs, rides and sports sit in the same list; picking one opens the minutes-and-distance form
+function manActsFor(q) {
+  const t = String(q || '').trim().toLowerCase(), words = t.split(/\s+/).filter(Boolean);
+  const all = ACTIVITIES.map(a => ({ id: a.id, label: a.id === 'sport' ? `${a.name} (${a.opts.slice(0, 4).map(o => o.name.split(',')[0].toLowerCase()).join(', ')} and more)` : a.name, hay: [a.name, ...a.opts.map(o => o.name)].join(' ').toLowerCase() }));
+  if (!words.length) return all;
+  const syn = { running: 'run', jogging: 'jog', walking: 'walk', cycling: 'cycle', biking: 'cycle', bike: 'cycle', ride: 'cycle', riding: 'cycle', swimming: 'swim', sports: 'sport', game: 'sport' };
+  return all.filter(a => words.every(w => a.hay.includes(w) || a.hay.includes(syn[w] || '\u0000') || (w.length > 3 && a.hay.includes(w.slice(0, -1)))));
+}
+// one row per set, each with its own reps (or seconds for holds) and weight
+function manRowAdd(reps = '', kg = '', focus = false) {
+  const ol = $('manRows'); if (ol.children.length >= MAN_MAX) return;
+  const li = document.createElement('li'), n = document.createElement('span'); n.className = 'mrn';
+  const r = document.createElement('input'); r.className = 'mr'; r.type = 'number'; r.inputMode = 'numeric'; r.min = 1; r.step = 1; r.value = reps;
+  const w = document.createElement('input'); w.className = 'mw'; w.type = 'number'; w.inputMode = 'decimal'; w.min = 0; w.step = 'any'; w.value = kg; w.placeholder = 'None';
+  const x = document.createElement('button'); x.type = 'button'; x.className = 'mrx'; x.textContent = '−';
+  x.addEventListener('click', () => { li.remove(); manRowsFix(); manEstimate(); });
+  r.addEventListener('input', manEstimate); w.addEventListener('input', manEstimate);
+  const kc = document.createElement('span'); kc.className = 'mrk'; kc.textContent = '–';
+  li.append(n, r, w, kc, x); ol.append(li); manRowsFix(); if (focus) r.focus();
+}
+function manRowsFix() {
+  const ex = EXERCISES.find(e => e.id === $('manEx').value), timed = !!ex?.timed, rows = [...$('manRows').children], last = manLastOf(ex && ex.id);
+  rows.forEach((li, i) => {
+    const [n, r, w, , x] = li.children; n.textContent = i + 1;
+    r.max = timed ? 3600 : 100; r.setAttribute('aria-label', `Set ${i + 1} ${timed ? 'seconds' : 'reps'}`); w.setAttribute('aria-label', `Set ${i + 1} weight in ${units.w}`);
+    const p = last && (last.rows[i] || last.rows[last.rows.length - 1]);
+    r.placeholder = p ? String(p.reps) : timed ? '40' : '10';
+    w.placeholder = p && p.kg ? String(p.kg) : 'None';
+    x.disabled = rows.length === 1; x.setAttribute('aria-label', `Remove set ${i + 1}`);
+  });
+  $('manAdd').disabled = rows.length >= MAN_MAX; $('manAdd').textContent = rows.length >= MAN_MAX ? `${MAN_MAX} sets is the most at a time` : '+ Add a set';
+}
+// the last day this exercise was logged, for the grey placeholders and a gentle next-step hint
+function manLastOf(id) {
+  if (!id) return null;
+  let day = null; for (const r of J.sets) if (r.ex === id && !(r.mins || MIN_IDS.has(r.ex)) && (!day || r.date > day)) day = r.date;
+  if (!day) return null;
+  const L = J.sets.filter(r => r.ex === id && r.date === day).sort((a, b) => (a.ts || 0) - (b.ts || 0));
+  const toU = kg => kg ? Math.round((units.w === 'lb' ? kg / 0.45359237 : kg) * 2) / 2 : 0;
+  return { day, rows: L.map(r => ({ reps: r.timed ? (r.seconds || 0) : (r.reps || 0), kg: toU(r.kg) })), timed: !!L[0].timed };
+}
+function manLastText(ex) {
+  const last = manLastOf(ex && ex.id); if (!last || ex.mins) return '';
+  const day = new Date(last.day + 'T12:00').toLocaleDateString(undefined, { weekday: 'short', day: 'numeric', month: 'short' });
+  const reps = last.rows.map(r => r.reps).join(', '), kgs = [...new Set(last.rows.map(r => r.kg).filter(Boolean))].sort((a, b) => a - b);
+  const what = last.timed ? `${reps} seconds` : `${reps} reps${kgs.length ? ` at ${kgs.length > 1 ? `${kgs[0]} to ${kgs[kgs.length - 1]}` : kgs[0]} ${units.w}` : ''}`;
+  const tip = last.timed ? 'If every hold felt steady, try 5 to 10 seconds more.' : kgs.length ? `If your last set ended with 2 or more reps still in you, add a rep, or a small step of weight (${units.w === 'lb' ? '5 lb' : '2.5 kg'}) and fewer reps.` : 'If your last set felt easy, add a rep or two.';
+  return `Last time, ${day}: ${what}. ${tip} The grey numbers are last time's.`;
+}
 function manUi() {
-  const ex = EXERCISES.find(e => e.id === $('manEx').value);
-  const mins = !!ex?.mins, rp = $('manReps');
-  $('manRepsL').firstChild.textContent = mins ? 'Minutes' : ex?.timed ? 'Seconds each' : 'Reps each';
-  $('manSetsL').hidden = mins; $('manKgL').hidden = mins; $('manKgErr').hidden = mins;
-  $('manRepsL').classList.toggle('full', mins);
-  rp.max = mins ? 600 : ex?.timed ? 3600 : 100; rp.step = mins ? 'any' : 1; rp.inputMode = mins ? 'decimal' : 'numeric'; rp.placeholder = mins ? '30' : ex?.timed ? '40' : '10';
+  const v = $('manEx').value;
+  if (v.startsWith('act:')) { const t = v.slice(4); manClose(); actOpen(null, t); return; }
+  const ex = EXERCISES.find(e => e.id === v), mins = !!ex?.mins;
+  $('manBody').hidden = !ex; $('manPickNote').hidden = !!ex;
+  $('manSetBox').hidden = mins; $('manRepsL').hidden = !mins; $('manKgErr').hidden = mins;
+  $('manSetBox').classList.toggle('noweight', !!ex?.timed);
+  $('manRepsH').textContent = ex?.timed ? 'Seconds' : 'Reps';
+  if (ex && !mins && !$('manRows').children.length) for (let i = 0; i < 3; i++) manRowAdd();
+  manRowsFix();
+  $('manLast').textContent = ex ? manLastText(ex) : '';
   $('manSave').textContent = mins ? 'Save session' : 'Save sets';
   manEstimate();
 }
-function manInput() { return { ex: EXERCISES.find(e => e.id === $('manEx').value), sets: $('manSets').value, reps: $('manReps').value, load: $('manKg').value, unit: units.w, date: $('manDate').value, time: $('manTime').value }; }
-const manKcalOf = ex => (rec, restSec) => { const k = liftKcal(ex, ex.timed || ex.mins ? { workSec: rec.seconds, restSec } : { reps: rec.reps, loadKg: rec.kg || 0, restSec }); return k ? k.kcal : null; };
-function manEstimate() {
-  const r = buildManualSets(manInput(), dkey());
-  if (r.errs) return ($('manEst').textContent = '');
-  const k = manualKcal(r.recs, manKcalOf(manInput().ex));
-  if (r.min) return ($('manEst').textContent = k.known ? `About ${Math.round(k.total)} kcal for ${durText(r.min * 60)} (an estimate).` : 'Add your weight in Profile to see the calories.');
-  $('manEst').textContent = k.known ? `About ${Math.round(k.total)} kcal for ${r.sets === 1 ? 'this set' : `these ${r.sets} sets, counting 90 s rest between them`} (an estimate).` : 'Add your weight in Profile to see the calories.';
+function manInput() { return { ex: EXERCISES.find(e => e.id === $('manEx').value), rows: [...$('manRows').children].map(li => ({ reps: li.querySelector('.mr').value, load: li.querySelector('.mw').value })), reps: $('manReps').value, unit: units.w, date: $('manDate').value, time: $('manTime').value }; }
+// a calories box that shows the estimate and follows it, until you type your own number (from a watch, say)
+function logKcalTxt(r) { return r.kcal == null ? '' : r.kcalOwn ? `, ${Math.round(r.kcal)} kcal (edited by you${r.kcalEst != null ? `, calculated ${Math.round(r.kcalEst)}` : ''})` : `, about ${Math.round(r.kcal)} kcal`; }
+function kcalBox(id, onChange) {
+  const inp = $(id), rs = $(id + 'Reset');
+  inp.addEventListener('input', () => { inp.dataset.own = inp.value === '' ? '' : '1'; rs.hidden = !inp.dataset.own; onChange && onChange(); });
+  rs.addEventListener('click', () => { inp.dataset.own = ''; rs.hidden = true; onChange && onChange(); inp.focus(); });
+  return {
+    est(v) { if (!inp.dataset.own) inp.value = v == null ? '' : Math.round(v); },
+    own() { return inp.dataset.own ? ownKcal(inp.value) : null; },
+    bad() { return !!inp.dataset.own && ownKcal(inp.value) == null; },
+    set(v, own) { inp.dataset.own = own ? '1' : ''; rs.hidden = !own; inp.value = v == null ? '' : Math.round(v); },
+    isOwn() { return !!inp.dataset.own; }
+  };
 }
-function manOpen() {
-  $('manFind').value = ''; $('manSets').value = 3; $('manReps').value = ''; $('manKg').value = '';
+const manKcalOf = ex => (rec, restSec) => { const k = liftKcal(ex, ex.mins ? { workSec: rec.seconds, restSec: 0 } : ex.timed ? { workSec: rec.seconds, restSec } : { reps: rec.reps, loadKg: rec.kg || 0, restSec }); return k ? k.kcal : null; };
+function manEstimate() {
+  const inp = manInput(), ex = inp.ex, kOf = ex && manKcalOf(ex), rows = [...$('manRows').children];
+  let tot = 0, known = false;
+  if (ex && !ex.mins) inp.rows.forEach((row, i) => {
+    const one = buildManualSets({ ...inp, rows: [row] }, dkey()), cell = rows[i] && rows[i].children[3];
+    const k = one.errs ? null : kOf(one.recs[0], 90);
+    if (k != null && Number.isFinite(k)) { tot += k; known = true; }
+    if (cell) cell.textContent = k != null && Number.isFinite(k) ? Math.round(k) : '–';
+  });
+  else if (ex) { const r = buildManualSets(inp, dkey()); if (!r.errs) { const k = manualKcal(r.recs, kOf); if (k.known) { tot = k.total; known = true; } } }
+  manKB.est(known ? tot : null);
+  const own = manKB.isOwn(), calc = known ? Math.round(tot) : null;
+  $('manKcalT').textContent = own ? 'Total calories burned · edited by you' : ex && ex.mins ? 'Calories burned' : 'Total calories burned';
+  const from = ex && ex.mins ? 'your minutes and your weight' : 'the sets above, with 90 s rest between sets';
+  $('manEst').textContent = own ? `Calculated: ${calc != null ? calc + ' kcal' : 'not yet'}. Your number is the one saved and counted in your day.` : known ? `Adds up ${from}. Type over it if your watch shows another number.` : +profile().pWeight ? 'Fill in a set to see its calories, or type your own number.' : 'Add your weight in Profile for an estimate, or type your own number.';
+}
+function manOpen(q0, pre) {
+  manKB.set(null, false);
+  $('manFind').value = typeof q0 === 'string' ? q0 : ''; $('manReps').value = ''; $('manRows').textContent = '';
   $('manDate').max = dkey(); $('manDate').value = dkey(); $('manTime').value = new Date().toTimeString().slice(0, 5);
   for (const k of ['manExErr', 'manRepsErr', 'manKgErr', 'manDateErr']) $(k).textContent = '';
-  manExList(); const cur = exSel.value; if (cur && cur !== 'auto' && [...$('manEx').options].some(o => o.value === cur)) $('manEx').value = cur; manUi();
+  $('manEx').value = ''; manExList(); if (pre && pre !== 'auto' && [...$('manEx').options].some(o => o.value === pre)) { $('manEx').value = pre; manUi(); }
   const d = $('manDlg'); if (d.showModal) d.showModal(); else d.setAttribute('open', '');
 }
 function manClose() { const d = $('manDlg'); if (d.close) d.close(); else d.removeAttribute('open'); }
-$('manOpen').addEventListener('click', manOpen);
+$('manOpen').addEventListener('click', () => manOpen('', exSel.value));
 $('manDlgX').addEventListener('click', manClose);
 $('manDlg').addEventListener('click', e => { if (e.target === $('manDlg')) manClose(); });
 $('manFind').addEventListener('input', manExList);
-$('manEx').addEventListener('change', manUi);
-for (const id of ['manSets', 'manReps', 'manKg', 'manDate']) $(id).addEventListener('input', manEstimate);
+$('manEx').addEventListener('change', () => { $('manRows').textContent = ''; manUi(); });
+const manKB = kcalBox('manKcal', manEstimate);
+$('manAdd').addEventListener('click', () => { const l = $('manRows').lastElementChild; manRowAdd(l ? l.querySelector('.mr').value : '', l ? l.querySelector('.mw').value : '', true); manEstimate(); });
+for (const id of ['manReps', 'manDate']) $(id).addEventListener('input', manEstimate);
 $('manSave').addEventListener('click', async () => {
   const inp = manInput(), r = buildManualSets(inp, dkey()), E_ = r.errs || {};
   $('manExErr').textContent = E_.ex || ''; $('manRepsErr').textContent = E_.reps || ''; $('manKgErr').textContent = E_.kg || ''; $('manDateErr').textContent = E_.date || '';
   if (r.errs) return;
+  if (manKB.bad()) { $('manRepsErr').textContent = 'Enter calories from 1 to 5000, or use the calculated number.'; $('manKcal').focus(); return; }
   const b = $('manSave'); b.disabled = true;
   try {
     const base = Date.parse(`${r.recs[0].date}T${r.recs[0].time || '12:00'}:00`) || Date.now(), ex = inp.ex;
-    const kc = manualKcal(r.recs, manKcalOf(ex));
+    const kc = manualKcal(r.recs, manKcalOf(ex)), own = manKB.own(), mine = own != null ? splitOwnKcal(kc.each, own) : null;
+    if (mine) kc.total = own;
     for (const [i, rec] of r.recs.entries()) {
-      rec.kcal = kc.each[i]; rec.ts = base + i * 1000;
+      rec.kcal = mine ? mine[i] : kc.each[i]; if (mine) { rec.kcalOwn = true; rec.kcalEst = kc.each[i]; } rec.ts = base + i * 1000;
       J.sets.push(rec); try { await jdb.put('sets', rec); } catch {}
     }
     J.sets.sort((a, b2) => a.ts - b2.ts); jPersist();
@@ -7052,9 +7191,14 @@ function openSetEdit(r) {
   $('setSecsL').firstChild.textContent = mn ? 'Minutes' : 'Seconds held';
   $('setReps').value = r.reps || 0; $('setSecs').value = mn ? Math.round((r.seconds || 0) / 30) / 2 : r.seconds || 0; $('setSecs').max = mn ? 600 : 3600; $('setSecs').step = mn ? 'any' : 1; $('setKg').value = r.kg ? r1j(kgConv(r.kg)) : '';
   document.querySelectorAll('.uw').forEach(e => (e.textContent = units.w));
+  setKB.set(r.kcal, !!r.kcalOwn); setKcalNote();
   const d = $('setDlg'); if (d.showModal) d.showModal(); else d.setAttribute('open', '');
 }
+function setKcalEst(r) { if (!r) return null; if (r.manual) { const ex = EXERCISES.find(e => e.id === r.ex); return ex ? manKcalOf(ex)({ ...r, reps: Math.round(+$('setReps').value) || r.reps, seconds: r.timed ? Math.round(+$('setSecs').value * (isMinRec(r) ? 60 : 1)) || r.seconds : r.seconds, kg: r.kg }, 90) : null; } return r.kcalOwn ? (r.kcalEst ?? null) : r.kcal; }
+function setKcalNote() { const r = setEditing, e = setKcalEst(r); setKB.est(e); $('setKcalNote').textContent = setKB.isOwn() ? `Edited by you.${e != null ? ` Calculated: ${Math.round(e)} kcal.` : ''}` : 'Calculated. Type over it if your watch shows another number.'; }
 function closeSetDlg() { const d = $('setDlg'); if (d.close) d.close(); else d.removeAttribute('open'); setEditing = null; }
+const setKB = kcalBox('setKcal', () => setKcalNote());
+for (const id of ['setReps', 'setSecs', 'setKg']) $(id).addEventListener('input', () => setKcalNote());
 $('setDlgX').addEventListener('click', closeSetDlg);
 $('setDlg').addEventListener('click', e => { if (e.target === $('setDlg')) closeSetDlg(); });
 $('setSave').addEventListener('click', async () => {
@@ -7065,8 +7209,15 @@ $('setSave').addEventListener('click', async () => {
   if (r.timed && !mn && (!Number.isFinite(secs) || secs < 0 || secs > 3600)) return ($('setErr').textContent = 'A hold goes from 0 to 3600 seconds.');
   const kg = kgv ? (units.w === 'lb' ? kgv * 0.45359237 : kgv) : 0;
   if (!Number.isFinite(kg) || kg < 0 || kg > 500) return ($('setErr').textContent = `Enter a weight up to ${units.w === 'lb' ? '1100 lb' : '500 kg'}, or leave it empty.`);
+  if (setKB.bad()) return ($('setErr').textContent = 'Enter calories from 1 to 5000, or use the estimate.');
   if (r.timed) r.seconds = secs; else r.reps = reps; r.kg = mn ? null : kg ? r1j(kg) : null;
-  if (r.manual) { const ex = EXERCISES.find(e => e.id === r.ex); if (ex) { const k = manKcalOf(ex)(r, 0); if (k != null) r.kcal = k; } }
+  const own = setKB.own();
+  if (own != null) { if (!r.kcalOwn) r.kcalEst = r.kcal; r.kcal = own; r.kcalOwn = true; }
+  else {
+    if (r.kcalOwn && r.kcalEst != null) r.kcal = r.kcalEst;
+    r.kcalOwn = false;
+    if (r.manual) { const ex = EXERCISES.find(e => e.id === r.ex); if (ex) { const k = manKcalOf(ex)(r, 90); if (k != null) r.kcal = k; } }
+  }
   try { await jdb.put('sets', r); } catch {}
   closeSetDlg(); renderJourney(); renderHome(); toast('Set updated');
 });
