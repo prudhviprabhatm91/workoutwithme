@@ -6818,8 +6818,9 @@ function renderHome() {
   if (!window.__homeReady) return;
   // sets and activities can change from Train, Progress or Food, so keep every burn line in step
   sessLine(); try { $('fBurn').textContent = Math.round(sessionGet().kcal + actKcalToday()); } catch {}
-  renderVit();
-  if (window.__jReady) { renderHomeJourney(); homeCoachLine(); }
+  const safe = f => { try { f(); } catch (e) { console.error(e); } }; // one card failing to draw must not stop the numbers below it
+  safe(renderVit);
+  if (window.__jReady) { safe(renderHomeJourney); safe(homeCoachLine); }
   const p = profile(), t = foodTargets(), log = foodLog(), sum = { kcal: 0, p: 0 };
   for (const it of log.items) { const fd = portion(it); if (fd) { sum.kcal += fd.kcal * it.n; sum.p += fd.p * it.n; } }
   const w = waterLog(), wt = waterTarget(), s = sessionGet();
@@ -6827,7 +6828,7 @@ function renderHome() {
   $('hKcal').textContent = Math.round(sum.kcal); $('hProt').textContent = Math.round(sum.p); $('hWater').textContent = (w.ml / 1000).toFixed(1);
   $('hKcalOf').textContent = t ? `of ${t.kcal}` : 'add profile'; $('hProtOf').textContent = t ? `of ${t.protein} g` : 'add profile'; $('hWaterOf').textContent = wt ? `of ${(wt / 1000).toFixed(1)} L` : 'add profile';
   ring('hKcalRing', sum.kcal, t?.kcal); ring('hProtRing', sum.p, t?.protein); ring('hWaterRing', w.ml, wt);
-  const actK = actKcalToday(), mt = manToday(), ht = homeToday(); $('hSets').textContent = ht ? ht.n : s.sets + mt.n; $('hBurn').textContent = Math.round(ht ? ht.setKcal + ht.progKcal + activityKcalOn(J.workouts, dkey()) : s.kcal + actK); actHomeLine(); renderBalance(); $('hLeft').textContent = t ? Math.max(0, Math.round(t.kcal - sum.kcal)) : '–';
+  const actK = actKcalToday(), mt = manToday(), ht = homeToday(); $('hSets').textContent = ht ? ht.n : s.sets + mt.n; $('hBurn').textContent = Math.round(ht ? ht.setKcal + ht.progKcal + activityKcalOn(J.workouts, dkey()) : s.kcal + actK); safe(actHomeLine); safe(renderBalance); $('hLeft').textContent = t ? Math.max(0, Math.round(t.kcal - sum.kcal)) : '–';
   $('hSetup').hidden = !!(+p.pWeight && +p.pHeight && +p.pAge);
   const hr = new Date().getHours();
   $('hHi').textContent = hr < 12 ? 'Good morning' : hr < 17 ? 'Good afternoon' : 'Good evening';
@@ -7983,7 +7984,10 @@ function balanceOn(k) {
 const kc0 = v => Math.round(v).toLocaleString('en-IN');
 function renderBalance() {
   if (!$('hBal')) return;
-  const t = foodTargets(), b = balanceOn(dkey()), hr = new Date().getHours(), w = balanceWords(b, { evening: hr >= 20 });
+  const t = foodTargets(), b = balanceOn(dkey()), hr = new Date().getHours();
+  { const n = +$('hSets').textContent || 0, mn = manToday().mins, k = +$('hBurn').textContent || 0, parts = []; if (n) parts.push(`${n} set${n === 1 ? '' : 's'}`); if (mn) parts.push(`${mn} min cardio`); const acts = (() => { try { return J.workouts.filter(r => r.kind === 'activity' && r.date === dkey()).length; } catch { return 0; } })(); if (acts) parts.push(`${acts} activit${acts === 1 ? 'y' : 'ies'}`); for (const pg of homeToday()?.progs || []) parts.push(`${pg.name || 'workout'} done`); $('hWorkWhy').textContent = parts.length ? `${parts.join(', ')}: ${kc0(k)} kcal burned in total` : 'nothing logged yet'; }
+  $('hBalWork').textContent = b ? '+' + kc0(b.extra) : '+0';
+  const w = balanceWords(b, { evening: hr >= 20 });
   $('hBalHead').textContent = w.head; $('hBalNext').textContent = w.next; $('hBalNext').hidden = !w.next;
   const box = $('hBalNetBox'); box.classList.remove('under', 'over');
   $('hBalUsed').textContent = b ? kc0(b.used) : '–'; $('hBalAte').textContent = b && b.eaten != null ? '−' + kc0(b.eaten) : '–';
@@ -8001,9 +8005,7 @@ function renderBalance() {
   }
   else { $('hBalNet').textContent = '–'; $('hBalNetL').textContent = 'Balance'; }
   box.hidden = !(b && b.net != null);
-  { const n = +$('hSets').textContent || 0, mn = manToday().mins, k = +$('hBurn').textContent || 0, parts = []; if (n) parts.push(`${n} set${n === 1 ? '' : 's'}`); if (mn) parts.push(`${mn} min cardio`); const acts = (() => { try { return J.workouts.filter(r => r.kind === 'activity' && r.date === dkey()).length; } catch { return 0; } })(); if (acts) parts.push(`${acts} activit${acts === 1 ? 'y' : 'ies'}`); for (const pg of homeToday()?.progs || []) parts.push(`${pg.name || 'workout'} done`); $('hWorkWhy').textContent = parts.length ? `${parts.join(', ')}: ${kc0(k)} kcal burned in total` : 'nothing logged yet'; }
   $('hBalNeed').textContent = b ? kc0(b.need) : '–'; $('hBalNeedWhy').textContent = t ? `resting burn ${kc0(t.bmr)} × your activity level` : 'add your profile';
-  $('hBalWork').textContent = b ? '+' + kc0(b.extra) : '+0';
   const ul = $('hBalWeek'); ul.textContent = '';
   for (let i = 1; i <= 7; i++) {
     const k = daddk(dkey(), -i), x = t ? balanceOn(k) : null, li = el('li');
