@@ -71,12 +71,38 @@ export function adoptFood(store, food, inUse = new Set()) {
 
 // ---- exercises ----
 const X_PART_KEYS = new Set(['chest', 'back', 'shoulders', 'biceps', 'triceps', 'forearms', 'core', 'lowback', 'glutes', 'quads', 'hams', 'calves', 'hips', 'neck', 'cardio']);
+// Equipment group for an open-list exercise, worked out from what it really needs (its name, its listed equipment and its steps).
+// The source list files many moves that need a ball, a bar, a sled or a box under "body only" or "other", and a few under the wrong gear.
+export const EX_GEAR = 'Bars, balls and other gear';
+const EQ_BAR = /\b(chins?|chin-ups?|pull-?ups?|pullups|pulldowns|hanging|muscle up|rings?|parallel bars?|v-bar)\b|dips - |bar dip/;
+const EQ_GEAR = /\b(balls?|physioball|plates?|sleds?|tires?|tyres?|atlas|stones?|kegs?|yoke|sandbags?|rickshaw|log|circus bell|conan'?s|car|chains?|ropes?|rings?|straps?|suspension|suspended|trx|pull-?up bar|chin-?up bar|pull-?up apparatus|parallel bars|dip station|benches|bench|box|boxes|platforms?|cones?|hurdles?|heavy bag|balance board|ab roller|wheel|wrist roller|harness|sledgehammer|hammers?|weighted belt)\b/;
+const EQ_FIX = { "farmer's walk": 'Dumbbells and kettlebells', 'otis-up': EX_GEAR, 'platform hamstring slides': 'Home, no equipment', 'inverted row': EX_GEAR };
+export function exGroup(x) {
+  const n = String((x && x.name) || '').toLowerCase().trim(), eq = String((x && x.equipment) || '').toLowerCase(), g = String((x && x.g) || '');
+  const t = n + ' ' + (Array.isArray(x && x.steps) ? x.steps : []).join(' ').toLowerCase();
+  if (g === 'Stretching and mobility' || g === 'Cardio') return g;
+  if (EQ_FIX[n]) return EQ_FIX[n];
+  if (/smith|machine|leverage/.test(n)) return 'Machines';
+  if (eq === 'barbell' || eq === 'e-z curl bar' || /trap bar|axle/.test(n)) return 'Barbell';
+  if (eq === 'dumbbell' || eq === 'kettlebells' || /dumbbell|kettlebell/.test(n)) return 'Dumbbells and kettlebells';
+  if (eq === 'cable' || /cable/.test(n)) return 'Cables';
+  if (eq === 'bands' || /\bbands?\b/.test(n)) return 'Resistance bands';
+  // listed as a machine: keep it there only when the steps really use one (a bar in a rack is a barbell move)
+  if (eq === 'machine') return /\b(machine|lever|pads?|seat|platform|footplate|rollers?)\b/.test(t) ? 'Machines' : /barbell|\bbar\b/.test(t) ? 'Barbell' : EX_GEAR;
+  if (eq === 'medicine ball' || eq === 'exercise ball') return EX_GEAR;
+  if (eq === 'body only') return EQ_BAR.test(n) ? EX_GEAR : 'Home, no equipment';
+  if (/\bmachine\b/.test(t) && !/smith machine bar|squat rack|power rack/.test(t)) return 'Machines';
+  if (EQ_BAR.test(n) || EQ_GEAR.test(t)) return EX_GEAR;
+  if (!eq && g) return g;
+  return 'Home, no equipment';
+}
 export function cleanExtraEx(x) {
   if (!x || !xIdOk(x.id)) return null;
   const name = xTxt(x.name, 70); if (!name) return null;
-  const g = xTxt(x.g, 40) || 'Home, no equipment', kind = x.kind === 't' || x.kind === 'm' ? x.kind : 'r';
+  const steps0 = Array.isArray(x.steps) ? x.steps : [];
+  const g = exGroup({ name, equipment: x.equipment, g: xTxt(x.g, 40), steps: steps0 }), kind = x.kind === 't' || x.kind === 'm' ? x.kind : 'r';
   const m = (Array.isArray(x.m) ? x.m : []).filter(k => X_PART_KEYS.has(k)).slice(0, 6);
-  const steps = (Array.isArray(x.steps) ? x.steps : []).map(s => xTxt(s, 400)).filter(Boolean).slice(0, 8);
+  const steps = steps0.map(s => xTxt(s, 400)).filter(Boolean).slice(0, 8);
   const o = { id: x.id, name, g, m, steps, equipment: xTxt(x.equipment, 30), level: xTxt(x.level, 20), more: true };
   if (kind === 't') o.timed = true;
   if (kind === 'm') { o.timed = true; o.mins = true; o.met = 7; }

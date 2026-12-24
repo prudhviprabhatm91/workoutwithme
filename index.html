@@ -108,6 +108,7 @@ input[type=search]{padding-left:42px;background-image:url("data:image/svg+xml,%3
 .chips::-webkit-scrollbar{display:none}
 .chips button{flex:0 0 auto;border:1px solid var(--line);background:var(--s2);border-radius:999px;padding:9px 16px;font:600 14px Inter,sans-serif;color:var(--ink);min-height:44px;cursor:pointer}
 .chips button[aria-selected=true]{background:var(--acc);color:var(--accink);border-color:var(--acc)}
+#exParts button[aria-pressed=true]{background:var(--acc);color:var(--accink);border-color:var(--acc)}
 #exFind{margin-bottom:10px}
 .fit{background:var(--s1);border:1px solid var(--line);border-left:4px solid var(--acc);border-radius:16px;padding:12px 14px;margin:12px 0;font-size:15px}
 .fit .warn{display:block;margin-top:8px;color:#ffb38a;font-size:14px}
@@ -839,7 +840,7 @@ details.wlog{margin:10px 0 0}details.wlog summary{font-size:14px;color:var(--mut
   <div class="exdd" id="exDD">
     <button class="pickbtn" id="exDDBtn" type="button" aria-expanded="false" aria-controls="exDDBody"><span><span class="pl">Exercise</span><b id="exDDCur">Choose an exercise</b></span></button>
     <div class="exddbody" id="exDDBody" hidden>
-      <div class="chips" id="exParts" role="tablist" aria-label="Body part"></div>
+      <div class="chips" id="exParts" role="group" aria-label="Body parts, pick as many as you like"></div>
       <div class="chips" id="exCats" role="tablist" aria-label="Equipment" hidden></div>
       <div id="exDym" hidden></div>
       <p class="small exddhint">Tap a name to start with it. Tap + to add it to today's workout, as many as you like.</p>
@@ -1591,8 +1592,8 @@ const atExtreme = (frames, k, pickMin) => {
 // fit: general notes on how each lift suits fat loss and a back that sits a lot.
 // Each exercise: g = equipment group; metric/rest/lo/hi = which joint angle counts reps and the two angles a rep must pass;
 // auto = find the moving joint (optionally only among metrics); timed = a hold. care = extra notes shown only if the person ticks that issue in Profile.
-const GROUPS = ['Machines', 'Cables', 'Barbell', 'Dumbbells and kettlebells', 'Home, no equipment', 'Resistance bands', 'Stretching and mobility'];
-const MET_BY_GROUP = { Machines: 5, Cables: 5, Barbell: 6, 'Dumbbells and kettlebells': 5, 'Home, no equipment': 4, 'Resistance bands': 3.5, 'Stretching and mobility': 2.3 };
+const GROUPS = ['Machines', 'Cables', 'Barbell', 'Dumbbells and kettlebells', 'Bars, balls and other gear', 'Home, no equipment', 'Resistance bands', 'Stretching and mobility'];
+const MET_BY_GROUP = { Machines: 5, Cables: 5, Barbell: 6, 'Dumbbells and kettlebells': 5, 'Bars, balls and other gear': 5, 'Home, no equipment': 4, 'Resistance bands': 3.5, 'Stretching and mobility': 2.3 };
 const C = {
   depth: (lim, txt = 'Sit a little deeper, thighs towards parallel') => r => (r.min > lim ? [[txt, 1]] : []),
   lockout: (lim, txt = 'Straighten your arms fully') => r => (r.max < lim ? [[txt, 0]] : []),
@@ -1649,7 +1650,7 @@ const EXERCISES = [
     all(C.lockout(150, 'Straighten your arms fully at the bottom'), C.pull(90, 'Pull until your chin reaches the bar'))),
   EX('reardeltm', 'Machines', 'Rear delt fly (machine)', 'front', AUTO(), 'Good for posture and shoulder health.', {}),
   EX('hipthrustm', 'Machines', 'Hip thrust or glute drive (machine)', 'side', REP('hip', 'below', 135, 160), 'Heavy glute work with very little load on the spine.', { back: 'Keep your ribs down and do not arch at the top.' }, thrustCues),
-  EX('backext', 'Machines', 'Back extension (hyperextension bench)', 'side', AUTO(['hip']), 'Strengthens the back, glutes and hamstrings. Stop when your body is straight, without arching back.', { back: 'With back pain, start with body weight only and a small range, and stop if it hurts.', ham: HAM }),
+  EX('backext', 'Bars, balls and other gear', 'Back extension (hyperextension bench)', 'side', AUTO(['hip']), 'Strengthens the back, glutes and hamstrings. Stop when your body is straight, without arching back.', { back: 'With back pain, start with body weight only and a small range, and stop if it hurts.', ham: HAM }),
   EX('rower', 'Machines', 'Rowing machine', 'side', AUTO(['knee']), 'Low impact, whole body, and burns a lot of energy. Push with your legs first.', { back: 'With back pain, sit tall and keep the pace easy.' }, null, 7),
 
   // Cables
@@ -1721,11 +1722,11 @@ const EXERCISES = [
   EX('wallsit', 'Home, no equipment', 'Wall sit (hold)', 'side', HOLD, 'Leg endurance with your back supported by the wall.', { knee: 'With knee pain, sit less deep.' }, f => (fin(f.knee) && f.knee > 115 ? ['Slide a little lower, knees towards ninety degrees', 0] : null), 3.5),
   EX('pushup', 'Home, no equipment', 'Push-up', 'side', REP('elbow', 'above', 100, 150), 'Chest, shoulders and core. Put your hands on a bench or wall to make it easier.', { sh: SH_PRESS },
     r => { const c = [], b = r.bottom; if (fin(b.bodyLine) && b.bodyLine < 160) c.push(['Brace, keep hips in line with your shoulders', 1]); if (r.min > 100) c.push(['Lower your chest closer to the floor', 0]); return c; }),
-  EX('pullup', 'Home, no equipment', 'Pull-up or chin-up', 'front', REP('elbow', 'above', 90, 145), 'Back and arms. Use bands or the assisted machine until your own weight feels manageable.', { sh: 'With shoulder pain, use lat pulldowns instead.' },
+  EX('pullup', 'Bars, balls and other gear', 'Pull-up or chin-up', 'front', REP('elbow', 'above', 90, 145), 'Back and arms. Use bands or the assisted machine until your own weight feels manageable.', { sh: 'With shoulder pain, use lat pulldowns instead.' },
     all(C.lockout(150, 'Straighten your arms fully at the bottom'), C.pull(90, 'Pull until your chin passes the bar')), 8),
-  EX('dips', 'Home, no equipment', 'Dips', 'side', REP('elbow', 'above', 100, 150), 'Chest and triceps. Heavy on the shoulders, so use assistance if needed.', { sh: 'With shoulder pain, skip dips and do push-ups.' },
+  EX('dips', 'Bars, balls and other gear', 'Dips', 'side', REP('elbow', 'above', 100, 150), 'Chest and triceps. Heavy on the shoulders, so use assistance if needed.', { sh: 'With shoulder pain, skip dips and do push-ups.' },
     all(C.pull(100, 'Go a little lower if your shoulders feel fine'), C.lockout(155)), 8),
-  EX('invrow', 'Home, no equipment', 'Inverted row', 'side', REP('elbow', 'above', 100, 150), 'Upper back strength. Walk your feet back to make it harder.', {}, all(C.pull(95, 'Pull your chest to the bar'), r => { const b = r.top; return fin(b.bodyLine) && b.bodyLine < 160 ? [['Keep your body straight like a plank', 1]] : []; })),
+  EX('invrow', 'Bars, balls and other gear', 'Inverted row', 'side', REP('elbow', 'above', 100, 150), 'Upper back strength. Walk your feet back to make it harder.', {}, all(C.pull(95, 'Pull your chest to the bar'), r => { const b = r.top; return fin(b.bodyLine) && b.bodyLine < 160 ? [['Keep your body straight like a plank', 1]] : []; })),
   EX('plank', 'Home, no equipment', 'Plank (hold)', 'side', HOLD, 'Teaches your core to protect your lower back. Start on your knees if needed.', {},
     f => { if (fin(f.hipAbove) && f.hipAbove < -0.06) return ['Lift your hips, squeeze your glutes', 1]; if (fin(f.hipAbove) && f.hipAbove > 0.08) return ['Lower your hips into a straight line', 0]; return null; }, 3),
   EX('sideplank', 'Home, no equipment', 'Side plank (hold)', 'front', HOLD, 'Builds the side core muscles that support the back. Start from your knees.', {}, f => (fin(f.bodyLine) && f.bodyLine < 160 ? ['Lift your hips into a straight line', 1] : null), 3),
@@ -3022,7 +3023,7 @@ const EX_LEVEL = { hack: 1, brdl: 1, thrust: 1, bench: 1, bincline: 1, bohp: 1, 
   backsquat: 2, frontsquat: 2, deadlift: 2, goodmorning: 2, tbar: 2, pullup: 2, dips: 2, thruster: 2, burpee: 2 };
 Object.assign(EX_LEVEL, {"smithsquat": 1, "pendsquat": 1, "torsorot": 1, "smithhipthrust": 1, "stairmill": 1, "airbike": 1, "skierg": 1, "ckneelpull": 1, "cbehind": 1, "cupright": 1, "crdl": 1, "cstandpress": 1, "cyraise": 1, "boxsquat": 1, "sumodl": 2, "rackpull": 1, "brevlunge": 2, "bsplitsq": 1, "bdecline": 1, "bclose": 1, "bfloor": 1, "pendlay": 2, "pushpress": 2, "bcalf": 1, "powerclean": 2, "hangclean": 2, "brollout": 2, "pausesq": 2, "zercher": 2, "curtsy": 1, "sidelunge": 1, "dbdecline": 1, "dbpullover": 1, "arnold": 1, "dbupright": 1, "renegade": 2, "dbrow2": 1, "inccurl": 1, "spidercurl": 1, "zottman": 1, "dbskull": 1, "dbwood": 1, "dbsnatch": 2, "dbcleanpress": 2, "kbclean": 1, "kbpress": 1, "tgu": 2, "windmill": 2, "kbswing1": 1, "waiter": 1, "dbfrontsquat": 1, "dbtatepress": 1, "jumpsquat": 1, "jumplunge": 2, "pistol": 2, "sissy": 2, "cossack": 1, "slbridge": 1, "nordic": 2, "slidecurl": 1, "diamond": 1, "declinepush": 1, "pikepush": 1, "hspu": 2, "archer": 2, "clappush": 2, "negpull": 1, "scappull": 1, "hollow": 1, "vup": 2, "flutter": 1, "shtap": 1, "updown": 1, "copenhagen": 2, "revplank": 1, "skater": 1, "rope": 1, "bearcrawl": 1, "crabwalk": 1, "bandpushup": 1, "frogstr": 1, "ninety": 1});
 const exLevel = id => { if (!/^fx_/.test(id)) return LEVELS[EX_LEVEL[id] || 0]; const e = EXERCISES.find(x => x.id === id) || (MORE_EX || []).find(x => x.id === id); return LEVELS[({ intermediate: 1, expert: 2 })[e && e.level] || 0]; }; // open-list moves keep the level the list gives
-const PARTS = [['all', 'Any body part'], ['chest', 'Chest'], ['back', 'Back'], ['shoulders', 'Shoulders'], ['biceps', 'Biceps'], ['triceps', 'Triceps'], ['forearms', 'Forearms and grip'], ['core', 'Abs and core'], ['lowback', 'Lower back'], ['glutes', 'Glutes'], ['quads', 'Front of thighs'], ['hams', 'Hamstrings'], ['calves', 'Calves and shins'], ['hips', 'Hips and inner thighs'], ['neck', 'Neck'], ['full', 'Full body'], ['cardio', 'Cardio']];
+const PARTS = [['all', 'Any body part'], ['chest', 'Chest'], ['back', 'Back'], ['shoulders', 'Shoulders'], ['biceps', 'Biceps'], ['triceps', 'Triceps'], ['forearms', 'Forearms and grip'], ['core', 'Abs and core'], ['lowback', 'Lower back'], ['glutes', 'Bum (glutes)'], ['quads', 'Front of thighs (quads)'], ['hams', 'Back of thighs (hamstrings)'], ['calves', 'Calves and shins'], ['hips', 'Inner thighs and hips'], ['neck', 'Neck'], ['full', 'Full body'], ['cardio', 'Cardio']];
 const PART_WORDS = { chest: 'chest pecs', back: 'back lats upper back traps posture', shoulders: 'shoulders delts', biceps: 'biceps arms', triceps: 'triceps arms', forearms: 'forearms grip wrists', core: 'abs core belly stomach tummy obliques waist six pack', lowback: 'lower back spine', glutes: 'glutes butt bum hips', quads: 'quads thighs legs knees', hams: 'hamstrings back of thigh legs', calves: 'calves shins ankles legs', hips: 'hips inner thighs adductors groin', neck: 'neck traps', full: 'full body', cardio: 'cardio heart lungs stamina fat burn' };
 const partName = k => (PARTS.find(p => p[0] === k) || [, k])[1];
 // <core:search>
@@ -3411,12 +3412,38 @@ function adoptFood(store, food, inUse = new Set()) {
 
 // ---- exercises ----
 const X_PART_KEYS = new Set(['chest', 'back', 'shoulders', 'biceps', 'triceps', 'forearms', 'core', 'lowback', 'glutes', 'quads', 'hams', 'calves', 'hips', 'neck', 'cardio']);
+// Equipment group for an open-list exercise, worked out from what it really needs (its name, its listed equipment and its steps).
+// The source list files many moves that need a ball, a bar, a sled or a box under "body only" or "other", and a few under the wrong gear.
+const EX_GEAR = 'Bars, balls and other gear';
+const EQ_BAR = /\b(chins?|chin-ups?|pull-?ups?|pullups|pulldowns|hanging|muscle up|rings?|parallel bars?|v-bar)\b|dips - |bar dip/;
+const EQ_GEAR = /\b(balls?|physioball|plates?|sleds?|tires?|tyres?|atlas|stones?|kegs?|yoke|sandbags?|rickshaw|log|circus bell|conan'?s|car|chains?|ropes?|rings?|straps?|suspension|suspended|trx|pull-?up bar|chin-?up bar|pull-?up apparatus|parallel bars|dip station|benches|bench|box|boxes|platforms?|cones?|hurdles?|heavy bag|balance board|ab roller|wheel|wrist roller|harness|sledgehammer|hammers?|weighted belt)\b/;
+const EQ_FIX = { "farmer's walk": 'Dumbbells and kettlebells', 'otis-up': EX_GEAR, 'platform hamstring slides': 'Home, no equipment', 'inverted row': EX_GEAR };
+function exGroup(x) {
+  const n = String((x && x.name) || '').toLowerCase().trim(), eq = String((x && x.equipment) || '').toLowerCase(), g = String((x && x.g) || '');
+  const t = n + ' ' + (Array.isArray(x && x.steps) ? x.steps : []).join(' ').toLowerCase();
+  if (g === 'Stretching and mobility' || g === 'Cardio') return g;
+  if (EQ_FIX[n]) return EQ_FIX[n];
+  if (/smith|machine|leverage/.test(n)) return 'Machines';
+  if (eq === 'barbell' || eq === 'e-z curl bar' || /trap bar|axle/.test(n)) return 'Barbell';
+  if (eq === 'dumbbell' || eq === 'kettlebells' || /dumbbell|kettlebell/.test(n)) return 'Dumbbells and kettlebells';
+  if (eq === 'cable' || /cable/.test(n)) return 'Cables';
+  if (eq === 'bands' || /\bbands?\b/.test(n)) return 'Resistance bands';
+  // listed as a machine: keep it there only when the steps really use one (a bar in a rack is a barbell move)
+  if (eq === 'machine') return /\b(machine|lever|pads?|seat|platform|footplate|rollers?)\b/.test(t) ? 'Machines' : /barbell|\bbar\b/.test(t) ? 'Barbell' : EX_GEAR;
+  if (eq === 'medicine ball' || eq === 'exercise ball') return EX_GEAR;
+  if (eq === 'body only') return EQ_BAR.test(n) ? EX_GEAR : 'Home, no equipment';
+  if (/\bmachine\b/.test(t) && !/smith machine bar|squat rack|power rack/.test(t)) return 'Machines';
+  if (EQ_BAR.test(n) || EQ_GEAR.test(t)) return EX_GEAR;
+  if (!eq && g) return g;
+  return 'Home, no equipment';
+}
 function cleanExtraEx(x) {
   if (!x || !xIdOk(x.id)) return null;
   const name = xTxt(x.name, 70); if (!name) return null;
-  const g = xTxt(x.g, 40) || 'Home, no equipment', kind = x.kind === 't' || x.kind === 'm' ? x.kind : 'r';
+  const steps0 = Array.isArray(x.steps) ? x.steps : [];
+  const g = exGroup({ name, equipment: x.equipment, g: xTxt(x.g, 40), steps: steps0 }), kind = x.kind === 't' || x.kind === 'm' ? x.kind : 'r';
   const m = (Array.isArray(x.m) ? x.m : []).filter(k => X_PART_KEYS.has(k)).slice(0, 6);
-  const steps = (Array.isArray(x.steps) ? x.steps : []).map(s => xTxt(s, 400)).filter(Boolean).slice(0, 8);
+  const steps = steps0.map(s => xTxt(s, 400)).filter(Boolean).slice(0, 8);
   const o = { id: x.id, name, g, m, steps, equipment: xTxt(x.equipment, 30), level: xTxt(x.level, 20), more: true };
   if (kind === 't') o.timed = true;
   if (kind === 'm') { o.timed = true; o.mins = true; o.met = 7; }
@@ -3488,6 +3515,19 @@ const PART_TIP = {
 let exCat = store.get('fc.cat') || 'All', exPart = store.get('fc.part') || 'all', pageReady = false;
 exCat = 'All'; // equipment is found by typing it in search now
 if (!PARTS.some(p => p[0] === exPart)) exPart = 'all';
+// Train can filter by several body parts at once (fc.parts); fc.part still holds one of them for older code and tips
+const LEG_KEYS = ['quads', 'hams', 'glutes', 'calves', 'hips'];
+let exParts = (() => { const v = store.get('fc.parts'), a = Array.isArray(v) ? v : exPart !== 'all' ? [exPart] : []; return [...new Set(a.filter(k => k === 'legs' || (k !== 'all' && PARTS.some(p => p[0] === k))))]; })();
+const partKeys = () => new Set(exParts.flatMap(k => k === 'legs' ? LEG_KEYS : [k]));
+const partOk = e => { if (!exParts.length) return true; const ks = partKeys(); return (e.m || []).some(k => ks.has(k)); };
+// where a move's first matching muscle sits in its list: main movers first
+const prank = e => { if (!exParts.length) return 0; const ks = partKeys(), i = (e.m || []).findIndex(k => ks.has(k)); return i < 0 ? 99 : i; };
+const partsLabel = () => exParts.map(k => k === 'legs' ? 'Legs' : partName(k)).join(', ');
+function setParts(a) {
+  exParts = [...new Set(a.filter(k => k && k !== 'all'))];
+  exPart = exParts.length === 1 && exParts[0] !== 'legs' ? exParts[0] : 'all';
+  store.set('fc.parts', exParts); store.set('fc.part', exPart);
+}
 function buildCats() {
   filterSum();
   const box = $('exCats'); box.textContent = '';
@@ -3500,15 +3540,24 @@ function buildCats() {
 }
 function filterSum() {
   const t = $('exFilterSum'); if (!t) return;
-  const on = [exCat !== 'All' ? exCat : '', exPart !== 'all' ? partName(exPart) : ''].filter(Boolean);
+  const on = [exCat !== 'All' ? exCat : '', exParts.length ? partsLabel() : ''].filter(Boolean);
   t.textContent = on.length ? `Filter: ${on.join(', ')} (tap to change)` : 'Filter by equipment or body part';
 }
 function buildParts() {
   filterSum();
   const box = $('exParts'); box.textContent = '';
-  for (const [k, n] of PARTS) {
-    const b = el('button', '', n); b.type = 'button'; b.setAttribute('role', 'tab'); b.setAttribute('aria-selected', k === exPart);
-    b.addEventListener('click', () => { exPart = k; store.set('fc.part', k); buildParts(); buildList('jump'); });
+  // tap as many as you like; Any body part clears them; Legs covers every leg area at once
+  const chips = [PARTS[0], ['legs', 'Legs (all)'], ...PARTS.slice(1)];
+  for (const [k, n] of chips) {
+    const on = k === 'all' ? !exParts.length : exParts.includes(k) || (k !== 'legs' && LEG_KEYS.includes(k) && exParts.includes('legs'));
+    const b = el('button', '', n); b.type = 'button'; b.setAttribute('aria-pressed', String(on));
+    b.addEventListener('click', () => {
+      if (k === 'all') setParts([]);
+      else if (k === 'legs') setParts(exParts.includes('legs') ? exParts.filter(x => x !== 'legs') : [...exParts.filter(x => !LEG_KEYS.includes(x)), 'legs']);
+      else if (LEG_KEYS.includes(k) && exParts.includes('legs')) setParts([...exParts.filter(x => x !== 'legs'), ...LEG_KEYS.filter(x => x !== k)]); // take one area out of Legs
+      else setParts(exParts.includes(k) ? exParts.filter(x => x !== k) : [...exParts, k]);
+      buildParts(); buildList('jump');
+    });
     box.append(b);
   }
 }
@@ -3517,20 +3566,20 @@ function buildList(pickFirst) {
   const q = $('exFind').value.trim().toLowerCase(), cur = exSel.value || store.get('fc.ex') || 'goblet';
   const actQ = ACT_WORDS.test(q); $('exActHint').hidden = !actQ;
   const hits = q ? new Set(findEx(EXERCISES, q)) : null;
-  const match = e => e.id === 'auto' || (!e.more && (exCat === 'All' || e.g === exCat) && (exPart === 'all' || (e.m || []).includes(exPart)) && (!hits || hits.has(e)));
+  const match = e => e.id === 'auto' || (!e.more && (exCat === 'All' || e.g === exCat) && partOk(e) && (!hits || hits.has(e)));
   exSel.textContent = '';
   const add = (parent, e) => { const o = document.createElement('option'); o.value = e.id; o.textContent = e.name; parent.append(o); };
   add(exSel, EXERCISES[0]);
   let first = null;
   // with a body part picked, the moves that work it most come first, then the rest with that part as the main mover first
-  const lead = exPart !== 'all' ? (PART_LEAD[exPart] || []).map(id => EXERCISES.find(e => e.id === id)).filter(e => e && match(e)) : [];
+  const lead = exParts.length ? [...new Set([...partKeys()].flatMap(k => PART_LEAD[k] || []))].map(id => EXERCISES.find(e => e.id === id)).filter(e => e && match(e)) : [];
   // within one kind of equipment, moves where this part is the main mover go first
-  if (exCat !== 'All') lead.sort((a, b) => (a.m || []).indexOf(exPart) - (b.m || []).indexOf(exPart));
+  if (exCat !== 'All') lead.sort((a, b) => prank(a) - prank(b));
   if (lead.length) {
-    const og = document.createElement('optgroup'); og.label = `Best for ${partName(exPart).toLowerCase()} (${lead.length})`;
+    const og = document.createElement('optgroup'); og.label = `Best for ${partsLabel().toLowerCase()} (${lead.length})`;
     lead.forEach(e => add(og, e)); exSel.append(og); first = lead[0].id;
   }
-  const inLead = new Set(lead.map(e => e.id)), rank = e => exPart === 'all' ? 0 : (e.m || []).indexOf(exPart);
+  const inLead = new Set(lead.map(e => e.id)), rank = prank;
   for (const g of GROUPS) {
     const list = EXERCISES.filter(e => e.g === g && match(e) && !inLead.has(e.id)).map((e, i) => [e, i]).sort((a, b) => rank(a[0]) - rank(b[0]) || a[1] - b[1]).map(x => x[0]);
     if (!list.length) continue;
@@ -3540,8 +3589,8 @@ function buildList(pickFirst) {
   }
   // the open exercise list: every strength move and hold, counted by the auto-detect camera; cardio goes to the log without the camera
   const extra = trainExtraPool(), xHits = q ? new Set(findEx(extra, q, MORE_CACHE)) : null;
-  const xm = e => (exCat === 'All' || e.g === exCat) && (exPart === 'all' || (e.m || []).includes(exPart)) && (!xHits || xHits.has(e));
-  const xs = extra.filter(xm).sort((a, b) => (exPart === 'all' ? 0 : (a.m || []).indexOf(exPart) - (b.m || []).indexOf(exPart)) || (xHits ? 0 : a.name.localeCompare(b.name)));
+  const xm = e => (exCat === 'All' || e.g === exCat) && partOk(e) && (!xHits || xHits.has(e));
+  const xs = extra.filter(xm).sort((a, b) => (prank(a) - prank(b)) || (xHits ? 0 : a.name.localeCompare(b.name)));
   if (xs.length) {
     const og = document.createElement('optgroup'); og.label = `More exercises, open list (${xs.length})`;
     xs.forEach(e => add(og, e)); exSel.append(og); first = first || xs[0].id;
@@ -3555,7 +3604,7 @@ function buildList(pickFirst) {
   if (actQ && !first) { add(exSel, EXERCISES.find(e => e.id === cur) || EXERCISES[0]); exSel.selectedIndex = exSel.options.length - 1; return; } // an activity word with no camera match: keep the exercise you had
   const keep = [...exSel.options].some(o => o.value === cur);
   // tapping a body part or a kind of equipment jumps to the best move for it; typing keeps what you had if it still fits
-  const pick = pickFirst === 'jump' && (exCat !== 'All' || exPart !== 'all') && first ? first : keep && !(pickFirst && (q || exCat !== 'All' || exPart !== 'all') && !EXERCISES.find(e => e.id === cur && match(e) && e.id !== 'auto')) ? cur : (first || 'auto');
+  const pick = pickFirst === 'jump' && (exCat !== 'All' || exParts.length > 0) && first ? first : keep && !(pickFirst && (q || exCat !== 'All' || exParts.length > 0) && !EXERCISES.find(e => e.id === cur && match(e) && e.id !== 'auto')) ? cur : (first || 'auto');
   exSel.selectedIndex = Math.max(0, [...exSel.options].findIndex(o => o.value === pick));
   if (exSel.value !== cur) { store.set('fc.ex', exSel.value); showFit(); if (pageReady) resetSet(); }
 }
@@ -6227,7 +6276,7 @@ function weekPlan() {
       const id = pick(S[s]); if (!id || seen.has(id)) continue; seen.add(id);
       const ex = EXERCISES.find(e => e.id === id), li = document.createElement('li'), b = document.createElement('button');
       b.className = 'linkish'; b.textContent = ex.name + (ex.mins ? ', 20 to 30 minutes' : ex.timed ? ', 3 holds of 20 to 40 seconds' : '');
-      b.addEventListener('click', () => { exCat = 'All'; exPart = 'all'; store.set('fc.cat', 'All'); store.set('fc.part', 'all'); $('exFind').value = ''; buildCats(); buildParts(); buildList(false); exSel.selectedIndex = Math.max(0, [...exSel.options].findIndex(o => o.value === id)); store.set('fc.ex', id); showFit(); resetSet(); exMarkPicked(true); showTab('train'); scrollTo(0, 0); });
+      b.addEventListener('click', () => { exCat = 'All'; setParts([]); store.set('fc.cat', 'All'); $('exFind').value = ''; buildCats(); buildParts(); buildList(false); exSel.selectedIndex = Math.max(0, [...exSel.options].findIndex(o => o.value === id)); store.set('fc.ex', id); showFit(); resetSet(); exMarkPicked(true); showTab('train'); scrollTo(0, 0); });
       li.append(b); ul.append(li);
     }
     card.dataset.ids = [...seen].join(','); card.append(ul); box.append(card);
@@ -6574,7 +6623,7 @@ function renderSavedWish() {
 
 function goExercise(id) {
   if (!EXERCISES.some(e => e.id === id)) return;
-  exCat = 'All'; exPart = 'all'; store.set('fc.cat', 'All'); store.set('fc.part', 'all'); $('exFind').value = ''; buildCats(); buildParts(); buildList(false);
+  exCat = 'All'; setParts([]); store.set('fc.cat', 'All'); $('exFind').value = ''; buildCats(); buildParts(); buildList(false);
   exSel.value = id; if (exSel.value !== id) { const i = [...exSel.options].findIndex(o => o.value === id); if (i >= 0) exSel.selectedIndex = i; exSel.dispatchEvent(new Event('change')); }
   store.set('fc.ex', id); showFit(); resetSet(); exMarkPicked(true); showTab('train'); scrollTo(0, 0);
 }
@@ -6862,7 +6911,7 @@ const progFits = (pr, lv = lvlOf()) => pr.level === 'All levels' || [lv, lv - 1]
 weekPlan();
 function goForm(id) {
   if (!EXERCISES.some(e => e.id === id)) return;
-  exCat = 'All'; exPart = 'all'; store.set('fc.cat', 'All'); store.set('fc.part', 'all'); $('exFind').value = ''; buildCats(); buildParts(); buildList(false); exSel.selectedIndex = Math.max(0, [...exSel.options].findIndex(o => o.value === id)); store.set('fc.ex', id); showFit(); resetSet(); exMarkPicked(true); showTab('train');
+  exCat = 'All'; setParts([]); store.set('fc.cat', 'All'); $('exFind').value = ''; buildCats(); buildParts(); buildList(false); exSel.selectedIndex = Math.max(0, [...exSel.options].findIndex(o => o.value === id)); store.set('fc.ex', id); showFit(); resetSet(); exMarkPicked(true); showTab('train');
 }
 function renderPrograms() {
   const cats = $('progCats'); cats.textContent = '';
@@ -8744,7 +8793,7 @@ function luGet() {
 function luSet(l) { store.set(LU_KEY, l); renderLineup(); }
 function luSelect(id) {
   if (!luValid(id)) return;
-  if (![...exSel.options].some(o => o.value === id)) { exCat = 'All'; exPart = 'all'; store.set('fc.cat', 'All'); store.set('fc.part', 'all'); $('exFind').value = ''; buildCats(); buildParts(); buildList(false); }
+  if (![...exSel.options].some(o => o.value === id)) { exCat = 'All'; setParts([]); store.set('fc.cat', 'All'); $('exFind').value = ''; buildCats(); buildParts(); buildList(false); }
   if (exSel.value === id) { exMarkPicked(true); renderLineup(); return; }
   exSel.selectedIndex = Math.max(0, [...exSel.options].findIndex(o => o.value === id));
   store.set('fc.ex', id); showFit(); resetSet(); exMarkPicked(true);
@@ -10773,7 +10822,7 @@ async function renderMap() {
     if (ex.list.length) {
       const w = el('div', 'wlinks'); w.append(el('span', 'small', 'Try:'));
       for (const x of ex.list) { const b = el('button', 'linkish', x.name); b.type = 'button'; b.addEventListener('click', () => goExercise(x.id)); w.append(b); }
-      const all = el('button', 'linkish', `See all ${ex.total} in Train`); all.type = 'button'; all.addEventListener('click', () => { exCat = 'All'; exPart = m.part; store.set('fc.cat', 'All'); store.set('fc.part', m.part); $('exFind').value = ''; buildCats(); buildParts(); buildList(true); showTab('train'); ddOpen(true); scrollTo(0, 0); }); w.append(all);
+      const all = el('button', 'linkish', `See all ${ex.total} in Train`); all.type = 'button'; all.addEventListener('click', () => { exCat = 'All'; setParts([m.part]); store.set('fc.cat', 'All'); $('exFind').value = ''; buildCats(); buildParts(); buildList(true); showTab('train'); ddOpen(true); scrollTo(0, 0); }); w.append(all);
       d.append(w);
     }
     if (any) {
