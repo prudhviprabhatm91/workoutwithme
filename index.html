@@ -105,10 +105,13 @@ input[type=search]{padding-left:42px;background-image:url("data:image/svg+xml,%3
 .tipcard .tip{font:600 16px Inter,sans-serif;margin:4px 0}
 /* train */
 .chips{display:flex;gap:8px;overflow-x:auto;padding:2px 0 10px;scrollbar-width:none;margin:0 -16px;padding-left:16px;padding-right:16px}
+.chips{overscroll-behavior-x:contain;scroll-snap-type:x proximity;scroll-padding-inline:16px}.chips>button{scroll-snap-align:start}
+html{overflow-x:clip}
 .chips::-webkit-scrollbar{display:none}
 .chips button{flex:0 0 auto;border:1px solid var(--line);background:var(--s2);border-radius:999px;padding:9px 16px;font:600 14px Inter,sans-serif;color:var(--ink);min-height:44px;cursor:pointer}
 .chips button[aria-selected=true]{background:var(--acc);color:var(--accink);border-color:var(--acc)}
 #exParts button[aria-pressed=true]{background:var(--acc);color:var(--accink);border-color:var(--acc)}
+.mixrow{margin:4px 0 10px;padding:10px 12px;border:1px solid var(--line);border-radius:12px}.mixchk{display:flex;gap:8px;align-items:center}.mixrow .unitrow{margin-top:8px;display:flex;gap:6px;align-items:center}.mixrow input[type=number]{max-width:110px}.mixrow .dim{opacity:.45}
 #exFind{margin-bottom:10px}
 .fit{background:var(--s1);border:1px solid var(--line);border-left:4px solid var(--acc);border-radius:16px;padding:12px 14px;margin:12px 0;font-size:15px}
 .fit .warn{display:block;margin-top:8px;color:#ffb38a;font-size:14px}
@@ -473,7 +476,7 @@ dialog.sheetdlg .cardhead:has(.pickmode){flex-wrap:wrap}
 .exdd{margin-bottom:12px}
 .pickbtn[aria-expanded=true]::after{transform:translateY(-20%) rotate(-135deg)}
 .exddbody{margin-top:8px;background:var(--s1);border:1px solid var(--line);border-radius:14px;padding:10px 10px 6px}
-.exddbody .chips{margin-bottom:6px}
+.exddbody{overflow:clip}.exddbody .chips{margin:0 -10px 6px;padding-left:10px;padding-right:10px;scroll-padding-inline:10px}
 .exddhint{margin:4px 2px 6px}
 .exddlist{max-height:52vh;overflow:auto;overscroll-behavior:contain}
 .exddlist .eyebrow{margin:12px 2px 4px}
@@ -1319,6 +1322,7 @@ details.wlog{margin:10px 0 0}details.wlog summary{font-size:14px;color:var(--mut
     <div class="servs"><span id="fServLbl">How many servings?</span><span id="fQuick"></span><input id="fServ" type="number" step="0.5" min="0" value="1" inputmode="decimal" aria-label="Servings"></div>
     <p class="err" id="fServErr" role="alert"></p>
     <div id="fOilRow" hidden><p class="lbl">How much oil?</p><select id="fOil" aria-label="Oil"><option>Light</option><option selected>Normal</option><option>Oily</option></select></div>
+    <div id="fMixRow" class="mixrow" hidden><label class="mixchk"><input type="checkbox" id="fMixOn"> <span id="fMixLbl">Also add the water to today's water</span></label><span class="unitrow" id="fMixAmt"><input id="fMixMl" type="number" inputmode="numeric" min="0" max="3000" step="50" aria-label="Water you mix it in"><span class="small" id="fMixU">ml</span></span><p class="small" id="fMixNote" style="margin:4px 0 0"></p></div>
     <div class="fnums" id="fChosenNums"></div>
     <p class="small" id="fChosenMore" style="margin-top:0"></p>
     <div id="fGoodWrap" hidden><p class="lbl" style="margin:0 0 6px">Good source of (per serving, share of your daily need)</p><div class="fgood" id="fGood"></div></div>
@@ -5019,7 +5023,7 @@ let foodPick = null, foodPhoto = null;
 function chooseFood(id) {
   foodPick = food(id); if (!foodPick) return;
   setFoodIc($('fChosenIc'), foodPick); renderGood(foodPick); $('fChosenName').textContent = foodPick.name; $('fChosenServ').textContent = servingWords(foodPick);
-  $('fOilRow').hidden = !foodPick.oil; $('fOil').value = 'Normal'; $('fMyBox').hidden = !foodPick.mine; suppSheet(foodPick);
+  $('fOilRow').hidden = !foodPick.oil; $('fOil').value = 'Normal'; mixShow(); $('fMyBox').hidden = !foodPick.mine; suppSheet(foodPick);
   const ms = fModes(foodPick); $('fMode').hidden = ms.length < 2; $('fMode').querySelectorAll('button').forEach(b => { b.hidden = !ms.includes(b.dataset.m); });
   fModeSet(ms[0], 1); // count foods start in pieces, set to one serving's worth (10 almonds); type 6 for six
   const d = $('fSheet'); if (!d.open) { if (d.showModal) d.showModal(); else d.setAttribute('open', ''); }
@@ -5067,16 +5071,60 @@ $('fAdd').addEventListener('click', () => {
   }
   if (fDay) { const l = dayLog(fDay); l.items.push({ id: foodPick.id, n, ...how, oil: foodPick.oil ? $('fOil').value : undefined, time: '' }); setDayLog(fDay, l); closeSheet(); foodPick = null; toast('Added to that day'); renderFood(); return; }
   const l = foodLog(); const d = new Date();
-  l.items.push({ id: foodPick.id, n, ...how, oil: foodPick.oil ? $('fOil').value : undefined, time: d.toTimeString().slice(0, 5), photo: foodPhoto });
+  const item = { id: foodPick.id, n, ...how, oil: foodPick.oil ? $('fOil').value : undefined, time: d.toTimeString().slice(0, 5), photo: foodPhoto };
+  const mixE = mixLog(foodPick.id, n); if (mixE) item.w = mixE.at;
+  l.items.push(item);
   store.set('fc.food', l);
   // keep photos small and only the last few, so the browser's storage doesn't fill up
   const withPhoto = l.items.filter(x => x.photo); if (withPhoto.length > 6) { withPhoto[0].photo = null; store.set('fc.food', l); }
   const rec = recents().filter(x => x !== foodPick.id); store.set('fc.foodRecent', [foodPick.id, ...rec].slice(0, 12));
   const added = foodPick; closeSheet(); foodPick = null; buildFoodList(); renderFood();
-  undoOffer(`Added ${added.name}`, () => { const m = foodLog(), k = m.items.lastIndexOf(m.items.filter(x => x.id === added.id).pop()); if (k >= 0) { m.items.splice(k, 1); store.set('fc.food', m); } renderFood(); });
+  undoOffer(mixE ? `Added ${added.name} and ${wFmt(mixE.d, true)} water` : `Added ${added.name}`, () => { const m = foodLog(), k = m.items.lastIndexOf(m.items.filter(x => x.id === added.id).pop()); if (k >= 0) { const [gone] = m.items.splice(k, 1); store.set('fc.food', m); if (gone && gone.w) waterRemove(gone.w); } renderFood(); });
   if (!$('fScan').hidden && $('fGuesses').children.length) { if (scanEmb && !scanNoSave) libSave(added, scanEmb, foodPhoto); scanAdded.add(added.id); document.querySelectorAll(`#fGuesses .gchip[data-id="${added.id}"]`).forEach(scanMark); $('fStatus').textContent = 'Added. Add another part of this meal, or tap Done.'; }
   else { foodPhoto = null; $('fStatus').textContent = `Added ${added.name} to today.`; }
 });
+// <core:mixwater>
+// Supplements that are mixed in water: logging one can add that water to today's water, in one tap.
+// Amounts are common label directions per serving; each person can change the amount or turn it off per supplement (fc.mixWater).
+const MIX_WATER = {
+  creatine: 750, whey: 250, wheyiso: 250, casein: 300, plantprotein: 300, massgainer: 450, collagen: 250,
+  preworkout: 300, betaalanine: 250, citrulline: 300, bcaa: 400, eaa: 300, glutamine: 250, electrolyte: 500, psyllium: 250
+};
+// already a made-up drink: its own volume counts as water, so nothing extra is added on top
+const AS_WATER = { ors: 1000 };
+const MIX_MAX = 3000;
+function mixPrefs(raw) {
+  const src = raw && raw.v === 1 && raw.items && typeof raw.items === 'object' ? raw.items : {}, items = {};
+  for (const id of Object.keys(src)) {
+    if (!(id in MIX_WATER) && !(id in AS_WATER)) continue;
+    const x = src[id] || {}, ml = Math.round(+x.ml);
+    items[id] = { on: x.on !== false, ...(Number.isFinite(ml) && ml >= 0 && ml <= MIX_MAX ? { ml } : {}) };
+  }
+  return { v: 1, items };
+}
+// what the add sheet shows for this food: null when it isn't taken with water
+function mixFor(id, raw) {
+  const own = mixPrefs(raw).items[id] || {};
+  if (id in AS_WATER) return { kind: 'self', on: own.on !== false, ml: AS_WATER[id] };
+  if (id in MIX_WATER) return { kind: 'mix', on: own.on !== false, ml: own.ml ?? MIX_WATER[id], own: own.ml != null };
+  return null;
+}
+// water to add when n servings are logged: a drink made up counts per serving, a powder's water is the amount set for one shake
+function mixWaterMl(id, n, raw, override) {
+  const m = mixFor(id, raw); if (!m) return 0;
+  const on = override && typeof override.on === 'boolean' ? override.on : m.on; if (!on || !(n > 0)) return 0;
+  if (m.kind === 'self') return Math.min(MIX_MAX * 4, Math.round(m.ml * n));
+  const ml = override && Number.isFinite(+override.ml) ? Math.round(+override.ml) : m.ml;
+  return ml > 0 ? Math.min(MIX_MAX, ml) : 0;
+}
+function mixSet(raw, id, { on, ml } = {}) {
+  const p = mixPrefs(raw); if (!(id in MIX_WATER) && !(id in AS_WATER)) return p;
+  const cur = p.items[id] || { on: true }, next = { ...cur };
+  if (typeof on === 'boolean') next.on = on;
+  if (id in MIX_WATER && Number.isFinite(+ml) && +ml >= 0 && +ml <= MIX_MAX) next.ml = Math.round(+ml);
+  p.items[id] = next; return p;
+}
+// </core:mixwater>
 // <core:foodicon>
 // The small picture beside a food that has no photo of its own.
 // Rule: a food gets an emoji only when the emoji shows that food (or its kind, like a curry bowl or a cup).
@@ -5311,8 +5359,9 @@ function editFood(k, i) {
 }
 function removeFood(k, i) {
   const l = dayLog(k), it = l.items[i]; if (!it) return;
-  l.items.splice(i, 1); setDayLog(k, l); $('fStatus').textContent = ''; renderFood();
-  undoOffer(`Removed ${food(it.id)?.name || 'item'}`, () => { const m = dayLog(k); m.items.splice(Math.min(i, m.items.length), 0, it); setDayLog(k, m); renderFood(); });
+  l.items.splice(i, 1); setDayLog(k, l); $('fStatus').textContent = '';
+  const wGone = !k && it.w ? waterRemove(it.w) : null; renderFood();
+  undoOffer(`Removed ${food(it.id)?.name || 'item'}${wGone ? ` and its ${wFmt(wGone.d, true)} water` : ''}`, () => { const m = dayLog(k); m.items.splice(Math.min(i, m.items.length), 0, it); setDayLog(k, m); if (wGone) { const w = waterLog(); w.ml += wGone.d; w.log.push(wGone); w.log.sort((a, c) => a.at - c.at); waterSave(w); } renderFood(); });
 }
 $('fDel').addEventListener('click', () => { if (!foodEdit) return; const { k, i } = foodEdit; foodEditEnd(); closeSheet(); foodPick = null; removeFood(k, i); });
 $('fSheet').addEventListener('close', () => { if (foodEdit) foodEditEnd(); });
@@ -6076,13 +6125,30 @@ function renderWater() {
 function waterAdd(d, src = 'water') { const w = waterLog(); const before = w.ml; w.ml = Math.max(0, w.ml + d); const real = w.ml - before; if (!real) return null; const e = { d: real, at: Date.now(), src }; w.log.push(e); waterSave(w); return e; }
 // take one add back out of today's total, by its time stamp
 function waterRemove(at) { const w = waterLog(), i = w.log.findIndex(x => x.at === at); if (i < 0) return; const [e] = w.log.splice(i, 1); w.ml -= e.d; waterSave(w); return e; }
+// a supplement mixed in water: the add sheet shows the water and adds it with the supplement
+function mixShow() {
+  const id = foodPick && foodPick.id, m = id && !foodEdit && !fDay ? mixFor(id, store.get('fc.mixWater')) : null;
+  $('fMixRow').hidden = !m; if (!m) return;
+  $('fMixOn').checked = m.on; $('fMixU').textContent = wPrefs().unit;
+  if (m.kind === 'self') { $('fMixAmt').hidden = true; $('fMixLbl').textContent = 'Count it as water too'; $('fMixNote').textContent = `It is already made up in water, so it counts as ${wFmt(m.ml, true)} a serving and nothing is added on top.`; }
+  else { $('fMixAmt').hidden = false; $('fMixLbl').textContent = "Also add the water you mix it in to today's water"; $('fMixMl').value = wToUnit(m.ml); $('fMixNote').textContent = m.own ? 'This is the amount you set. Change it any time.' : 'A usual amount for one serving. Change it to what you use, and it is kept for next time.'; }
+  $('fMixAmt').classList.toggle('dim', !m.on);
+}
+$('fMixOn').addEventListener('change', () => $('fMixAmt').classList.toggle('dim', !$('fMixOn').checked));
+function mixLog(id, n) {
+  if ($('fMixRow').hidden) return null;
+  const on = $('fMixOn').checked, ml = $('fMixAmt').hidden ? undefined : wFromUnit(+$('fMixMl').value || 0);
+  store.set('fc.mixWater', mixSet(store.get('fc.mixWater'), id, { on, ml }));
+  const add = mixWaterMl(id, n, store.get('fc.mixWater'), { on, ml });
+  return add > 0 ? waterAdd(add, 'mix:' + id) : null;
+}
 const W_SRC = { water: 'Water card', home: 'Home screen tile', minus: 'Minus button', edit: 'Edit total' };
 function renderWaterLog(w) {
   const ul = $('wLogList'); if (!ul) return; ul.textContent = '';
   $('wLogBox').hidden = !w.log.length; $('wLogSum').textContent = `Today's adds (${w.log.length}): see where each one came from`;
   for (const e of [...w.log].reverse()) {
     const li = document.createElement('li'), t = document.createElement('span');
-    t.textContent = `${new Date(e.at).toTimeString().slice(0, 5)} · ${e.d > 0 ? '+' : '−'}${wFmt(Math.abs(e.d), true)} · ${W_SRC[e.src] || 'added earlier'}`;
+    t.textContent = `${new Date(e.at).toTimeString().slice(0, 5)} · ${e.d > 0 ? '+' : '−'}${wFmt(Math.abs(e.d), true)} · ${String(e.src || '').startsWith('mix:') ? `With ${food(e.src.slice(4))?.name || 'a supplement'}` : W_SRC[e.src] || 'added earlier'}`;
     const b = document.createElement('button'); b.type = 'button'; b.className = 'linkish'; b.textContent = 'Remove'; b.setAttribute('aria-label', `Remove ${wFmt(Math.abs(e.d), true)} added at ${new Date(e.at).toTimeString().slice(0, 5)}`);
     b.addEventListener('click', () => { const x = waterRemove(e.at); if (x) undoOffer(`Removed ${wFmt(Math.abs(x.d), true)}`, () => { const m = waterLog(); m.ml += x.d; m.log.push(x); m.log.sort((a, c) => a.at - c.at); waterSave(m); }); });
     li.append(t, b); ul.append(li);
