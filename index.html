@@ -322,6 +322,15 @@ ul.jlist li{display:flex;justify-content:space-between;gap:10px;padding:10px 0;b
 ul.jlist .linkish{color:var(--warn);font-size:13px;flex:none}
 .seg2{margin-top:0}
 .seg2 button[aria-selected=true],.chips button[aria-selected=true]{background:var(--acc);color:var(--accink);border-color:var(--acc)}
+.vrow{display:flex;gap:8px;align-items:center;margin:2px 0 8px}.vpill{display:inline-flex;align-items:center;gap:6px;border-radius:999px;padding:5px 12px;font:700 13px Inter,sans-serif;border:1px solid var(--line);background:var(--s2);color:var(--ink)}.vpill::before{content:"";width:8px;height:8px;border-radius:50%;background:var(--mute)}
+.vpill.good{color:var(--good);border-color:rgba(61,220,151,.45);background:rgba(61,220,151,.08)}.vpill.good::before{background:var(--good)}.vpill.warn{color:var(--kcal);border-color:rgba(255,138,61,.45);background:rgba(255,138,61,.08)}.vpill.warn::before{background:var(--kcal)}.vpill.info::before{background:var(--water)}
+#jHead h2{margin:0 0 4px}.vsub{margin:0 0 6px;color:var(--ink);font-size:15px;line-height:1.45}.vnext{margin:10px 0 0;padding:12px 14px;background:var(--s2);border-radius:14px;font-size:14px;line-height:1.45}.vnext b{color:var(--acc)}
+.cardsub{margin:0 0 6px}.seclead{margin:-4px 0 10px}#tab-prog .sec{margin-top:28px}
+ul.wkrows{list-style:none;margin:6px 0 8px;padding:0}ul.wkrows li{display:flex;align-items:center;gap:12px;padding:10px 0;border-top:1px solid var(--line)}ul.wkrows li:first-child{border-top:0}ul.wkrows li>span:not(.wkv){flex:1;min-width:0}ul.wkrows b{display:block;font:600 15px Inter,sans-serif}ul.wkrows small{display:block;color:var(--mute);font-size:12.5px;margin-top:2px}
+.wdot{flex:none;width:12px;height:12px;border-radius:50%;background:var(--s3);border:2px solid var(--line)}.wk-good .wdot{background:var(--good);border-color:var(--good)}.wk-info .wdot{background:var(--water);border-color:var(--water)}.wk-warn .wdot{background:transparent;border-color:var(--kcal)}
+.wkv{flex:none;font:700 16px Outfit,Inter,sans-serif;white-space:nowrap}.wk-good .wkv{color:var(--good)}
+.legend{display:flex;align-items:center;flex-wrap:wrap;gap:6px;margin:0 0 6px;font-size:12.5px;color:var(--mute)}.ldot{width:7px;height:7px;border-radius:50%;background:var(--mute);margin-left:2px}.lline{width:16px;height:3px;border-radius:2px;background:var(--acc);margin-left:10px}
+#tab-home>.card{margin:14px 0}#tab-home .balsteps li{padding:8px 0}#tab-home .balsteps .res{padding:12px 14px}#tab-home .balcard details.fold{margin-top:12px}#tab-home details.homemore{margin-top:18px}
 .balcard .balhead{font:600 17px/1.4 Inter,sans-serif;margin:6px 0 4px}
 .balsteps{list-style:none;margin:8px 0 0;padding:0}.balsteps li{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:9px 0;border-top:1px solid var(--line)}.balsteps li:first-child{border-top:0}
 .balsteps li>span{display:flex;flex-direction:column;font:500 15px Inter,sans-serif}.balsteps small{color:var(--mute);font-size:12px;margin-top:2px}.balsteps b{font:700 18px Outfit,Inter,sans-serif;white-space:nowrap}
@@ -746,14 +755,15 @@ details.wlog{margin:10px 0 0}details.wlog summary{font-size:14px;color:var(--mut
     </ol>
     <p class="balwt" id="hBalWt" hidden></p>
     <p class="small balnext" id="hBalNext" hidden></p>
-    <details class="more fold" id="hBalHow"><summary>How it adds up</summary>
+    <details class="more fold" id="hBalHow"><summary>How it adds up, and the last 7 days</summary>
       <p class="small" id="hActs" hidden></p>
       <p class="small">Your body uses: your resting burn times your activity outside training, from your Profile. A workout's calories include what your body burns anyway at rest, so only the part above that is added. The weight change uses about 7,700 kcal for each kg of body fat. Everything here is an estimate, usually within 10 to 20 percent.</p>
+      <p class="eyebrow" style="margin-top:14px">Last 7 days</p><ul class="balweek" id="hBalWeek"></ul>
     </details>
-    <details class="more fold" id="hBalWeekBox"><summary>Last 7 days</summary><ul class="balweek" id="hBalWeek"></ul></details>
+
   </div>
   <div class="card">
-    <div class="cardhead"><h3>Today's targets</h3><span class="small"><b id="hLeft">–</b> kcal left to eat</span></div>
+    <div class="cardhead"><h3>Today so far</h3><span class="small"><b id="hLeft">–</b> kcal left to eat</span></div>
     <div class="rings">
       <div><div class="ring2" id="hKcalRing" style="--c:var(--kcal)"><span><b id="hKcal">0</b><small>kcal</small></span></div><p>Calories<span id="hKcalOf">add profile</span></p></div>
       <div><div class="ring2" id="hProtRing" style="--c:var(--prot)"><span><b id="hProt">0</b><small>g</small></span></div><p>Protein<span id="hProtOf">add profile</span></p></div>
@@ -766,7 +776,7 @@ details.wlog{margin:10px 0 0}details.wlog summary{font-size:14px;color:var(--mut
     <button class="tile" type="button" id="hLogBtn"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M13 2L4 14h7l-1 8 9-12h-7z"/></svg></span><span>Log a workout<small>Pick the exercise in Train</small></span></button>
   </div>
   <div class="card">
-    <div class="cardhead"><h3 id="hNextTitle">Your next session</h3><button class="linkish" data-go="plan" type="button">Full week</button></div>
+    <div class="cardhead"><div><p class="eyebrow">Today's workout</p><h3 id="hNextTitle">Your next session</h3></div><button class="linkish" data-go="plan" type="button">Full week</button></div>
     <ul class="nextlist" id="hNext"></ul>
   </div>
   <div class="card vitcard" id="hVit">
@@ -779,7 +789,7 @@ details.wlog{margin:10px 0 0}details.wlog summary{font-size:14px;color:var(--mut
       <button class="linkish quiet" id="hVitTestDone" type="button">Done, hide this</button>
     </div>
   </div>
-  <details class="fold homemore" id="hMore"><summary>Your progress, tips and more tools</summary>
+  <details class="fold homemore" id="hMore"><summary>More: your progress, coach and tips</summary>
   <div class="card journey" id="hJourney" hidden>
     <div class="cardhead"><div><p class="eyebrow" id="hJSince"></p><h2 id="hJDay"></h2></div><button class="linkish" data-go="prog" type="button">Full history</button></div>
     <p class="streak" id="hJStreak"></p>
@@ -1191,10 +1201,10 @@ details.wlog{margin:10px 0 0}details.wlog summary{font-size:14px;color:var(--mut
 </section>
 <section id="tab-prog" hidden>
   <div class="pagehead"><div><p class="eyebrow">Your journey</p><h1>Progress</h1></div></div>
-  <div class="chips seg2" id="jGoal" role="group" aria-label="Goal view"><button type="button" data-g="fat">Weight and waist</button><button type="button" data-g="muscle">Strength</button><button type="button" data-g="habits">Habits</button></div>
-  <div class="card hero" id="jHead"></div>
+  <div class="card hero" id="jHead" aria-live="polite"></div>
+  <div class="card" id="jWeek"></div>
   <div class="card" id="jLog">
-    <div class="cardhead"><h3>Check-in</h3><span class="small">Weight and tape measure</span></div>
+    <div class="cardhead"><h3>Add a weigh-in</h3><span class="small">Weight and tape measure</span></div>
     <div class="fields">
       <label class="full"><span>Date</span><input id="jDate" type="date"></label>
       <label><span>Weight (<span class="uw">kg</span>)</span><input id="jWeight" type="number" inputmode="decimal"></label>
@@ -1212,6 +1222,9 @@ details.wlog{margin:10px 0 0}details.wlog summary{font-size:14px;color:var(--mut
     <p class="small" id="jSaved" aria-live="polite"></p>
     <p class="note">Weigh in the morning, after the toilet and before eating. Units follow your Profile.</p>
   </div>
+  <h2 class="sec">The details</h2>
+  <p class="small seclead">Pick what to see first. Each card says what its numbers mean.</p>
+  <div class="chips seg2" id="jGoal" role="group" aria-label="What to see first"><button type="button" data-g="fat">Weight and waist</button><button type="button" data-g="muscle">Strength</button><button type="button" data-g="habits">Habits</button></div>
   <div id="jCards"></div>
   <div class="card" id="pgCard">
     <div class="cardhead"><h3>Progress photos</h3></div>
@@ -6686,7 +6699,13 @@ function journeyStats() {
   };
   const scores = J.sets.filter(s => s.score != null).map(s => s.score);
   const faults = new Map(); for (const s of J.sets.slice(-30)) if (s.cue) faults.set(s.cue, (faults.get(s.cue) || 0) + 1);
-  return { today, start, dayN, w, wMA, wNow, wStart, rate, ratePct, bmi, waist, waistNow, rfm, rfmStart, streak, wkStreak, weeks, lifts, a7: adh(7), a30: adh(30), scores, faults: [...faults].sort((a, b) => b[1] - a[1]), lastSet: J.sets[J.sets.length - 1] || null, lastWorkout: J.workouts[J.workouts.length - 1] || null, trained: td };
+  // for the plain-language summary: weigh-ins in the last 7 days (today included), weigh-in span, waist to height, best strength gain
+  const weighins7 = [0, 1, 2, 3, 4, 5, 6].filter(i => J.days.get(daddk(today, -i))?.weight).length;
+  const spanW = w.length > 1 ? ddiff(w[0].date, w[w.length - 1].date) : 0;
+  const whtr = waistNow && cm ? waistNow / cm : null;
+  const gains = [...lifts.values()].filter(x => x.best && x.first && x.best.kind === x.first.kind && x.n > 1 && x.first.val > 0).map(x => ({ x, up: (100 * (x.best.val - x.first.val)) / x.first.val })).sort((a, b) => b.up - a.up);
+  const bestGain = gains.length ? gains[0] : null;
+  return { weighins7, spanW, whtr, bestGain, today, start, dayN, w, wMA, wNow, wStart, rate, ratePct, bmi, waist, waistNow, rfm, rfmStart, streak, wkStreak, weeks, lifts, a7: adh(7), a30: adh(30), scores, faults: [...faults].sort((a, b) => b[1] - a[1]), lastSet: J.sets[J.sets.length - 1] || null, lastWorkout: J.workouts[J.workouts.length - 1] || null, trained: td };
 }
 const showKg = kg => (units.w === 'lb' ? `${r1j(kg / 0.45359237)} lb` : `${r1j(kg)} kg`);
 const showCm = c => (units.l === 'in' ? `${r1j(c / 2.54)} in` : `${r1j(c)} cm`);
@@ -6694,23 +6713,78 @@ const signed = (x, f) => (x > 0 ? '+' : x < 0 ? '−' : '') + f(Math.abs(x));
 function ago(k) { const n = ddiff(k, dkey()); return n === 0 ? 'today' : n === 1 ? 'yesterday' : `${n} days ago`; }
 
 // ---------- small charts (numbers only go into the SVG) ----------
-function lineChart(pts, ma, conv) {
+function lineChart(pts, ma, conv, unit = '', label = 'Trend chart') {
   if (pts.length < 2) return '';
-  const W = 320, H = 130, L = 40, R = 8, T = 10, B = 22, x0 = pts[0].date, span = Math.max(1, ddiff(x0, pts[pts.length - 1].date));
+  const W = 320, H = 130, L = unit ? 52 : 40, R = 8, T = 10, B = 22, x0 = pts[0].date, span = Math.max(1, ddiff(x0, pts[pts.length - 1].date));
   const vals = pts.map(p => conv(p.v)), lo = Math.min(...vals), hi = Math.max(...vals), pad = Math.max(0.5, (hi - lo) * 0.15), y0 = lo - pad, y1 = hi + pad;
   const X = k => L + ((W - L - R) * ddiff(x0, k)) / span, Y = v => T + ((H - T - B) * (y1 - conv(v))) / (y1 - y0);
   const dots = pts.map(p => `<circle cx="${X(p.date).toFixed(1)}" cy="${Y(p.v).toFixed(1)}" r="2.6" fill="var(--mute)" opacity=".7"/>`).join('');
   const line = ma.map((p, i) => `${i ? 'L' : 'M'}${X(p.date).toFixed(1)},${Y(p.v).toFixed(1)}`).join('');
-  return `<svg class="chart" viewBox="0 0 ${W} ${H}" role="img" aria-label="Trend chart"><line x1="${L}" x2="${W - R}" y1="${T}" y2="${T}" stroke="var(--line)"/><line x1="${L}" x2="${W - R}" y1="${H - B}" y2="${H - B}" stroke="var(--line)"/><text x="${L - 6}" y="${T + 4}" text-anchor="end">${r1j(y1)}</text><text x="${L - 6}" y="${H - B + 4}" text-anchor="end">${r1j(y0)}</text><text x="${L}" y="${H - 6}">${fmtDay(x0)}</text><text x="${W - R}" y="${H - 6}" text-anchor="end">${fmtDay(pts[pts.length - 1].date)}</text>${dots}<path d="${line}" fill="none" stroke="var(--acc)" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
+  return `<svg class="chart" viewBox="0 0 ${W} ${H}" role="img" aria-label="${label}"><line x1="${L}" x2="${W - R}" y1="${T}" y2="${T}" stroke="var(--line)"/><line x1="${L}" x2="${W - R}" y1="${H - B}" y2="${H - B}" stroke="var(--line)"/><text x="${L - 6}" y="${T + 4}" text-anchor="end">${r1j(y1)}${unit ? ' ' + unit : ''}</text><text x="${L - 6}" y="${H - B + 4}" text-anchor="end">${r1j(y0)}${unit ? ' ' + unit : ''}</text><text x="${L}" y="${H - 6}">${fmtDay(x0)}</text><text x="${W - R}" y="${H - 6}" text-anchor="end">${fmtDay(pts[pts.length - 1].date)}</text>${dots}<path d="${line}" fill="none" stroke="var(--acc)" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
 }
-function barChart(rows, key) {
+function barChart(rows, key, label = 'Weekly chart') {
   const W = 320, H = 110, B = 20, max = Math.max(1, ...rows.map(r => r[key])), bw = (W - 8) / rows.length;
-  return `<svg class="chart" viewBox="0 0 ${W} ${H}" role="img" aria-label="Weekly chart">${rows.map((r, i) => { const h = ((H - B - 14) * r[key]) / max; return `<rect x="${(4 + i * bw + 4).toFixed(1)}" y="${(H - B - h).toFixed(1)}" width="${(bw - 8).toFixed(1)}" height="${Math.max(h, r[key] ? 2 : 0).toFixed(1)}" rx="4" fill="${i === rows.length - 1 ? 'var(--acc)' : 'var(--s3)'}"/><text x="${(4 + i * bw + bw / 2).toFixed(1)}" y="${H - 6}" text-anchor="middle">${dparse(r.wk).getDate()}/${dparse(r.wk).getMonth() + 1}</text>${r[key] ? `<text x="${(4 + i * bw + bw / 2).toFixed(1)}" y="${(H - B - h - 4).toFixed(1)}" text-anchor="middle">${r[key]}</text>` : ''}`; }).join('')}</svg>`;
+  return `<svg class="chart" viewBox="0 0 ${W} ${H}" role="img" aria-label="${label}">${rows.map((r, i) => { const h = ((H - B - 14) * r[key]) / max; return `<rect x="${(4 + i * bw + 4).toFixed(1)}" y="${(H - B - h).toFixed(1)}" width="${(bw - 8).toFixed(1)}" height="${Math.max(h, r[key] ? 2 : 0).toFixed(1)}" rx="4" fill="${i === rows.length - 1 ? 'var(--acc)' : 'var(--s3)'}"/><text x="${(4 + i * bw + bw / 2).toFixed(1)}" y="${H - 6}" text-anchor="middle">${dparse(r.wk).toLocaleDateString(undefined, { day: 'numeric', month: 'short' })}</text>${r[key] ? `<text x="${(4 + i * bw + bw / 2).toFixed(1)}" y="${(H - B - h - 4).toFixed(1)}" text-anchor="middle">${r[key]}</text>` : ''}`; }).join('')}</svg>`;
 }
 function el(tag, cls, text) { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; }
 function statGrid(cells) { const g = el('div', 'stats'); for (const [b, s] of cells) { const d = el('div'); d.append(el('b', '', b), el('span', '', s)); g.append(d); } return g; }
 function jCard(title, linkText, go) { const c = el('div', 'card'); const h = el('div', 'cardhead'); h.append(el('h3', '', title)); if (linkText) { const a = el('button', 'linkish', linkText); a.type = 'button'; a.addEventListener('click', go); h.append(a); } c.append(h); return c; }
 const kgConv = v => (units.w === 'lb' ? v / 0.45359237 : v), cmConv = v => (units.l === 'in' ? v / 2.54 : v);
+
+// <core:progress>
+// The Progress page in plain words: is the weight moving the way the goal wants, and how did the last 7 days go.
+// Pure functions, no browser. Rates are % of body weight per week (negative = losing).
+// Healthy pace guidance: losing 0.5 to 1% a week keeps muscle (Helms and others, 2014); lean gains are about
+// 0.25 to 0.5% a week; anything within about 0.25% a week either way counts as steady.
+
+// goal: { cut: true when the goal is to lose fat, gain: true when the goal adds weight, slowOk: true when slow loss is fine }
+// weighins: how many weigh-ins, spanDays: days from the first to the last, ratePct: % a week or null
+function prPace({ goal = {}, weighins = 0, spanDays = 0, ratePct = null } = {}) {
+  if (weighins < 2) return { key: 'start', tone: 'info', label: 'Getting started', tip: 'Weigh yourself 3 mornings a week. After about two weeks you will see your trend here.' };
+  if (ratePct == null || spanDays < 14) return { key: 'early', tone: 'info', label: 'Too early to tell', tip: 'Keep weighing in a few mornings a week. A trend needs about two weeks, because water moves the scale day to day.' };
+  const r = ratePct;
+  if (goal.cut) {
+    if (r < -1.2) return { key: 'fast', tone: 'warn', label: 'Losing too fast', tip: 'Eat about 200 kcal more a day, mostly protein, so you lose fat and keep your muscle.' };
+    if (r <= -0.4) return { key: 'good', tone: 'good', label: 'On track', tip: 'This pace burns fat and keeps muscle. Keep doing what you are doing.' };
+    if (r < -0.1) return goal.slowOk
+      ? { key: 'good', tone: 'good', label: 'Slow and steady', tip: 'Slow loss is fine while you build muscle. Your waist and your lifts tell you more than the scale now.' }
+      : { key: 'slow', tone: 'info', label: 'Slow but moving', tip: 'You are losing, just slowly. Check your portions and add a daily walk to speed it up a little.' };
+    if (r <= 0.15) return { key: 'flat', tone: 'warn', label: 'Not moving', tip: 'Your weight has stayed about the same for weeks. Log every meal for a week to find where the extra comes from.' };
+    return { key: 'up', tone: 'warn', label: 'Going up', tip: 'Your weight is rising while your goal is to lose. Log your meals for a week and compare them with your calorie target.' };
+  }
+  if (goal.gain) {
+    if (r > 0.6) return { key: 'fast', tone: 'warn', label: 'Gaining fast', tip: 'Gaining this fast adds more fat than muscle. Eat about 200 kcal less a day.' };
+    if (r >= 0.05) return { key: 'good', tone: 'good', label: 'On track', tip: 'A slow, steady gain like this is mostly muscle when you keep lifting.' };
+    return { key: 'flat', tone: 'info', label: 'Not gaining yet', tip: 'Add a snack of about 300 kcal a day, like milk, nuts or yogurt, and keep lifting.' };
+  }
+  if (Math.abs(r) <= 0.25) return { key: 'good', tone: 'good', label: 'Steady', tip: 'Your weight is holding steady. Moving about 1 kg either way is normal.' };
+  return r > 0
+    ? { key: 'up', tone: 'info', label: 'Drifting up', tip: 'Your weight is creeping up. Eat a little closer to your calorie target on most days.' }
+    : { key: 'down', tone: 'info', label: 'Drifting down', tip: 'Your weight is slowly dropping. Eat a little more if you want to stay where you are.' };
+}
+
+// one row for each habit in the last 7 full days. done and of are day counts; of is 0 when nothing was logged.
+// a7: { trained, foodDays, calOk, protOk, waterDays, watOk, weighins }, trainTarget: training days you aim for each week
+function prWeek(a7 = {}, { trainTarget = 3 } = {}) {
+  const tone = (done, of, aim) => (!of ? 'none' : done >= aim ? 'good' : done >= aim / 2 ? 'info' : 'warn');
+  const n = x => (Number.isFinite(+x) ? Math.max(0, Math.round(+x)) : 0);
+  const trained = n(a7.trained), food = n(a7.foodDays), wat = n(a7.waterDays), wi = n(a7.weighins);
+  return [
+    { key: 'train', label: 'Workouts', done: trained, of: trainTarget, unit: 'days', tone: trained >= trainTarget ? 'good' : trained ? 'info' : 'warn', aim: `Aim: ${trainTarget} or more days a week` },
+    { key: 'cal', label: 'Calories on target', done: n(a7.calOk), of: food, unit: 'logged days', tone: tone(n(a7.calOk), food, Math.ceil(food * 0.7)), aim: food ? 'Close to your daily calorie target' : 'Log your meals in Food to see this' },
+    { key: 'prot', label: 'Protein goal reached', done: n(a7.protOk), of: food, unit: 'logged days', tone: tone(n(a7.protOk), food, Math.ceil(food * 0.7)), aim: food ? 'At least 90% of your daily protein' : 'Log your meals in Food to see this' },
+    { key: 'water', label: 'Water goal reached', done: n(a7.watOk), of: wat, unit: 'logged days', tone: tone(n(a7.watOk), wat, Math.ceil(wat * 0.7)), aim: wat ? 'At least 90% of your daily water' : 'Log your water to see this' },
+    { key: 'weigh', label: 'Weigh-ins', done: wi, of: 3, unit: 'mornings', tone: wi >= 3 ? 'good' : wi ? 'info' : 'warn', aim: 'Aim: 3 mornings a week for a clear trend' }
+  ];
+}
+
+// what the row shows on the right: "4 days" for workouts, "2 times" for weigh-ins, "3 of 5" for the rest, a dash when nothing was logged
+const prCount = row => {
+  if (row.key === 'train') return `${row.done} ${row.done === 1 ? 'day' : 'days'}`;
+  if (row.key === 'weigh') return `${row.done} ${row.done === 1 ? 'time' : 'times'}`;
+  return row.of ? `${Math.min(row.done, row.of)} of ${row.of}` : '–';
+};
+// </core:progress>
 
 // ---------- Progress tab ----------
 let jGoal = null;
@@ -6719,24 +6793,54 @@ function renderJourney() {
   if (!window.__jReady || !$('tab-prog')) return;
   const S = journeyStats(), g = goalView();
   $('jGoal').querySelectorAll('button').forEach(b => b.setAttribute('aria-selected', b.dataset.g === g));
-  // headline
+  const G = GOALS[goalOf()] || {}, gkey = goalOf();
+  const pace = prPace({ goal: { cut: !!G.cut, gain: G.k > 1, slowOk: gkey === 'Lose fat and build muscle' }, weighins: S.w.length, spanDays: S.spanW, ratePct: S.ratePct });
+  // summary: where you stand, in one sentence, with a verdict and the next step
   const head = $('jHead'); head.textContent = '';
   head.append(el('p', 'eyebrow', S.start ? `Day ${S.dayN} · since ${fmtDay(S.start)}` : 'Day 1'));
-  let line;
-  if (!S.start) line = 'Log your weight below to start your journey. Your food, water and sets are saved here every day from now on.';
-  else if (g === 'habits') { const n30 = [...S.trained].filter(k => ddiff(k, S.today) < 30).length; line = `${n30} training day${n30 === 1 ? '' : 's'} in the last 30 days${S.wkStreak ? `, and ${S.wkStreak} week${S.wkStreak === 1 ? '' : 's'} in a row with 2 or more workouts` : ''}. ${goalOf() === 'Flexibility and mobility' ? 'Short daily stretching is what moves this goal.' : goalOf() === 'Stamina and endurance' ? 'Steady weeks build stamina: add about 10% more cardio time each week.' : 'Two or more active days every week is the habit to keep.'}`; }
-  else if (g === 'fat' && goalOf() === 'Maintain weight' && S.w.length >= 2) line = `${Math.abs(S.wNow - S.wStart) <= 1.5 ? 'Steady' : S.wNow > S.wStart ? 'Up' : 'Down'}: ${showKg(Math.abs(S.wNow - S.wStart))} from where you started. Within about 1 to 1.5 kg either way counts as steady.`;
-  else if (g === 'fat') line = S.w.length >= 2 ? `${S.wNow < S.wStart ? 'Down' : 'Up'} ${showKg(Math.abs(S.wNow - S.wStart))} since you started${S.ratePct != null ? `, ${S.rate < 0 ? 'losing' : 'gaining'} about ${showKg(Math.abs(S.rate))} a week (${Math.abs(S.ratePct).toFixed(1)}% of your weight). A steady 0.5 to 1% a week keeps muscle.` : '.'}` : 'Log your weight a few mornings a week to see your trend.';
-  else { const L = [...S.lifts.values()].filter(x => x.best && x.first && x.best.kind === x.first.kind && x.n > 1).map(x => ({ x, up: x.first.val ? (100 * (x.best.val - x.first.val)) / x.first.val : 0 })).sort((a, b) => b.up - a.up); line = L.length ? `Best gain: ${L[0].x.name}, up ${Math.round(L[0].up)}% since your first logged set. ${S.ratePct != null ? `Weight is ${S.rate >= 0 ? 'rising' : 'falling'} ${Math.abs(S.ratePct).toFixed(2)}% a week, and 0.25 to 0.5% suits lean gains.` : ''}` : 'Record sets in Train, with the weight you used, to see your strength climb.'; }
-  head.append(el('h2', '', line));
-  head.append(statGrid([[String(S.streak), 'days logged in a row'], [String(S.wkStreak), 'weeks with 2+ workouts'], [String(S.trained.size), 'training days so far']]));
-  // cards in goal order
+  const verdict = (tone, label) => { const v = el('span', 'vpill ' + tone, label); return v; };
+  let pill, h, sub, cells, tip;
+  if (g === 'habits') {
+    const n30 = [...S.trained].filter(k => ddiff(k, S.today) < 30).length, ok = S.a7.trained >= 3;
+    pill = verdict(!S.start ? 'info' : ok ? 'good' : S.a7.trained ? 'info' : 'warn', !S.start ? 'Getting started' : ok ? 'On track' : 'Keep going');
+    h = `${n30} training day${n30 === 1 ? '' : 's'} in the last 30 days`;
+    sub = S.wkStreak ? `${S.wkStreak} week${S.wkStreak === 1 ? '' : 's'} in a row with 2 or more workouts.` : 'Two or more active days every week is the habit to build.';
+    cells = [[String(S.streak), 'days in a row you logged something'], [String(S.wkStreak), 'weeks in a row with 2+ workouts'], [String(S.trained.size), 'training days in total']];
+    tip = gkey === 'Flexibility and mobility' ? 'Short daily stretching is what moves this goal: 10 to 15 minutes a day.' : gkey === 'Stamina and endurance' ? 'Steady weeks build stamina: add about 10% more cardio time each week.' : 'Aim for 3 active days this week. Even a 20-minute session counts.';
+  } else if (g === 'muscle') {
+    const bg = S.bestGain;
+    pill = verdict(bg && bg.up > 0 ? 'good' : 'info', bg && bg.up > 0 ? 'Getting stronger' : 'Getting started');
+    h = bg && bg.up > 0 ? `${bg.x.name}: up ${Math.round(bg.up)}% since your first set` : S.lifts.size ? 'Keep logging to see your strength climb' : 'Log your lifts to see your strength climb';
+    sub = bg && bg.up > 0 && bg.x.best.kind === 'kg' ? `Your best estimated single lift went from ${showKg(bg.x.first.val)} to ${showKg(bg.x.best.val)}.` : 'Record sets in Train with the weight you used. Each one is saved here.';
+    cells = [[String(S.lifts.size), 'exercises tracked'], [String(S.weeks[S.weeks.length - 1].sets), 'sets this week'], [String(S.a7.trained), 'days trained, last 7 days']];
+    tip = G.gain && S.w.length >= 2 && pace.key !== 'start' && pace.key !== 'early' ? `Body weight: ${pace.label.toLowerCase()}. ${pace.tip}` : 'Beat last time by one rep or a little weight. Small steps every week build muscle.';
+  } else {
+    pill = verdict(pace.tone, pace.label);
+    const ch = S.w.length > 1 ? S.wNow - S.wStart : 0;
+    h = !S.w.length ? 'Add your first weigh-in below' : S.w.length < 2 ? `You weigh ${showKg(S.wNow)}` : Math.abs(ch) < 0.05 ? 'Same weight as when you started' : `${ch < 0 ? 'Down' : 'Up'} ${showKg(Math.abs(ch))} since you started`;
+    sub = S.ratePct != null ? `You're ${S.rate < 0 ? 'losing' : 'gaining'} about ${showKg(Math.abs(S.rate))} a week, which is ${Math.abs(S.ratePct).toFixed(1)}% of your body weight.` : S.w.length ? 'Weigh in a few mornings a week. Your weekly pace shows after about two weeks.' : 'Weigh yourself in the morning, after the toilet and before eating.';
+    cells = [[S.wNow ? showKg(S.wNow) : '–', 'weight now (7-day average)'], [S.w.length > 1 ? signed(ch, showKg) : '–', S.start ? `since ${fmtDay(S.w[0]?.date || S.start)}` : 'since you started'], [S.rate != null ? signed(S.rate, showKg) : '–', 'change per week']];
+    tip = pace.tip;
+  }
+  const top = el('div', 'vrow'); top.append(pill); head.append(top);
+  head.append(el('h2', '', h), el('p', 'vsub', sub), statGrid(cells));
+  const nx = el('p', 'vnext'); nx.append(el('b', '', 'Next step: '), document.createTextNode(tip)); head.append(nx);
+  // the last 7 days, one plain row per habit
+  const wk = $('jWeek'); wk.textContent = '';
+  const wh = el('div', 'cardhead'); const wt = el('div'); wt.append(el('h3', '', 'Your last 7 days'), el('p', 'small cardsub', 'Green means you reached the goal on most days.')); wh.append(wt); wk.append(wh);
+  const ul = el('ul', 'wkrows');
+  for (const r of prWeek({ ...S.a7, weighins: S.weighins7 })) { const li = el('li', 'wk-' + r.tone); const dot = el('i', 'wdot'); dot.setAttribute('aria-hidden', 'true'); const t = el('span'); t.append(el('b', '', r.label), el('small', '', r.aim)); const v = el('span', 'wkv', prCount(r)); li.append(dot, t, v); li.setAttribute('aria-label', `${r.label}: ${prCount(r) === '–' ? 'not logged' : prCount(r)}. ${r.tone === 'good' ? 'Goal reached.' : ''}`); ul.append(li); }
+  wk.append(ul);
+  wk.append(el('p', 'small', S.streak ? `You've logged something ${S.streak} day${S.streak === 1 ? '' : 's'} in a row. Keep it going today.` : 'Log a meal, a glass of water or a weigh-in today to start a streak.'));
+  // detail cards, most useful for the goal first
   const box = $('jCards'); box.textContent = '';
-  const cWeight = () => { const c = jCard('Weight', null); if (S.w.length) { c.append(statGrid([[showKg(S.wNow), 'now (7-day average)'], [S.w.length > 1 ? signed(S.wNow - S.wStart, showKg) : '–', 'since start'], [S.rate != null ? signed(S.rate, showKg) : '–', 'per week']])); const ch = el('div'); ch.innerHTML = lineChart(S.w, S.wMA, kgConv); c.append(ch); c.append(el('p', 'small', 'Dots are your weigh-ins, the line is the 7-day average. Daily ups and downs of 1 to 2 kg are mostly water.')); if (S.ratePct != null && S.ratePct < -1.2 && S.w.length >= 4 && ddiff(S.w[0].date, S.today) >= 14) c.append(el('p', 'alert', `You're losing about ${Math.abs(S.ratePct).toFixed(1)}% of your weight a week. That's faster than the safe 0.5 to 1%, so eat about 200 kcal more a day, mostly protein, to keep your muscle.`)); if (S.bmi) c.append(el('p', 'small', `Body mass index now: ${S.bmi.toFixed(1)}.`)); } else c.append(el('p', 'small', 'No weigh-ins yet. Use the check-in above.')); return c; };
-  const cWaist = () => { const c = jCard('Waist and body fat estimate', null); if (S.waist.length) { c.append(statGrid([[showCm(S.waistNow), 'waist now'], [S.waist.length > 1 ? signed(S.waistNow - S.waist[0].v, showCm) : '–', 'since start'], [S.rfm ? S.rfm.toFixed(0) + '%' : '–', 'body fat (rough)']])); const ch = el('div'); ch.innerHTML = lineChart(S.waist, movingAvg(S.waist, 14), cmConv); c.append(ch); c.append(el('p', 'small', `Body fat uses the relative fat mass formula from your height and waist${S.rfmStart && S.waist.length > 1 ? `, down from about ${S.rfmStart.toFixed(0)}%` : ''}. It is a rough estimate. Waist going down is the clearest sign of belly fat loss.`)); } else c.append(el('p', 'small', 'Add your waist at the belly button in a check-in, once a week is enough.')); return c; };
-  const cFood = () => { const c = jCard('Food, protein and water', 'Open Food', () => showTab('food')); const a = S.a7, b = S.a30; c.append(statGrid([[a.foodDays ? `${a.calOk}/${a.foodDays}` : '–', 'days on calorie target'], [a.foodDays ? `${a.protOk}/${a.foodDays}` : '–', 'days protein hit'], [a.waterDays ? `${a.watOk}/${a.waterDays}` : '–', 'days water hit']])); c.append(el('p', 'small', a.foodDays ? `Last 7 days: about ${a.avgKcal} kcal and ${a.avgProt} g protein on the days you logged. Last 30 days: calories on target ${b.calOk} of ${b.foodDays} logged days, protein ${b.protOk} of ${b.foodDays}.` : 'Log your meals in Food. Each day is saved here automatically.')); return c; };
-  const cTrain = () => { const c = jCard('Training', 'Open Train', () => showTab('train')); c.append(statGrid([[String(S.a7.trained), 'days trained, last 7'], [String(S.weeks[S.weeks.length - 1].sets), 'sets this week'], [S.weeks[S.weeks.length - 1].volume ? showKg(S.weeks[S.weeks.length - 1].volume).replace(/\.\d/, '') : '–', 'volume this week']])); if (S.weeks.some(x => x.sets)) { const ch = el('div'); ch.innerHTML = barChart(S.weeks, 'sets'); c.append(ch); c.append(el('p', 'small', 'Sets recorded per week, by the Monday each week starts. Volume is weight × reps, so add the weight you used in Train.')); } else c.append(el('p', 'small', 'Record a set in Train, or tap "I did this workout today" on a program, and it shows up here.')); return c; };
-  const cStrength = () => { const c = jCard('Strength by exercise', null); const L = [...S.lifts.values()].sort((a, b) => b.last.ts - a.last.ts); if (!L.length) { c.append(el('p', 'small', 'Record a set in Train to start. Add the weight you used to track your estimated one-rep max.')); return c; } const ul = el('ul', 'jlifts'); for (const x of L.slice(0, 12)) { const li = el('li'); const left = el('span'); left.append(el('b', '', x.name)); const last = x.last; left.append(el('small', '', `Last ${ago(last.date)}: ${last.timed ? holdText(last) : `${last.reps} reps${last.kg ? ' × ' + showKg(last.kg) : ''}`}${last.score != null ? `, form ${last.score}` : ''}`)); const right = el('span', 'best'); right.textContent = x.best.kind === 'kg' ? `~${showKg(x.best.val).replace(/\.\d/, '')} 1RM` : x.best.kind === 'sec' ? (isMinRec(x.best.s) ? `best ${durText(x.best.val)}` : `best ${Math.round(x.best.val)} s`) : `best ${x.best.val} reps`; li.append(left, right); ul.append(li); } c.append(ul); c.append(el('p', 'small', 'One-rep max is estimated with the Epley formula from sets of 12 reps or fewer. Beat your last set by a rep or a little weight to keep progressing.')); return c; };
+  const sub2 = (c, t) => c.append(el('p', 'small cardsub', t));
+  const legend = (a, b) => { const p = el('p', 'legend'); const d = el('i', 'ldot'), l = el('i', 'lline'); d.setAttribute('aria-hidden', 'true'); l.setAttribute('aria-hidden', 'true'); p.append(d, document.createTextNode(a + ' '), l, document.createTextNode(b)); return p; };
+  const cWeight = () => { const c = jCard('Weight', null); sub2(c, 'How your weight is changing over time.'); if (S.w.length) { c.append(statGrid([[showKg(S.wNow), 'now (7-day average)'], [S.w.length > 1 ? signed(S.wNow - S.wStart, showKg) : '–', 'since you started'], [S.rate != null ? signed(S.rate, showKg) : '–', 'per week, last 4 weeks']])); if (S.w.length >= 2) { const ch = el('div'); ch.innerHTML = lineChart(S.w, S.wMA, kgConv, units.w, 'Weight over time'); c.append(ch, legend('Each weigh-in', '7-day average')); } c.append(el('p', 'small', 'Your weight can go up or down 1 to 2 kg from one day to the next, mostly from water and salt. Watch the line, not single days.')); if (S.ratePct != null && S.ratePct < -1.2 && S.w.length >= 4 && ddiff(S.w[0].date, S.today) >= 14) c.append(el('p', 'alert', `You're losing about ${Math.abs(S.ratePct).toFixed(1)}% of your weight a week. That's faster than the safe 0.5 to 1%, so eat about 200 kcal more a day, mostly protein, to keep your muscle.`)); if (S.bmi) c.append(el('p', 'small', `Body mass index (BMI): ${S.bmi.toFixed(1)}. It can't tell muscle from fat, so your waist is the better guide.`)); } else c.append(el('p', 'small', 'No weigh-ins yet. Add one in the check-in above.')); return c; };
+  const cWaist = () => { const c = jCard('Waist and body fat', null); sub2(c, 'Your waist at the belly button is the clearest sign of belly fat loss.'); if (S.waist.length) { c.append(statGrid([[showCm(S.waistNow), 'waist now'], [S.waist.length > 1 ? signed(S.waistNow - S.waist[0].v, showCm) : '–', 'since you started'], [S.rfm ? S.rfm.toFixed(0) + '%' : '–', 'body fat, rough estimate']])); if (S.waist.length >= 2) { const ch = el('div'); ch.innerHTML = lineChart(S.waist, movingAvg(S.waist, 14), cmConv, units.l, 'Waist over time'); c.append(ch, legend('Each measurement', '2-week average')); } if (S.whtr) c.append(el('p', 'small', `Waist divided by height: ${S.whtr.toFixed(2)}. Under 0.5 is the usual healthy mark${S.whtr < 0.5 ? ', and you are there' : ''}.`)); c.append(el('p', 'small', `Body fat is worked out from your height and waist (the relative fat mass formula)${S.rfmStart && S.waist.length > 1 ? `. It was about ${S.rfmStart.toFixed(0)}% when you started` : ''}. It can be a few points off, so watch the direction.`)); } else c.append(el('p', 'small', 'Add your waist at the belly button in a check-in. Once a week is enough.')); return c; };
+  const cFood = () => { const c = jCard('Eating', 'Open Food', () => showTab('food')); sub2(c, 'Averages from the days you logged your meals.'); const a = S.a7, b = S.a30; c.append(statGrid([[a.avgKcal != null ? String(a.avgKcal) : '–', 'kcal a day, last 7 days'], [a.avgProt != null ? `${a.avgProt} g` : '–', 'protein a day, last 7 days'], [b.foodDays ? `${b.calOk} of ${b.foodDays}` : '–', 'days on calorie target, last 30']])); c.append(el('p', 'small', b.foodDays ? `In the last 30 days you logged food on ${b.foodDays} day${b.foodDays === 1 ? '' : 's'} and reached your protein goal on ${b.protOk}.` : 'Log your meals in Food. Each day is saved here by itself.')); return c; };
+  const cTrain = () => { const c = jCard('Training', 'Open Train', () => showTab('train')); sub2(c, 'How much you trained each week.'); const cur = S.weeks[S.weeks.length - 1]; c.append(statGrid([[String(S.a7.trained), 'days trained, last 7 days'], [String(cur.sets), 'sets this week'], [cur.volume ? showKg(cur.volume).replace(/\.\d/, '') : '–', 'total lifted this week']])); if (S.weeks.some(x => x.sets)) { const ch = el('div'); ch.innerHTML = barChart(S.weeks, 'sets', 'Sets per week for the last 8 weeks'); c.append(ch); c.append(el('p', 'small', 'Each bar is one week of sets, labelled with the date that week starts. This week is the bright one. Total lifted is weight × reps added up, so add the weight you used in Train.')); } else c.append(el('p', 'small', 'Record a set in Train, or tap "I did this workout today" on a program, and it shows up here.')); return c; };
+  const cStrength = () => { const c = jCard('Strength by exercise', null); sub2(c, 'Your best estimated one-rep max: the most you could lift once, worked out from your sets.'); const L = [...S.lifts.values()].sort((a, b) => b.last.ts - a.last.ts); if (!L.length) { c.append(el('p', 'small', 'Record a set in Train to start. Add the weight you used to track your strength.')); return c; } const ul = el('ul', 'jlifts'); for (const x of L.slice(0, 12)) { const li = el('li'); const left = el('span'); left.append(el('b', '', x.name)); const last = x.last; left.append(el('small', '', `Last ${ago(last.date)}: ${last.timed ? holdText(last) : `${last.reps} reps${last.kg ? ' × ' + showKg(last.kg) : ''}`}${last.score != null ? `, form ${last.score}/100` : ''}`)); const right = el('span', 'best'); right.textContent = x.best.kind === 'kg' ? `~${showKg(x.best.val).replace(/\.\d/, '')} max` : x.best.kind === 'sec' ? (isMinRec(x.best.s) ? `best ${durText(x.best.val)}` : `best ${Math.round(x.best.val)} s`) : `best ${x.best.val} reps`; li.append(left, right); ul.append(li); } c.append(ul); c.append(el('p', 'small', 'Worked out with the Epley formula from sets of 12 reps or fewer. Beat your last set by a rep or a little weight to keep getting stronger.')); return c; };
   const order = g === 'fat' ? [cWeight, cWaist, cFood, cTrain, cStrength] : g === 'habits' ? [cTrain, cFood, cWeight, cWaist, cStrength] : [cStrength, cTrain, cFood, cWeight, cWaist];
   for (const f of order) box.append(f());
   // recent check-ins
@@ -7369,6 +7473,7 @@ function renderBalance() {
     else { wt.classList.add(b.kind === 'deficit' ? 'under' : 'over'); wt.textContent = `Approximate ${b.kind === 'deficit' ? 'weight loss' : 'weight gain'}: about ${g >= 1000 ? (Math.round(kgD * 100) / 100) + ' kg' : g + ' g'} today${hr >= 20 ? '' : ' so far'}. A week of days like this: about ${(Math.round(kgD * 7 * 10) / 10).toFixed(1)} kg ${b.kind === 'deficit' ? 'lost' : 'gained'}.`; }
   }
   else { $('hBalNet').textContent = '–'; $('hBalNetL').textContent = 'Balance'; }
+  box.hidden = !(b && b.net != null);
   { const n = +$('hSets').textContent || 0, mn = manToday().mins, k = +$('hBurn').textContent || 0, parts = []; if (n) parts.push(`${n} set${n === 1 ? '' : 's'}`); if (mn) parts.push(`${mn} min cardio`); const acts = (() => { try { return J.workouts.filter(r => r.kind === 'activity' && r.date === dkey()).length; } catch { return 0; } })(); if (acts) parts.push(`${acts} activit${acts === 1 ? 'y' : 'ies'}`); $('hWorkWhy').textContent = parts.length ? `${parts.join(', ')}: ${kc0(k)} kcal burned in total` : 'nothing logged yet'; }
   $('hBalNeed').textContent = b ? kc0(b.need) : '–'; $('hBalNeedWhy').textContent = t ? `resting burn ${kc0(t.bmr)} × your activity level` : 'add your profile';
   $('hBalWork').textContent = b ? '+' + kc0(b.extra) : '+0';

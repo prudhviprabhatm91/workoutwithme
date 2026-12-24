@@ -57,3 +57,4 @@ The photo checks (food only, no people), the guardrails and the privacy rules ar
 - `core/supplement.mjs`: what each no-calorie supplement does for lean muscle and fat loss, and the days-in-a-row streak, with tests.
 - `core/weight.mjs`: the Future me weight model (up to 5 years, slows as you get lighter, stops at a healthy weight), waist and photo change, body-fat milestones to a visible six-pack, with tests.
 - `core/meal.mjs`: cooked dishes the typed-meal reader knows as one item (a plate of chicken biryani keeps its rice), with tests. `core/manual.mjs` also gives one calorie figure for typed-in sets, used by both the preview and the save.
+- `core/progress.mjs`: the Progress page verdict in plain words (on track, too fast, not moving, for each kind of goal) and the last-7-days habit rows, with tests.
