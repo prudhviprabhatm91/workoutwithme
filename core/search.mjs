@@ -68,41 +68,54 @@ export function prepare(fields) {
   });
 }
 
-// how well one query word fits one prepared field, 0 to 100
-function wordScore(q, f, relax) {
-  const qs = stem(q), qk = phon(q);
+// how well one query word fits one word of an item, 0 to 100; the same word scores the same in every item,
+// so a search over thousands of foods remembers it per query word (memo) instead of working it out again
+function tokenScore(q, qs, qk, w, s, k, relax) {
+  if (w === q || s === qs) return 100;
   let best = 0;
   const up = v => { if (v > best) best = v; };
-  for (let i = 0; i < f.words.length; i++) {
-    const w = f.words[i], s = f.stems[i], k = f.keys[i];
-    if (w === q || s === qs) { up(100); break; }
-    if (q.length >= 2 && (w.startsWith(q) || s.startsWith(qs))) up(85);
-    if (qk.length >= 3 && k === qk) up(72);
-    else if (qk.length >= 3 && k.startsWith(qk)) up(64);
-    const max = allowedEdits(qs.length) + (relax ? 1 : 0);
-    if (max > 0) {
-      // the sound key is shorter than the word, so it gets its own, smaller allowance and none when very short
-      const kmax = qk.length >= 4 ? Math.min(max, allowedEdits(qk.length) + (relax ? 1 : 0)) : -1;
-      const d = Math.min(editDistance(qs, s, max), kmax >= 0 ? editDistance(qk, k, kmax) : 99);
-      if (d <= max) up(58 - 10 * d);
-      // a typo in a word that isn't finished yet: compare with the start of the word
-      if (qs.length >= 4 && s.length > qs.length) {
-        const dp = Math.min(editDistance(qs, s.slice(0, qs.length), max), editDistance(qs, s.slice(0, qs.length + 1), max));
-        if (dp <= max) up(50 - 10 * dp);
-      }
+  if (q.length >= 2 && (w.startsWith(q) || s.startsWith(qs))) up(85);
+  if (qk.length >= 3 && k === qk) up(72);
+  else if (qk.length >= 3 && k.startsWith(qk)) up(64);
+  const max = allowedEdits(qs.length) + (relax ? 1 : 0);
+  if (max > 0) {
+    // the sound key is shorter than the word, so it gets its own, smaller allowance and none when very short
+    const kmax = qk.length >= 4 ? Math.min(max, allowedEdits(qk.length) + (relax ? 1 : 0)) : -1;
+    const d = Math.min(editDistance(qs, s, max), kmax >= 0 ? editDistance(qk, k, kmax) : 99);
+    if (d <= max) up(58 - 10 * d);
+    // a typo in a word that isn't finished yet: compare with the start of the word
+    if (qs.length >= 4 && s.length > qs.length) {
+      const dp = Math.min(editDistance(qs, s.slice(0, qs.length), max), editDistance(qs, s.slice(0, qs.length + 1), max));
+      if (dp <= max) up(50 - 10 * dp);
     }
   }
-  if (best < 100 && q.length >= 3 && (f.full.includes(q) || f.joined.includes(q))) up(78);
+  return best;
+}
+const queryMemo = q => ({ q, qs: stem(q), qk: phon(q), m: new Map() });
+
+// how well one query word fits one prepared field, 0 to 100
+function wordScore(q, f, relax, memo) {
+  const mo = memo && memo.q === q ? memo : queryMemo(q);
+  let best = 0;
+  for (let i = 0; i < f.words.length; i++) {
+    const w = f.words[i];
+    let v = mo.m.get(w);
+    if (v === undefined) { v = tokenScore(q, mo.qs, mo.qk, w, f.stems[i], f.keys[i], relax); mo.m.set(w, v); }
+    if (v > best) best = v;
+    if (best === 100) break;
+  }
+  if (best < 100 && q.length >= 3 && (f.full.includes(q) || f.joined.includes(q))) best = Math.max(best, 78);
   return best;
 }
 
 // score a whole query against a prepared item: every query word has to fit somewhere
-export function scoreItem(qWords, prepared, relax = false) {
+export function scoreItem(qWords, prepared, relax = false, memos) {
   if (!qWords.length) return 0;
   let tot = 0;
-  for (const q of qWords) {
+  for (let j = 0; j < qWords.length; j++) {
+    const q = qWords[j], mo = memos && memos[j];
     let b = 0;
-    for (const f of prepared) { const v = wordScore(q, f, relax) * f.w; if (v > b) b = v; }
+    for (const f of prepared) { const v = wordScore(q, f, relax, mo) * f.w; if (v > b) b = v; }
     if (b <= 0) return 0;
     tot += b;
   }
@@ -116,12 +129,12 @@ export function search(items, q, fieldsOf, opts = {}) {
   const qw = queryWords(q);
   if (!qw.length) return [];
   const cache = opts.cache || new WeakMap();
-  const out = [];
+  const out = [], memos = qw.map(queryMemo);
   items.forEach((it, i) => {
     if (it == null) return;
     let p = typeof it === 'object' ? cache.get(it) : null;
     if (!p) { p = prepare(fieldsOf(it)); if (typeof it === 'object') cache.set(it, p); }
-    const s = scoreItem(qw, p, !!opts.relax);
+    const s = scoreItem(qw, p, !!opts.relax, memos);
     if (s >= (opts.min || 1)) out.push({ it, s, i, n: p[0] ? p[0].core : 99 });
   });
   // equal scores: the shorter name is the closer match (Paneer before Paneer paratha)

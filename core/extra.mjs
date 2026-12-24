@@ -1,4 +1,5 @@
-// Extra open datasets that load only when needed (Indian Nutrient Databank recipes, free-exercise-db),
+// Extra open datasets that load only when needed (Indian Nutrient Databank recipes, USDA FoodData Central,
+// Open Food Facts, free-exercise-db),
 // so the app stays light. A food or exercise someone actually logs is copied into their own saved list,
 // so that day's log keeps its name and numbers even offline and even if the data file changes later.
 // Pure: no DOM, no storage, no fetch. The page does the loading and saving.
@@ -7,6 +8,8 @@ export const EXTRA_FOOD_GROUP = 'More foods';
 export const EXTRA_SOURCES = {
   indb: 'Indian Nutrient Databank (INDB), Current Developments in Nutrition, 2024',
   fedb: 'free-exercise-db (public domain)',
+  usda: 'USDA FoodData Central, FNDDS (public domain, CC0 1.0)',
+  off: 'Open Food Facts (ODbL 1.0)',
 };
 
 const xNum = (v, lo, hi) => { const n = +v; return Number.isFinite(n) && n >= lo && n <= hi ? n : null; };

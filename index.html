@@ -687,7 +687,9 @@ body.pglock{overflow:hidden}
 .sfields{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:6px 0}.sfield{display:flex;flex-direction:column;gap:4px;font-size:13px;color:var(--mute)}.sfield.mine span::after{content:" · yours";color:var(--acc)}
 #fSuppUL:empty{display:none}
 .myrow{display:flex;gap:8px;align-items:stretch;margin-top:6px}.myrow input{flex:1}.myrow .b{min-height:48px;padding:8px 14px}
-.myings{list-style:none;margin:8px 0;padding:0}.myings li{margin:6px 0}.myings .ingrow{display:flex;align-items:center;gap:8px}.myings .ingk{display:block;font-size:13px;color:var(--mute,#9aa3ad);margin:2px 0 0 4px}.myings .ingpick{flex:1;min-width:0;display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:52px;padding:12px 14px;background:var(--s2);color:var(--ink);border:1px solid var(--line);border-radius:14px;font:500 16px Inter,sans-serif;text-align:left;cursor:pointer}.myings .ingpick b{font-weight:500;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.myings .ingpick svg{width:14px;height:14px;flex:none;stroke:var(--mute);transition:transform .15s}.myings .ingpick[aria-expanded=true]{border-color:var(--acc)}.myings .ingpick[aria-expanded=true] svg{transform:rotate(180deg);stroke:var(--acc)}.ingpanel{margin:8px 0 4px;padding:10px;background:var(--s1);border:1px solid var(--line);border-radius:14px}.ingpanel input{min-height:44px;margin:0 0 8px}.inglist{max-height:min(260px,40vh);overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch}.inglist button{display:block;width:100%;text-align:left;background:none;border:0;border-bottom:1px solid var(--line);color:var(--ink);font:500 15px Inter,sans-serif;padding:12px 6px;min-height:44px;cursor:pointer}.inglist button:last-child{border-bottom:0}.inglist button[aria-selected]{color:var(--acc);font-weight:700}.inglist button:hover{background:var(--s2)}.myings input{width:76px;flex:none}
+.myings{list-style:none;margin:8px 0;padding:0}.myings li{margin:6px 0}.myings .ingrow{display:flex;align-items:center;gap:8px}.myings .ingk{display:block;font-size:13px;color:var(--mute,#9aa3ad);margin:2px 0 0 4px}.srclist{margin:8px 0;padding-left:20px;font-size:14px;line-height:1.5;color:var(--mute)}.srclist li{margin:8px 0}.srclist b{color:var(--ink);font-weight:600}
+.howsteps{margin:6px 0 14px;padding-left:22px}.howsteps li{margin:6px 0;line-height:1.45}
+.myings .ingpick{flex:1;min-width:0;display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:52px;padding:12px 14px;background:var(--s2);color:var(--ink);border:1px solid var(--line);border-radius:14px;font:500 16px Inter,sans-serif;text-align:left;cursor:pointer}.myings .ingpick b{font-weight:500;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.myings .ingpick svg{width:14px;height:14px;flex:none;stroke:var(--mute);transition:transform .15s}.myings .ingpick[aria-expanded=true]{border-color:var(--acc)}.myings .ingpick[aria-expanded=true] svg{transform:rotate(180deg);stroke:var(--acc)}.ingpanel{margin:8px 0 4px;padding:10px;background:var(--s1);border:1px solid var(--line);border-radius:14px}.ingpanel input{min-height:44px;margin:0 0 8px}.inglist{max-height:min(260px,40vh);overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch}.inglist button{display:block;width:100%;text-align:left;background:none;border:0;border-bottom:1px solid var(--line);color:var(--ink);font:500 15px Inter,sans-serif;padding:12px 6px;min-height:44px;cursor:pointer}.inglist button:last-child{border-bottom:0}.inglist button[aria-selected]{color:var(--acc);font-weight:700}.inglist button:hover{background:var(--s2)}.myings input{width:76px;flex:none}
 .estbox{background:rgba(198,244,50,.07);border:1px solid rgba(198,244,50,.3);border-radius:14px;padding:10px 12px;font-size:14px;margin:10px 0}
 .mygrid{display:grid;grid-template-columns:1fr 1fr;gap:8px}.mygrid label{display:flex;flex-direction:column;gap:4px;font-size:13px;color:var(--mute)}
 details.wlog{margin:10px 0 0}details.wlog summary{font-size:14px;color:var(--mute)}.wlist{list-style:none;margin:0;padding:0}.wlist li{display:flex;justify-content:space-between;align-items:center;gap:8px;border-top:1px solid var(--line);font-size:14px}
@@ -1197,9 +1199,15 @@ details.wlog{margin:10px 0 0}details.wlog summary{font-size:14px;color:var(--mut
     <p class="small">Food photos are freely licensed photos from Wikimedia Commons (public domain, CC0, CC BY or CC BY-SA), cropped square and made smaller. Thank you to the photographers below. Tap a name to see the original and its licence.</p>
     <ol class="credits" id="creditList"></ol>
   </details>
-  <details class="card notwiz" id="dataCredits"><summary><h3 style="display:inline">Food and exercise data</h3></summary>
-    <p class="small">Foods marked "Indian recipe databank" come from the Indian Nutrient Databank (INDB), published in Current Developments in Nutrition (2024), <a href="https://github.com/lindsayjaacks/Indian-Nutrient-Databank-INDB-" target="_blank" rel="noopener noreferrer">INDB on GitHub</a>. Values are per serving, worked out from its per 100 g figures.</p>
-    <p class="small">Extra exercises in the manual log come from <a href="https://github.com/yuhonas/free-exercise-db" target="_blank" rel="noopener noreferrer">free-exercise-db</a>, released into the public domain. Its photos are not used.</p>
+  <details class="card notwiz" id="dataCredits"><summary><h3 style="display:inline">Sources for foods and exercises</h3></summary>
+    <p class="small">The app's own foods and exercises were checked one by one. When you search, more come from these open datasets, each marked with its source. Values are per serving, worked out from each source's figures.</p>
+    <ul class="srclist">
+      <li><b>Indian Nutrient Databank (INDB)</b>, Indian recipes. Current Developments in Nutrition, 2024, <a href="https://doi.org/10.1016/j.cdnut.2024.103790" target="_blank" rel="noopener noreferrer">doi:10.1016/j.cdnut.2024.103790</a>. Data from <a href="https://github.com/lindsayjaacks/Indian-Nutrient-Databank-INDB-" target="_blank" rel="noopener noreferrer">INDB on GitHub</a>.</li>
+      <li><b>USDA FoodData Central</b>, everyday foods with usual portions (FNDDS 2021 to 2023). U.S. Department of Agriculture, Agricultural Research Service, <a href="https://fdc.nal.usda.gov/" target="_blank" rel="noopener noreferrer">fdc.nal.usda.gov</a>. Public domain (CC0 1.0).</li>
+      <li><b>Open Food Facts</b>, packaged foods from many countries. Contains information from <a href="https://world.openfoodfacts.org/" target="_blank" rel="noopener noreferrer">Open Food Facts</a>, made available under the <a href="https://opendatacommons.org/licenses/odbl/1-0/" target="_blank" rel="noopener noreferrer">Open Database License (ODbL)</a>. The app's copy of that list (data/foods-off.json) is shared under the same licence.</li>
+      <li><b>free-exercise-db</b>, extra exercises with step-by-step instructions. <a href="https://github.com/yuhonas/free-exercise-db" target="_blank" rel="noopener noreferrer">free-exercise-db</a>, released into the public domain. Its photos are not used.</li>
+    </ul>
+    <p class="small">Food photos have their own credits in Food photo credits.</p>
   </details>
   <p class="note notwiz">Kept only in this browser on this phone, never sent anywhere. Body mass index can't tell muscle from fat. Waist divided by height is a better sign of belly fat: under 0.5 is the usual healthy mark.</p>
 </section>
@@ -1365,6 +1373,7 @@ details.wlog{margin:10px 0 0}details.wlog summary{font-size:14px;color:var(--mut
     <div class="figs" id="howFigs"></div>
     <p class="small" id="howAbout"></p>
     <p class="howm"><b>Works:</b> <span id="howMuscles"></span></p>
+    <h3 id="howStepsH" hidden>Step by step</h3><ol class="howsteps" id="howSteps" hidden></ol>
     <h3>Do it like this</h3><ul class="ticks" id="howCues"></ul>
     <h3>Avoid</h3><ul class="crosses" id="howMist"></ul>
     <div class="vary"><div><span>Easier</span><p id="howEasy"></p></div><div><span>Harder</span><p id="howHard"></p></div></div>
@@ -3087,41 +3096,54 @@ function prepare(fields) {
   });
 }
 
-// how well one query word fits one prepared field, 0 to 100
-function wordScore(q, f, relax) {
-  const qs = stem(q), qk = phon(q);
+// how well one query word fits one word of an item, 0 to 100; the same word scores the same in every item,
+// so a search over thousands of foods remembers it per query word (memo) instead of working it out again
+function tokenScore(q, qs, qk, w, s, k, relax) {
+  if (w === q || s === qs) return 100;
   let best = 0;
   const up = v => { if (v > best) best = v; };
-  for (let i = 0; i < f.words.length; i++) {
-    const w = f.words[i], s = f.stems[i], k = f.keys[i];
-    if (w === q || s === qs) { up(100); break; }
-    if (q.length >= 2 && (w.startsWith(q) || s.startsWith(qs))) up(85);
-    if (qk.length >= 3 && k === qk) up(72);
-    else if (qk.length >= 3 && k.startsWith(qk)) up(64);
-    const max = allowedEdits(qs.length) + (relax ? 1 : 0);
-    if (max > 0) {
-      // the sound key is shorter than the word, so it gets its own, smaller allowance and none when very short
-      const kmax = qk.length >= 4 ? Math.min(max, allowedEdits(qk.length) + (relax ? 1 : 0)) : -1;
-      const d = Math.min(editDistance(qs, s, max), kmax >= 0 ? editDistance(qk, k, kmax) : 99);
-      if (d <= max) up(58 - 10 * d);
-      // a typo in a word that isn't finished yet: compare with the start of the word
-      if (qs.length >= 4 && s.length > qs.length) {
-        const dp = Math.min(editDistance(qs, s.slice(0, qs.length), max), editDistance(qs, s.slice(0, qs.length + 1), max));
-        if (dp <= max) up(50 - 10 * dp);
-      }
+  if (q.length >= 2 && (w.startsWith(q) || s.startsWith(qs))) up(85);
+  if (qk.length >= 3 && k === qk) up(72);
+  else if (qk.length >= 3 && k.startsWith(qk)) up(64);
+  const max = allowedEdits(qs.length) + (relax ? 1 : 0);
+  if (max > 0) {
+    // the sound key is shorter than the word, so it gets its own, smaller allowance and none when very short
+    const kmax = qk.length >= 4 ? Math.min(max, allowedEdits(qk.length) + (relax ? 1 : 0)) : -1;
+    const d = Math.min(editDistance(qs, s, max), kmax >= 0 ? editDistance(qk, k, kmax) : 99);
+    if (d <= max) up(58 - 10 * d);
+    // a typo in a word that isn't finished yet: compare with the start of the word
+    if (qs.length >= 4 && s.length > qs.length) {
+      const dp = Math.min(editDistance(qs, s.slice(0, qs.length), max), editDistance(qs, s.slice(0, qs.length + 1), max));
+      if (dp <= max) up(50 - 10 * dp);
     }
   }
-  if (best < 100 && q.length >= 3 && (f.full.includes(q) || f.joined.includes(q))) up(78);
+  return best;
+}
+const queryMemo = q => ({ q, qs: stem(q), qk: phon(q), m: new Map() });
+
+// how well one query word fits one prepared field, 0 to 100
+function wordScore(q, f, relax, memo) {
+  const mo = memo && memo.q === q ? memo : queryMemo(q);
+  let best = 0;
+  for (let i = 0; i < f.words.length; i++) {
+    const w = f.words[i];
+    let v = mo.m.get(w);
+    if (v === undefined) { v = tokenScore(q, mo.qs, mo.qk, w, f.stems[i], f.keys[i], relax); mo.m.set(w, v); }
+    if (v > best) best = v;
+    if (best === 100) break;
+  }
+  if (best < 100 && q.length >= 3 && (f.full.includes(q) || f.joined.includes(q))) best = Math.max(best, 78);
   return best;
 }
 
 // score a whole query against a prepared item: every query word has to fit somewhere
-function scoreItem(qWords, prepared, relax = false) {
+function scoreItem(qWords, prepared, relax = false, memos) {
   if (!qWords.length) return 0;
   let tot = 0;
-  for (const q of qWords) {
+  for (let j = 0; j < qWords.length; j++) {
+    const q = qWords[j], mo = memos && memos[j];
     let b = 0;
-    for (const f of prepared) { const v = wordScore(q, f, relax) * f.w; if (v > b) b = v; }
+    for (const f of prepared) { const v = wordScore(q, f, relax, mo) * f.w; if (v > b) b = v; }
     if (b <= 0) return 0;
     tot += b;
   }
@@ -3135,12 +3157,12 @@ function search(items, q, fieldsOf, opts = {}) {
   const qw = queryWords(q);
   if (!qw.length) return [];
   const cache = opts.cache || new WeakMap();
-  const out = [];
+  const out = [], memos = qw.map(queryMemo);
   items.forEach((it, i) => {
     if (it == null) return;
     let p = typeof it === 'object' ? cache.get(it) : null;
     if (!p) { p = prepare(fieldsOf(it)); if (typeof it === 'object') cache.set(it, p); }
-    const s = scoreItem(qw, p, !!opts.relax);
+    const s = scoreItem(qw, p, !!opts.relax, memos);
     if (s >= (opts.min || 1)) out.push({ it, s, i, n: p[0] ? p[0].core : 99 });
   });
   // equal scores: the shorter name is the closer match (Paneer before Paneer paratha)
@@ -3316,7 +3338,8 @@ function streakWords(name, s, daily = false) {
 // </core:supplement>
 const exWords = e => (e.name + ' ' + e.g + ' ' + (e.m || []).map(k => PART_WORDS[k] || k).join(' ')).toLowerCase();
 // <core:extra>
-// Extra open datasets that load only when needed (Indian Nutrient Databank recipes, free-exercise-db),
+// Extra open datasets that load only when needed (Indian Nutrient Databank recipes, USDA FoodData Central,
+// Open Food Facts, free-exercise-db),
 // so the app stays light. A food or exercise someone actually logs is copied into their own saved list,
 // so that day's log keeps its name and numbers even offline and even if the data file changes later.
 // Pure: no DOM, no storage, no fetch. The page does the loading and saving.
@@ -3325,6 +3348,8 @@ const EXTRA_FOOD_GROUP = 'More foods';
 const EXTRA_SOURCES = {
   indb: 'Indian Nutrient Databank (INDB), Current Developments in Nutrition, 2024',
   fedb: 'free-exercise-db (public domain)',
+  usda: 'USDA FoodData Central, FNDDS (public domain, CC0 1.0)',
+  off: 'Open Food Facts (ODbL 1.0)',
 };
 
 const xNum = (v, lo, hi) => { const n = +v; return Number.isFinite(n) && n >= lo && n <= hi ? n : null; };
@@ -3426,7 +3451,7 @@ function adoptEx(store, ex) {
 // the open food and exercise lists load on demand; exercises saved from them go back in before the picker is built
 let MORE_FOODS = null, moreFoodsP = null, MORE_EX = null, moreExP = null;
 const MORE_CACHE = new WeakMap(); // the open lists never change once loaded, so their prepared names are kept
-const exFromSaved = e => ({ ...e, view: 'any', care: {}, ...(e.timed ? {} : { auto: true }), fit: (e.timed && !e.mins ? 'Hold steady. ' : e.mins ? '' : 'Reps are counted by the auto-detect camera. ') + (e.steps || []).join(' ') });
+const exFromSaved = e => ({ ...e, view: 'any', care: {}, ...(e.timed ? {} : { auto: true }), fit: (e.timed && !e.mins ? 'Hold steady. ' : e.mins ? '' : 'Reps are counted by the auto-detect camera. ') + ((e.steps || []).length ? 'Tap How to do it for the steps.' : '') });
 for (const e of migrateAdoptedEx(store.get('fc.extraEx')).ex) if (!EXERCISES.some(x => x.id === e.id)) EXERCISES.push(exFromSaved(e));
 const EX_FIELDS = e => [[e.name, 1], [exWords(e), 0.6]];
 const findEx = (list, q, cache) => search(list, q, EX_FIELDS, cache ? { cache } : {});
@@ -5121,12 +5146,15 @@ const foodIcon = f => foodIconOf(f);
 // The files in data/ load only when a search needs them, so opening the app stays fast. Anything a person picks
 // is copied into their own saved list (fc.extraFoods, fc.extraEx), so their logs keep working offline and later.
 const getJson = url => (window.fetch ? fetch(url) : Promise.reject(new Error('no fetch'))).then(r => { if (!r.ok) throw new Error(String(r.status)); return r.json(); });
+const MORE_FOOD_FILES = [['data/foods-indb.json', 'indb'], ['data/foods-usda.json', 'usda'], ['data/foods-off.json', 'off']];
 function loadMoreFoods() {
   if (MORE_FOODS) return Promise.resolve(MORE_FOODS);
-  if (!moreFoodsP) moreFoodsP = getJson('data/foods-indb.json').then(j => {
-    const own = FOODS.filter(f => !f.extra), have = new Set(FOODS.map(f => f.id));
-    MORE_FOODS = parseExtraFoods(j, 'indb', own).filter(f => !have.has(f.id));
-    return MORE_FOODS;
+  // the open lists in order: Indian recipes, USDA everyday foods, Open Food Facts packaged foods; a name already listed earlier is skipped
+  if (!moreFoodsP) moreFoodsP = Promise.allSettled(MORE_FOOD_FILES.map(([u]) => getJson(u))).then(rs => {
+    if (rs.every(r => r.status !== 'fulfilled')) throw new Error('no data');
+    const seen = FOODS.filter(f => !f.extra), have = new Set(FOODS.map(f => f.id)), out = [];
+    rs.forEach((r, i) => { if (r.status !== 'fulfilled') return; for (const f of parseExtraFoods(r.value, MORE_FOOD_FILES[i][1], seen)) { seen.push(f); if (!have.has(f.id)) out.push(f); } });
+    MORE_FOODS = out; return MORE_FOODS;
   }).catch(() => { moreFoodsP = null; return []; });
   return moreFoodsP;
 }
@@ -5167,7 +5195,7 @@ function adoptExPick(id) {
 for (const f of migrateAdopted(store.get('fc.extraFoods')).foods) if (!FOODS.some(x => x.id === f.id)) FOODS.push(f);
 // picking an exercise from the open list adds it before the log form reads the choice
 document.addEventListener('change', e => { if (e.target && e.target.id === 'manEx' && /^fx_/.test(e.target.value)) adoptExPick(e.target.value); }, true);
-const extraSrcWord = f => f.src === 'indb' ? 'Indian recipe databank' : 'open data';
+const extraSrcWord = f => ({ indb: 'Indian recipe databank', usda: 'USDA', off: 'Open Food Facts' })[f.src] || 'open data';
 const favs = () => (store.get('fc.foodFav') || []).filter(food), recents = () => (store.get('fc.foodRecent') || []).filter(food);
 let fCat = null, fShowAll = false;
 function closeSheet() { const d = $('fSheet'); if (d.open) { if (d.close) d.close(); else d.removeAttribute('open'); self.__sheetShut = Date.now(); } }
@@ -5202,7 +5230,9 @@ function buildFoodList() {
   // the open recipe databank joins in after the app's own foods; it loads on the first search
   let waiting = false;
   if (q.length) {
-    if (MORE_FOODS) list = mergeResults(list, findFoods(MORE_FOODS, $('fFind').value, MORE_CACHE), 300);
+    // once the open lists are in, everything is ranked together, so an exact Nutella beats a near spelling of another food;
+    // your own foods still come first, and on an equal score the app's own entry wins because it is listed first
+    if (MORE_FOODS) { const fq = $('fFind').value, mine = FOODS.filter(f => f.grp === 'My foods'); list = mergeResults(findFoods(mine, fq), findFoods([...FOODS.filter(f => f.grp !== 'My foods'), ...MORE_FOODS], fq, MORE_CACHE), 300); }
     else { waiting = true; const want = $('fFind').value; loadMoreFoods().then(() => { if ($('fFind').value === want && MORE_FOODS) buildFoodList(); }); }
   }
   box.textContent = '';
@@ -8516,11 +8546,13 @@ function figureSVG(P, prop, faint) {
   return `<svg viewBox="0 -14 100 142" class="fig${faint ? ' faint' : ''}" aria-hidden="true"><line x1="0" y1="126" x2="100" y2="126" stroke="var(--line)" stroke-width="2"/>${s}</svg>`;
 }
 function howTo(id, name) {
-  const ex = id ? EXERCISES.find(e => e.id === id) : null, nm = ex?.name || name || 'Exercise', g = ex?.g || '';
+  let ex = id ? EXERCISES.find(e => e.id === id) : null;
+  if (!ex && id && /^fx_/.test(id)) { const x = (MORE_EX || []).find(e => e.id === id); if (x) ex = exFromSaved(x); }
+  const nm = ex?.name || name || 'Exercise', g = ex?.g || '';
   const pat = PATTERNS[patternFor(ex?.id || '', nm, g)];
   const t = `${nm} ${g}`.toLowerCase();
   const prop = /band/.test(t) ? 'band' : /cable|pulldown|pushdown|face pull/.test(t) ? 'cable' : /barbell/.test(t) ? 'bar' : /dumbbell|kettlebell|goblet/.test(t) || g === 'Dumbbells and kettlebells' ? 'db' : '';
-  return { name: nm, g, pat, prop, m: ex?.m || [], about: ex?.fit && !/^Works with any/.test(ex.fit) ? ex.fit : '', care: ex?.care || {}, yt: 'https://www.youtube.com/results?search_query=' + encodeURIComponent(nm.replace(/\(.*?\)/g, '').trim() + ' proper form') };
+  return { name: nm, g, pat, prop, m: ex?.m || [], steps: ex?.steps || [], about: ex?.steps?.length ? '' : ex?.fit && !/^Works with any/.test(ex.fit) ? ex.fit : '', care: ex?.care || {}, yt: 'https://www.youtube.com/results?search_query=' + encodeURIComponent(nm.replace(/\(.*?\)/g, '').trim() + ' proper form') };
 }
 function openHow(id, name) {
   const H = howTo(id, name), d = $('howDlg');
@@ -8531,6 +8563,7 @@ function openHow(id, name) {
   $('howMuscles').textContent = H.m.length ? H.m.map(k => k === 'cardio' ? 'Heart and lungs' : partName(k)).join(', ') : H.pat.muscles;
   const fill = (id2, arr) => { const ul = $(id2); ul.textContent = ''; for (const x of arr) ul.append(el('li', '', x)); };
   fill('howCues', H.pat.cues); fill('howMist', H.pat.mistakes);
+  fill('howSteps', H.steps); $('howSteps').hidden = $('howStepsH').hidden = !H.steps.length; // open-list moves: their own instructions, step by step
   $('howEasy').textContent = H.pat.easier; $('howHard').textContent = H.pat.harder.toLowerCase().includes(H.name.toLowerCase().replace(/\bgreek\b/, 'Greek')) ? 'Add weight a little at a time, or pause for 2 seconds at the hardest point' : H.pat.harder;
   const care = store.get('fc.care') || {}, notes = Object.entries(H.care).filter(([k]) => care[k]).map(([, v]) => v);
   $('howCare').textContent = notes.join(' '); $('howCare').hidden = !notes.length;

@@ -6,13 +6,16 @@ import { search } from './search.mjs';
 import { parseExtraFoods, parseExtraEx } from './extra.mjs';
 
 const read = f => JSON.parse(readFileSync(new URL('../data/' + f, import.meta.url), 'utf8'));
-const FOODS = parseExtraFoods(read('foods-indb.json'), 'indb', []);
+const FOODS = [];
+for (const [f, src] of [['foods-indb.json', 'indb'], ['foods-usda.json', 'usda'], ['foods-off.json', 'off']]) FOODS.push(...parseExtraFoods(read(f), src, FOODS));
 const EX = parseExtraEx(read('exercises-fedb.json'), []);
 const FF = f => [[f.name, 1], [f.alias || '', 0.9], [f.grp, 0.6]];
 const EF = e => [[e.name, 1], [e.g || '', 0.6]];
 
 test('the data files load and keep their size', () => {
-  assert.ok(FOODS.length > 900, 'foods: ' + FOODS.length);
+  assert.ok(FOODS.length > 10000, 'foods: ' + FOODS.length);
+  assert.equal(new Set(FOODS.map(f => f.id)).size, FOODS.length, 'every food id is used once');
+  assert.equal(new Set(FOODS.map(f => f.name.toLowerCase())).size, FOODS.length, 'no name twice');
   assert.ok(EX.length > 800, 'exercises: ' + EX.length);
 });
 
@@ -21,6 +24,9 @@ test('common searches find the right dish or exercise', () => {
   assert.match(top(FOODS, 'tea', FF), /tea/i);
   assert.match(top(FOODS, 'paneer butter masala', FF), /paneer/i);
   assert.match(top(FOODS, 'biryani', FF), /biryani/i);
+  assert.match(top(FOODS, 'greek yogurt', FF), /yogurt, greek|greek yog/i);
+  assert.match(top(FOODS, 'pizza', FF), /pizza/i);
+  assert.match(top(FOODS, 'nutella', FF), /nutella/i);
   assert.match(top(EX, 'deadlift', EF), /deadlift/i);
   assert.match(top(EX, 'lat pulldown', EF), /pulldown/i);
 });
