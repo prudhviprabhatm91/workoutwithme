@@ -730,7 +730,7 @@ details.wlog{margin:10px 0 0}details.wlog summary{font-size:14px;color:var(--mut
 <body>
 <div class="wrap topbar">
   <div class="logo" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke-width="2.6" stroke-linecap="round"><path d="M6 8v8M18 8v8M3 10v4M21 10v4M6 12h12"/></svg></div>
-  <div class="brand">Form coach<small>Train smart. Eat right.</small></div>
+  <div class="brand">Form coach<small>Lift well. Eat well.</small></div>
   <button class="tbtn" data-go="me" type="button" aria-label="Profile"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/></svg></button>
 </div>
 
@@ -1209,14 +1209,14 @@ details.wlog{margin:10px 0 0}details.wlog summary{font-size:14px;color:var(--mut
       <li><b>Indian Nutrient Databank (INDB)</b>, Indian recipes. Current Developments in Nutrition, 2024, <a href="https://doi.org/10.1016/j.cdnut.2024.103790" target="_blank" rel="noopener noreferrer">doi:10.1016/j.cdnut.2024.103790</a>. Data from <a href="https://github.com/lindsayjaacks/Indian-Nutrient-Databank-INDB-" target="_blank" rel="noopener noreferrer">INDB on GitHub</a>.</li>
       <li><b>USDA FoodData Central</b>, everyday foods with usual portions (FNDDS 2021 to 2023). U.S. Department of Agriculture, Agricultural Research Service, <a href="https://fdc.nal.usda.gov/" target="_blank" rel="noopener noreferrer">fdc.nal.usda.gov</a>. Public domain (CC0 1.0).</li>
       <li><b>Open Food Facts</b>, packaged foods from many countries. Contains information from <a href="https://world.openfoodfacts.org/" target="_blank" rel="noopener noreferrer">Open Food Facts</a>, made available under the <a href="https://opendatacommons.org/licenses/odbl/1-0/" target="_blank" rel="noopener noreferrer">Open Database License (ODbL)</a>. The app's copy of that list (data/foods-off.json) is shared under the same licence.</li>
-      <li><b>free-exercise-db</b>, extra exercises with step-by-step instructions. <a href="https://github.com/yuhonas/free-exercise-db" target="_blank" rel="noopener noreferrer">free-exercise-db</a>, released into the public domain. Its photos are not used.</li>
+      <li><b>free-exercise-db</b>, extra exercise names, muscles and equipment. The how-to cues for them are written for this app. <a href="https://github.com/yuhonas/free-exercise-db" target="_blank" rel="noopener noreferrer">free-exercise-db</a>, released into the public domain. Its photos are not used.</li>
     </ul>
     <p class="small">Food photos have their own credits in Food photo credits.</p>
   </details>
   <p class="note notwiz">Kept only in this browser on this phone, never sent anywhere. Body mass index can't tell muscle from fat. Waist divided by height is a better sign of belly fat: under 0.5 is the usual healthy mark.</p>
 </section>
 <section id="tab-prog" hidden>
-  <div class="pagehead"><div><p class="eyebrow">Your journey</p><h1>Progress</h1></div></div>
+  <div class="pagehead"><div><p class="eyebrow">How you're doing</p><h1>Progress</h1></div></div>
   <div class="card hero" id="jHead" aria-live="polite"></div>
   <div class="card" id="jWeek"></div>
   <div class="card" id="jLog">
@@ -4435,7 +4435,7 @@ const NU = [
     help: { veg: ['carrot', 'sweetpotato', 'palak', 'mango', 'papaya'], non: ['omelette', 'eggcurry'] } },
   { k: 'b1', n: 'Vitamin B1 (thiamine)', u: 'mg', kind: 'Vitamin',
     good: 'Turns the carbs you eat into energy and keeps nerves and the heart working well.',
-    fit: 'Your muscles run on carbs during hard sets, and B1 helps unlock that energy.',
+    fit: 'Your muscles run on carbs during hard sets, and B1 helps turn them into energy.',
     low: 'Tiredness, irritability, poor memory, tingling and weak muscles. A severe shortage (beriberi) affects the heart and nerves.',
     risk: 'People who drink alcohol heavily, people who eat mostly polished white rice and maida, and people with diabetes.',
     veg: 'whole wheat roti, oats, brown rice, millets, dal, rajma, chole, peanuts, sunflower seeds',
@@ -4488,7 +4488,7 @@ const NU = [
     much: 'No harm is known from food.',
     help: { veg: ['milk', 'greekyog', 'curd', 'paneer'], non: ['fishcurry', 'egg', 'salmon'] } },
   { k: 'c', n: 'Vitamin C', u: 'mg', kind: 'Vitamin',
-    good: 'Builds collagen for skin, tendons, ligaments and gums, protects cells, supports immunity, and helps you absorb iron from plant foods.',
+    good: 'Builds collagen for skin, tendons, ligaments and gums, protects cells, helps your immune system, and helps you absorb iron from plant foods.',
     fit: 'Collagen keeps tendons and joints strong under heavy loads.',
     low: 'Bleeding gums, slow-healing cuts, easy bruising, tiredness and joint pain. A severe shortage is called scurvy.',
     risk: 'Smokers, people who eat few fruits and vegetables, and diets where vegetables are always cooked for a long time (heat destroys vitamin C).',
@@ -4497,7 +4497,7 @@ const NU = [
     much: 'Tablets above 2,000 mg a day can upset the stomach and add to kidney stones in some people.',
     help: { veg: ['guava', 'papaya', 'orange', 'pineapple', 'kadaipaneer'], non: [] } },
   { k: 'd', n: 'Vitamin D', u: 'µg', kind: 'Vitamin',
-    good: 'Helps your body absorb calcium for strong bones, keeps muscles strong and supports immunity.',
+    good: 'Helps your body absorb calcium for strong bones, keeps muscles strong and helps your immune system.',
     fit: 'Low levels are linked to weaker muscles, slower recovery and more injuries.',
     low: 'Very common in India even with lots of sun. Bone and lower-back pain, muscle weakness, tiredness and low mood. Over years, weak bones that break easily.',
     risk: 'Office and indoor workers, people with darker skin or who cover up, people with a higher body weight (vitamin D gets stored in body fat), older adults, and people in polluted cities.',
@@ -4506,7 +4506,7 @@ const NU = [
     much: 'Only tablets cause harm: high doses for months can raise blood calcium, cause nausea and damage the kidneys. Test before taking high doses.',
     help: { veg: ['milk', 'mushroom'], non: ['salmon', 'fishcurry', 'omelette'] } },
   { k: 'e', n: 'Vitamin E', u: 'mg', kind: 'Vitamin',
-    good: 'Protects your cells from damage, and supports immunity and skin.',
+    good: 'Protects your cells from damage, and helps your immune system and skin.',
     fit: 'Helps your body handle the extra wear from hard training.',
     low: 'Rare. When it happens, usually with fat-absorption problems, it causes nerve and muscle problems and weaker immunity.',
     risk: 'People with conditions that stop fat being absorbed, and very low-fat diets.',
@@ -4653,7 +4653,7 @@ const SUPP = {
   omega3: ['some', 'AIS puts fish oils in group B: promising, still being studied. Each capsule adds about 1 g of fat.', ['ais'], []],
   iron: ['low', 'Helps when a blood test shows low iron. Men should avoid iron supplements unless a doctor finds a need. Above 45 mg a day often upsets the stomach.', ['odsx', 'mvm', 'ais'], ['fe', 'b9']],
   calcium: ['low', 'Helps if you eat little dairy. Upper limit 2,500 mg a day from all sources (2,000 mg after 50).', ['ca', 'ais'], ['ca', 'd']],
-  magnesium: ['weak', 'No performance boost unless you are low (AIS group C). Upper limit from supplements is 350 mg a day.', ['mg', 'ais'], ['mg']],
+  magnesium: ['weak', 'No performance boost unless you are low. The Australian Institute of Sport (AIS) rates it group C. Upper limit from supplements is 350 mg a day.', ['mg', 'ais'], ['mg']],
   zinc: ['low', 'Helps only if you are low. The adult upper limit is 40 mg a day.', ['zn', 'ais'], ['zn']],
   vitc: ['weak', 'High doses may blunt training gains, and more than 2,000 mg a day can upset the stomach.', ['odsx', 'ais'], ['c']],
   psyllium: ['strong', 'Soluble fibre that helps regularity and can lower LDL cholesterol. Mix it with plenty of water.', ['psy'], []],
@@ -8137,7 +8137,7 @@ function levelUpLine(S, p) {
   const span = ddiff(days[0], S.today), recent = S.scores.slice(-10), avg = recent.length ? recent.reduce((a, b) => a + b, 0) / recent.length : 0;
   const need = lv === 0 ? { days: 30, span: 120, score: 80 } : { days: 120, span: 540, score: 85 };
   if (days.length >= need.days && span >= need.span && recent.length >= 8 && avg >= need.score)
-    return `Ready to level up? You've trained on ${days.length} days over ${Math.round(span / 7)} weeks, and your last ${recent.length} sets average a form score of ${Math.round(avg)}. If the weights feel steady, switch your level to ${LEVELS[lv + 1]} in Profile for a harder plan.`;
+    return `Time to move up a level? You've trained on ${days.length} days over ${Math.round(span / 7)} weeks, and your last ${recent.length} sets average a form score of ${Math.round(avg)}. If the weights feel steady, switch your level to ${LEVELS[lv + 1]} in Profile for a harder plan.`;
   return '';
 }
 function coachSay(topic) {
@@ -11188,8 +11188,8 @@ function renderModern() {
   const p = profile(), g = goalOf(p), t = foodTargets(), lv = lvlOf(p), G = GOALS[g] || {};
   const c = { kg: +p.pWeight || 0, pro: t ? t.protein : 0, where: p.pWhere, aches: !!(p.pNotes || '').trim(), view: G.view, range: g === 'Strength' ? '3 sets of 5' : '3 sets of 10 to 12', first: /Home/.test(p.pWhere) ? 'squats' : 'the warm-up walk and squats' };
   box.append(el('h2', 'sec', 'Modern methods'));
-  box.append(el('p', '', 'Proven ways people reach fitness goals today. Each one has what it is, what the research says, and one small thing to try this week.'));
-  const pc = el('p', 'small', `Tailored to your profile: ${g.toLowerCase()}, ${LEVELS[lv].toLowerCase()}.`); box.append(pc);
+  box.append(el('p', '', 'Methods that work for people right now. Each one says what it is, what the research shows, and one small thing to try this week.'));
+  const pc = el('p', 'small', `Picked for your goal and level: ${g.toLowerCase()}, ${LEVELS[lv].toLowerCase()}.`); box.append(pc);
   const list = el('div', 'mdlist');
   for (const m of MODERN) {
     const d = el('details', 'nucard hcard mcard'); d.dataset.md = m.id; const sm = el('summary'), tw = el('span', 'htw'); tw.append(el('span', '', m.n)); sm.append(tw, el('span', 'evb ' + m.ev[1], m.ev[0])); d.append(sm);
