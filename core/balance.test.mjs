@@ -1,12 +1,12 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { workoutExtra, dayBalance, balanceWords } from './balance.mjs';
-test('only the part of a workout above resting is added', () => {
-  assert.deepEqual(workoutExtra([{ kcal: 400, met: 6 }, { kcal: 100, met: 5 }, { kcal: null }]), { gross: 500, extra: 413 });
+test('the full workout burn is added', () => {
+  assert.deepEqual(workoutExtra([{ kcal: 400, met: 6 }, { kcal: 100, met: 5 }, { kcal: null }]), { gross: 500, extra: 500 });
 });
 test('a workout that covers extra food reads as even', () => {
   const b = dayBalance({ need: 2800, eaten: 3100, workouts: [{ kcal: 360, met: 6 }], target: 2240, floor: 2360 });
-  assert.equal(b.used, 3100); assert.equal(b.net, 0); assert.equal(b.kind, 'even'); assert.equal(b.covered, true);
+  assert.equal(b.used, 3160); assert.equal(b.net, -60); assert.equal(b.kind, 'even'); assert.equal(b.covered, true);
   const w = balanceWords(b, { evening: true }); assert.match(w.head, /workout made up for the extra food/); assert.match(w.next, /Tomorrow.*2,240.*560/);
 });
 test('deficit and surplus', () => {

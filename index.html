@@ -2686,15 +2686,15 @@ function splitOwnKcal(each, own) {
 // The day's calorie balance: what your body used (its normal day plus logged workouts) against what you ate.
 // Pure: numbers in, numbers and words out. kcal everywhere.
 // need: the normal day's burn from the profile (resting burn × activity outside training).
-// workouts: [{ kcal, met }] for that day. A workout's kcal already includes the resting burn for those minutes,
-// which the normal day counts too, so only the part above resting is added: kcal × (1 − 1 ÷ MET).
+// workouts: [{ kcal, met }] for that day. The full kcal burned in each workout is added on top of the normal day,
+// so the number added matches the kcal shown against each entry.
 const EVEN_BAND = 100; // within ±100 kcal reads as even: logs and estimates are not more exact than that
 function workoutExtra(workouts) {
   let gross = 0, extra = 0;
   for (const w of workouts || []) {
     const k = +w?.kcal; if (!(k > 0)) continue;
     const met = +w.met > 1 ? +w.met : 5;
-    gross += k; extra += k * (1 - 1 / met);
+    gross += k; extra += k;
   }
   return { gross: Math.round(gross), extra: Math.round(extra) };
 }
@@ -7987,7 +7987,7 @@ const kc0 = v => Math.round(v).toLocaleString('en-IN');
 function renderBalance() {
   if (!$('hBal')) return;
   const t = foodTargets(), b = balanceOn(dkey()), hr = new Date().getHours();
-  { const n = +$('hSets').textContent || 0, mn = manToday().mins, k = +$('hBurn').textContent || 0, parts = []; let kS = 0, kM = 0; try { for (const r of J.sets) if (r.date === dkey() && +r.kcal > 0) { if (isMinRec(r)) kM += +r.kcal; else kS += +r.kcal; } } catch {} const kp = v => (v > 0 ? ` (${kc0(v)} kcal)` : ''); if (n) parts.push(`${n} set${n === 1 ? '' : 's'}${kp(kS)}`); if (mn) parts.push(`${mn} min cardio${kp(kM)}`); const acts = (() => { try { return J.workouts.filter(r => r.kind === 'activity' && r.date === dkey()).length; } catch { return 0; } })(); if (acts) parts.push(`${acts} activit${acts === 1 ? 'y' : 'ies'}`); for (const pg of homeToday()?.progs || []) parts.push(`${pg.name || 'workout'} done`); $('hWorkWhy').textContent = parts.length ? `${parts.join(', ')}. ${kc0(k)} kcal burned in all${b && b.extra ? `. ${kc0(b.extra)} is added here, because your normal day already counts the rest` : ''}.` : 'nothing logged yet'; }
+  { const n = +$('hSets').textContent || 0, mn = manToday().mins, k = +$('hBurn').textContent || 0, parts = []; let kS = 0, kM = 0; try { for (const r of J.sets) if (r.date === dkey() && +r.kcal > 0) { if (isMinRec(r)) kM += +r.kcal; else kS += +r.kcal; } } catch {} const kp = v => (v > 0 ? ` (${kc0(v)} kcal)` : ''); if (n) parts.push(`${n} set${n === 1 ? '' : 's'}${kp(kS)}`); if (mn) parts.push(`${mn} min cardio${kp(kM)}`); const acts = (() => { try { return J.workouts.filter(r => r.kind === 'activity' && r.date === dkey()).length; } catch { return 0; } })(); if (acts) parts.push(`${acts} activit${acts === 1 ? 'y' : 'ies'}`); for (const pg of homeToday()?.progs || []) parts.push(`${pg.name || 'workout'} done`); $('hWorkWhy').textContent = parts.length ? `${parts.join(', ')}. ${kc0(k)} kcal burned in all.` : 'nothing logged yet'; }
   $('hBalWork').textContent = b ? '+' + kc0(b.extra) : '+0';
   const w = balanceWords(b, { evening: hr >= 20 });
   $('hBalHead').textContent = w.head; $('hBalNext').textContent = w.next; $('hBalNext').hidden = !w.next;

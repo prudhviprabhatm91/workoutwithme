@@ -1,15 +1,15 @@
 // The day's calorie balance: what your body used (its normal day plus logged workouts) against what you ate.
 // Pure: numbers in, numbers and words out. kcal everywhere.
 // need: the normal day's burn from the profile (resting burn × activity outside training).
-// workouts: [{ kcal, met }] for that day. A workout's kcal already includes the resting burn for those minutes,
-// which the normal day counts too, so only the part above resting is added: kcal × (1 − 1 ÷ MET).
+// workouts: [{ kcal, met }] for that day. The full kcal burned in each workout is added on top of the normal day,
+// so the number added matches the kcal shown against each entry.
 export const EVEN_BAND = 100; // within ±100 kcal reads as even: logs and estimates are not more exact than that
 export function workoutExtra(workouts) {
   let gross = 0, extra = 0;
   for (const w of workouts || []) {
     const k = +w?.kcal; if (!(k > 0)) continue;
     const met = +w.met > 1 ? +w.met : 5;
-    gross += k; extra += k * (1 - 1 / met);
+    gross += k; extra += k;
   }
   return { gross: Math.round(gross), extra: Math.round(extra) };
 }
