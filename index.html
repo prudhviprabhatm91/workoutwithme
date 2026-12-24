@@ -687,7 +687,7 @@ body.pglock{overflow:hidden}
 .sfields{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:6px 0}.sfield{display:flex;flex-direction:column;gap:4px;font-size:13px;color:var(--mute)}.sfield.mine span::after{content:" · yours";color:var(--acc)}
 #fSuppUL:empty{display:none}
 .myrow{display:flex;gap:8px;align-items:stretch;margin-top:6px}.myrow input{flex:1}.myrow .b{min-height:48px;padding:8px 14px}
-.myings{list-style:none;margin:8px 0;padding:0}.myings li{margin:6px 0}.myings .ingrow{display:flex;align-items:center;gap:8px}.myings .ingk{display:block;font-size:13px;color:var(--mute,#9aa3ad);margin:2px 0 0 4px}.myings select{flex:1;min-width:0}.myings input{width:76px;flex:none}
+.myings{list-style:none;margin:8px 0;padding:0}.myings li{margin:6px 0}.myings .ingrow{display:flex;align-items:center;gap:8px}.myings .ingk{display:block;font-size:13px;color:var(--mute,#9aa3ad);margin:2px 0 0 4px}.myings .ingpick{flex:1;min-width:0;display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:52px;padding:12px 14px;background:var(--s2);color:var(--ink);border:1px solid var(--line);border-radius:14px;font:500 16px Inter,sans-serif;text-align:left;cursor:pointer}.myings .ingpick b{font-weight:500;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.myings .ingpick svg{width:14px;height:14px;flex:none;stroke:var(--mute);transition:transform .15s}.myings .ingpick[aria-expanded=true]{border-color:var(--acc)}.myings .ingpick[aria-expanded=true] svg{transform:rotate(180deg);stroke:var(--acc)}.ingpanel{margin:8px 0 4px;padding:10px;background:var(--s1);border:1px solid var(--line);border-radius:14px}.ingpanel input{min-height:44px;margin:0 0 8px}.inglist{max-height:min(260px,40vh);overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch}.inglist button{display:block;width:100%;text-align:left;background:none;border:0;border-bottom:1px solid var(--line);color:var(--ink);font:500 15px Inter,sans-serif;padding:12px 6px;min-height:44px;cursor:pointer}.inglist button:last-child{border-bottom:0}.inglist button[aria-selected]{color:var(--acc);font-weight:700}.inglist button:hover{background:var(--s2)}.myings input{width:76px;flex:none}
 .estbox{background:rgba(198,244,50,.07);border:1px solid rgba(198,244,50,.3);border-radius:14px;padding:10px 12px;font-size:14px;margin:10px 0}
 .mygrid{display:grid;grid-template-columns:1fr 1fr;gap:8px}.mygrid label{display:flex;flex-direction:column;gap:4px;font-size:13px;color:var(--mute)}
 details.wlog{margin:10px 0 0}details.wlog summary{font-size:14px;color:var(--mute)}.wlist{list-style:none;margin:0;padding:0}.wlist li{display:flex;justify-content:space-between;align-items:center;gap:8px;border-top:1px solid var(--line);font-size:14px}
@@ -1196,6 +1196,10 @@ details.wlog{margin:10px 0 0}details.wlog summary{font-size:14px;color:var(--mut
   <details class="card notwiz" id="creditCard"><summary><h3 style="display:inline">Food photo credits</h3></summary>
     <p class="small">Food photos are freely licensed photos from Wikimedia Commons (public domain, CC0, CC BY or CC BY-SA), cropped square and made smaller. Thank you to the photographers below. Tap a name to see the original and its licence.</p>
     <ol class="credits" id="creditList"></ol>
+  </details>
+  <details class="card notwiz" id="dataCredits"><summary><h3 style="display:inline">Food and exercise data</h3></summary>
+    <p class="small">Foods marked "Indian recipe databank" come from the Indian Nutrient Databank (INDB), published in Current Developments in Nutrition (2024), <a href="https://github.com/lindsayjaacks/Indian-Nutrient-Databank-INDB-" target="_blank" rel="noopener noreferrer">INDB on GitHub</a>. Values are per serving, worked out from its per 100 g figures.</p>
+    <p class="small">Extra exercises in the manual log come from <a href="https://github.com/yuhonas/free-exercise-db" target="_blank" rel="noopener noreferrer">free-exercise-db</a>, released into the public domain. Its photos are not used.</p>
   </details>
   <p class="note notwiz">Kept only in this browser on this phone, never sent anywhere. Body mass index can't tell muscle from fat. Waist divided by height is a better sign of belly fat: under 0.5 is the usual healthy mark.</p>
 </section>
@@ -3008,7 +3012,7 @@ const exSel = $('exercise');
 const EX_LEVEL = { hack: 1, brdl: 1, thrust: 1, bench: 1, bincline: 1, bohp: 1, brow: 1, bcurl: 1, preacher: 1, skull: 1, uprightrow: 1, rdl: 1, sldl: 1, lunge: 1, bulgarian: 1, walklunge: 1, swing: 1, dbfly: 1, invrow: 1, pushup: 1, crossover: 1, straightarm: 1, woodchop: 1, ccrunch: 1, cohext: 1, legraise: 1, twist: 1, climber: 1, sideplank: 1, jacks: 1, frontraise: 1, bandgm: 1,
   backsquat: 2, frontsquat: 2, deadlift: 2, goodmorning: 2, tbar: 2, pullup: 2, dips: 2, thruster: 2, burpee: 2 };
 Object.assign(EX_LEVEL, {"smithsquat": 1, "pendsquat": 1, "torsorot": 1, "smithhipthrust": 1, "stairmill": 1, "airbike": 1, "skierg": 1, "ckneelpull": 1, "cbehind": 1, "cupright": 1, "crdl": 1, "cstandpress": 1, "cyraise": 1, "boxsquat": 1, "sumodl": 2, "rackpull": 1, "brevlunge": 2, "bsplitsq": 1, "bdecline": 1, "bclose": 1, "bfloor": 1, "pendlay": 2, "pushpress": 2, "bcalf": 1, "powerclean": 2, "hangclean": 2, "brollout": 2, "pausesq": 2, "zercher": 2, "curtsy": 1, "sidelunge": 1, "dbdecline": 1, "dbpullover": 1, "arnold": 1, "dbupright": 1, "renegade": 2, "dbrow2": 1, "inccurl": 1, "spidercurl": 1, "zottman": 1, "dbskull": 1, "dbwood": 1, "dbsnatch": 2, "dbcleanpress": 2, "kbclean": 1, "kbpress": 1, "tgu": 2, "windmill": 2, "kbswing1": 1, "waiter": 1, "dbfrontsquat": 1, "dbtatepress": 1, "jumpsquat": 1, "jumplunge": 2, "pistol": 2, "sissy": 2, "cossack": 1, "slbridge": 1, "nordic": 2, "slidecurl": 1, "diamond": 1, "declinepush": 1, "pikepush": 1, "hspu": 2, "archer": 2, "clappush": 2, "negpull": 1, "scappull": 1, "hollow": 1, "vup": 2, "flutter": 1, "shtap": 1, "updown": 1, "copenhagen": 2, "revplank": 1, "skater": 1, "rope": 1, "bearcrawl": 1, "crabwalk": 1, "bandpushup": 1, "frogstr": 1, "ninety": 1});
-const exLevel = id => LEVELS[EX_LEVEL[id] || 0];
+const exLevel = id => { if (!/^fx_/.test(id)) return LEVELS[EX_LEVEL[id] || 0]; const e = EXERCISES.find(x => x.id === id) || (MORE_EX || []).find(x => x.id === id); return LEVELS[({ intermediate: 1, expert: 2 })[e && e.level] || 0]; }; // open-list moves keep the level the list gives
 const PARTS = [['all', 'Any body part'], ['chest', 'Chest'], ['back', 'Back'], ['shoulders', 'Shoulders'], ['biceps', 'Biceps'], ['triceps', 'Triceps'], ['forearms', 'Forearms and grip'], ['core', 'Abs and core'], ['lowback', 'Lower back'], ['glutes', 'Glutes'], ['quads', 'Front of thighs'], ['hams', 'Hamstrings'], ['calves', 'Calves and shins'], ['hips', 'Hips and inner thighs'], ['neck', 'Neck'], ['full', 'Full body'], ['cardio', 'Cardio']];
 const PART_WORDS = { chest: 'chest pecs', back: 'back lats upper back traps posture', shoulders: 'shoulders delts', biceps: 'biceps arms', triceps: 'triceps arms', forearms: 'forearms grip wrists', core: 'abs core belly stomach tummy obliques waist six pack', lowback: 'lower back spine', glutes: 'glutes butt bum hips', quads: 'quads thighs legs knees', hams: 'hamstrings back of thigh legs', calves: 'calves shins ankles legs', hips: 'hips inner thighs adductors groin', neck: 'neck traps', full: 'full body', cardio: 'cardio heart lungs stamina fat burn' };
 const partName = k => (PARTS.find(p => p[0] === k) || [, k])[1];
@@ -3311,8 +3315,121 @@ function streakWords(name, s, daily = false) {
 }
 // </core:supplement>
 const exWords = e => (e.name + ' ' + e.g + ' ' + (e.m || []).map(k => PART_WORDS[k] || k).join(' ')).toLowerCase();
+// <core:extra>
+// Extra open datasets that load only when needed (Indian Nutrient Databank recipes, free-exercise-db),
+// so the app stays light. A food or exercise someone actually logs is copied into their own saved list,
+// so that day's log keeps its name and numbers even offline and even if the data file changes later.
+// Pure: no DOM, no storage, no fetch. The page does the loading and saving.
+
+const EXTRA_FOOD_GROUP = 'More foods';
+const EXTRA_SOURCES = {
+  indb: 'Indian Nutrient Databank (INDB), Current Developments in Nutrition, 2024',
+  fedb: 'free-exercise-db (public domain)',
+};
+
+const xNum = (v, lo, hi) => { const n = +v; return Number.isFinite(n) && n >= lo && n <= hi ? n : null; };
+const xTxt = (v, n) => String(v == null ? '' : v).replace(/[\u0000-\u001F\u007F<>]/g, '').replace(/\s+/g, ' ').trim().slice(0, n);
+const xIdOk = id => typeof id === 'string' && /^[a-z]{2}_[a-z0-9_]{1,48}$/.test(id);
+const xKey = s => String(s || '').toLowerCase().normalize('NFKD').replace(/[\u0300-\u036f]/g, '').replace(/\([^)]*\)/g, ' ').replace(/[^a-z0-9]+/g, ' ').trim();
+
+// one food object from a data row or a saved copy; null if anything looks wrong
+function cleanExtraFood(x, src) {
+  if (!x || !xIdOk(x.id)) return null;
+  const name = xTxt(x.name, 80), serving = xTxt(x.serving, 40) || '1 serving';
+  const g = xNum(x.g, 1, 2000), kcal = xNum(x.kcal, 0, 4000), p = xNum(x.p, 0, 400), c = xNum(x.c, 0, 800), f = xNum(x.f, 0, 400), fib = xNum(x.fib, 0, 200);
+  if (!name || g == null || kcal == null || p == null || c == null || f == null) return null;
+  return { id: x.id, name, serving, g, kcal, p, c, f, fib: fib || 0, grp: EXTRA_FOOD_GROUP, oil: false, extra: true, src: xTxt(x.src || src, 12) };
+}
+
+// data file { v, fields, foods: [[id, name, serving, g, kcal, p, c, f, fib], ...] } -> food objects
+// Foods whose name is already in the app's own list are left out, so the app's checked entries win.
+function parseExtraFoods(json, src, existing = []) {
+  if (!json || json.v !== 1 || !Array.isArray(json.foods)) return [];
+  const have = new Set();
+  for (const f of existing) { if (f && f.name) have.add(xKey(f.name)); for (const a of String(f && f.alias || '').split(/\s{2,}|,/)) if (a.trim().includes(' ')) have.add(xKey(a)); }
+  const out = [], seen = new Set();
+  for (const r of json.foods) {
+    if (!Array.isArray(r)) continue;
+    const [id, name, serving, g, kcal, p, c, f, fib] = r;
+    const o = cleanExtraFood({ id, name, serving, g, kcal, p, c, f, fib, src }, src);
+    if (!o || seen.has(o.id)) continue;
+    const k = xKey(o.name); if (!k || have.has(k)) continue;
+    seen.add(o.id); have.add(k); out.push(o);
+  }
+  return out;
+}
+
+// local results first (the app's own foods), then extra ones, without repeats
+function mergeResults(local, extra, max = 60) {
+  const ids = new Set(local.map(f => f.id)), out = [...local];
+  for (const f of extra) { if (out.length >= max) break; if (!ids.has(f.id)) { ids.add(f.id); out.push(f); } }
+  return out;
+}
+
+// ---- the person's saved copies (localStorage key fc.extraFoods) ----
+// shape v1: { v: 1, foods: [food, ...] }. Older or broken values become an empty v1 list; nothing else is touched.
+const ADOPT_MAX = 400;
+function migrateAdopted(raw) {
+  const list = raw && raw.v === 1 && Array.isArray(raw.foods) ? raw.foods : Array.isArray(raw) ? raw : [];
+  const out = [], seen = new Set();
+  for (const x of list) { const o = cleanExtraFood(x, x && x.src); if (o && !seen.has(o.id)) { seen.add(o.id); out.push(o); } }
+  return { v: 1, foods: out.slice(-ADOPT_MAX) };
+}
+// add (or refresh) one food; the oldest copies that today's or past logs no longer use go first when full
+function adoptFood(store, food, inUse = new Set()) {
+  const s = migrateAdopted(store), o = cleanExtraFood(food, food && food.src);
+  if (!o) return s;
+  const foods = s.foods.filter(x => x.id !== o.id); foods.push(o);
+  while (foods.length > ADOPT_MAX) { const i = foods.findIndex(x => !inUse.has(x.id)); foods.splice(i < 0 ? 0 : i, 1); }
+  return { v: 1, foods };
+}
+
+// ---- exercises ----
+const X_PART_KEYS = new Set(['chest', 'back', 'shoulders', 'biceps', 'triceps', 'forearms', 'core', 'lowback', 'glutes', 'quads', 'hams', 'calves', 'hips', 'neck', 'cardio']);
+function cleanExtraEx(x) {
+  if (!x || !xIdOk(x.id)) return null;
+  const name = xTxt(x.name, 70); if (!name) return null;
+  const g = xTxt(x.g, 40) || 'Home, no equipment', kind = x.kind === 't' || x.kind === 'm' ? x.kind : 'r';
+  const m = (Array.isArray(x.m) ? x.m : []).filter(k => X_PART_KEYS.has(k)).slice(0, 6);
+  const steps = (Array.isArray(x.steps) ? x.steps : []).map(s => xTxt(s, 400)).filter(Boolean).slice(0, 8);
+  const o = { id: x.id, name, g, m, steps, equipment: xTxt(x.equipment, 30), level: xTxt(x.level, 20), more: true };
+  if (kind === 't') o.timed = true;
+  if (kind === 'm') { o.timed = true; o.mins = true; o.met = 7; }
+  return o;
+}
+// data file { v, ex: [[id, name, g, kind, equipment, level, m, steps], ...] }; names the app already has are left out
+function parseExtraEx(json, existing = []) {
+  if (!json || json.v !== 1 || !Array.isArray(json.ex)) return [];
+  const have = new Set(existing.map(e => xKey(e && e.name))), out = [], seen = new Set();
+  for (const r of json.ex) {
+    if (!Array.isArray(r)) continue;
+    const [id, name, g, kind, equipment, level, m, steps] = r;
+    const o = cleanExtraEx({ id, name, g, kind, equipment, level, m, steps });
+    if (!o || seen.has(o.id) || have.has(xKey(o.name))) continue;
+    seen.add(o.id); have.add(xKey(o.name)); out.push(o);
+  }
+  return out;
+}
+function migrateAdoptedEx(raw) {
+  const list = raw && raw.v === 1 && Array.isArray(raw.ex) ? raw.ex : [];
+  const out = [], seen = new Set();
+  for (const x of list) { const o = cleanExtraEx(x && { ...x, kind: x.mins ? 'm' : x.timed ? 't' : 'r' }); if (o && !seen.has(o.id)) { seen.add(o.id); out.push(o); } }
+  return { v: 1, ex: out.slice(-ADOPT_MAX) };
+}
+function adoptEx(store, ex) {
+  const s = migrateAdoptedEx(store), o = cleanExtraEx(ex && { ...ex, kind: ex.mins ? 'm' : ex.timed ? 't' : 'r' });
+  if (!o) return s;
+  const list = s.ex.filter(x => x.id !== o.id); list.push(o);
+  return { v: 1, ex: list.slice(-ADOPT_MAX) };
+}
+// </core:extra>
+// the open food and exercise lists load on demand; exercises saved from them go back in before the picker is built
+let MORE_FOODS = null, moreFoodsP = null, MORE_EX = null, moreExP = null;
+const MORE_CACHE = new WeakMap(); // the open lists never change once loaded, so their prepared names are kept
+const exFromSaved = e => ({ ...e, view: 'any', care: {}, ...(e.timed ? {} : { auto: true }), fit: (e.timed && !e.mins ? 'Hold steady. ' : e.mins ? '' : 'Reps are counted by the auto-detect camera. ') + (e.steps || []).join(' ') });
+for (const e of migrateAdoptedEx(store.get('fc.extraEx')).ex) if (!EXERCISES.some(x => x.id === e.id)) EXERCISES.push(exFromSaved(e));
 const EX_FIELDS = e => [[e.name, 1], [exWords(e), 0.6]];
-const findEx = (list, q) => search(list, q, EX_FIELDS);
+const findEx = (list, q, cache) => search(list, q, EX_FIELDS, cache ? { cache } : {});
 // The moves that work each body part most directly, best first. A body-part filter lists these at the top
 // so the first pick is a main mover for that part, not a move where it only helps (leg press for glutes).
 const PART_LEAD = {
@@ -3375,7 +3492,7 @@ function buildList(pickFirst) {
   const q = $('exFind').value.trim().toLowerCase(), cur = exSel.value || store.get('fc.ex') || 'goblet';
   const actQ = ACT_WORDS.test(q); $('exActHint').hidden = !actQ;
   const hits = q ? new Set(findEx(EXERCISES, q)) : null;
-  const match = e => e.id === 'auto' || ((exCat === 'All' || e.g === exCat) && (exPart === 'all' || (e.m || []).includes(exPart)) && (!hits || hits.has(e)));
+  const match = e => e.id === 'auto' || (!e.more && (exCat === 'All' || e.g === exCat) && (exPart === 'all' || (e.m || []).includes(exPart)) && (!hits || hits.has(e)));
   exSel.textContent = '';
   const add = (parent, e) => { const o = document.createElement('option'); o.value = e.id; o.textContent = e.name; parent.append(o); };
   add(exSel, EXERCISES[0]);
@@ -3396,9 +3513,18 @@ function buildList(pickFirst) {
     list.forEach(e => add(og, e)); exSel.append(og);
     first = first || list[0].id;
   }
+  // the open exercise list: every strength move and hold, counted by the auto-detect camera; cardio goes to the log without the camera
+  const extra = trainExtraPool(), xHits = q ? new Set(findEx(extra, q, MORE_CACHE)) : null;
+  const xm = e => (exCat === 'All' || e.g === exCat) && (exPart === 'all' || (e.m || []).includes(exPart)) && (!xHits || xHits.has(e));
+  const xs = extra.filter(xm).sort((a, b) => (exPart === 'all' ? 0 : (a.m || []).indexOf(exPart) - (b.m || []).indexOf(exPart)) || (xHits ? 0 : a.name.localeCompare(b.name)));
+  if (xs.length) {
+    const og = document.createElement('optgroup'); og.label = `More exercises, open list (${xs.length})`;
+    xs.forEach(e => add(og, e)); exSel.append(og); first = first || xs[0].id;
+  }
+  if (!MORE_EX && (q || $('exDDBody')?.hidden === false)) loadMoreEx().then(l => { if (l.length) { buildList(false); ddSync(); } });
   const dym = $('exDym'); dym.textContent = ''; dym.hidden = true;
   if (q && !first && !actQ) {
-    const pool = EXERCISES.filter(e => e.id !== 'auto' && (exCat === 'All' || e.g === exCat));
+    const pool = EXERCISES.filter(e => e.id !== 'auto' && !e.more && (exCat === 'All' || e.g === exCat));
     dym.append(dymLine(suggest(pool, q, EX_FIELDS, 3), e => { $('exFind').value = e.name; buildList(true); }, exCat === 'All' ? 'No exercise matches that. Try a shorter word, like squat or press.' : `No ${exCat.toLowerCase()} exercise matches that. Try All, or a shorter word.`)); dym.hidden = false;
   }
   if (actQ && !first) { add(exSel, EXERCISES.find(e => e.id === cur) || EXERCISES[0]); exSel.selectedIndex = exSel.options.length - 1; return; } // an activity word with no camera match: keep the exercise you had
@@ -3422,7 +3548,7 @@ function showFit() {
   $('countLabel').textContent = e.timed ? 'seconds' : 'reps';
   if (self.__luReady) renderLineup();
 }
-exSel.addEventListener('change', () => { store.set('fc.ex', exSel.value); showFit(); resetSet(); });
+exSel.addEventListener('change', () => { adoptExPick(exSel.value); store.set('fc.ex', exSel.value); showFit(); resetSet(); });
 showFit();
 
 const video = $('video'), cv = $('overlay'), ctx = cv.getContext('2d');
@@ -4114,7 +4240,7 @@ FOODS.forEach(f => { f.alias = FOOD_ALIAS[f.id] || ''; });
 const FOOD_FIELDS = f => [[f.name, 1], [f.alias, 0.9], [f.grp, 0.6]];
 // "6 almonds" or "100 g paneer": when the whole text finds nothing, search the name without the amount
 const foodQ = q => { const a = amountOf(q); return a.qty != null && a.q ? a.q : q; };
-const findFoods = (list, q) => { const r = search(list, q, FOOD_FIELDS); return r.length ? r : foodQ(q) !== q ? search(list, foodQ(q), FOOD_FIELDS) : r; };
+const findFoods = (list, q, cache) => { const o = cache ? { cache } : {}, r = search(list, q, FOOD_FIELDS, o); return r.length ? r : foodQ(q) !== q ? search(list, foodQ(q), FOOD_FIELDS, o) : r; };
 const didYouMean = (list, q, fields = FOOD_FIELDS) => suggest(list, foodQ(q), fields, 3);
 // "Did you mean" line: each suggestion is a button that fills the search box
 function dymLine(sugs, pick, none) {
@@ -4124,7 +4250,7 @@ function dymLine(sugs, pick, none) {
   sugs.forEach((x, i) => { const b = document.createElement('button'); b.type = 'button'; b.className = 'linkish'; b.textContent = x.name; b.addEventListener('click', () => pick(x)); p.append(b, i < sugs.length - 2 ? ', ' : i === sugs.length - 2 ? ' or ' : '?'); });
   return p;
 }
-let FOOD_GROUPS = [...new Set(FOODS.map(f => f.grp))];
+let FOOD_GROUPS = [...new Set(FOODS.filter(f => !f.extra).map(f => f.grp))];
 const RECOG = FOODS.filter(f => f.grp !== 'Supplements'); // the foods the photo recogniser chooses from
 const food = id => FOODS.find(f => f.id === id);
 const todayKey = () => new Date().toDateString();
@@ -4573,8 +4699,9 @@ function renderNuGuide() {
 // Freely licensed photos from Wikimedia Commons, cropped and saved small in img/food. img/credits.json lists who took each one and its licence.
 let FOOD_PICS = {};
 const PIC_HIDE = new Set(['papad', 'papaya', 'palak', 'paneer', 'vegbiryani']); // wrong subject, being replaced
-const isNonVeg = f => f.grp === 'Chicken, meat, fish' || f.grp === 'Eggs' || /chicken|mutton|keema|fish|prawn|salmon|tuna|egg|omelette|bhurji|tandoori|shawarma/.test(f.id);
-const isEggDish = f => /^egg|omelette|bhurji/.test(f.id);
+const NONVEG_WORDS = /chicken|mutton|keema|fish|prawn|shrimp|salmon|tuna|sardine|crab|lobster|squid|\begg(?!less)|omelet|bhurji|\banda\b|tandoori|shawarma|\bmeat|lamb|goat|beef|pork|\bham\b|bacon|sausage|turkey|machli|murg|gosht/i;
+const isNonVeg = f => f.grp === 'Chicken, meat, fish' || f.grp === 'Eggs' || /chicken|mutton|keema|fish|prawn|salmon|tuna|egg|omelette|bhurji|tandoori|shawarma/.test(f.id) || (!!f.extra && NONVEG_WORDS.test(f.name));
+const isEggDish = f => /^egg|omelette|bhurji/.test(f.id) || (!!f.extra && /\begg(?!less)|omelet|\banda\b|bhurji/i.test(f.name) && !/chicken|mutton|keema|fish|prawn|meat|lamb|beef|pork|bacon|sausage|turkey/i.test(f.name));
 function vegDot(f) {
   const s = document.createElement('span'), nv = isNonVeg(f), egg = nv && isEggDish(f);
   s.className = 'vdot ' + (egg ? 'egg' : nv ? 'nv' : 'v'); s.setAttribute('role', 'img'); s.setAttribute('aria-label', egg ? 'Has egg' : nv ? 'Non-veg' : 'Veg'); s.title = s.getAttribute('aria-label');
@@ -4600,7 +4727,7 @@ function renderGood(f) {
 }
 // a school-chart style grid of the foods richest in one nutrient
 const RICH_SKIP = new Set(['skimmilk', 'fullmilk', 'wheymilk', 'boiledchicken', 'teanosugar', 'lowfatpaneer', 'hungcurd', 'phulka', 'dalfry', 'eggwhite', 'friedegg', 'butter', 'ghee', 'oil', 'beer', 'wine', 'whisky', 'cola', 'dietcola']);
-const RICH_GROUPS_SKIP = new Set(['Sweets', 'Snacks']);
+const RICH_GROUPS_SKIP = new Set(['Sweets', 'Snacks', 'More foods']);
 function richFoods(n, t, pref, count = 9) {
   const ok = f => pref === 'Veg' ? !isNonVeg(f) : pref === 'Eggs' ? (!isNonVeg(f) || isEggDish(f)) : true;
   return FOODS.filter(f => !RICH_SKIP.has(f.id) && !RICH_GROUPS_SKIP.has(f.grp) && ok(f)).map(f => {
@@ -4876,10 +5003,171 @@ $('fAdd').addEventListener('click', () => {
   if (!$('fScan').hidden && $('fGuesses').children.length) { if (scanEmb && !scanNoSave) libSave(added, scanEmb, foodPhoto); scanAdded.add(added.id); document.querySelectorAll(`#fGuesses .gchip[data-id="${added.id}"]`).forEach(scanMark); $('fStatus').textContent = 'Added. Add another part of this meal, or tap Done.'; }
   else { foodPhoto = null; $('fStatus').textContent = `Added ${added.name} to today.`; }
 });
-const GROUP_ICON = { 'South Indian breakfast': '🥞', 'North Indian breakfast': '🫓', 'Breakfast and cereals': '🥣', 'Rice dishes': '🍚', 'Breads': '🍞', 'Dals and curries': '🍛', 'Chicken, meat, fish': '🍗', 'Eggs': '🥚', 'Dairy and protein': '🥛', 'Vegetables': '🥦', 'Fruit': '🍎', 'Nuts and seeds': '🥜', 'Snacks': '🥨', 'Sweets': '🍮', 'Drinks': '🥤', 'Extras': '🧂' };
-Object.assign(GROUP_ICON, { 'Soups, salads and bowls': '🥣', Supplements: '💊', 'My foods': '⭐' });
-const ICON_WORDS = [[/chutney|pickle/i, '🫙'], [/fish|prawn|shrimp/i, '🐟'], [/mutton|lamb|keema/i, '🍖'], [/chicken/i, '🍗'], [/egg|omelette|bhurji/i, '🥚'], [/paneer|cheese|tofu/i, '🧀'], [/banana/i, '🍌'], [/apple/i, '🍎'], [/mango/i, '🥭'], [/orange|mosambi/i, '🍊'], [/grape/i, '🍇'], [/watermelon/i, '🍉'], [/pineapple/i, '🍍'], [/guava|pear/i, '🍐'], [/coconut/i, '🥥'], [/coffee/i, '☕'], [/\btea\b|chai/i, '🍵'], [/juice/i, '🧃'], [/beer|wine|whisky|alcohol/i, '🍺'], [/curd|yogurt|lassi|buttermilk|raita/i, '🥛'], [/milk|whey|shake/i, '🥛'], [/biryani|rice|pulao|khichdi/i, '🍚'], [/roti|chapati|phulka|paratha|naan|puri|bhatura/i, '🫓'], [/bread|toast|sandwich/i, '🍞'], [/oats|muesli|cornflakes|poha/i, '🥣'], [/salad/i, '🥗'], [/soup|rasam|sambar/i, '🍲'], [/almond|peanut|cashew|walnut|nut/i, '🥜'], [/chocolate/i, '🍫'], [/cake|pastry/i, '🍰'], [/ice cream|kulfi/i, '🍨'], [/pizza/i, '🍕'], [/burger/i, '🍔'], [/fries|chips/i, '🍟'], [/samosa|momo|dumpling/i, '🥟'], [/biscuit|cookie/i, '🍪'], [/dosa|uttapam|pesarattu|appam|chilla/i, '🥞'], [/idli|mudde|puttu|idiyappam|dhokla/i, '🍙'], [/vada|bonda|kachori|pakora/i, '🧆'], [/upma|pongal|khichdi|halwa|kheer|payasam/i, '🥣'], [/chutney|pickle/i, '🫙']];
-const foodIcon = f => (ICON_WORDS.find(([r]) => r.test(f.name)) || [0, GROUP_ICON[f.grp] || '🍽️'])[1];
+// <core:foodicon>
+// The small picture beside a food that has no photo of its own.
+// Rule: a food gets an emoji only when the emoji shows that food (or its kind, like a curry bowl or a cup).
+// Anything else gets the plain plate, never another food's picture (tea once showed an apple this way).
+// Pure: no DOM, so the phone app can reuse it.
+
+// Category chips on the food screen (a category, not a single food, so a typical picture is fine there)
+const FOOD_GROUP_ICON = {
+  'South Indian breakfast': '🥞', 'North Indian breakfast': '🫓', 'Breakfast and cereals': '🥣', 'Rice dishes': '🍚', Breads: '🍞',
+  'Dals and curries': '🍛', 'Chicken, meat, fish': '🍗', Eggs: '🥚', 'Dairy and protein': '🥛', Vegetables: '🥦', Fruit: '🍎',
+  'Nuts and seeds': '🥜', Snacks: '🥨', Sweets: '🍮', Drinks: '🥤', Extras: '🧂', 'Soups, salads and bowls': '🥣', Supplements: '💊',
+  'My foods': '⭐', 'More foods': '🍽️',
+};
+
+// A food with no word match falls back to its group only where the group's picture fits every food in it.
+// Fruit (an apple), Vegetables (broccoli), Snacks (a pretzel) and Sweets (a pudding) don't, so they get the plate.
+const GROUP_FALLBACK_OK = new Set(['Rice dishes', 'Dals and curries', 'Eggs', 'Dairy and protein', 'Drinks', 'Soups, salads and bowls', 'Supplements', 'My foods', 'Breakfast and cereals']);
+const PLATE = '🍽️';
+
+// Checked in order, first match wins. Specific names come before general ones (pineapple before apple).
+const FOOD_ICON_WORDS = [
+  [/\b(custard|sugar|wood|rose|star|cashew) apple\b|sitaphal|seethaphal|sharifa|\bbael\b/i, PLATE],
+  [/gulab jamun|rasgulla|rasmalai|jalebi|laddu|ladoo|barfi|mithai|peda|sandesh/i, '🍬'],
+  [/chutney|pickle|achar|\bjam\b|marmalade/i, '🫙'],
+  [/pineapple|ananas/i, '🍍'],
+  [/\bapples?\b|\bseb\b/i, '🍎'],
+  [/\bpears?\b|nashpati/i, '🍐'],
+  [/banana|plantain|\bkela\b/i, '🍌'],
+  [/watermelon|tarbooj/i, '🍉'],
+  [/muskmelon|cantaloupe|honeydew|\bmelon\b|kharbuja/i, '🍈'],
+  [/mango|\baam\b/i, '🥭'],
+  [/orange|mosambi|tangerine|mandarin|clementine|santra/i, '🍊'],
+  [/grape|raisin|kishmish/i, '🍇'],
+  [/strawberr/i, '🍓'],
+  [/blueberr|blackberr|jamun/i, '🫐'],
+  [/\bplums?\b|aloo bukhara|prune/i, PLATE],
+  [/cherr/i, '🍒'],
+  [/peach|apricot|nectarine/i, '🍑'],
+  [/kiwi/i, '🥝'],
+  [/avocado/i, '🥑'],
+  [/olive/i, '🫒'],
+  [/fish|prawn|shrimp|salmon|tuna|sardine|mackerel|crab|lobster|squid|seafood/i, '🐟'],
+  [/mutton|lamb|goat|keema|beef|steak|pork|\bham\b|bacon|sausage/i, '🍖'],
+  [/chicken|turkey/i, '🍗'],
+  [/\beggs?\b|omelet|bhurji|\banda\b/i, '🥚'],
+  [/paneer|cheese|tofu/i, '🧀'],
+  [/coffee|espresso|\blatte\b|cappuccino/i, '☕'],
+  [/\btea\b|\bchai\b|green tea/i, '🍵'],
+  [/juice|smoothie/i, '🧃'],
+  [/wine/i, '🍷'],
+  [/beer|whisky|whiskey|vodka|\brum\b|\bgin\b|alcohol|cocktail/i, '🍺'],
+  [/curd|yogh?urt|\blassi\b|buttermilk|chaas|raita|\bdahi\b/i, '🥛'],
+  [/milk|whey|shake/i, '🥛'],
+  [/peanut|almond|cashew|walnut|pistachio|hazelnut|\bnuts?\b|badam/i, '🥜'],
+  [/honey/i, '🍯'],
+  [/butter\b(?! chicken)|\bghee\b/i, '🧈'],
+  [/biryani|\brice\b|pulao|pilaf|khichdi|risotto/i, '🍚'],
+  [/noodle|ramen|chow ?mein|maggi|\bpho\b/i, '🍜'],
+  [/pasta|spaghetti|macaroni|lasagn|penne/i, '🍝'],
+  [/pizza/i, '🍕'],
+  [/burger/i, '🍔'],
+  [/hot ?dog/i, '🌭'],
+  [/taco|burrito|wrap|frankie|shawarma|kathi roll/i, '🌯'],
+  [/sushi/i, '🍣'],
+  [/roti|chapati|phulka|paratha|naan|puri|poori|bhatura|kulcha|tortilla/i, '🫓'],
+  [/croissant/i, '🥐'],
+  [/bread|toast|sandwich|\bpav\b|\bbun\b|bagel/i, '🍞'],
+  [/pancake|waffle|dosa|uttapam|pesarattu|appam|chilla|cheela/i, '🥞'],
+  [/oats|oatmeal|porridge|muesli|cornflakes|cereal|granola|poha|upma|pongal|daliya/i, '🥣'],
+  [/salad/i, '🥗'],
+  [/soup|rasam|sambar|stew|broth/i, '🍲'],
+  [/curry|\bdal\b|daal|rajma|chole|chana masala|korma|masala\b/i, '🍛'],
+  [/chocolate|cocoa/i, '🍫'],
+  [/cake|pastry|muffin|brownie/i, '🍰'],
+  [/ice ?cream|kulfi|gelato/i, '🍨'],
+  [/fries|chips|crisps/i, '🍟'],
+  [/popcorn/i, '🍿'],
+  [/samosa|momo|dumpling|gyoza/i, '🥟'],
+  [/biscuit|cookie/i, '🍪'],
+  [/donut|doughnut/i, '🍩'],
+  [/\bpie\b/i, '🥧'],
+  [/idli|mudde|puttu|idiyappam|dhokla/i, '🍙'],
+  [/vada|bonda|kachori|pakora|bhajji|bhaji|falafel/i, '🧆'],
+  [/halwa|kheer|payasam|pudding|custard/i, '🍮'],
+  [/candy|toffee|\bsweets\b/i, '🍬'],
+  [/\bcorn\b|bhutta|maize/i, '🌽'],
+  [/sweet potato|shakarkand/i, '🍠'],
+  [/potato|\baloo\b/i, '🥔'],
+  [/carrot|gajar/i, '🥕'],
+  [/broccoli/i, '🥦'],
+  [/cucumber|kheera/i, '🥒'],
+  [/mushroom/i, '🍄'],
+  [/onion|pyaz/i, '🧅'],
+  [/garlic|lahsun/i, '🧄'],
+  [/capsicum|bell pepper|chilli|chili/i, '🫑'],
+  [/brinjal|eggplant|aubergine|baingan/i, '🍆'],
+  [/spinach|palak|lettuce|cabbage|\bkale\b|\bmethi\b|\bgreens\b/i, '🥬'],
+  [/lemon|\blimes?\b|nimbu/i, '🍋'],
+  [/coconut|nariyal/i, '🥥'],
+  [/tomato|tamatar/i, '🍅'],
+  [/\bsalt\b/i, '🧂'],
+];
+
+// food: { name, grp, alias }. Returns an emoji string.
+function foodIconOf(food) {
+  if (!food) return PLATE;
+  const name = String(food.name || '');
+  for (const [re, ic] of FOOD_ICON_WORDS) if (re.test(name)) return ic;
+  const g = food.grp;
+  return GROUP_FALLBACK_OK.has(g) && FOOD_GROUP_ICON[g] ? FOOD_GROUP_ICON[g] : PLATE;
+}
+// </core:foodicon>
+const GROUP_ICON = FOOD_GROUP_ICON;
+const foodIcon = f => foodIconOf(f);
+// ---------- more foods and exercises from open datasets ----------
+// The files in data/ load only when a search needs them, so opening the app stays fast. Anything a person picks
+// is copied into their own saved list (fc.extraFoods, fc.extraEx), so their logs keep working offline and later.
+const getJson = url => (window.fetch ? fetch(url) : Promise.reject(new Error('no fetch'))).then(r => { if (!r.ok) throw new Error(String(r.status)); return r.json(); });
+function loadMoreFoods() {
+  if (MORE_FOODS) return Promise.resolve(MORE_FOODS);
+  if (!moreFoodsP) moreFoodsP = getJson('data/foods-indb.json').then(j => {
+    const own = FOODS.filter(f => !f.extra), have = new Set(FOODS.map(f => f.id));
+    MORE_FOODS = parseExtraFoods(j, 'indb', own).filter(f => !have.has(f.id));
+    return MORE_FOODS;
+  }).catch(() => { moreFoodsP = null; return []; });
+  return moreFoodsP;
+}
+function loadMoreEx() {
+  if (MORE_EX) return Promise.resolve(MORE_EX);
+  if (!moreExP) moreExP = getJson('data/exercises-fedb.json').then(j => {
+    const have = new Set(EXERCISES.map(e => e.id));
+    MORE_EX = parseExtraEx(j, EXERCISES.filter(e => !e.more)).filter(e => !have.has(e.id));
+    return MORE_EX;
+  }).catch(() => { moreExP = null; return []; });
+  return moreExP;
+}
+// open-list moves for the camera: loaded ones plus any saved earlier, never cardio (that is logged by minutes)
+function trainExtraPool() {
+  const seen = new Set(), out = [];
+  for (const e of [...EXERCISES.filter(e => e.more), ...(MORE_EX || [])]) if (!e.mins && !seen.has(e.id)) { seen.add(e.id); out.push(e); }
+  return out;
+}
+// food ids used in today's log or any kept day, so a saved copy that a log needs is never dropped
+function usedFoodIds() {
+  const ids = new Set(), t = store.get('fc.food'), h = store.get('fc.foodHist') || {};
+  for (const it of (t && t.items) || []) if (it && it.id) ids.add(it.id);
+  for (const k in h) for (const it of (h[k] && h[k].items) || []) if (it && it.id) ids.add(it.id);
+  return ids;
+}
+function adoptPick(f) {
+  if (!f || !f.extra) return;
+  if (!FOODS.some(x => x.id === f.id)) FOODS.push(f);
+  try { store.set('fc.extraFoods', adoptFood(store.get('fc.extraFoods'), f, usedFoodIds())); } catch { /* storage full: it still works for this visit */ }
+}
+function adoptExPick(id) {
+  if (!id || EXERCISES.some(e => e.id === id)) return;
+  const e = (MORE_EX || []).find(x => x.id === id); if (!e) return;
+  EXERCISES.push(exFromSaved(e));
+  try { store.set('fc.extraEx', adoptEx(store.get('fc.extraEx'), e)); } catch { /* keep for this visit */ }
+}
+// copies saved earlier go back in before any log is shown
+for (const f of migrateAdopted(store.get('fc.extraFoods')).foods) if (!FOODS.some(x => x.id === f.id)) FOODS.push(f);
+// picking an exercise from the open list adds it before the log form reads the choice
+document.addEventListener('change', e => { if (e.target && e.target.id === 'manEx' && /^fx_/.test(e.target.value)) adoptExPick(e.target.value); }, true);
+const extraSrcWord = f => f.src === 'indb' ? 'Indian recipe databank' : 'open data';
 const favs = () => (store.get('fc.foodFav') || []).filter(food), recents = () => (store.get('fc.foodRecent') || []).filter(food);
 let fCat = null, fShowAll = false;
 function closeSheet() { const d = $('fSheet'); if (d.open) { if (d.close) d.close(); else d.removeAttribute('open'); self.__sheetShut = Date.now(); } }
@@ -4891,8 +5179,8 @@ function foodRow(f) {
   const b = document.createElement('button'); b.type = 'button'; b.className = 'fmain';
   b.innerHTML = '<span class="fic" aria-hidden="true"></span><span class="ft"><b></b><small></small></span><span class="fk"><b></b><small>kcal</small></span>';
   setFoodIc(b.querySelector('.fic'), f); b.querySelector('.ft b').textContent = f.name; b.querySelector('.ft b').prepend(vegDot(f));
-  b.querySelector('.ft small').textContent = `${f.serving} · ${f.p} g protein`; b.querySelector('.fk b').textContent = f.kcal;
-  b.addEventListener('click', () => { chooseFood(f.id); fAmountFromSearch(); });
+  b.querySelector('.ft small').textContent = `${f.serving} · ${f.p} g protein${f.extra ? ' · ' + extraSrcWord(f) : ''}`; b.querySelector('.fk b').textContent = f.kcal;
+  b.addEventListener('click', () => { adoptPick(f); chooseFood(f.id); fAmountFromSearch(); });
   const st = document.createElement('button'); st.type = 'button'; st.className = 'fstar'; st.innerHTML = STAR;
   const on = favs().includes(f.id); st.setAttribute('aria-pressed', on); st.setAttribute('aria-label', on ? `Remove ${f.name} from favourites` : `Add ${f.name} to favourites`);
   st.addEventListener('click', () => { const l = favs(), i = l.indexOf(f.id); if (i < 0) l.unshift(f.id); else l.splice(i, 1); store.set('fc.foodFav', l); toast(i < 0 ? 'Added to favourites' : 'Removed from favourites'); buildFoodList(); });
@@ -4906,14 +5194,21 @@ function buildFoodList() {
   cats.textContent = '';
   for (const g of groups) {
     const c = document.createElement('button'); c.type = 'button'; c.setAttribute('role', 'tab'); c.textContent = g; c.setAttribute('aria-selected', !q.length && g === fCat);
-    c.addEventListener('click', () => { fCat = g; fShowAll = g === 'Recent' || g === 'Favourites'; $('fFind').value = ''; buildFoodList(); });
+    c.addEventListener('click', () => { fCat = g; fShowAll = g === 'Favourites'; $('fFind').value = ''; buildFoodList(); });
     cats.append(c);
   }
-  const list = q.length ? findFoods(FOODS, $('fFind').value)
-    : fCat === 'Recent' ? rec.map(food) : fCat === 'Favourites' ? fav.map(food) : fit && fCat === fit.name ? FOODS.filter(fit.fits) : fCat === 'Supplements' ? SUPP_IDS.map(food).filter(Boolean) : FOODS.filter(f => f.grp === fCat);
+  let list = q.length ? findFoods(FOODS, $('fFind').value)
+    : fCat === 'Recent' ? rec.map(food) : fCat === 'Favourites' ? fav.map(food) : fit && fCat === fit.name ? FOODS.filter(f => !f.extra && fit.fits(f)) : fCat === 'Supplements' ? SUPP_IDS.map(food).filter(Boolean) : FOODS.filter(f => f.grp === fCat);
+  // the open recipe databank joins in after the app's own foods; it loads on the first search
+  let waiting = false;
+  if (q.length) {
+    if (MORE_FOODS) list = mergeResults(list, findFoods(MORE_FOODS, $('fFind').value, MORE_CACHE), 300);
+    else { waiting = true; const want = $('fFind').value; loadMoreFoods().then(() => { if ($('fFind').value === want && MORE_FOODS) buildFoodList(); }); }
+  }
   box.textContent = '';
+  if (!list.length && waiting) { const p = document.createElement('p'); p.className = 'small'; p.textContent = 'Looking in more foods…'; box.append(p); $('fMore').hidden = true; return; }
   if (!list.length) box.append(dymLine(q.length ? didYouMean(FOODS, $('fFind').value) : [], f => { $('fFind').value = f.name; fShowAll = false; buildFoodList(); }, 'No food matches that. Try a shorter word, like dosa or dal, or add it as your own food below.'));
-  const lim = fShowAll ? list.length : q.length ? 25 : 8;
+  const lim = fShowAll ? list.length : q.length ? 25 : fCat === 'Recent' ? 5 : 8; // recent foods: the last 5, the rest behind Show all
   for (const f of list.slice(0, lim)) box.append(foodRow(f));
   $('fMore').hidden = list.length <= lim; $('fMore').textContent = q.length ? `Show all ${list.length} matches` : `Show all ${list.length} in ${fCat}`;
 }
@@ -5458,23 +5753,52 @@ function myFoodsLoad() {
   for (let i = FOODS.length - 1; i >= 0; i--) if (FOODS[i].grp === 'My foods') FOODS.splice(i, 1);
   const mine = (store.get('fc.myFoods') || []).filter(x => x && x.id && x.name);
   FOODS.unshift(...mine.map(x => ({ id: x.id, name: x.name, serving: x.serving || '1 serving', g: +x.g || 0, kcal: +x.kcal || 0, p: +x.p || 0, c: +x.c || 0, f: +x.f || 0, fib: +x.fib || 0, grp: 'My foods', oil: false, mine: true, ing: x.ing || [] })));
-  FOOD_GROUPS = [...new Set(FOODS.map(f => f.grp))];
+  FOOD_GROUPS = [...new Set(FOODS.filter(f => !f.extra).map(f => f.grp))];
 }
 myFoodsLoad();
 setTimeout(() => renderLib(), 0);
+// The ingredient picker opens inside the dialog, under its row, in the app's own colours, so it never leaves the screen.
+let myPickOpen = -1;
+function myPickPanel(r) {
+  const pan = document.createElement('div'); pan.className = 'ingpanel';
+  const q = document.createElement('input'); q.type = 'search'; q.placeholder = 'Find an ingredient'; q.autocomplete = 'off'; q.setAttribute('aria-label', 'Find an ingredient');
+  const box = document.createElement('div'); box.className = 'inglist'; box.setAttribute('role', 'listbox'); box.setAttribute('aria-label', 'Ingredients');
+  const fill = () => {
+    const t = q.value.trim().toLowerCase(); box.textContent = '';
+    const hits = ING.filter(x => !t || x.name.toLowerCase().includes(t));
+    for (const x of hits) {
+      const b = document.createElement('button'); b.type = 'button'; b.setAttribute('role', 'option'); b.textContent = x.name;
+      if (x.id === r.id) b.setAttribute('aria-selected', 'true');
+      b.addEventListener('click', () => { r.id = x.id; r.g = ing(x.id).g; myPickOpen = -1; myRender(); });
+      box.append(b);
+    }
+    if (!hits.length) { const p = document.createElement('p'); p.className = 'small'; p.textContent = 'No ingredient by that name. Try a shorter word.'; box.append(p); }
+  };
+  q.addEventListener('input', fill);
+  q.addEventListener('keydown', e => { if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); myPickOpen = -1; myRender(); } });
+  fill(); pan.append(q, box); return pan;
+}
+function myPickFocus() {
+  const pan = $('myIngs').querySelector('.ingpanel'); if (!pan) return;
+  pan.querySelector('[aria-selected]')?.scrollIntoView?.({ block: 'nearest' });
+  pan.scrollIntoView?.({ block: 'nearest' }); pan.querySelector('input')?.focus({ preventScroll: true });
+}
 function myRender() {
   const ul = $('myIngs'); ul.textContent = '';
   myRows.forEach((r, i) => {
-    const li = document.createElement('li'), sel = document.createElement('select'); sel.setAttribute('aria-label', 'Ingredient');
-    for (const x of ING) { const o = document.createElement('option'); o.value = x.id; o.textContent = x.name; sel.append(o); } sel.value = r.id;
-    sel.addEventListener('change', () => { r.id = sel.value; r.g = ing(r.id).g; myRender(); });
+    const li = document.createElement('li'), sel = document.createElement('button'); sel.type = 'button'; sel.className = 'ingpick';
+    sel.setAttribute('aria-expanded', myPickOpen === i); sel.setAttribute('aria-label', `Ingredient: ${ing(r.id).name}. Tap to change`);
+    sel.innerHTML = '<b></b><svg viewBox="0 0 14 14" fill="none" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M3 5l4 4 4-4"/></svg>'; sel.querySelector('b').textContent = ing(r.id).name;
+    sel.addEventListener('click', () => { myPickOpen = myPickOpen === i ? -1 : i; myRender(); if (myPickOpen === i) myPickFocus(); });
     const g = document.createElement('input'); g.type = 'number'; g.min = '1'; g.max = '2000'; g.inputMode = 'decimal'; g.value = r.g; g.setAttribute('aria-label', `Grams of ${ing(r.id).name}`);
     const u = document.createElement('span'); u.className = 'small'; u.textContent = 'g';
     const k = document.createElement('span'); k.className = 'ingk'; const kt = () => { const z = ing(r.id); k.textContent = r.g > 0 ? `≈ ${Math.round(z.kcal * r.g / 100)} kcal · ${r1(z.p * r.g / 100)} g protein` : ''; }; kt();
     g.addEventListener('input', () => { r.g = +g.value; kt(); myCalc(); });
     const x = document.createElement('button'); x.type = 'button'; x.className = 'iconx'; x.setAttribute('aria-label', `Remove ${ing(r.id).name}`); x.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke-width="2.4" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>';
     x.addEventListener('click', () => { myRows.splice(i, 1); myRender(); });
-    const row = document.createElement('div'); row.className = 'ingrow'; row.append(sel, g, u, x); li.append(row, k); ul.append(li);
+    const row = document.createElement('div'); row.className = 'ingrow'; row.append(sel, g, u, x); li.append(row, k);
+    if (myPickOpen === i) li.append(myPickPanel(r));
+    ul.append(li);
   });
   $('myNoIng').hidden = myRows.length > 0; myCalc();
 }
@@ -5490,6 +5814,7 @@ function myOpen(name, editId) {
   $('myTitle').textContent = f ? 'Edit your food' : 'Add a food that isn\'t listed';
   $('myName').value = f ? f.name : (name || ''); $('myServ').value = f ? f.serving : '1 bowl';
   myRows = f ? (f.ing || []).map(r => ({ ...r })) : myParse(name);
+  myPickOpen = -1;
   myRender();
   if (f && !(f.ing || []).length) { myOwn = true; $('myKcal').value = f.kcal; $('myP').value = f.p; $('myC').value = f.c; $('myF').value = f.f; $('myFib').value = f.fib; $('myG').value = f.g || ''; $('myEst').textContent = 'Your own numbers.'; }
   const d = $('myDlg'); closeSheet(); if (d.showModal) d.showModal(); else d.setAttribute('open', '');
@@ -5497,7 +5822,7 @@ function myOpen(name, editId) {
 function myClose() { const d = $('myDlg'); if (d.close) d.close(); else d.removeAttribute('open'); }
 $('myName').addEventListener('change', () => { if (!myRows.length && !myOwn) { myRows = myParse($('myName').value); myRender(); } });
 $('myRead').addEventListener('click', () => { myOwn = false; myRows = myParse($('myName').value); myRender(); if (!myRows.length) $('myEst').textContent = 'I couldn\'t pick out any ingredients from that name. Add them below.'; });
-$('myAddIng').addEventListener('click', () => { myOwn = false; myRows.push({ id: 'veg', g: 100 }); myRender(); $('myIngs').lastElementChild?.querySelector('select')?.focus(); });
+$('myAddIng').addEventListener('click', () => { myOwn = false; myRows.push({ id: 'veg', g: 100 }); myPickOpen = myRows.length - 1; myRender(); myPickFocus(); });
 ['myKcal', 'myP', 'myC', 'myF', 'myFib', 'myG'].forEach(id => $(id).addEventListener('input', () => { myOwn = true; $('myEst').textContent = 'Your own numbers. Change an ingredient to go back to the estimate.'; }));
 $('myX').addEventListener('click', myClose);
 $('myDlg').addEventListener('click', e => { if (e.target === $('myDlg')) myClose(); });
@@ -5533,7 +5858,7 @@ document.querySelectorAll('#tab-me input,#tab-me select').forEach(e => e.addEven
 
 // ---------- food guide ----------
 // Two different views: "By food group" lists every food in tables; "By what you need" ranks the best picks for each goal.
-const NOT_GUIDE = f => isSupp(f) && f.id !== 'whey' && f.id !== 'wheymilk' || f.grp === 'My foods';
+const NOT_GUIDE = f => isSupp(f) && f.id !== 'whey' && f.id !== 'wheymilk' || f.grp === 'My foods' || !!f.extra;
 const fastCarb = f => /white|naan|kulcha|pav|puri|bhature|bread|biscuit|cookies|cake|cola|juice|sugar|jalebi|rasgulla|gulab|maggi|noodles|cornflakes|sabudana|sugarcane/i.test(f.name) && !/brown/i.test(f.name);
 const NEEDS = [
   { t: 'High protein', ic: '💪', why: 'Builds and keeps muscle. Ranked by protein for every 100 kcal, so lean picks come first.', ok: f => f.p >= 6 && f.kcal > 0, score: f => f.p / f.kcal, val: f => `${f.p} g protein`, sub: f => `${Math.round(100 * f.p / f.kcal)} g per 100 kcal · ${f.kcal} kcal` },
@@ -7262,9 +7587,16 @@ function manExList() {
   const pin = manPin && EXERCISES.find(e => e.id === manPin); if (pin && !q.length && !L.includes(pin)) L.unshift(pin);
   const box = document.createElement('optgroup'); box.label = near ? 'No exact match. Closest exercises:' : 'Gym exercises and cardio';
   for (const e of L) box.append(new Option(e.name, e.id));
-  if (L.length) sel.append(box); else if (!acts.length) sel.append(new Option('No match. Try another word.', ''));
+  // the open exercise list (free-exercise-db) joins in when searching; it loads on the first search
+  let moreN = 0;
+  if (q.length && MORE_EX) {
+    const have = new Set(L.map(e => e.id)), more = findEx(MORE_EX.filter(e => e.g !== 'Stretching and mobility'), $('manFind').value, MORE_CACHE).filter(e => !have.has(e.id)).slice(0, 300);
+    if (more.length) { const og = document.createElement('optgroup'); og.label = 'More exercises (open list)'; for (const e of more) og.append(new Option(e.name, e.id)); moreN = more.length; if (L.length) sel.append(box); sel.append(og); }
+  } else if (q.length) { const want = $('manFind').value; loadMoreEx().then(() => { if ($('manFind').value === want && MORE_EX) manExList(); }); }
+  if (L.length) { if (!box.parentNode) sel.append(box); } else if (!acts.length && !moreN) sel.append(new Option('No match. Try another word.', ''));
   const ids = [...sel.options].map(o => o.value).filter(Boolean);
   if (ids.includes(was)) sel.value = was; else if (q.length && ids.length) sel.value = ids[0]; else sel.value = '';
+  if (/^fx_/.test(sel.value)) adoptExPick(sel.value);
   if (sel.value !== was) $('manRows').textContent = '';
   manUi();
 }
@@ -7820,7 +8152,7 @@ function askCorpus() {
   for (const nd of NEEDS) { const fs = FOODS.filter(f => !NOT_GUIDE(f) && nd.ok(f)).sort((a, b) => nd.score(b) - nd.score(a)); if (fs.length) add('Food guide', nd.t, `${nd.why} Best picks in the app's food table for "${nd.t}": ${fs.slice(0, 12).map(f => f.name).join(', ')}${fs.length > 12 ? `, and ${fs.length - 12} more` : ''}.`, () => { showTab('food'); $('gFind').value = ''; gView = 'need'; renderGuide(); askFocus('#gList .gcard', nd.t); }); }
   for (const id of SUPP_IDS) { const f = food(id); if (f) add('Supplements', f.name, `${f.name}: ${GRADE[SUPP[id][0]][0].toLowerCase()}. ${SUPP[id][1]} Follow the dose on your label, and check with a doctor if you have a medical condition or take medicines.`, () => { showTab('food'); $('gFind').value = ''; gView = 'supp'; renderGuide(); askFocus('#gList .scard', f.name); }); }
   for (const e of EXERCISES) {
-    if (e.id === 'auto') continue;
+    if (e.id === 'auto' || e.more) continue;
     let H; try { H = howTo(e.id); } catch { continue; }
     const mus = H.m?.length ? H.m.map(k => k === 'cardio' ? 'heart and lungs' : partName(k).toLowerCase()).join(', ') : H.pat.muscles;
     const dot = a => a.map(x => x.replace(/[.\s]+$/, '')).join('. ') + '.';
@@ -8369,7 +8701,7 @@ function sheetSelect(sel, title, badge, multi) {
 // ---------- today's workout: pick several exercises, then work through them one by one ----------
 const LU_KEY = 'fc.lineup';
 const exNameOf = id => EXERCISES.find(e => e.id === id)?.name || id;
-const luValid = id => id && id !== 'auto' && EXERCISES.some(e => e.id === id);
+const luValid = id => id && id !== 'auto' && (EXERCISES.some(e => e.id === id) || !!(MORE_EX && MORE_EX.some(e => e.id === id && !e.mins)));
 function luGet() {
   const today = new Date().toDateString(), l = store.get(LU_KEY);
   const ids = Array.isArray(l?.ids) ? [...new Set(l.ids.filter(luValid))] : [];
@@ -8472,7 +8804,7 @@ function ddSync() {
 }
 function ddOpen(on) {
   const body = $('exDDBody'); body.hidden = !on; $('exDDBtn').setAttribute('aria-expanded', String(on));
-  if (on) { ddRender(); body.querySelector('[aria-current]')?.scrollIntoView?.({ block: 'nearest' }); }
+  if (on) { ddRender(); body.querySelector('[aria-current]')?.scrollIntoView?.({ block: 'nearest' }); if (!MORE_EX) loadMoreEx().then(l => { if (l.length) { buildList(false); ddSync(); } }); }
 }
 function ddRender() {
   const box = $('exDDList'); box.textContent = '';
@@ -8495,13 +8827,13 @@ function ddRender() {
   $('exDDGo').textContent = ids.length === 1 ? 'Start with this one' : `Start with these ${ids.length}`;
 }
 function ddPick(id) {
-  ddOpen(false);
+  adoptExPick(id); ddOpen(false);
   if (exSel.value !== id) { setSel(exSel, id); exSel.dispatchEvent(new Event('change', { bubbles: true })); }
   exMarkPicked(true);
   $('exPanel').scrollIntoView?.({ block: 'start', behavior: 'smooth' });
 }
 function ddToggle(id) {
-  const l = luGet(), on = l.ids.includes(id), ids = on ? l.ids.filter(v => v !== id) : [...l.ids, id];
+  adoptExPick(id); const l = luGet(), on = l.ids.includes(id), ids = on ? l.ids.filter(v => v !== id) : [...l.ids, id];
   luSet({ ...l, ids, done: l.done.filter(v => ids.includes(v)), saved: l.saved && on });
   ddRender();
 }
@@ -9125,7 +9457,7 @@ function styleCard(s, d) {
   if (s.refs.length) c.append(refList(s.refs));
   // foods that fit, with photos
   const pref = profile().pFoodPref || 'Eggs', t = microTargets(profile());
-  const fit = FOODS.filter(f => s.fits(f) && prefOK(f, pref) && !RICH_SKIP.has(f.id) && !(JUNK.has(f.grp) && !HEALTHY_SNACK.test(f.id)))
+  const fit = FOODS.filter(f => !f.extra && s.fits(f) && prefOK(f, pref) && !RICH_SKIP.has(f.id) && !(JUNK.has(f.grp) && !HEALTHY_SNACK.test(f.id)))
     .map(f => ({ f, sc: f.p * 4 / Math.max(20, f.kcal) + (f.fib || 0) / 10 + goodIn(f, t).length * 0.05 })).sort((a, b) => b.sc - a.sc).slice(0, 9);
   if (fit.length) {
     c.append(el('h4', '', 'Good picks that fit'));
@@ -10317,7 +10649,7 @@ async function bmGo(v, pick) {
 }
 
 function exForPart(part, lv, n = 4) {
-  const all = EXERCISES.filter(e => e.id !== 'auto' && (e.m || []).includes(part));
+  const all = EXERCISES.filter(e => e.id !== 'auto' && !e.more && (e.m || []).includes(part));
   const L = e => LEVELS.indexOf(exLevel(e.id));
   const fit = all.filter(e => L(e) <= lv).sort((a, b) => L(b) - L(a));
   return { list: (fit.length ? fit : all).slice(0, n), total: all.length };

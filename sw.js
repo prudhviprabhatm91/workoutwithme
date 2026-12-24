@@ -1,5 +1,5 @@
 // Form coach service worker: keeps the app shell and the pose and food-model files on the phone after the first visit.
-const SHELL = 'fc-shell-v7', LIBS = 'fc-libs-v1';
+const SHELL = 'fc-shell-v8', LIBS = 'fc-libs-v1';
 const SHELL_FILES = ['./', './index.html', './manifest.webmanifest', './icons/icon-192.png', './icons/icon-512.png', './icons/apple-touch-icon.png', './coach-worker.js'];
 // Libraries and the pose model come from these hosts. The food and Ask coach models are cached by their own library, so they aren't stored twice.
 const LIB_HOSTS = ['cdn.jsdelivr.net', 'storage.googleapis.com', 'fonts.googleapis.com', 'fonts.gstatic.com'];
