@@ -1376,12 +1376,13 @@ details.wlog{margin:10px 0 0}details.wlog summary{font-size:14px;color:var(--mut
   <div class="sheet">
     <div class="cardhead"><div><p class="eyebrow" id="howGroup"></p><h2 id="howName"></h2></div><button class="iconx" id="howClose" type="button" aria-label="Close"><svg viewBox="0 0 24 24" fill="none" stroke-width="2.4" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
     <div class="figs" id="howFigs"></div>
+    <p class="small" id="howNoFig" hidden>No drawing for this one yet, so nobody copies the wrong position. Follow the steps below, or watch a coach on YouTube.</p>
     <p class="small" id="howAbout"></p>
     <p class="howm"><b>Works:</b> <span id="howMuscles"></span></p>
     <h3 id="howStepsH" hidden>Step by step</h3><ol class="howsteps" id="howSteps" hidden></ol>
-    <h3>Do it like this</h3><ul class="ticks" id="howCues"></ul>
-    <h3>Avoid</h3><ul class="crosses" id="howMist"></ul>
-    <div class="vary"><div><span>Easier</span><p id="howEasy"></p></div><div><span>Harder</span><p id="howHard"></p></div></div>
+    <h3 id="howCuesH">Do it like this</h3><ul class="ticks" id="howCues"></ul>
+    <h3 id="howMistH">Avoid</h3><ul class="crosses" id="howMist"></ul>
+    <div class="vary" id="howVary"><div><span>Easier</span><p id="howEasy"></p></div><div><span>Harder</span><p id="howHard"></p></div></div>
     <p class="alert" id="howCare" hidden></p>
     <a class="b p yt" id="howYT" target="_blank" rel="noopener noreferrer"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5.5v13l11-6.5z"/></svg>Watch on YouTube</a>
     <button class="b" id="howForm" type="button" style="width:100%">Check my form on this</button>
@@ -1770,6 +1771,7 @@ const EXERCISES = [
   // More: Machines
   EXM("quads glutes", EX("smithsquat", "Machines", "Smith machine squat", "side", AUTO(['knee', 'hip']), "Squats on a fixed track, so balance is easier and you can focus on depth.", {knee: KNEE_SQ})),
   EXM("quads glutes", EX("pendsquat", "Machines", "Pendulum squat", "side", AUTO(['knee', 'hip']), "Deep quad work with your back supported on the pad.", {knee: KNEE_SQ})),
+  EXM("quads glutes", EX("vsquat", "Machines", "V-squat (machine)", "side", AUTO(['knee', 'hip']), "Quads and glutes with your shoulders under pads and your back supported.", {knee: KNEE_SQ})),
   EXM("quads glutes", EX("beltsquat", "Machines", "Belt squat", "side", AUTO(['knee', 'hip']), "The weight hangs from your hips, so nothing presses on your spine.", {back: "A good squat choice with back pain, because the load sits on your hips, not your spine.", knee: KNEE_SQ})),
   EXM("glutes", EX("glutekickm", "Machines", "Glute kickback machine", "side", AUTO(['hip']), "Isolates the glutes. Keep your lower back still and squeeze at the top.", {})),
   EXM("calves", EX("seatcalf", "Machines", "Seated calf raise", "side", AUTO(['ankle']), "Trains the lower calf (soleus). Pause at the top, lower slowly.", {})),
@@ -5083,6 +5085,37 @@ $('fAdd').addEventListener('click', () => {
   if (!$('fScan').hidden && $('fGuesses').children.length) { if (scanEmb && !scanNoSave) libSave(added, scanEmb, foodPhoto); scanAdded.add(added.id); document.querySelectorAll(`#fGuesses .gchip[data-id="${added.id}"]`).forEach(scanMark); $('fStatus').textContent = 'Added. Add another part of this meal, or tap Done.'; }
   else { foodPhoto = null; $('fStatus').textContent = `Added ${added.name} to today.`; }
 });
+// <core:howfig>
+// Which how-to drawings really show the exercise. A drawing is shown only when it depicts that exact movement;
+// otherwise the sheet shows the written steps and no picture, so nobody copies the wrong position.
+const FIG_FITS = {
+  squat: [/\b(back|front|goblet|body-?weight|bodyweight|box|sumo|band|pause|zercher|dumbbell|dumbbell sumo|dumbbell front|landmine|barbell|freehand|prisoner|air)?\s*squat\b/, /split|bulgarian|pistol|hack|machine|smith|leg press|jump|sissy|cossack|thrust|to press|pendulum|belt|overhead|wall|single|one.leg|sit-to-stand|hold|lunge|lever|cable|chair|plie|kettlebell|weighted|anderson|pin|speed|bands|chains|rack|frankenstein|narrow|wide stance stiff|olympic|side to side|hip squat|step/],
+  hinge: [/romanian deadlift|good morning|stiff.?legged? deadlift|\bdeadlift\b|rack pull/, /single|one.leg|sumo|smith|machine|cable|band|swing|snatch|clean|lever|car |axle|deficit|chains|seated|kettlebell|rickshaw|atlas|jefferson|hyperext/],
+  lunge: [/\blunges?\b|split squats?/, /bulgarian|side|lateral|curtsy|jump|rear.?foot|elevated|smith|machine|overhead|crossover|sprint|step|cable|kettlebell|band|pass|lateral|rear lunge with|single.leg|suspended|alternating/],
+  bridge: [/\b(glute|hip|barbell glute|banded glute|butt lift)\s*bridge\b/, /single|one.leg|physioball|ball|smith|thrust|march|elevated|feet up/],
+  pushup: [/push-?ups?\b/, /wall|incline|knee|decline|handstand|archer|clap|pike|plyo|depth|ball|single|one.arm|side plank|clock|feet|drop|suspended|medicine|spider|off|dumbbell|to side|band|hindu|dive|t push|stability|isometric/],
+  bench: [/\bbench press\b/, /incline|decline|smith|machine|standing|cable|board|pin|one.arm|leverage|neck|hammer|reverse|band|chains|floor|speed|guillotine|jm|kettlebell|single|alternating/],
+  press: [/overhead press|shoulder press|military press|arnold press/, /machine|smith|landmine|seated|behind|one.arm|single|leverage|pike|clean|bradford|z press|incline|band|kettlebell|push press|alternating|cable|see.?saw|bottoms/],
+  row: [/bent.?over (barbell |dumbbell |two-arm dumbbell |two.dumbbell )?rows?\b|pendlay row/, /rear delt|smith|one.arm|single|t-bar|cable|band|lying|seated|incline|chest|landmine|kettlebell|reverse/],
+  pulldown: [/lat pull-?down|pulldown \(plate-loaded\)|machine pulldown/, /straight|single|one.arm|kneeling|behind|band|underhand|v-bar|close/],
+  curl: [/\b(biceps?|dumbbell|barbell|ez-?bar|barbell or ez-bar|cable|hammer|reverse|zottman|alternate|standing)\s+curls?\b|^biceps curl|^hammer curl/, /leg|wrist|preacher|concentration|incline|spider|lying|seated|machine|behind|drag|high|overhead|prone|cross.?body|one.arm|single|rope|band|plate|21|bench|flexor|reverse plate/],
+  triceps: [/push-?down|pressdown/, /straight.arm|lat|single|one.arm|reverse grip|v-bar|rope/],
+  raise: [/lateral raise|side raise/, /machine|lying|incline|one.arm|single|seated|bent|rear|front|leaning|cable|band|power partial/],
+  plank: [/^(plank|forearm plank|front plank)( \(hold\))?$/i, /$^/],
+  crunch: [/^(crunch|crunches|basic crunch|floor crunch)$/i, /$^/],
+  calf: [/standing calf raises?|^calf raises?( \(machine\))?$|dumbbell calf raise|single.leg calf raise|standing (barbell|dumbbell) calf raise|calf raise \(standing/, /seated|donkey|press|smith|shoulder|rocking|band|toe|reverse/],
+  carry: [/farmer'?s? (carry|walk)|suitcase carry/, /$^/],
+  march: [/\bmarch|high knees?/, /$^/],
+  jack: [/jumping jacks?|star jumps?/, /$^/],
+  legext: [/leg extensions?/, /$^/],
+  legcurl: [/seated leg curl|leg curl \(seated or lying\)/, /$^/]
+};
+function figFits(pat, name) {
+  const r = FIG_FITS[pat]; if (!r) return false;
+  const n = String(name || '').toLowerCase();
+  return r[0].test(n) && !r[1].test(n);
+}
+// </core:howfig>
 // <core:mixwater>
 // Supplements that are mixed in water: logging one can add that water to today's water, in one tap.
 // Amounts are common label directions per serving; each person can change the amount or turn it off per supplement (fc.mixWater).
@@ -8629,7 +8662,71 @@ Object.assign(PATTERNS, {
   pullover: { poses: PATTERNS.pulldown.poses, labels: ['Weight over your chest', 'Lower behind your head'], muscles: 'Lats, chest', cues: ['Lie across or along a bench with the weight over your chest', 'Lower it behind your head with soft elbows', 'Stop at a comfortable stretch', 'Pull it back over your chest'], mistakes: ['Arching the lower back a lot', 'Going too heavy'], easier: 'A smaller range', harder: 'A slow 3-second lowering' },
   tgu: { poses: [S0], labels: ['Step by step'], muscles: 'Full body, shoulders, core', cues: ['Learn each step with no weight first', 'Keep the top arm locked and your eyes on the weight', 'Move slowly through each step', 'Reverse the steps to lie back down'], mistakes: ['Rushing', 'Bending the top elbow'], easier: 'Only the first half, up to your hand', harder: 'A heavier weight' }
 });
+
+// Written cues for moves whose family drawing doesn't fit them. These carry no drawing, so nothing shows the wrong position.
+const HOW_OWN = {
+  machsquat: ['Thighs (quads), glutes', ['Back flat on the pad with your shoulders under the shoulder pads', 'Feet about shoulder width in the middle of the footplate', 'Lower under control to a depth that feels comfortable for your knees and back', 'Drive up through your heels without locking the knees hard at the top'], ['Hips or lower back peeling off the pad', 'Dropping fast into the bottom'], 'Lighter weight and a shorter range', 'Pause for 2 seconds at the bottom'],
+  legpress: ['Thighs (quads), glutes', ['Sit with your back and hips flat on the pad', 'Feet about shoulder width in the middle of the platform', 'Lower the platform until your knees are at about a right angle, or as far as your hips stay down', 'Push through your whole foot to straighten, without locking the knees hard'], ['Lower back or hips lifting off the pad', 'Locking the knees out hard at the top'], 'Lighter weight and a shorter range', 'Pause for 2 seconds at the bottom'],
+  pistol: ['Thighs, glutes, balance', ['Stand on one leg and hold a door frame or post', 'Reach the other leg forward', 'Sit back and down slowly on the standing leg', 'Push back up through the whole foot'], ['Standing knee falling inwards', 'Dropping fast into the bottom'], 'Sit down to a chair or box behind you', 'Let go of the support'],
+  sissy: ['Front thighs (quads)', ['Hold a support with one hand', 'Rise onto the balls of your feet', 'Bend the knees forward while you lean your body back in one straight line from knees to head', 'Go only as low as your knees feel fine, then come back up'], ['Bending at the hips', 'Going deeper than your knees tolerate'], 'Small range, hold the support firmly', 'Slower lowering'],
+  cossack: ['Inner thighs, glutes, hips', ['Take a very wide stance', 'Shift your weight to one side and sit down over that foot', 'Keep the other leg straight with the toes pointing up', 'Push back to the middle and switch sides'], ['Heel of the bent leg lifting', 'Rounding the back'], 'Hold a support and go less deep', 'Hold a light weight at your chest'],
+  squatthrust: ['Legs, shoulders, core, heart and lungs', ['Squat down and put your hands on the floor', 'Jump or step both feet back into a plank', 'Jump or step the feet back to your hands', 'Stand up tall'], ['Letting the hips sag in the plank', 'Landing heavily'], 'Step the feet back and forward one at a time', 'Add a jump at the top'],
+  seatrow: ['Upper back, lats, biceps', ['Sit tall with your chest up and feet braced', 'Start with the arms long and the shoulders relaxed', 'Pull the handle towards your lower ribs, elbows close to your body', 'Squeeze the shoulder blades together, then let the arms go long slowly'], ['Rocking the body back and forth', 'Shrugging the shoulders up'], 'Lighter weight', 'Pause for 2 seconds with the handle at your ribs'],
+  facepull: ['Rear shoulders, upper back', ['Set the rope or band at about face height', 'Pull the hands towards your face, elbows high and wide', 'Finish with the hands beside your ears, as if showing your biceps', 'Return slowly'], ['Leaning back to move the weight', 'Elbows dropping low'], 'Lighter weight', 'Hold the end position for 2 seconds'],
+  upright: ['Shoulders, upper back (traps)', ['Stand tall with the weight in front of your thighs', 'Lift the elbows up and out, keeping the weight close to your body', 'Stop when your elbows reach shoulder height', 'Lower slowly'], ['Lifting the elbows above shoulder height', 'Using a very narrow grip if it pinches the shoulders'], 'Wider grip and a lighter weight', 'Slower lowering'],
+  reardelt: ['Rear shoulders, upper back', ['Keep a soft bend in the elbows', 'Move the arms out to the sides in a wide arc', 'Squeeze between the shoulder blades at the end', 'Return slowly'], ['Shrugging up', 'Swinging the body'], 'Lighter weight', 'Hold the open position for 2 seconds'],
+  pullapart: ['Rear shoulders, upper back', ['Hold the band in front of your chest, arms straight', 'Pull the band apart until it touches your chest', 'Keep the shoulders down, away from your ears', 'Return slowly'], ['Bending the elbows a lot', 'Arching the lower back'], 'A lighter band or wider grip', 'A stronger band'],
+  invrow: ['Upper back, lats, biceps', ['Hang under a bar or sturdy table edge with straight arms', 'Keep your body in one straight line from head to heels', 'Pull your chest up to the bar', 'Lower slowly until your arms are straight'], ['Hips sagging', 'Pulling with the neck'], 'Bend your knees or raise the bar', 'Feet on a step'],
+  renegade: ['Upper back, core, shoulders', ['Start in a push-up position on two dumbbells, feet wide', 'Brace your core so your hips stay level', 'Row one dumbbell to your hip', 'Lower it and switch sides'], ['Twisting the hips', 'Feet too close together'], 'Do it from your knees', 'Add a push-up between rows'],
+  onearmrow: ['Upper back, lats, biceps', ['Put one hand and knee on a bench, back flat', 'Let the dumbbell hang with the arm long', 'Pull the elbow back towards your hip', 'Lower slowly'], ['Twisting the body to lift', 'Shrugging the shoulder'], 'Lighter weight', 'Pause at the top'],
+  straightarm: ['Lats', ['Stand facing the cable, hinge slightly with a flat back', 'Keep the arms almost straight', 'Sweep the bar down to your thighs', 'Let it rise slowly back to head height'], ['Bending the elbows into a press-down', 'Rocking the body'], 'Lighter weight', 'Pause at the thighs'],
+  scappull: ['Upper back, shoulders, grip', ['Hang from the bar with straight arms', 'Pull the shoulder blades down and together without bending the elbows', 'Your body rises a few centimetres', 'Lower slowly back to a full hang'], ['Bending the elbows', 'Swinging'], 'Keep the feet lightly on a box', 'Hold the top for 2 seconds'],
+  pullup: ['Lats, upper back, biceps', ['Hang from the bar with the shoulders gently engaged', 'Pull your chest towards the bar, elbows down to your sides', 'Get your chin over the bar', 'Lower slowly to a full hang'], ['Kicking or swinging', 'Half reps from a bent-arm start'], 'Use a band or the assisted machine', 'Slower lowering, then add weight'],
+  backext: ['Lower back, glutes, hamstrings', ['Set the pad just below your hip bones, ankles under the rollers', 'Bend forward at the hips with a flat back', 'Raise your body until it is in a straight line', 'Lower slowly'], ['Arching past straight at the top', 'Jerking up fast'], 'Smaller range', 'Hold a plate at your chest'],
+  swing: ['Glutes, hamstrings, core', ['Feet a little wider than hips, the bell on the floor in front', 'Hike the bell back between your legs with a flat back', 'Snap the hips forward to float the bell to chest height', 'Let it fall back and hinge again'], ['Squatting instead of hinging', 'Lifting with the arms'], 'Lighter bell and shorter swings', 'Heavier bell'],
+  dips: ['Chest, triceps, front shoulders', ['Support yourself with straight arms, shoulders down', 'Lower by bending the elbows, leaning a little forward', 'Stop at a comfortable depth, about upper arms level with the floor', 'Press back up to straight arms'], ['Dropping too deep', 'Shrugging the shoulders up'], 'Use assistance or keep the feet on the floor', 'Add weight'],
+  wristcurl: ['Forearms', ['Rest your forearms on your thighs or a bench, wrists over the edge', 'Let the weight roll down towards your fingers', 'Curl the wrists up as far as you can', 'Lower slowly'], ['Lifting the forearms off the support', 'Bouncing the weight'], 'Lighter weight', 'Pause at the top'],
+  frontraise: ['Front shoulders', ['Stand tall with the weight in front of your thighs', 'Raise the arms forward to shoulder height with a slight bend in the elbows', 'Pause briefly', 'Lower slowly'], ['Swinging the body', 'Lifting above shoulder height'], 'Lighter weight, one arm at a time', 'Slower lowering'],
+  yraise: ['Lower traps, rear shoulders', ['Thumbs up, arms long', 'Raise the arms up and out into a Y shape', 'Keep the shoulders down, away from the ears', 'Lower slowly'], ['Shrugging', 'Arching the lower back'], 'No weight at all', 'Light plates or a slower pace'],
+  legraise: ['Lower abs, hip flexors', ['Lie flat with your hands under your hips, or hang from a bar', 'Brace and press your lower back down', 'Raise the legs (or knees) up under control', 'Lower slowly without arching your back'], ['Swinging', 'Lower back lifting off the floor'], 'Bend the knees', 'Straight legs, slower lowering'],
+  twist: ['Side abs (obliques)', ['Sit with knees bent and lean back a little with a straight back', 'Hold your hands or a weight at your chest', 'Turn your shoulders to one side, then the other', 'Move slowly and keep breathing'], ['Rounding the back', 'Only moving the arms'], 'Keep your feet on the floor', 'Lift the feet or hold a weight'],
+  rollout: ['Abs, core, shoulders', ['Kneel with the hands on the bar or roller under your shoulders', 'Brace your belly and squeeze your glutes', 'Roll forward only as far as your back stays flat', 'Pull back to the start with your abs'], ['Lower back sagging', 'Rolling out too far'], 'Shorter range, or roll towards a wall', 'Longer range'],
+  cablecrunch: ['Abs', ['Kneel under the cable with the rope by your head', 'Keep your hips still', 'Curl your ribs down towards your hips', 'Return slowly'], ['Pulling with the arms', 'Sitting back onto the heels'], 'Lighter weight', 'Pause at the bottom'],
+  revcrunch: ['Lower abs', ['Lie on your back with knees bent and lifted', 'Curl your hips off the floor, bringing the knees towards your chest', 'Lower the hips slowly', 'Keep the movement small and controlled'], ['Swinging the legs', 'Using the neck'], 'Smaller range', 'Slower lowering'],
+  stepup: ['Thighs, glutes, balance', ['Put your whole foot on the box or step', 'Lean slightly forward and push through that heel to stand up', 'Bring the other foot up, then step down slowly', 'Do all reps on one side, then switch'], ['Pushing off with the back foot', 'Knee falling inwards'], 'A lower step', 'A higher step or hold weights'],
+  sidelunge: ['Inner thighs, glutes, thighs', ['Stand with feet together', 'Take a wide step to the side', 'Sit back over that foot with the other leg straight', 'Push back to the start'], ['Knee falling inwards', 'Heel lifting'], 'Smaller step, less depth', 'Hold a weight at your chest'],
+  curtsy: ['Glutes, thighs', ['Stand tall', 'Step one foot back and across behind the other', 'Bend both knees to lower', 'Push back up through the front foot'], ['Front knee falling inwards', 'Leaning forward a lot'], 'Smaller step', 'Hold dumbbells'],
+  wallsit: ['Thighs (quads), glutes', ['Lean your back flat on a wall', 'Walk your feet out and slide down until your knees are at about a right angle', 'Knees over the ankles', 'Hold and keep breathing'], ['Knees going past the toes', 'Holding your breath'], 'Slide down less', 'Hold longer'],
+  sideplank: ['Side abs, shoulders, hips', ['Lie on your side with the elbow under your shoulder', 'Lift your hips so your body is in a straight line', 'Keep the hips forward, not rolling back', 'Hold, then switch sides'], ['Hips sagging', 'Shoulder creeping up to the ear'], 'Bend the knees', 'Lift the top leg'],
+  deadbug: ['Deep abs, core', ['Lie on your back, arms up, knees bent above the hips', 'Press your lower back into the floor', 'Lower one arm and the opposite leg slowly', 'Return and switch sides'], ['Lower back arching off the floor', 'Rushing'], 'Move only the legs', 'Hold a light weight'],
+  superman: ['Lower back, glutes', ['Lie face down with the arms forward', 'Lift the arms, chest and legs a little off the floor', 'Keep the neck long, eyes on the floor', 'Hold briefly and lower slowly'], ['Throwing the head back', 'Jerking up'], 'Lift only the arms or only the legs', 'Hold longer'],
+  birddog: ['Core, lower back, glutes', ['Kneel on all fours, hands under shoulders', 'Reach one arm forward and the opposite leg back', 'Keep the hips level and the back flat', 'Return and switch sides'], ['Twisting the hips', 'Arching the back'], 'Move only the leg', 'Pause for 3 seconds'],
+  hollow: ['Abs, core', ['Lie on your back and press the lower back into the floor', 'Lift the shoulders and legs a little off the floor', 'Reach the arms past your head', 'Hold and breathe'], ['Lower back lifting', 'Holding your breath'], 'Bend the knees and keep arms by your sides', 'Straighten the legs and arms'],
+  bearhold: ['Core, shoulders, thighs', ['Kneel on all fours, hands under shoulders, knees under hips', 'Lift the knees a few centimetres off the floor', 'Keep the back flat', 'Hold and breathe'], ['Hips rising high', 'Holding your breath'], 'Shorter holds', 'Crawl a few steps'],
+  copenhagen: ['Inner thighs, side abs', ['Lie on your side with the top leg on a bench', 'Prop up on your elbow', 'Lift the hips so your body is straight', 'Hold, then switch sides'], ['Hips sagging', 'Shoulder up by the ear'], 'Knee on the bench, not the foot', 'Lift the bottom leg'],
+  revplank: ['Glutes, lower back, shoulders', ['Sit with legs straight, hands behind your hips', 'Lift the hips until your body is straight', 'Keep the chest open and the neck relaxed', 'Hold and breathe'], ['Hips dropping', 'Shrugging'], 'Bend the knees (table-top)', 'Lift one leg'],
+  hspu: ['Shoulders, triceps', ['Kick up into a handstand against a wall, hands just wider than shoulders', 'Lower the head slowly towards the floor', 'Press back up to straight arms', 'Learn it with a coach and a cushion first'], ['Elbows flaring wide', 'Dropping fast'], 'Pike push-ups', 'Deficit with hands on blocks'],
+  pike: ['Shoulders, triceps', ['Start in a push-up position and walk your feet in, hips high', 'Lower the top of your head towards the floor between your hands', 'Press back up', 'Keep the hips high the whole time'], ['Hips dropping into a push-up', 'Elbows flaring wide'], 'Hands on a bench', 'Feet on a bench'],
+  burpee: ['Full body, heart and lungs', ['Squat and put your hands on the floor', 'Jump or step your feet back into a plank', 'Bring the feet back to your hands', 'Stand and jump up'], ['Hips sagging in the plank', 'Landing heavily'], 'Step back and in, no jump', 'Add a push-up'],
+  climber: ['Core, shoulders, heart and lungs', ['Start in a push-up position', 'Drive one knee towards your chest', 'Switch legs quickly', 'Keep the hips low and the shoulders over your hands'], ['Hips high in the air', 'Bouncing'], 'Slow steps', 'Faster pace'],
+  crawl: ['Core, shoulders, legs', ['On hands and feet, knees just off the floor (or hips up for a crab walk)', 'Move the opposite hand and foot together', 'Keep the back flat and the hips level', 'Take small steady steps'], ['Hips swaying', 'Holding your breath'], 'Shorter distance', 'Longer distance or slower steps']
+};
+for (const [k, [muscles, cues, mistakes, easier, harder]] of Object.entries(HOW_OWN)) PATTERNS['own_' + k] = { poses: [], labels: [], muscles, cues, mistakes, easier, harder };
+const HOW_OWN_IDS = {
+  legpress: 'legpress', bandlp: 'legpress', hack: 'machsquat', pendsquat: 'machsquat', vsquat: 'machsquat', pistol: 'pistol', sissy: 'sissy', cossack: 'cossack', squatthrust: 'squatthrust',
+  chestrow: 'seatrow', cablerow: 'seatrow', bandrow: 'seatrow', highrowm: 'seatrow', lowrowm: 'seatrow', conearmrow: 'seatrow', dbcsrow: 'seatrow', towelrow: 'seatrow',
+  facepull: 'facepull', bandface: 'facepull', uprightrow: 'upright', cupright: 'upright', dbupright: 'upright', bandur: 'upright',
+  reardeltm: 'reardelt', reardelt: 'reardelt', crearfly: 'reardelt', pullapart: 'pullapart', invrow: 'invrow', renegade: 'renegade', row: 'onearmrow',
+  straightarm: 'straightarm', scappull: 'scappull', pullup: 'pullup', negpull: 'pullup', assistpull: 'pullup',
+  backext: 'backext', swing: 'swing', kbswing1: 'swing', dips: 'dips', chairdip: 'dips', dipm: 'dips', cwristcurl: 'wristcurl', bwrist: 'wristcurl', dbwrist: 'wristcurl',
+  frontraise: 'frontraise', cfront: 'frontraise', bandfr: 'frontraise', cyraise: 'yraise', inclineY: 'yraise', ytw: 'yraise',
+  legraise: 'legraise', twist: 'twist', brollout: 'rollout', ccrunch: 'cablecrunch', abcrunchm: 'cablecrunch', revcrunch: 'revcrunch',
+  stepup: 'stepup', stairstep: 'stepup', sidelunge: 'sidelunge', curtsy: 'curtsy',
+  wallsit: 'wallsit', sideplank: 'sideplank', deadbug: 'deadbug', superman: 'superman', birddog: 'birddog', hollow: 'hollow', bearhold: 'bearhold', copenhagen: 'copenhagen', revplank: 'revplank',
+  hspu: 'hspu', pikepush: 'pike', burpee: 'burpee', climber: 'climber', bearcrawl: 'crawl', crabwalk: 'crawl', buttkick: 'cardio', skater: 'cardio', rope: 'cardio', stairs: 'cardio'
+};
 function patternFor(id, name, g) {
+  if (HOW_OWN_IDS[id]) return HOW_OWN_IDS[id] === 'cardio' ? 'cardio' : 'own_' + HOW_OWN_IDS[id];
   const t = `${id} ${name}`.toLowerCase();
   if (g === 'Stretching and mobility') return 'stretch';
   if (/glute kick|donkey|hydrant|clam|side-lying leg|abduct|adduct|monster|lateral walk|shoulder tap|external rotation|chin tuck|halo|woodchop|pallof|neck/.test(t)) return 'stand';
@@ -8664,20 +8761,22 @@ function howTo(id, name) {
   let ex = id ? EXERCISES.find(e => e.id === id) : null;
   if (!ex && id && /^fx_/.test(id)) { const x = (MORE_EX || []).find(e => e.id === id); if (x) ex = exFromSaved(x); }
   const nm = ex?.name || name || 'Exercise', g = ex?.g || '';
-  const pat = PATTERNS[patternFor(ex?.id || '', nm, g)];
+  const pk = patternFor(ex?.id || '', nm, g), pat = PATTERNS[pk], fits = figFits(pk, nm), own = !ex || !ex.more || fits;
   const t = `${nm} ${g}`.toLowerCase();
   const prop = /band/.test(t) ? 'band' : /cable|pulldown|pushdown|face pull/.test(t) ? 'cable' : /barbell/.test(t) ? 'bar' : /dumbbell|kettlebell|goblet/.test(t) || g === 'Dumbbells and kettlebells' ? 'db' : '';
-  return { name: nm, g, pat, prop, m: ex?.m || [], steps: ex?.steps || [], about: ex?.steps?.length ? '' : ex?.fit && !/^Works with any/.test(ex.fit) ? ex.fit : '', care: ex?.care || {}, yt: 'https://www.youtube.com/results?search_query=' + encodeURIComponent(nm.replace(/\(.*?\)/g, '').trim() + ' proper form') };
+  return { name: nm, g, pat, prop, fits, own, m: ex?.m || [], steps: ex?.steps || [], about: ex?.steps?.length ? '' : ex?.fit && !/^Works with any/.test(ex.fit) ? ex.fit : '', care: ex?.care || {}, yt: 'https://www.youtube.com/results?search_query=' + encodeURIComponent(nm.replace(/\(.*?\)/g, '').trim() + ' proper form') };
 }
 function openHow(id, name) {
   const H = howTo(id, name), d = $('howDlg');
   $('howName').textContent = H.name; $('howGroup').textContent = H.g || 'Exercise';
   const figs = $('howFigs'); figs.textContent = '';
-  H.pat.poses.forEach((P, i) => { const f = el('figure'); f.innerHTML = figureSVG(P, H.prop); f.append(el('figcaption', '', `${i + 1}. ${H.pat.labels[i] || ''}`)); figs.append(f); });
+  if (H.fits) H.pat.poses.forEach((P, i) => { const f = el('figure'); f.innerHTML = figureSVG(P, H.prop); f.append(el('figcaption', '', `${i + 1}. ${H.pat.labels[i] || ''}`)); figs.append(f); });
+  figs.hidden = !H.fits; $('howNoFig').hidden = H.fits; // only a drawing that shows this exact move
   $('howAbout').textContent = H.about; $('howAbout').hidden = !H.about;
   $('howMuscles').textContent = H.m.length ? H.m.map(k => k === 'cardio' ? 'Heart and lungs' : partName(k)).join(', ') : H.pat.muscles;
   const fill = (id2, arr) => { const ul = $(id2); ul.textContent = ''; for (const x of arr) ul.append(el('li', '', x)); };
-  fill('howCues', H.pat.cues); fill('howMist', H.pat.mistakes);
+  fill('howCues', H.own ? H.pat.cues : []); fill('howMist', H.own ? H.pat.mistakes : []);
+  for (const x of ['howCuesH', 'howCues', 'howMistH', 'howMist', 'howVary']) $(x).hidden = !H.own;
   fill('howSteps', H.steps); $('howSteps').hidden = $('howStepsH').hidden = !H.steps.length; // open-list moves: their own instructions, step by step
   $('howEasy').textContent = H.pat.easier; $('howHard').textContent = H.pat.harder.toLowerCase().includes(H.name.toLowerCase().replace(/\bgreek\b/, 'Greek')) ? 'Add weight a little at a time, or pause for 2 seconds at the hardest point' : H.pat.harder;
   const care = store.get('fc.care') || {}, notes = Object.entries(H.care).filter(([k]) => care[k]).map(([, v]) => v);
