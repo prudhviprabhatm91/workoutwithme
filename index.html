@@ -10027,8 +10027,42 @@ function renderBodyMore() {
 
 // ---------- Learn: myth or proven ----------
 // g = topic. Every study linked was opened and read before it was added.
-const MGROUPS = [['fat', 'Fat loss'], ['food', 'Food and Indian meals'], ['train', 'Training'], ['supp', 'Supplements and gadgets'], ['body', 'Sleep, hormones and your body']];
+const MGROUPS = [['gym', 'Everyday gym moments'], ['fat', 'Fat loss'], ['food', 'Food and Indian meals'], ['train', 'Training'], ['supp', 'Supplements and gadgets'], ['body', 'Sleep, hormones and your body']];
+Object.assign(REF, {
+  hall: ['Hall, 2008: how many calories a kilo of body weight holds', PM(17848938)],
+  turicchi: ['Turicchi and others, 2020: weight is highest on Monday and lowest on Friday', 'https://pmc.ncbi.nlm.nih.gov/articles/PMC7192384/'],
+  soreness: ['Schoenfeld and Contreras, 2013: soreness is a poor sign of muscle growth', 'https://bretcontreras.com/wp-content/uploads/Is-Postexercise-Muscle-Soreness-a-Valid-Indicator-of-Muscular-Adaptations.pdf'],
+  rbe: ['Deyhle and others, 2016: the same hard workout hurt less the second time', 'https://doi.org/10.3389/fphys.2015.00424'],
+  brunelli: ['Brunelli and others, 2019: light sets to failure burned a little more than heavy sets', 'https://pmc.ncbi.nlm.nih.gov/articles/PMC6844472/'],
+  compendium: ['Herrmann and others, 2024: Adult Compendium of Physical Activities, calories by time and body weight', 'https://pmc.ncbi.nlm.nih.gov/articles/PMC10818145/'],
+  melanson: ['Melanson and others, 2013: exercise alone gave less weight loss than predicted', 'https://pmc.ncbi.nlm.nih.gov/articles/PMC3696411/'],
+  fasted: ['Schoenfeld and others, 2014: fasted and fed cardio lost the same fat', 'https://pmc.ncbi.nlm.nih.gov/articles/PMC4242477/'],
+  stretch: ['Herbert and others, 2011 (Cochrane review): stretching barely changed soreness', PM(21735398)],
+  breaks: ['Ogasawara and others, 2013: 3-week breaks, same muscle and strength after 6 months', 'https://link.springer.com/article/10.1007/s00421-012-2511-9'],
+  machines: ['Haugen and others, 2023: machines and free weights built similar muscle', 'https://pmc.ncbi.nlm.nih.gov/articles/PMC10426227/'],
+  mood: ['Gordon and others, 2018: strength training eased low mood across 33 trials', 'https://pmc.ncbi.nlm.nih.gov/articles/PMC6137526/'],
+  ice: ['Roberts and others, 2015: ice baths after lifting cut muscle and strength gains', 'https://pmc.ncbi.nlm.nih.gov/articles/PMC4594298/'],
+  creatwater: ['NIH Office of Dietary Supplements: creatine and water weight', 'https://ods.od.nih.gov/factsheets/ExerciseAndAthleticPerformance-HealthProfessional/'],
+  refalo: REF.refalo || ['Refalo and others, 2022: going all the way to failure is not clearly better for muscle growth', 'https://pmc.ncbi.nlm.nih.gov/articles/PMC9935748/']
+});
 const MYTHS = [
+  // everyday gym moments: things people notice on their own scale, body and watch
+  { g: 'gym', v: 'myth', c: 'My weight went up after leg day, so I gained fat.', t: 'Hard leg work makes the muscles swell with water while they repair, and refilling their stored carbs pulls in more water. The scale can read higher for a few days, then it settles. Gaining 1 kg of real fat takes thousands of extra calories.', r: ['doms', 'kreitzman', 'hall'] },
+  { g: 'gym', v: 'myth', c: 'The scale went up after a cheat meal, so I gained fat.', t: 'A big meal adds stored carbs, the water they hold and food still in your gut. One meal is far short of the thousands of extra calories that 1 kg of fat takes. Go back to your usual plan and the scale comes back down in a few days.', r: ['kreitzman', 'hall'] },
+  { g: 'gym', v: 'part', c: 'My Monday weigh-in shows I ruined my week.', t: 'Weight was highest on Monday and lowest on Friday, a swing of about 0.35% (about 0.3 kg at 85 kg). Weekend eating does show up, but most of it fades by midweek. Compare one week with the next, not one day with the next.', r: ['turicchi'] },
+  { g: 'gym', v: 'myth', c: 'I started the gym and my weight went up, so it isn\'t working.', t: 'In the first weeks, new training makes muscles swell with water while they repair. Real growth shows only after several weeks. Check your waist and your lifts too: a smaller waist and stronger lifts mean it is working.', r: ['doms', 'rfm'] },
+  { g: 'gym', v: 'myth', c: 'I\'m sore, so it was a good workout.', t: 'Soreness mostly means you did something new or lots of lowering work. Reviewers found it is a poor sign of muscle growth: damage was highest after the first session, yet real growth showed only weeks later.', r: ['soreness', 'doms'] },
+  { g: 'gym', v: 'myth', c: 'I\'m not sore any more, so my workout stopped working.', t: 'Muscles protect themselves after a hard session, so the same workout hurts less next time. Growth goes on without the ache. Track one more rep or a little more weight instead.', r: ['rbe', 'soreness'] },
+  { g: 'gym', v: 'myth', c: 'Heavier plates burn many more calories per set.', t: 'The burn depends mostly on how long you work and how much you weigh. In one trial, light sets taken to failure burned a little more during the workout than heavy sets, and the total, after-burn included, was the same. That is why the app\'s estimate moves only a little when you add plates.', r: ['brunelli', 'compendium'] },
+  { g: 'gym', v: 'myth', c: 'I worked out, so I earned that pizza.', t: 'Exercise burns less than it feels like, and people often eat more after it without noticing. In studies of 6 months or more, exercise alone gave only about 30% of the weight loss expected. Enjoy the treat, but log it like any other meal.', r: ['melanson', 'watch'] },
+  { g: 'gym', v: 'myth', c: 'Cardio on an empty stomach burns more fat.', t: 'Women doing the same cardio and the same calorie cut lost the same fat whether they trained fasted or after a meal. Train at the time that suits you.', r: ['fasted'] },
+  { g: 'gym', v: 'myth', c: 'Stretching before the gym stops next-day soreness.', t: 'Stretching before or after training cut soreness by about 1 point on a 100-point scale, too small to notice. Stretch if it feels good, but don\'t expect it to stop the ache.', r: ['stretch'] },
+  { g: 'gym', v: 'myth', c: 'Miss a week and your gains are gone.', t: 'Beginners who took 3-week breaks every 6 weeks ended 6 months with about the same muscle and bench press strength as those who never stopped. A week off for travel or illness won\'t undo your work.', r: ['breaks', 'memory'] },
+  { g: 'gym', v: 'myth', c: 'Machines don\'t build real muscle, only free weights do.', t: 'In a review of 13 studies, machines and free weights built similar muscle. Strength grew most on whatever people trained with, so use the kit you enjoy and can load safely.', r: ['machines'] },
+  { g: 'gym', v: 'myth', c: 'If I don\'t go to total failure, the set doesn\'t count.', t: 'Going all the way to failure was not clearly better for growth than stopping a little short. Leaving a rep or two in the tank lets you do more good sets with less fatigue.', r: ['refalo', 'load'] },
+  { g: 'gym', v: 'myth', c: 'The good mood after leg day is all in my head.', t: 'Lifting really does lift mood. Across 33 trials, strength training clearly eased low mood, whatever people\'s health. No study shows leg day beats other days, but any hard session counts.', r: ['mood'] },
+  { g: 'gym', v: 'myth', c: 'An ice bath after lifting helps muscles grow.', t: 'Men who sat in cold water after leg training for 12 weeks gained less muscle and strength than men who cooled down with easy cycling. If growing muscle is your goal, skip the ice bath after lifting.', r: ['ice'] },
+  { g: 'gym', v: 'myth', c: 'Creatine made me gain 1 to 2 kg, so it\'s making me fat.', t: 'Creatine pulls water into your muscles, so 1 to 2 kg on the scale in the first month is common. It is water, not fat, and creatine has no calories.', r: ['creatwater'] },
   // fat loss
   { g: 'fat', v: 'myth', c: 'Crunches burn belly fat.', t: 'Six weeks of ab exercises did not shrink belly fat. Fat comes off the whole body as you eat a little less. Abs still help your core strength.', r: ['spot'] },
   { g: 'fat', v: 'myth', c: 'Sweating more means burning more fat.', t: 'Sweat is water leaving to cool you down, and the kilo you lose in a sweaty session comes back when you drink. Lost fat leaves your body mostly as the air you breathe out.', r: ['fatgo'] },
