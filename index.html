@@ -6827,7 +6827,7 @@ function renderHome() {
   $('hKcal').textContent = Math.round(sum.kcal); $('hProt').textContent = Math.round(sum.p); $('hWater').textContent = (w.ml / 1000).toFixed(1);
   $('hKcalOf').textContent = t ? `of ${t.kcal}` : 'add profile'; $('hProtOf').textContent = t ? `of ${t.protein} g` : 'add profile'; $('hWaterOf').textContent = wt ? `of ${(wt / 1000).toFixed(1)} L` : 'add profile';
   ring('hKcalRing', sum.kcal, t?.kcal); ring('hProtRing', sum.p, t?.protein); ring('hWaterRing', w.ml, wt);
-  const actK = actKcalToday(), mt = manToday(); $('hSets').textContent = s.sets + mt.n; $('hBurn').textContent = Math.round(s.kcal + actK); actHomeLine(); renderBalance(); $('hLeft').textContent = t ? Math.max(0, Math.round(t.kcal - sum.kcal)) : '–';
+  const actK = actKcalToday(), mt = manToday(), ht = homeToday(); $('hSets').textContent = ht ? ht.n : s.sets + mt.n; $('hBurn').textContent = Math.round(ht ? ht.setKcal + ht.progKcal + activityKcalOn(J.workouts, dkey()) : s.kcal + actK); actHomeLine(); renderBalance(); $('hLeft').textContent = t ? Math.max(0, Math.round(t.kcal - sum.kcal)) : '–';
   $('hSetup').hidden = !!(+p.pWeight && +p.pHeight && +p.pAge);
   const hr = new Date().getHours();
   $('hHi').textContent = hr < 12 ? 'Good morning' : hr < 17 ? 'Good afternoon' : 'Good evening';
@@ -7287,6 +7287,18 @@ const prCount = row => {
   if (row.key === 'weigh') return `${row.done} ${row.done === 1 ? 'time' : 'times'}`;
   return row.of ? `${Math.min(row.done, row.of)} of ${row.of}` : '–';
 };
+
+// today's training for the Home workouts line, read from the saved journal so Home and Progress agree.
+// sets and workouts are journal records; date is 'YYYY-MM-DD'; isMin(r) is true for cardio saved in minutes.
+// A program marked "I did this workout today" has no sets, so when a day has no set calories it gets an estimate
+// from its minutes: progKcalMin is the burn per minute of training (kcal), 0 when the profile has no weight.
+function prToday({ sets = [], workouts = [], date, isMin = () => false, progKcalMin = 0 } = {}) {
+  let n = 0, sec = 0, setKcal = 0; const progs = [];
+  for (const r of sets) if (r && r.date === date) { if (isMin(r)) sec += +r.seconds || 0; else n++; if (+r.kcal > 0) setKcal += +r.kcal; }
+  for (const w of workouts) if (w && w.date === date && !w.kind) progs.push({ name: String(w.name || ''), min: +w.min > 0 ? +w.min : 0 });
+  const progKcal = setKcal > 0 ? 0 : progs.reduce((a, p) => a + p.min, 0) * (+progKcalMin > 0 ? +progKcalMin : 0);
+  return { n, mins: Math.round(sec / 60), setKcal, progs, progKcal };
+}
 // </core:progress>
 
 // ---------- Progress tab ----------
@@ -7956,8 +7968,13 @@ function workoutsOn(k) {
   const L = [];
   try { for (const r of J.sets) if (r.date === k && +r.kcal > 0) { const ex = EXERCISES.find(e => e.id === r.ex); L.push({ kcal: +r.kcal, met: ex ? metOf(ex) : 5 }); } } catch {}
   try { for (const r of J.workouts) if (r.kind === 'activity' && r.date === k && +r.kcal > 0) L.push({ kcal: +r.kcal, met: +r.met || 4 }); } catch {}
+  try { const pt = prToday({ sets: J.sets, workouts: J.workouts, date: k, progKcalMin: progKcalMin() }); if (pt.progKcal > 0) L.push({ kcal: pt.progKcal, met: PROG_MET }); } catch {} // a program marked done with no sets saved
   return L;
 }
+// today's sets, cardio and programs from the saved journal (null until it has loaded), so Home matches Progress
+const PROG_MET = 3.5; // a whole program session with its rests: moderate weight training, kept low so a rough estimate never invites extra eating
+const progKcalMin = () => (oneMetKcalMin() || 0) * PROG_MET;
+function homeToday() { if (!window.__jReady) return null; try { return prToday({ sets: J.sets, workouts: J.workouts, date: dkey(), isMin: isMinRec, progKcalMin: progKcalMin() }); } catch { return null; } }
 function balanceOn(k) {
   const t = foodTargets(); if (!t) return null;
   const l = k === dkey() ? foodLog() : dayLog(k), eaten = l.items.length ? daySums(l).kcal : null;
@@ -7984,7 +8001,7 @@ function renderBalance() {
   }
   else { $('hBalNet').textContent = '–'; $('hBalNetL').textContent = 'Balance'; }
   box.hidden = !(b && b.net != null);
-  { const n = +$('hSets').textContent || 0, mn = manToday().mins, k = +$('hBurn').textContent || 0, parts = []; if (n) parts.push(`${n} set${n === 1 ? '' : 's'}`); if (mn) parts.push(`${mn} min cardio`); const acts = (() => { try { return J.workouts.filter(r => r.kind === 'activity' && r.date === dkey()).length; } catch { return 0; } })(); if (acts) parts.push(`${acts} activit${acts === 1 ? 'y' : 'ies'}`); $('hWorkWhy').textContent = parts.length ? `${parts.join(', ')}: ${kc0(k)} kcal burned in total` : 'nothing logged yet'; }
+  { const n = +$('hSets').textContent || 0, mn = manToday().mins, k = +$('hBurn').textContent || 0, parts = []; if (n) parts.push(`${n} set${n === 1 ? '' : 's'}`); if (mn) parts.push(`${mn} min cardio`); const acts = (() => { try { return J.workouts.filter(r => r.kind === 'activity' && r.date === dkey()).length; } catch { return 0; } })(); if (acts) parts.push(`${acts} activit${acts === 1 ? 'y' : 'ies'}`); for (const pg of homeToday()?.progs || []) parts.push(`${pg.name || 'workout'} done`); $('hWorkWhy').textContent = parts.length ? `${parts.join(', ')}: ${kc0(k)} kcal burned in total` : 'nothing logged yet'; }
   $('hBalNeed').textContent = b ? kc0(b.need) : '–'; $('hBalNeedWhy').textContent = t ? `resting burn ${kc0(t.bmr)} × your activity level` : 'add your profile';
   $('hBalWork').textContent = b ? '+' + kc0(b.extra) : '+0';
   const ul = $('hBalWeek'); ul.textContent = '';

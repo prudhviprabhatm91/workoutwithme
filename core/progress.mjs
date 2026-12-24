@@ -50,3 +50,15 @@ export const prCount = row => {
   if (row.key === 'weigh') return `${row.done} ${row.done === 1 ? 'time' : 'times'}`;
   return row.of ? `${Math.min(row.done, row.of)} of ${row.of}` : '–';
 };
+
+// today's training for the Home workouts line, read from the saved journal so Home and Progress agree.
+// sets and workouts are journal records; date is 'YYYY-MM-DD'; isMin(r) is true for cardio saved in minutes.
+// A program marked "I did this workout today" has no sets, so when a day has no set calories it gets an estimate
+// from its minutes: progKcalMin is the burn per minute of training (kcal), 0 when the profile has no weight.
+export function prToday({ sets = [], workouts = [], date, isMin = () => false, progKcalMin = 0 } = {}) {
+  let n = 0, sec = 0, setKcal = 0; const progs = [];
+  for (const r of sets) if (r && r.date === date) { if (isMin(r)) sec += +r.seconds || 0; else n++; if (+r.kcal > 0) setKcal += +r.kcal; }
+  for (const w of workouts) if (w && w.date === date && !w.kind) progs.push({ name: String(w.name || ''), min: +w.min > 0 ? +w.min : 0 });
+  const progKcal = setKcal > 0 ? 0 : progs.reduce((a, p) => a + p.min, 0) * (+progKcalMin > 0 ? +progKcalMin : 0);
+  return { n, mins: Math.round(sec / 60), setKcal, progs, progKcal };
+}

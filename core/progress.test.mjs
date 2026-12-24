@@ -1,5 +1,5 @@
 import test from 'node:test'; import assert from 'node:assert/strict';
-import { prPace, prWeek, prCount } from './progress.mjs';
+import { prPace, prWeek, prCount, prToday } from './progress.mjs';
 const cut = { cut: true }, recomp = { cut: true, slowOk: true }, gain = { gain: true }, keep = {};
 test('no verdict before there is a trend', () => {
   assert.equal(prPace({ goal: cut, weighins: 1 }).key, 'start');
@@ -39,4 +39,19 @@ test('empty week is safe', () => {
   const rows = prWeek();
   assert.equal(rows.length, 5); assert.equal(rows[0].tone, 'warn'); assert.equal(prCount(rows[0]), '0 days');
   assert.equal(prWeek({ trained: 1 }, { trainTarget: 2 })[0].aim, 'Aim: 2 or more days a week');
+});
+test('today on Home counts every saved set, typed or from the camera', () => {
+  const d = '2026-12-24', y = '2026-12-23';
+  const sets = [40, 70, 100, 130, 150].map(kg => ({ date: d, ex: 'pendsquat', reps: 12, kg, manual: true, kcal: 28 }))
+    .concat([{ date: d, ex: 'squat', reps: 10, kcal: 8 }, { date: y, ex: 'bench', reps: 10, kcal: 8 }, { date: d, ex: 'walk', timed: true, mins: true, seconds: 1200, kcal: 90 }]);
+  const t = prToday({ sets, date: d, isMin: r => !!r.mins });
+  assert.equal(t.n, 6); assert.equal(t.mins, 20); assert.equal(t.setKcal, 5 * 28 + 8 + 90); assert.equal(t.progKcal, 0);
+});
+test('a program marked done counts on Home, with an estimate only when no sets were saved', () => {
+  const d = '2026-12-24', workouts = [{ date: d, name: 'Legs day', min: 45 }, { date: d, kind: 'activity', name: 'Walk', min: 30, kcal: 120 }];
+  const alone = prToday({ workouts, date: d, progKcalMin: 8 });
+  assert.equal(alone.n, 0); assert.deepEqual(alone.progs, [{ name: 'Legs day', min: 45 }]); assert.equal(alone.progKcal, 360);
+  const withSets = prToday({ sets: [{ date: d, ex: 'squat', reps: 10, kcal: 8 }], workouts, date: d, progKcalMin: 8 });
+  assert.equal(withSets.progKcal, 0); assert.equal(withSets.setKcal, 8);
+  assert.equal(prToday({ workouts, date: d }).progKcal, 0);
 });
